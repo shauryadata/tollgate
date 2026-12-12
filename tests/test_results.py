@@ -219,13 +219,27 @@ def test_figure(name):
     assert len(pd.read_csv(csv)) > 0
 
 
+def numbers_module():
+    spec = importlib.util.spec_from_file_location("numbers_doc", ROOT / "experiments" / "21_numbers.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def test_numbers_doc_is_current():
     """docs/ee608/NUMBERS.md must be what experiments/21_numbers.py writes from the current results."""
     doc = ROOT / "docs" / "ee608" / "NUMBERS.md"
     if not doc.exists():
         pytest.skip("docs/ee608/NUMBERS.md not built, run make ee608")
-    spec = importlib.util.spec_from_file_location("numbers_doc", ROOT / "experiments" / "21_numbers.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    assert mod.render() == doc.read_text(), "NUMBERS.md is stale, run experiments/21_numbers.py"
+    assert numbers_module().render() == doc.read_text(), "NUMBERS.md is stale, run experiments/21_numbers.py"
+
+
+def test_report_tables_are_current():
+    """The two generated tables in the Gate 1 report must match the current results."""
+    report = ROOT / "docs" / "gates" / "GATE-1-REPORT.md"
+    if not report.exists():
+        pytest.skip("no Gate 1 report in this copy")
+    text = report.read_text()
+    assert "<!-- step2 table start -->" in text and "<!-- numbers table start -->" in text
+    assert numbers_module().report_with_tables(text) == text, "report tables are stale, run experiments/21_numbers.py"
 

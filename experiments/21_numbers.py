@@ -1,4 +1,4 @@
-"""Write docs/ee608/NUMBERS.md from the results files, and the Step 2 table in the gate report.
+"""Write docs/ee608/NUMBERS.md from the results files, and the two generated tables in the gate report.
 
 Nothing here computes a result. Each row reads one value by its file and key, so the doc cannot drift
 from the results. tests/test_results.py fails if the committed doc is out of date.
@@ -559,6 +559,64 @@ SECTIONS = [
         ]),
     ]),
 ]
+# The gate report's numbers table: a short pick of the rows above, rendered between its markers.
+REPORT_ROWS = [
+    ("Solver comparison instances (3 sizes, 4 budgets, true and task-type quality)", "solver_agreement",
+     "summary/instances", integer),
+    ("Bisection plus tie fill against HiGHS: largest objective difference", "solver_agreement",
+     "summary/bisection/max_abs_objective_minus_highs", sci),
+    ("Clarabel against HiGHS: largest objective difference", "solver_agreement",
+     "summary/clarabel/max_abs_objective_minus_highs", sci),
+    ("Subgradient, Polyak step, 400 iterations: largest gap to the optimum", "solver_agreement",
+     "summary/subgradient_polyak/max_abs_objective_minus_highs", sci),
+    ("Every LP solution passes the KKT check (tolerance 1e-6)", "solver_agreement",
+     "summary/all_lp_solutions_pass_kkt", yes),
+    ("Largest strong-duality gap, phi(lambda*) minus f*", "duality", "summary/max_abs_strong_gap", sci),
+    ("Tiny instances solved by enumerating every whole plan", "brute_force", "summary/tiny_instances", integer),
+    ("Violations found on them", "brute_force", "summary/violations", integer),
+    ("Largest rounding loss, in queries (theory: below 1)", "brute_force", "summary/max_rounding_loss_queries",
+     fixed(3)),
+    ("Most split queries at an LP optimum, no caps (theory: 1)", "solver_agreement",
+     "summary/max_split_queries_highs", integer),
+    ("Shadow price against a finite difference of f*: largest relative error", "sensitivity",
+     "summary/max_closest_rel_error_where_budget_binds", sci),
+    ("Log barrier: gap to the HiGHS optimum at its last centre", IP, "summary/final_gap", sci),
+    ("Log barrier: relative price difference from HiGHS", IP, "summary/barrier_price_rel_diff", sci),
+    ("HiGHS time over dual time, 10,950 queries, budget 5%", "scaling",
+     "rows[n=10950,budget_fraction=0.05]/highs_over_dual_exact", times),
+    ("GPT-4 on held-out queries: mean quality", "reproduction",
+     "routerbench_single_models/gpt-4-1106-preview/quality", pct(1)),
+    ("GPT-4: mean cost per query", "reproduction", "routerbench_single_models/gpt-4-1106-preview/cost", USD),
+    ("Task-type router at 25% of GPT-4's cost, mean of 5 seeds", RB, "seed_spread/task-mean/quality_at_25pct/mean",
+     pct(1)),
+    ("Same, standard deviation over the 5 seeds", RB, "seed_spread/task-mean/quality_at_25pct/std", size(2)),
+    ("Its gain over the best mix of single models, mean of 5 seeds", RB,
+     "seed_spread/task-mean/gain_over_single_mix_at_25pct/mean", pts(1)),
+    ("Saving at GPT-4's quality, seed 608, with its bootstrap 95% interval", "bootstrap_routerbench",
+     "stats/task-mean/saving_at_reference_quality_pct",
+     lambda v: f"{v['point']:.1f}% [{v['ci95_all_reps'][0]:.1f}%, {v['ci95_all_reps'][1]:.1f}%]"),
+    ("Saving at GPT-4's quality, lowest and highest of the 5 seeds", RB,
+     "seed_spread/task-mean/saving_at_reference_quality_pct/values", lambda v: f"{min(v):.1f}% to {max(v):.1f}%"),
+    ("Ridge text router: resamples where it never reaches GPT-4's quality", "bootstrap_routerbench",
+     "stats/ridge text+task/saving_at_reference_quality_pct/share_missing", pct(1)),
+    ("Oracle: saving at GPT-4's quality, seed 608", RB, "primary/oracle/saving_at_reference_quality_pct", pctv(1)),
+    ("Response bank, family router at 50% of the reference's cost, mean of 60 splits", "bank",
+     "sixty_splits/family/quality_at_50pct/mean", pct(1)),
+    ("Its gain over the best mix of single models", "bank", "sixty_splits/family/gain_over_single_mix_at_50pct/mean",
+     pts(1)),
+    ("Splits where the family router reaches the reference's full quality", "bank",
+     "sixty_splits/family/saving_at_reference_quality_pct/share_defined", pct(1)),
+    ("Its saving there, median over those splits (below 0 means it costs more)", "bank",
+     "sixty_splits/family/saving_at_reference_quality_pct/median", pctv(1)),
+    ("Optimizer's curse, 60 splits, family router at 50%: planned minus delivered", "optimizers_curse",
+     "bank/sixty_splits/family/0.5/gap/mean", pts(2)),
+    ("Optimizer's curse, cold start, category router at 50%: planned", "optimizers_curse",
+     "bank/cold_start/category/0.5/planned", pct(2)),
+    ("Same: delivered", "optimizers_curse", "bank/cold_start/category/0.5/delivered", pct(2)),
+    ("Traffic caps: LP minus tuned greedy, task-type predictions, budgets 5%, 10%, 25%", "caps",
+     tuple(f"{CAP.format(f)}/lp_rounded_minus_greedy_q" for f in (0.05, 0.1, 0.25)), lambda v: ", ".join(
+         pts(1)(x) for x in v)),
+]
 
 HEADER = """# Numbers for the EE 608 deck
 
@@ -581,22 +639,26 @@ How to read it:
 """
 
 
+def table(rows, cache: dict[str, dict]) -> list[str]:
+    lines = ["| Number | Value | Source |", "|---|---|---|"]
+    for label, name, key, fmt in rows:
+        data = cache.setdefault(name, results.read(name))
+        keys = key if isinstance(key, tuple) else (key,)
+        values = [results.resolve(data, k) for k in keys]
+        value = values if isinstance(key, tuple) else values[0]
+        shown = "not defined" if value is None else fmt(value)
+        source = " ".join(f"`{k}`" for k in keys)
+        lines.append(f"| {label} | {shown} | `{name}` {source} |")
+    return lines
+
+
 def render() -> str:
     cache: dict[str, dict] = {}
     lines = [HEADER]
     for section, tables in SECTIONS:
         lines.append(f"## {section}\n")
         for heading, rows in tables:
-            lines += [f"### {heading}\n", "| Number | Value | Source |", "|---|---|---|"]
-            for label, name, key, fmt in rows:
-                data = cache.setdefault(name, results.read(name))
-                keys = key if isinstance(key, tuple) else (key,)
-                values = [results.resolve(data, k) for k in keys]
-                value = values if isinstance(key, tuple) else values[0]
-                shown = "not defined" if value is None else fmt(value)
-                source = " ".join(f"`{k}`" for k in keys)
-                lines.append(f"| {label} | {shown} | `{name}` {source} |")
-            lines.append("")
+            lines += [f"### {heading}\n", *table(rows, cache), ""]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -611,11 +673,15 @@ def step2_table() -> str:
     return "\n".join(out)
 
 
-BLOCK = re.compile(r"(<!-- step2 table start -->\n).*?(\n<!-- step2 table end -->)", re.S)
+def fill(report: str, name: str, body: str) -> str:
+    """Replace what sits between the report's <!-- name start --> and <!-- name end --> markers."""
+    block = re.compile(rf"(<!-- {name} start -->).*?(<!-- {name} end -->)", re.S)
+    return block.sub(lambda m: f"{m.group(1)}\n{body}\n{m.group(2)}", report)
 
 
-def report_with_table(report: str) -> str:
-    return BLOCK.sub(lambda m: m.group(1) + step2_table() + m.group(2), report)
+def report_with_tables(report: str) -> str:
+    report = fill(report, "step2 table", step2_table())
+    return fill(report, "numbers table", "\n".join(table(REPORT_ROWS, {})))
 
 
 if __name__ == "__main__":
@@ -623,5 +689,5 @@ if __name__ == "__main__":
     OUT.write_text(render())
     print(f"wrote {OUT.relative_to(ROOT)}")
     if REPORT.exists():
-        REPORT.write_text(report_with_table(REPORT.read_text()))
-        print(f"updated the Step 2 table in {REPORT.relative_to(ROOT)}")
+        REPORT.write_text(report_with_tables(REPORT.read_text()))
+        print(f"updated the generated tables in {REPORT.relative_to(ROOT)}")
