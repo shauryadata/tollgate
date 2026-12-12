@@ -1,0 +1,110 @@
+{
+ "meta": {
+  "script": "experiments/02_ridge_solver_sensitivity.py",
+  "written_utc": "2026-12-12T17:55:22+00:00",
+  "seconds": 137.17,
+  "git_commit": "99bb8fc+uncommitted-src",
+  "seeds": {
+   "routerbench_split": 608,
+   "random_tie_subsets": [
+    1,
+    2
+   ]
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64"
+  }
+ },
+ "question": "Why do ridge-based numbers differ slightly from the feasibility run?",
+ "feasibility_values": {
+  "max_q": 0.743821917808,
+  "q_at_5pct": 0.6520325235969822,
+  "q_at_25pct": 0.7278174967516657
+ },
+ "part_a_solver_tolerance_and_threads": {
+  "tol 1e-4 (default), all threads": {
+   "max_q": 0.743456621005,
+   "q_at_5pct": 0.6536907713877955,
+   "q_at_25pct": 0.7276543806801681,
+   "seconds": 15.3,
+   "max_abs_pred_diff_vs_default": 0.0
+  },
+  "tol 1e-4, 1 thread": {
+   "max_q": 0.743456621005,
+   "q_at_5pct": 0.6536907713877955,
+   "q_at_25pct": 0.7276543806801681,
+   "seconds": 15.5,
+   "max_abs_pred_diff_vs_default": 0.0
+  },
+  "tol 1e-8, all threads": {
+   "max_q": 0.743456621005,
+   "q_at_5pct": 0.6536450933543554,
+   "q_at_25pct": 0.7276543290073288,
+   "seconds": 28.1,
+   "max_abs_pred_diff_vs_default": 0.00033442322620425013
+  }
+ },
+ "part_b_vocabulary_ties": {
+  "vocabulary_after_min_df": 132534,
+  "cutoff_count": 6,
+  "terms_above_cutoff": 54805,
+  "terms_tied_at_cutoff": 9311,
+  "tied_slots": 5195,
+  "tied_terms_kept_on_this_machine": 5195
+ },
+ "part_b_frontier_by_tie_break": {
+  "sklearn order on this machine": {
+   "max_q": 0.743456621005,
+   "q_at_5pct": 0.6536907713877955,
+   "q_at_25pct": 0.7276543806801681,
+   "seconds": 15.3,
+   "max_abs_pred_diff_vs_default": 0.0
+  },
+  "first tied terms alphabetically": {
+   "max_q": 0.744050228311,
+   "q_at_5pct": 0.6537477726531971,
+   "q_at_25pct": 0.7276385300289597,
+   "seconds": 15.7
+  },
+  "last tied terms alphabetically": {
+   "max_q": 0.743415525114,
+   "q_at_5pct": 0.6517966156254691,
+   "q_at_25pct": 0.7271734263726697,
+   "seconds": 15.7
+  },
+  "random tied subset, seed 1": {
+   "max_q": 0.744529680365,
+   "q_at_5pct": 0.6524353626905379,
+   "q_at_25pct": 0.7265967526430539,
+   "seconds": 15.6
+  },
+  "random tied subset, seed 2": {
+   "max_q": 0.742753424658,
+   "q_at_5pct": 0.6518399284825088,
+   "q_at_25pct": 0.7265796810754391,
+   "seconds": 15.7
+  }
+ },
+ "part_b_range_across_tie_breaks": {
+  "max_q": [
+   0.742753424658,
+   0.744529680365
+  ],
+  "q_at_5pct": [
+   0.6517966156254691,
+   0.6537477726531971
+  ],
+  "q_at_25pct": [
+   0.7265796810754391,
+   0.7276543806801681
+  ]
+ }
+}

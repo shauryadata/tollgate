@@ -123,5 +123,5 @@ def load(split: str = "eval") -> BankData:
         Q=piv("quality").to_numpy(float), C=piv("cost_usd").to_numpy(float), models=list(models),
         task_id=np.asarray(tasks, dtype=str), family=first["family"].to_numpy(str),
         category=tt["category"].fillna("none").to_numpy(str), subset=tt["subset"].fillna("none").to_numpy(str),
-        prompt=tt["prompt_head"].fillna("").to_numpy(str), cost_filled=piv("cost_filled").to_numpy(bool),
+        prompt=tt["prompt_head"].fillna("").to_numpy(dtype=object), cost_filled=piv("cost_filled").to_numpy(bool),
     )

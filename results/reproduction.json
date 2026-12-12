@@ -1,0 +1,587 @@
+{
+ "meta": {
+  "script": "experiments/01_reproduce_feasibility.py",
+  "written_utc": "2026-12-12T17:49:38+00:00",
+  "seconds": 58.6,
+  "git_commit": "99bb8fc+uncommitted-src",
+  "seeds": {
+   "routerbench_split": 608,
+   "lp_subsample_and_order": 608,
+   "verify_bootstrap": 2026,
+   "bank_splits": "0..59"
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64"
+  }
+ },
+ "description": "Step 2: feasibility numbers recomputed with the same seeds and split logic.",
+ "tolerances": {
+  "quality": 0.002,
+  "saving_points": 1.5,
+  "relative_for_costs_and_prices": 0.005
+ },
+ "all_within_tolerance": true,
+ "rows": [
+  {
+   "key": "rb_test_size",
+   "quantity": "RouterBench test size",
+   "expected": 10950,
+   "obtained": 10950.0,
+   "difference": 0.0,
+   "tolerance": 0,
+   "tolerance_kind": "exact",
+   "within_tolerance": true
+  },
+  {
+   "key": "gpt4_quality",
+   "quantity": "GPT-4 on test, quality",
+   "expected": 0.7833,
+   "obtained": 0.783269406392694,
+   "difference": -3.0593607305950954e-05,
+   "tolerance": 0.002,
+   "tolerance_kind": "quality",
+   "within_tolerance": true
+  },
+  {
+   "key": "gpt4_cost",
+   "quantity": "GPT-4 on test, cost ($ per query)",
+   "expected": 0.003298,
+   "obtained": 0.003297694063926936,
+   "difference": -3.0593607306403717e-07,
+   "tolerance": 1.649e-05,
+   "tolerance_kind": "relative",
+   "within_tolerance": true
+  },
+  {
+   "key": "oracle_max_q",
+   "quantity": "Oracle max quality",
+   "expected": 0.9142,
+   "obtained": 0.914210045662,
+   "difference": 1.0045662000024436e-05,
+   "tolerance": 0.002,
+   "tolerance_kind": "quality",
+   "within_tolerance": true
+  },
+  {
+   "key": "oracle_cost_at_max_q",
+   "quantity": "Oracle cost at max quality ($)",
+   "expected": 0.000231,
+   "obtained": 0.000231175962,
+   "difference": 1.7596199999999566e-07,
+   "tolerance": 1.155e-06,
+   "tolerance_kind": "relative",
+   "within_tolerance": true
+  },
+  {
+   "key": "oracle_cost_match_gpt4",
+   "quantity": "Oracle cost to match GPT-4 quality ($)",
+   "expected": 7.325e-05,
+   "obtained": 7.325403357801386e-05,
+   "difference": 4.033578013859073e-09,
+   "tolerance": 3.6625000000000004e-07,
+   "tolerance_kind": "relative",
+   "within_tolerance": true
+  },
+  {
+   "key": "oracle_saving_pct",
+   "quantity": "Oracle saving at GPT-4 quality (%)",
+   "expected": 97.8,
+   "obtained": 97.77862857627302,
+   "difference": -0.021371423726975536,
+   "tolerance": 1.5,
+   "tolerance_kind": "saving",
+   "within_tolerance": true
+  },
+  {
+   "key": "task_router_saving_pct",
+   "quantity": "Task-type router saving at GPT-4 quality (%)",
+   "expected": 30.4,
+   "obtained": 30.449601609521093,
+   "difference": 0.04960160952109405,
+   "tolerance": 1.5,
+   "tolerance_kind": "saving",
+   "within_tolerance": true
+  },
+  {
+   "key": "task_router_q_25",
+   "quantity": "Task-type router quality at 25% of GPT-4 cost",
+   "expected": 0.7561,
+   "obtained": 0.7561181794163747,
+   "difference": 1.8179416374719537e-05,
+   "tolerance": 0.002,
+   "tolerance_kind": "quality",
+   "within_tolerance": true
+  },
+  {
+   "key": "single_mix_q_25",
+   "quantity": "Mix of single models at 25% of GPT-4 cost",
+   "expected": 0.6767,
+   "obtained": 0.6766599025613457,
+   "difference": -4.009743865429627e-05,
+   "tolerance": 0.002,
+   "tolerance_kind": "quality",
+   "within_tolerance": true
+  },
+  {
+   "key": "ridge_text_task_max_q",
+   "quantity": "Ridge text plus task router, max quality",
+   "expected": 0.744,
+   "obtained": 0.743456621005,
+   "difference": -0.0005433789950000101,
+   "tolerance": 0.002,
+   "tolerance_kind": "quality",
+   "within_tolerance": true
+  },
+  {
+   "key": "lp_obj_2pct",
+   "quantity": "LP optimum at 2% budget (3,000 queries)",
+   "expected": 0.739769,
+   "obtained": 0.7397690533871487,
+   "difference": 5.338714870184447e-08,
+   "tolerance": 0.002,
+   "tolerance_kind": "quality",
+   "within_tolerance": true
+  },
+  {
+   "key": "lp_obj_5pct",
+   "quantity": "LP optimum at 5% budget (3,000 queries)",
+   "expected": 0.904202,
+   "obtained": 0.90420244212141,
+   "difference": 4.421214100380766e-07,
+   "tolerance": 0.002,
+   "tolerance_kind": "quality",
+   "within_tolerance": true
+  },
+  {
+   "key": "lp_price_2pct_raw",
+   "quantity": "Budget shadow price at 2% (quality per $)",
+   "expected": 6729.48,
+   "obtained": 6729.475100942125,
+   "difference": -0.004899057874354185,
+   "tolerance": 33.6474,
+   "tolerance_kind": "relative",
+   "within_tolerance": true
+  },
+  {
+   "key": "lp_price_5pct_raw",
+   "quantity": "Budget shadow price at 5% (quality per $)",
+   "expected": 93.0,
+   "obtained": 93.00249246679812,
+   "difference": 0.002492466798116766,
+   "tolerance": 0.465,
+   "tolerance_kind": "relative",
+   "within_tolerance": true
+  },
+  {
+   "key": "bank_ref_q",
+   "quantity": "Bank reference deepseek-v4-pro quality (60 splits)",
+   "expected": 0.8718,
+   "obtained": 0.8718072113456562,
+   "difference": 7.211345656177315e-06,
+   "tolerance": 0.002,
+   "tolerance_kind": "quality",
+   "within_tolerance": true
+  },
+  {
+   "key": "bank_ref_cost",
+   "quantity": "Bank reference cost ($ per task)",
+   "expected": 0.00399,
+   "obtained": 0.00398583883286668,
+   "difference": -4.161167133319259e-06,
+   "tolerance": 1.9949999999999997e-05,
+   "tolerance_kind": "relative",
+   "within_tolerance": true
+  },
+  {
+   "key": "bank_router_q_half",
+   "quantity": "Family router at half the reference cost",
+   "expected": 0.8697,
+   "obtained": 0.8697195619231867,
+   "difference": 1.9561923186639518e-05,
+   "tolerance": 0.002,
+   "tolerance_kind": "quality",
+   "within_tolerance": true
+  },
+  {
+   "key": "bank_single_mix_q_half",
+   "quantity": "Mix of single models at half the reference cost",
+   "expected": 0.8546,
+   "obtained": 0.854607527277974,
+   "difference": 7.527277973928825e-06,
+   "tolerance": 0.002,
+   "tolerance_kind": "quality",
+   "within_tolerance": true
+  },
+  {
+   "key": "bank_oracle_q",
+   "quantity": "Bank oracle quality",
+   "expected": 0.9376,
+   "obtained": 0.9376298807831128,
+   "difference": 2.9880783112834486e-05,
+   "tolerance": 0.002,
+   "tolerance_kind": "quality",
+   "within_tolerance": true
+  },
+  {
+   "key": "bank_oracle_saving_pct",
+   "quantity": "Bank oracle saving at reference quality (%)",
+   "expected": 85.7,
+   "obtained": 85.72160293452671,
+   "difference": 0.021602934526711692,
+   "tolerance": 1.5,
+   "tolerance_kind": "saving",
+   "within_tolerance": true
+  }
+ ],
+ "routerbench_summary": {
+  "oracle": {
+   "max_q": 0.914210045662,
+   "cost_at_max_q": 0.000231175962,
+   "cost_to_match_best_single": 7.325403357801386e-05,
+   "saving_vs_best_single_pct": 97.77862857627302,
+   "q_at_5pct_budget": 0.911260099015625,
+   "zero_q_at_5pct_budget": 0.6087460710782456,
+   "q_at_10pct_budget": 0.914210045662,
+   "zero_q_at_10pct_budget": 0.6553380017956447,
+   "q_at_25pct_budget": 0.914210045662,
+   "zero_q_at_25pct_budget": 0.6766599025613457,
+   "q_at_50pct_budget": 0.914210045662,
+   "zero_q_at_50pct_budget": 0.712196403837514,
+   "q_at_100pct_budget": 0.914210045662,
+   "zero_q_at_100pct_budget": 0.7832694063898507
+  },
+  "task_mean": {
+   "max_q": 0.785780821918,
+   "cost_at_max_q": 0.002714059963,
+   "cost_to_match_best_single": 0.0022935593591603583,
+   "saving_vs_best_single_pct": 30.449601609521093,
+   "q_at_5pct_budget": 0.665406927484355,
+   "zero_q_at_5pct_budget": 0.6087460710782456,
+   "q_at_10pct_budget": 0.7062720754794753,
+   "zero_q_at_10pct_budget": 0.6553380017956447,
+   "q_at_25pct_budget": 0.7561181794163747,
+   "zero_q_at_25pct_budget": 0.6766599025613457,
+   "q_at_50pct_budget": 0.7793374119431101,
+   "zero_q_at_50pct_budget": 0.712196403837514,
+   "q_at_100pct_budget": 0.785780821918,
+   "zero_q_at_100pct_budget": 0.7832694063898507
+  },
+  "ridge_text_task": {
+   "max_q": 0.743456621005,
+   "cost_at_max_q": 0.001948986339,
+   "cost_to_match_best_single": null,
+   "saving_vs_best_single_pct": null,
+   "q_at_5pct_budget": 0.6536907713877954,
+   "zero_q_at_5pct_budget": 0.6087460710782456,
+   "q_at_10pct_budget": 0.6861924575296636,
+   "zero_q_at_10pct_budget": 0.6553380017956447,
+   "q_at_25pct_budget": 0.7276543806801681,
+   "zero_q_at_25pct_budget": 0.6766599025613457,
+   "q_at_50pct_budget": 0.7399800911752354,
+   "zero_q_at_50pct_budget": 0.712196403837514,
+   "q_at_100pct_budget": 0.743456621005,
+   "zero_q_at_100pct_budget": 0.7832694063898507
+  },
+  "ridge_text_only": {
+   "max_q": 0.743520547945,
+   "cost_at_max_q": 0.001974262146,
+   "cost_to_match_best_single": null,
+   "saving_vs_best_single_pct": null,
+   "q_at_5pct_budget": 0.6506670128755196,
+   "zero_q_at_5pct_budget": 0.6087460710782456,
+   "q_at_10pct_budget": 0.6859235311909176,
+   "zero_q_at_10pct_budget": 0.6553380017956447,
+   "q_at_25pct_budget": 0.7271254419526717,
+   "zero_q_at_25pct_budget": 0.6766599025613457,
+   "q_at_50pct_budget": 0.7404162877711562,
+   "zero_q_at_50pct_budget": 0.712196403837514,
+   "q_at_100pct_budget": 0.743520547945,
+   "zero_q_at_100pct_budget": 0.7832694063898507
+  }
+ },
+ "routerbench_single_models": {
+  "WizardLM-13B-V1.2": {
+   "cost": 7.301068493150689e-05,
+   "quality": 0.4292648401826484
+  },
+  "claude-instant-v1": {
+   "cost": 0.00023262955251141584,
+   "quality": 0.6004292237442923
+  },
+  "claude-v1": {
+   "cost": 0.0021473168949771595,
+   "quality": 0.628579908675799
+  },
+  "claude-v2": {
+   "cost": 0.0024212281278538778,
+   "quality": 0.6357168949771691
+  },
+  "gpt-3.5-turbo-1106": {
+   "cost": 0.00024318776255707788,
+   "quality": 0.6196164383561644
+  },
+  "gpt-4-1106-preview": {
+   "cost": 0.003297694063926936,
+   "quality": 0.783269406392694
+  },
+  "code-llama-instruct-34b-chat": {
+   "cost": 0.00017227320474885846,
+   "quality": 0.20106392694063924
+  },
+  "llama-2-70b-chat": {
+   "cost": 0.00020250468493150677,
+   "quality": 0.33029223744292235
+  },
+  "mistral-7b-chat": {
+   "cost": 4.57290776255711e-05,
+   "quality": 0.3038219178082192
+  },
+  "mixtral-8x7b-chat": {
+   "cost": 0.00013456427397260255,
+   "quality": 0.5502100456621005
+  },
+  "Yi-34B-Chat": {
+   "cost": 0.00018580398173516016,
+   "quality": 0.6491324200913242
+  }
+ },
+ "routerbench_split": {
+  "train": 25547,
+  "test": 10950
+ },
+ "lp_vs_dual_3000": [
+  {
+   "budget_frac": 0.02,
+   "B": 6.60916e-05,
+   "lp_obj": 0.7397690533871487,
+   "lp_lambda": 6729.475100942125,
+   "bisect_lambda": 6729.475100942125,
+   "dual_bound_at_lp_lambda": 0.7397690533871691,
+   "dual_rule_q": 0.7390666666666666,
+   "dual_rule_cost": 6.598722533333334e-05,
+   "gap_lp_minus_rule": 0.0007023867204820622,
+   "fractional_queries": 1,
+   "lp_seconds": 0.93,
+   "dual_seconds": 0.0053
+  },
+  {
+   "budget_frac": 0.05,
+   "B": 0.00016522900000000003,
+   "lp_obj": 0.90420244212141,
+   "lp_lambda": 93.00249246679812,
+   "bisect_lambda": 93.00249246679712,
+   "dual_bound_at_lp_lambda": 0.9042024421214488,
+   "dual_rule_q": 0.904,
+   "dual_rule_cost": 0.00016305226133333335,
+   "gap_lp_minus_rule": 0.00020244212140996254,
+   "fractional_queries": 1,
+   "lp_seconds": 1.05,
+   "dual_seconds": 0.0055
+  },
+  {
+   "budget_frac": 0.1,
+   "B": 0.00033045800000000005,
+   "lp_obj": 0.9072499999999606,
+   "lp_lambda": 0.0,
+   "bisect_lambda": 0.0,
+   "dual_bound_at_lp_lambda": 0.90725,
+   "dual_rule_q": 0.90725,
+   "dual_rule_cost": 0.00024022019333333334,
+   "gap_lp_minus_rule": -3.941291737419306e-14,
+   "fractional_queries": 1,
+   "lp_seconds": 1.521,
+   "dual_seconds": 0.0001
+  },
+  {
+   "budget_frac": 0.25,
+   "B": 0.000826145,
+   "lp_obj": 0.9072499999999607,
+   "lp_lambda": 0.0,
+   "bisect_lambda": 0.0,
+   "dual_bound_at_lp_lambda": 0.90725,
+   "dual_rule_q": 0.90725,
+   "dual_rule_cost": 0.00024022019333333334,
+   "gap_lp_minus_rule": -3.930189507173054e-14,
+   "fractional_queries": 0,
+   "lp_seconds": 1.533,
+   "dual_seconds": 0.0001
+  }
+ ],
+ "caps_vs_greedy_3000": [
+  {
+   "predictor": "task-mean",
+   "budget_frac": 0.05,
+   "lp_q": 0.6498166666666667,
+   "greedy_q": 0.6304,
+   "lp_minus_greedy_q": 0.01941666666666675,
+   "lp_cost_over_B": 0.9919154627819571,
+   "greedy_cost_over_B": 0.9117858648703716,
+   "binding": [
+    "mixtral-8x7b-chat",
+    "Yi-34B-Chat"
+   ]
+  },
+  {
+   "predictor": "task-mean",
+   "budget_frac": 0.1,
+   "lp_q": 0.6899833333333333,
+   "greedy_q": 0.6664,
+   "lp_minus_greedy_q": 0.02358333333333329,
+   "lp_cost_over_B": 0.9925789863361352,
+   "greedy_cost_over_B": 0.9806652181719512,
+   "binding": [
+    "claude-instant-v1",
+    "gpt-4-1106-preview",
+    "Yi-34B-Chat"
+   ]
+  },
+  {
+   "predictor": "task-mean",
+   "budget_frac": 0.25,
+   "lp_q": 0.6941499999999999,
+   "greedy_q": 0.6737333333333333,
+   "lp_minus_greedy_q": 0.02041666666666664,
+   "lp_cost_over_B": 0.9890816583852311,
+   "greedy_cost_over_B": 0.6659619477613897,
+   "binding": [
+    "gpt-4-1106-preview",
+    "Yi-34B-Chat"
+   ]
+  },
+  {
+   "predictor": "ridge text+task",
+   "budget_frac": 0.05,
+   "lp_q": 0.6401166666666667,
+   "greedy_q": 0.6282,
+   "lp_minus_greedy_q": 0.011916666666666687,
+   "lp_cost_over_B": 1.0150689285779129,
+   "greedy_cost_over_B": 1.0139754078682714,
+   "binding": [
+    "Yi-34B-Chat"
+   ]
+  },
+  {
+   "predictor": "ridge text+task",
+   "budget_frac": 0.1,
+   "lp_q": 0.6697166666666667,
+   "greedy_q": 0.6652333333333333,
+   "lp_minus_greedy_q": 0.004483333333333395,
+   "lp_cost_over_B": 1.0106336337245074,
+   "greedy_cost_over_B": 1.0098193093625614,
+   "binding": [
+    "gpt-4-1106-preview",
+    "Yi-34B-Chat"
+   ]
+  },
+  {
+   "predictor": "ridge text+task",
+   "budget_frac": 0.25,
+   "lp_q": 0.6835,
+   "greedy_q": 0.6820833333333334,
+   "lp_minus_greedy_q": 0.0014166666666666217,
+   "lp_cost_over_B": 1.016143038651407,
+   "greedy_cost_over_B": 1.0254041231664335,
+   "binding": [
+    "gpt-4-1106-preview"
+   ]
+  }
+ ],
+ "bank_60_split_means": {
+  "q_ref": 0.8718072113456562,
+  "c_ref": 0.00398583883286668,
+  "router_q_half": 0.8697195619231867,
+  "single_mix_q_half": 0.854607527277974,
+  "router_q_same_cost": 0.8712434008318941,
+  "cost_exact": null,
+  "cost_minus_half_pt": 0.0013998206883801187,
+  "oracle_q": 0.9376298807831128,
+  "oracle_cost_match": 0.0005691250718946547
+ },
+ "extra": {
+  "ridge_seconds": 24.4,
+  "ridge_rmse_per_model": [
+   0.4456,
+   0.4365,
+   0.4291,
+   0.4292,
+   0.4286,
+   0.3399,
+   0.292,
+   0.3428,
+   0.411,
+   0.4275,
+   0.4013
+  ],
+  "task_mean_rmse_per_model": [
+   0.4329,
+   0.4266,
+   0.4194,
+   0.4174,
+   0.4182,
+   0.3308,
+   0.2827,
+   0.3321,
+   0.3947,
+   0.4211,
+   0.3978
+  ],
+  "subgradient_400_raw": {
+   "f_star": 0.90420244212141,
+   "best_dual": 0.9042024532541613,
+   "gap": 1.1132751276399233e-08
+  },
+  "verify_py": {
+   "saving_pct": 30.44960159778428,
+   "router_q_25": 0.7561181794058783,
+   "zero_q_25": 0.67665990257126,
+   "bootstrap_reps": 300,
+   "share_infeasible": 0.006666666666666667,
+   "saving_ci_all_reps": [
+    20.767871583370372,
+    41.495996228386026
+   ],
+   "saving_ci_feasible_reps": [
+    21.67274602284719,
+    41.52033809711499
+   ],
+   "gain25_ci_points": [
+    7.417320074578459,
+    8.475351882113953
+   ]
+  },
+  "verify_bank2": {
+   "shortfall_half_points_mean": 0.20876494224693637,
+   "exact_match_feasible_share": 0.8166666666666667,
+   "saving_half_point_lower_median_pct": 66.20768836470428,
+   "saving_half_point_lower_p5_p95": [
+    58.37259560734111,
+    68.27295163510097
+   ],
+   "binomial_se_quality": 0.003517118027147687,
+   "heldout_tasks_per_split": 9143
+  },
+  "cold_start": {
+   "family": {
+    "max_q": 0.849452484876,
+    "cost_at_max_q": 0.001536735403,
+    "points_below_reference": 2.2130331572426387,
+    "cost_share_of_reference_pct": 38.50253690692479
+   },
+   "category": {
+    "max_q": 0.8608622406,
+    "cost_at_max_q": 0.001553379275,
+    "points_below_reference": 1.072057584842634,
+    "cost_share_of_reference_pct": 38.91954512753525
+   }
+  }
+ },
+ "total_seconds": 58.6
+}

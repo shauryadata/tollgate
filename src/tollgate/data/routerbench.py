@@ -90,5 +90,5 @@ def load(file: Path = PARQUET) -> RouterBenchData:
         models=list(MODELS),
         eval_name=t["eval_name"].to_numpy(str),
         sample_id=t["sample_id"].to_numpy(str),
-        prompt=t["prompt"].to_numpy(str),
+        prompt=t["prompt"].to_numpy(dtype=object),
     )
