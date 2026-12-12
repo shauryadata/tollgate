@@ -1,0 +1,314 @@
+panel,series,cost_dollars,quality
+,Best mix of single models,4.5729078e-05,0.303821917808
+,Best mix of single models,7.3010685e-05,0.429264840183
+,Best mix of single models,0.000134564274,0.550210045662
+,Best mix of single models,0.000185803982,0.649132420091
+,Best mix of single models,0.003297694064,0.783269406393
+,Task-type router,4.5640776e-05,0.30400456621
+,Task-type router,4.5663105e-05,0.305283105023
+,Task-type router,4.5699626e-05,0.306926940639
+,Task-type router,4.5810776e-05,0.311127853881
+,Task-type router,4.6530119e-05,0.333136986301
+,Task-type router,4.7180402e-05,0.348296803653
+,Task-type router,4.7307324e-05,0.35103652968
+,Task-type router,4.7715388e-05,0.357520547945
+,Task-type router,4.8273735e-05,0.366378995434
+,Task-type router,4.844758e-05,0.368844748858
+,Task-type router,4.894537e-05,0.375785388128
+,Task-type router,4.8980813e-05,0.376150684932
+,Task-type router,5.4950155e-05,0.425465753425
+,Task-type router,5.5436895e-05,0.428570776256
+,Task-type router,5.6291525e-05,0.433410958904
+,Task-type router,5.8034968e-05,0.442360730594
+,Task-type router,5.9910338e-05,0.451858447489
+,Task-type router,6.0764511e-05,0.45596803653
+,Task-type router,9.6829479e-05,0.597703196347
+,Task-type router,9.9336831e-05,0.606835616438
+,Task-type router,9.9840922e-05,0.608662100457
+,Task-type router,0.000100580466,0.610762557078
+,Task-type router,0.000103303333,0.61797716895
+,Task-type router,0.000110448683,0.631310502283
+,Task-type router,0.000124806929,0.650146118721
+,Task-type router,0.00012716768,0.651616438356
+,Task-type router,0.000150711991,0.661301369863
+,Task-type router,0.000246392922,0.68901826484
+,Task-type router,0.00026755453,0.693767123288
+,Task-type router,0.000332958566,0.706917808219
+,Task-type router,0.000336164868,0.707465753425
+,Task-type router,0.000414654621,0.720251141553
+,Task-type router,0.000442771498,0.724817351598
+,Task-type router,0.000494671279,0.732305936073
+,Task-type router,0.000532891242,0.737557077626
+,Task-type router,0.000578833041,0.742214611872
+,Task-type router,0.000695598776,0.750068493151
+,Task-type router,0.001283353059,0.776735159817
+,Task-type router,0.001296164785,0.777100456621
+,Task-type router,0.001312011105,0.777283105023
+,Task-type router,0.002687376584,0.785671232877
+,Task-type router,0.002714059963,0.785780821918
+,Ridge text router,4.5613507e-05,0.30400456621
+,Ridge text router,4.5625269e-05,0.30500913242
+,Ridge text router,4.566253e-05,0.306926940639
+,Ridge text router,4.5709233e-05,0.309301369863
+,Ridge text router,4.5831461e-05,0.314506849315
+,Ridge text router,4.5996731e-05,0.321173515982
+,Ridge text router,4.6230822e-05,0.329757990868
+,Ridge text router,4.6470292e-05,0.336150684932
+,Ridge text router,4.6807553e-05,0.344461187215
+,Ridge text router,4.7150155e-05,0.352589041096
+,Ridge text router,4.7293653e-05,0.355328767123
+,Ridge text router,4.7453443e-05,0.357794520548
+,Ridge text router,4.868305e-05,0.375602739726
+,Ridge text router,4.9347078e-05,0.384095890411
+,Ridge text router,4.9889041e-05,0.390853881279
+,Ridge text router,5.1392758e-05,0.407474885845
+,Ridge text router,5.1822703e-05,0.411767123288
+,Ridge text router,5.2270539e-05,0.415602739726
+,Ridge text router,5.5318849e-05,0.440625570776
+,Ridge text router,5.6582521e-05,0.449118721461
+,Ridge text router,5.7936886e-05,0.456333333333
+,Ridge text router,7.2206155e-05,0.514278538813
+,Ridge text router,7.7073412e-05,0.532817351598
+,Ridge text router,8.2034572e-05,0.550945205479
+,Ridge text router,9.0765725e-05,0.581401826484
+,Ridge text router,9.8933205e-05,0.607429223744
+,Ridge text router,0.000103064981,0.619552511416
+,Ridge text router,0.000111535055,0.637908675799
+,Ridge text router,0.000119085318,0.650945205479
+,Ridge text router,0.000120231526,0.652821917808
+,Ridge text router,0.000125456646,0.656666666667
+,Ridge text router,0.000132300967,0.661694063927
+,Ridge text router,0.000141783263,0.66600913242
+,Ridge text router,0.000167579521,0.675589041096
+,Ridge text router,0.000211691653,0.688671232877
+,Ridge text router,0.000235653711,0.694493150685
+,Ridge text router,0.000322572184,0.711703196347
+,Ridge text router,0.000358839913,0.717479452055
+,Ridge text router,0.000494503303,0.738401826484
+,Ridge text router,0.000512571513,0.740547945205
+,Ridge text router,0.000547268582,0.744474885845
+,Ridge text router,0.000581255471,0.748105022831
+,Ridge text router,0.000696536203,0.759315068493
+,Ridge text router,0.000771859262,0.765114155251
+,Ridge text router,0.000915985361,0.772716894977
+,Ridge text router,0.00094406,0.773789954338
+,Ridge text router,0.00095773211,0.774155251142
+,Ridge text router,0.001035762309,0.775570776256
+,Ridge text router,0.001329816031,0.777689497717
+,Ridge text router,0.002552448387,0.78402739726
+,Ridge text router,0.002617706971,0.784310502283
+,Ridge text router,0.002634950606,0.784356164384
+,Ridge text router,0.002644052414,0.784378995434
+,Oracle (knows the true quality),4.4844625e-05,0.304164383562
+,Oracle (knows the true quality),4.4844662e-05,0.304232876712
+,Oracle (knows the true quality),4.4844799e-05,0.304324200913
+,Oracle (knows the true quality),4.4845182e-05,0.304415525114
+,Oracle (knows the true quality),4.4846406e-05,0.304689497717
+,Oracle (knows the true quality),4.4855337e-05,0.306607305936
+,Oracle (knows the true quality),4.4867219e-05,0.309050228311
+,Oracle (knows the true quality),4.4883073e-05,0.312178082192
+,Oracle (knows the true quality),4.4888452e-05,0.313182648402
+,Oracle (knows the true quality),4.4897146e-05,0.314735159817
+,Oracle (knows the true quality),4.4904004e-05,0.315899543379
+,Oracle (knows the true quality),4.4907958e-05,0.316538812785
+,Oracle (knows the true quality),4.4918525e-05,0.318182648402
+,Oracle (knows the true quality),4.4933858e-05,0.320465753425
+,Oracle (knows the true quality),4.4971885e-05,0.325853881279
+,Oracle (knows the true quality),4.5013794e-05,0.331515981735
+,Oracle (knows the true quality),4.5066835e-05,0.338365296804
+,Oracle (knows the true quality),4.5129018e-05,0.34603652968
+,Oracle (knows the true quality),4.5204643e-05,0.35498630137
+,Oracle (knows the true quality),4.5284707e-05,0.36402739726
+,Oracle (knows the true quality),4.5380926e-05,0.374347031963
+,Oracle (knows the true quality),4.5454506e-05,0.381904109589
+,Oracle (knows the true quality),4.5544625e-05,0.390762557078
+,Oracle (knows the true quality),4.5626506e-05,0.398433789954
+,Oracle (knows the true quality),4.5731593e-05,0.407840182648
+,Oracle (knows the true quality),4.5810497e-05,0.414598173516
+,Oracle (knows the true quality),4.5883118e-05,0.420534246575
+,Oracle (knows the true quality),4.5965365e-05,0.426926940639
+,Oracle (knows the true quality),4.6032963e-05,0.431949771689
+,Oracle (knows the true quality),4.6105894e-05,0.437155251142
+,Oracle (knows the true quality),4.6170077e-05,0.441538812785
+,Oracle (knows the true quality),4.6199493e-05,0.443456621005
+,Oracle (knows the true quality),4.624089e-05,0.44601369863
+,Oracle (knows the true quality),4.6267237e-05,0.447566210046
+,Oracle (knows the true quality),4.6296342e-05,0.449210045662
+,Oracle (knows the true quality),4.6323365e-05,0.450671232877
+,Oracle (knows the true quality),4.6350689e-05,0.452086757991
+,Oracle (knows the true quality),4.6386104e-05,0.453821917808
+,Oracle (knows the true quality),4.641142e-05,0.45500913242
+,Oracle (knows the true quality),4.6452114e-05,0.456835616438
+,Oracle (knows the true quality),4.6497018e-05,0.458753424658
+,Oracle (knows the true quality),4.6561831e-05,0.461401826484
+,Oracle (knows the true quality),4.6645922e-05,0.464689497717
+,Oracle (knows the true quality),4.6803688e-05,0.470579908676
+,Oracle (knows the true quality),4.6956364e-05,0.47601369863
+,Oracle (knows the true quality),4.7236136e-05,0.485511415525
+,Oracle (knows the true quality),4.7455077e-05,0.492634703196
+,Oracle (knows the true quality),4.7760127e-05,0.502109589041
+,Oracle (knows the true quality),4.8052976e-05,0.510785388128
+,Oracle (knows the true quality),4.8303049e-05,0.517863013699
+,Oracle (knows the true quality),4.8485405e-05,0.522794520548
+,Oracle (knows the true quality),4.8771688e-05,0.530191780822
+,Oracle (knows the true quality),4.9056337e-05,0.537200913242
+,Oracle (knows the true quality),4.9335398e-05,0.543776255708
+,Oracle (knows the true quality),4.982657e-05,0.554826484018
+,Oracle (knows the true quality),5.0244826e-05,0.563799086758
+,Oracle (knows the true quality),5.0556753e-05,0.570191780822
+,Oracle (knows the true quality),5.0850152e-05,0.575945205479
+,Oracle (knows the true quality),5.1276638e-05,0.583913242009
+,Oracle (knows the true quality),5.1747588e-05,0.592337899543
+,Oracle (knows the true quality),5.2182674e-05,0.599757990868
+,Oracle (knows the true quality),5.2548035e-05,0.605694063927
+,Oracle (knows the true quality),5.2914227e-05,0.611378995434
+,Oracle (knows the true quality),5.3279474e-05,0.616812785388
+,Oracle (knows the true quality),5.3647657e-05,0.62204109589
+,Oracle (knows the true quality),5.4030036e-05,0.627223744292
+,Oracle (knows the true quality),5.442269e-05,0.632315068493
+,Oracle (knows the true quality),5.5043549e-05,0.63998630137
+,Oracle (knows the true quality),5.5564416e-05,0.646127853881
+,Oracle (knows the true quality),5.6297558e-05,0.654369863014
+,Oracle (knows the true quality),5.6959266e-05,0.661493150685
+,Oracle (knows the true quality),5.7682652e-05,0.668913242009
+,Oracle (knows the true quality),5.8336744e-05,0.675351598174
+,Oracle (knows the true quality),5.9284068e-05,0.684232876712
+,Oracle (knows the true quality),6.0234981e-05,0.692748858447
+,Oracle (knows the true quality),6.0912095e-05,0.698547945205
+,Oracle (knows the true quality),6.1625538e-05,0.704378995434
+,Oracle (knows the true quality),6.2558533e-05,0.711639269406
+,Oracle (knows the true quality),6.3505638e-05,0.718671232877
+,Oracle (knows the true quality),6.5370588e-05,0.731890410959
+,Oracle (knows the true quality),6.8060862e-05,0.750109589041
+,Oracle (knows the true quality),7.1325698e-05,0.771273972603
+,Oracle (knows the true quality),7.4051251e-05,0.788146118721
+,Oracle (knows the true quality),7.6489553e-05,0.802621004566
+,Oracle (knows the true quality),7.8267812e-05,0.812689497717
+,Oracle (knows the true quality),7.9303373e-05,0.818283105023
+,Oracle (knows the true quality),8.0003976e-05,0.821890410959
+,Oracle (knows the true quality),8.0852451e-05,0.8260456621
+,Oracle (knows the true quality),8.1339967e-05,0.828328767123
+,Oracle (knows the true quality),8.1818196e-05,0.830479452055
+,Oracle (knows the true quality),8.2363913e-05,0.832808219178
+,Oracle (knows the true quality),8.2721027e-05,0.834269406393
+,Oracle (knows the true quality),8.3133803e-05,0.835890410959
+,Oracle (knows the true quality),8.3524333e-05,0.837351598174
+,Oracle (knows the true quality),8.3966127e-05,0.838926940639
+,Oracle (knows the true quality),8.4504184e-05,0.840753424658
+,Oracle (knows the true quality),8.4904372e-05,0.842054794521
+,Oracle (knows the true quality),8.541934e-05,0.843652968037
+,Oracle (knows the true quality),8.6143432e-05,0.845799086758
+,Oracle (knows the true quality),8.6683884e-05,0.847328767123
+,Oracle (knows the true quality),8.7409766e-05,0.849292237443
+,Oracle (knows the true quality),8.806576e-05,0.85098173516
+,Oracle (knows the true quality),8.874972e-05,0.852671232877
+,Oracle (knows the true quality),8.9097644e-05,0.853488584475
+,Oracle (knows the true quality),8.9494209e-05,0.854378995434
+,Oracle (knows the true quality),8.9932155e-05,0.855315068493
+,Oracle (knows the true quality),9.0424273e-05,0.856319634703
+,Oracle (knows the true quality),9.1088811e-05,0.857621004566
+,Oracle (knows the true quality),9.1699475e-05,0.858762557078
+,Oracle (knows the true quality),9.2447103e-05,0.860091324201
+,Oracle (knows the true quality),9.3442625e-05,0.861785388128
+,Oracle (knows the true quality),9.4523305e-05,0.863543378995
+,Oracle (knows the true quality),9.5673235e-05,0.865319634703
+,Oracle (knows the true quality),9.6800535e-05,0.86699543379
+,Oracle (knows the true quality),9.7863556e-05,0.868502283105
+,Oracle (knows the true quality),9.9077107e-05,0.870146118721
+,Oracle (knows the true quality),0.000100539998,0.87203652968
+,Oracle (knows the true quality),0.000101816852,0.873611872146
+,Oracle (knows the true quality),0.000103866743,0.87603196347
+,Oracle (knows the true quality),0.000106472357,0.8789543379
+,Oracle (knows the true quality),0.000108045031,0.880639269406
+,Oracle (knows the true quality),0.000110069313,0.882716894977
+,Oracle (knows the true quality),0.000111721072,0.884337899543
+,Oracle (knows the true quality),0.000113133295,0.885657534247
+,Oracle (knows the true quality),0.000116862061,0.88899086758
+,Oracle (knows the true quality),0.000118895725,0.890726027397
+,Oracle (knows the true quality),0.000121131588,0.892552511416
+,Oracle (knows the true quality),0.000122854738,0.893899543379
+,Oracle (knows the true quality),0.000125416419,0.895794520548
+,Oracle (knows the true quality),0.000127738465,0.897438356164
+,Oracle (knows the true quality),0.000129793624,0.898840182648
+,Oracle (knows the true quality),0.000130956697,0.899593607306
+,Oracle (knows the true quality),0.000131577364,0.89998173516
+,Oracle (knows the true quality),0.000132193697,0.900347031963
+,Oracle (knows the true quality),0.000133580455,0.901123287671
+,Oracle (knows the true quality),0.000134891076,0.901831050228
+,Oracle (knows the true quality),0.000137549816,0.903196347032
+,Oracle (knows the true quality),0.000139357158,0.904086757991
+,Oracle (knows the true quality),0.0001410064,0.904863013699
+,Oracle (knows the true quality),0.00014216735,0.905388127854
+,Oracle (knows the true quality),0.000143069834,0.905776255708
+,Oracle (knows the true quality),0.000145084537,0.906598173516
+,Oracle (knows the true quality),0.000146825533,0.907278538813
+,Oracle (knows the true quality),0.000149583076,0.908305936073
+,Oracle (knows the true quality),0.000149908263,0.908420091324
+,Oracle (knows the true quality),0.000150296857,0.908552511416
+,Oracle (knows the true quality),0.000151130446,0.908826484018
+,Oracle (knows the true quality),0.000151420382,0.908917808219
+,Oracle (knows the true quality),0.000152991652,0.909383561644
+,Oracle (knows the true quality),0.000153353131,0.909484018265
+,Oracle (knows the true quality),0.000154389533,0.909767123288
+,Oracle (knows the true quality),0.000154745076,0.909858447489
+,Oracle (knows the true quality),0.000155120985,0.909949771689
+,Oracle (knows the true quality),0.000155585423,0.910059360731
+,Oracle (knows the true quality),0.000156511925,0.910232876712
+,Oracle (knows the true quality),0.000156793515,0.910278538813
+,Oracle (knows the true quality),0.00015723483,0.910347031963
+,Oracle (knows the true quality),0.000158143871,0.910484018265
+,Oracle (knows the true quality),0.000158469679,0.910529680365
+,Oracle (knows the true quality),0.000159142738,0.910621004566
+,Oracle (knows the true quality),0.000159848145,0.910712328767
+,Oracle (knows the true quality),0.000160585423,0.910803652968
+,Oracle (knows the true quality),0.000162035122,0.91097260274
+,Oracle (knows the true quality),0.000163812583,0.911155251142
+,Oracle (knows the true quality),0.000165660419,0.911337899543
+,Oracle (knows the true quality),0.000169111816,0.911657534247
+,Oracle (knows the true quality),0.000171395999,0.911863013699
+,Oracle (knows the true quality),0.000174190994,0.912091324201
+,Oracle (knows the true quality),0.00017505967,0.912159817352
+,Oracle (knows the true quality),0.000176875067,0.912296803653
+,Oracle (knows the true quality),0.000177531396,0.912342465753
+,Oracle (knows the true quality),0.000178197898,0.912388127854
+,Oracle (knows the true quality),0.00017962977,0.912479452055
+,Oracle (knows the true quality),0.000180755862,0.912547945205
+,Oracle (knows the true quality),0.000181148409,0.912570776256
+,Oracle (knows the true quality),0.00018358346,0.912707762557
+,Oracle (knows the true quality),0.000184012017,0.912730593607
+,Oracle (knows the true quality),0.000187160035,0.912890410959
+,Oracle (knows the true quality),0.000191340702,0.913095890411
+,Oracle (knows the true quality),0.000192801816,0.913164383562
+,Oracle (knows the true quality),0.000194354857,0.913232876712
+,Oracle (knows the true quality),0.000195952391,0.913301369863
+,Oracle (knows the true quality),0.000197624939,0.913369863014
+,Oracle (knows the true quality),0.000199982747,0.913461187215
+,Oracle (knows the true quality),0.000201804282,0.913529680365
+,Oracle (knows the true quality),0.000205025633,0.913643835616
+,Oracle (knows the true quality),0.000206429706,0.913689497717
+,Oracle (knows the true quality),0.000207177652,0.913712328767
+,Oracle (knows the true quality),0.000209474802,0.913780821918
+,Oracle (knows the true quality),0.000211105213,0.913826484018
+,Oracle (knows the true quality),0.000213623405,0.913894977169
+,Oracle (knows the true quality),0.000214501122,0.913917808219
+,Oracle (knows the true quality),0.000215413031,0.913940639269
+,Oracle (knows the true quality),0.000216361268,0.91396347032
+,Oracle (knows the true quality),0.000219522766,0.91403196347
+,Oracle (knows the true quality),0.000221741898,0.914077625571
+,Oracle (knows the true quality),0.000222887286,0.914100456621
+,Oracle (knows the true quality),0.000224122994,0.914123287671
+,Oracle (knows the true quality),0.000226797149,0.914168949772
+,Oracle (knows the true quality),0.000228244912,0.914191780822
+,Oracle (knows the true quality),0.000229355505,0.914200913242
+,Oracle (knows the true quality),0.000231175962,0.914210045662
+,single model: WizardLM-13B-V1.2,7.301068493150689e-05,0.4292648401826484
+,single model: claude-instant-v1,0.00023262955251141584,0.6004292237442923
+,single model: claude-v1,0.0021473168949771595,0.628579908675799
+,single model: claude-v2,0.0024212281278538778,0.6357168949771691
+,single model: gpt-3.5-turbo-1106,0.00024318776255707788,0.6196164383561644
+,single model: gpt-4-1106-preview,0.003297694063926936,0.783269406392694
+,single model: code-llama-instruct-34b-chat,0.00017227320474885846,0.20106392694063924
+,single model: llama-2-70b-chat,0.00020250468493150677,0.33029223744292235
+,single model: mistral-7b-chat,4.57290776255711e-05,0.3038219178082192
+,single model: mixtral-8x7b-chat,0.00013456427397260255,0.5502100456621005
+,single model: Yi-34B-Chat,0.00018580398173516016,0.6491324200913242

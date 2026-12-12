@@ -1,9 +1,13 @@
 """Checks on the committed results files. Each test skips when its file has not been built."""
 
+import importlib.util
+
+import pandas as pd
 import pytest
 
 from tollgate import results
-from tollgate.paths import RESULTS
+from tollgate.paths import FIGURES as FIGURES_DIR
+from tollgate.paths import RESULTS, ROOT
 
 pytestmark = pytest.mark.results
 
@@ -49,9 +53,15 @@ def test_random_properties():
 
 
 def test_sensitivity():
-    s = load("sensitivity")["summary"]
+    r = load("sensitivity")
+    s = r["summary"]
     assert s["max_closest_rel_error_where_budget_binds"] < 1e-8
     assert s["all_kink_prices_inside_interval"] and s["all_kink_solutions_pass_kkt"]
+    # The price is 0 exactly from the recorded budget on.
+    for c in r["curves"]:
+        free = c["budget_fraction_where_price_reaches_0"]
+        for p in c["points"]:
+            assert (p["price"] == 0) == (p["budget_fraction"] >= free), (c["kind"], p)
 
 
 def test_scaling():
@@ -174,3 +184,32 @@ def test_ridge_penalty_check():
         for k in ("max_quality", "quality_at_5pct", "quality_at_10pct", "quality_at_25pct"):
             assert abs(v[k]["alpha1_deterministic_vocabulary"] - v[k]["step2_alpha1_sklearn_vocabulary"]) < 0.002
             assert v[k]["step5_alpha_chosen"] > v[k]["alpha1_deterministic_vocabulary"] + 0.01
+
+
+FIGURES = ("fig1_routerbench_frontier", "fig2_bank_frontier", "fig3_dual_function", "fig4_subgradient",
+           "fig5_shadow_price", "fig6_scaling", "fig7_optimizers_curse", "fig8_caps", "fig9_toy")
+
+
+@pytest.mark.parametrize("name", FIGURES)
+def test_figure(name):
+    from PIL import Image
+
+    png, csv = FIGURES_DIR / f"{name}.png", FIGURES_DIR / f"{name}.csv"
+    if not png.exists():
+        pytest.skip(f"figures/{name}.png not built, run make ee608")
+    with Image.open(png) as im:
+        assert [round(d) for d in im.info["dpi"]] == [300, 300]
+        assert min(im.size) >= 1000
+    assert len(pd.read_csv(csv)) > 0
+
+
+def test_numbers_doc_is_current():
+    """docs/ee608/NUMBERS.md must be what experiments/20_numbers.py writes from the current results."""
+    doc = ROOT / "docs" / "ee608" / "NUMBERS.md"
+    if not doc.exists():
+        pytest.skip("docs/ee608/NUMBERS.md not built, run make ee608")
+    spec = importlib.util.spec_from_file_location("numbers_doc", ROOT / "experiments" / "20_numbers.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.render() == doc.read_text(), "NUMBERS.md is stale, run experiments/20_numbers.py"
+
