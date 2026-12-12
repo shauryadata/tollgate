@@ -2,7 +2,6 @@
 name = "tollgate"
 version = "0.1.0"
 description = "Budget-constrained routing of language-model requests, solved as a linear program."
-readme = "README.md"
 requires-python = ">=3.12"
 authors = [{ name = "Shauryaditya Singh" }]
 dependencies = [
