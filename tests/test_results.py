@@ -78,6 +78,14 @@ def test_numerics():
     assert s["subgradient_raw_equals_normalized_max_gap_diff"]["polyak"] < 1e-9
     assert s["clarabel_forms"]["total"]["kkt_passed_1e-6"] == s["clarabel_forms"]["total"]["instances"]
     assert s["tie_epsilon"]["mean_cost_at_price_0_legacy"] >= s["tie_epsilon"]["mean_cost_at_price_0_exact"]
+    # The Polyak iterates in dollars are the normalized ones divided by the unit, so the two runs must report
+    # the same price once the dollar price is converted.
+    rows = r["subgradient"]
+    for raw in (x for x in rows if x["step"] == "polyak" and x["units"] == "raw"):
+        norm = next(x for x in rows if x["step"] == "polyak" and x["units"] == "normalized"
+                    and x["kind"] == raw["kind"] and x["budget_fraction"] == raw["budget_fraction"])
+        for key in ("price_at_best_normalized", "max_price_normalized"):
+            assert raw[key] == pytest.approx(norm[key], rel=1e-6), (raw["kind"], raw["budget_fraction"], key)
 
 
 def test_infeasibility():

@@ -30,7 +30,9 @@ sub_rows, histories = [], []
 for kind, frac in (("oracle", 0.02), ("oracle", 0.05), ("task-mean", 0.02), ("task-mean", 0.05)):
     p = instances.problem(N, frac, kind)
     f = lp.solve_highs(p).objective
-    systems = {"raw": (p.C, p.budget, 1.0 / p.unit), "normalized": (p.Cn, p.b, 1.0)}
+    # A raw price is quality per dollar and normalized costs are dollars / unit, so the normalized price is
+    # the raw price times unit.
+    systems = {"raw": (p.C, p.budget, p.unit), "normalized": (p.Cn, p.b, 1.0)}
     for units, (C, b, to_norm) in systems.items():
         steps = {"diminishing a=1": 1.0,
                  "diminishing a=feasibility": FEAS_A_RAW * (1.0 if units == "raw" else p.unit**2),
@@ -47,10 +49,9 @@ for kind, frac in (("oracle", 0.02), ("oracle", 0.05), ("task-mean", 0.02), ("ta
                 "gap_final": float(gap[-1]), "price_at_best_normalized": float(h.lam[k] * to_norm),
                 "max_price_normalized": float(h.lam.max() * to_norm),
             })
-            if kind == "oracle":
-                idx = SAMPLE[SAMPLE < len(gap)]
-                histories.append({"budget_fraction": frac, "units": units, "step": label,
-                                  "iteration": idx + 1, "best_gap": gap[idx]})
+            idx = SAMPLE[SAMPLE < len(gap)]
+            histories.append({"kind": kind, "budget_fraction": frac, "units": units, "step": label,
+                              "iteration": idx + 1, "best_gap": gap[idx]})
     trace = []
     dual.bisect_price(p.Q, p.Cn, p.b, trace=trace)
     best = np.minimum.accumulate([dual.phi(p.Q, p.Cn, p.b, lam) for lam, _ in trace]) - f
@@ -58,9 +59,8 @@ for kind, frac in (("oracle", 0.02), ("oracle", 0.05), ("task-mean", 0.02), ("ta
     sub_rows.append({"kind": kind, "budget_fraction": frac, "units": "normalized", "step": "bisection", "a": None,
                      "iterations": len(trace), "iterations_to_1e-6": int(hit[0]) + 1 if len(hit) else None,
                      "gap_final": float(best[-1])})
-    if kind == "oracle":
-        histories.append({"budget_fraction": frac, "units": "normalized", "step": "bisection",
-                          "iteration": np.arange(1, len(best) + 1), "best_gap": best})
+    histories.append({"kind": kind, "budget_fraction": frac, "units": "normalized", "step": "bisection",
+                      "iteration": np.arange(1, len(best) + 1), "best_gap": best})
     print(kind, frac, "done")
 
 for r in sub_rows:
