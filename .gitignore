@@ -1,5 +1,5 @@
 # Datasets never go into git. `make data` fetches and rebuilds them.
-data/
+/data/
 
 # Environments and caches
 .venv/
