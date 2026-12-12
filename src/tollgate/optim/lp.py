@@ -52,28 +52,35 @@ def solve_highs(p: RoutingProblem, method: str = "highs") -> Solution:
         info={"iterations": int(res.nit), "message": res.message})
 
 
-def solve_cvxpy(p: RoutingProblem, solver: str = "CLARABEL", **solver_opts) -> Solution:
+def solve_cvxpy(p: RoutingProblem, solver: str = "CLARABEL", form: str = "total", **solver_opts) -> Solution:
+    """form="total" states the objective and the budget and cap rows as sums over queries. form="mean"
+    divides them by N, as the math is written. Same LP, but an interior-point solver stops on residuals
+    of the rows as given, and dividing by N makes its default stopping test about N times looser in
+    per-query units (see experiments/09_numerics.py)."""
     import cvxpy as cp
 
+    if form not in ("total", "mean"):
+        raise ValueError(f"form must be 'total' or 'mean', got {form!r}")
     p.check()
     n, m = p.N, p.M
+    k = 1.0 if form == "total" else 1.0 / n
     x = cp.Variable((n, m), nonneg=True)
-    cons = [cp.sum(x, axis=1) == 1, cp.sum(cp.multiply(p.Cn, x)) / n <= p.b]
+    cons = [cp.sum(x, axis=1) == 1, k * cp.sum(cp.multiply(p.Cn, x)) <= k * n * p.b]
     if p.caps is not None:
-        cons.append(cp.sum(x, axis=0) / n <= p.caps)
-    prob = cp.Problem(cp.Maximize(cp.sum(cp.multiply(p.Q, x)) / n), cons)
+        cons.append(k * cp.sum(x, axis=0) <= k * n * p.caps)
+    prob = cp.Problem(cp.Maximize(k * cp.sum(cp.multiply(p.Q, x))), cons)
     t0 = time.perf_counter()
     prob.solve(solver=solver, **solver_opts)
     seconds = time.perf_counter() - t0
     if prob.status not in ("optimal", "optimal_inaccurate"):
         raise RuntimeError(f"CVXPY with {solver} failed: {prob.status}")
     X = np.asarray(x.value)
-    # CVXPY reports the multiplier of each constraint row as written. Our rows are divided by n,
-    # so rescale the per-query multipliers to quality units.
+    # Budget and cap multipliers are the same in both forms. The per-query multipliers of the rows
+    # sum_j x_ij = 1 come out multiplied by k, so divide to get quality units.
     lam = float(cons[1].dual_value)
     mu = np.asarray(cons[2].dual_value, float).ravel() if p.caps is not None else None
-    v = n * np.asarray(cons[0].dual_value, float).ravel()
-    return Solution(x=X, objective=float(prob.value), mean_cost=p.mean_cost(X), lam=lam,
-                    solver=f"CVXPY ({solver})", seconds=seconds, mu=mu, v=v,
+    v = np.asarray(cons[0].dual_value, float).ravel() / k
+    return Solution(x=X, objective=p.objective(X), mean_cost=p.mean_cost(X), lam=lam,
+                    solver=f"CVXPY ({solver}, {form} form)", seconds=seconds, mu=mu, v=v,
                     info={"status": prob.status, "solve_time_reported": prob.solver_stats.solve_time,
-                          "setup_seconds_included": True})
+                          "setup_seconds_included": True, "form": form})

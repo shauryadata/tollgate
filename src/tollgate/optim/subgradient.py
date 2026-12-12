@@ -13,6 +13,9 @@ Step rules:
 
 phi is not differentiable at the optimum, so the iterates need not settle. The method tracks the
 best value found, which converges to phi*.
+
+`step_scale` gives a value of a that needs no knowledge of the optimum and no unit choice: the
+textbook a = R / G, with R a bound on the optimal price and G a bound on |g|, both read off the data.
 """
 
 from __future__ import annotations
@@ -22,6 +25,24 @@ from dataclasses import dataclass
 import numpy as np
 
 from tollgate.optim.dual import assign
+
+
+def step_scale(Q: np.ndarray, C: np.ndarray, b: float) -> dict:
+    """a = R / G for the diminishing rule, in whatever cost units C and b are given.
+
+    phi(lam) >= lam (b - c_floor) + q_floor (send every query to its cheapest model) and
+    phi(lam*) = f* <= q_max (best model on every query), so lam* <= R = (q_max - q_floor) / (b - c_floor).
+    The subgradient is b minus the mean cost of some plan, so |g| <= G = max(b - c_floor, c_max - b).
+    R has units of price and G of cost, so a = R / G carries the units a step size needs.
+    """
+    rows = np.arange(Q.shape[0])
+    c_floor, q_floor = C.min(1).mean(), Q[rows, C.argmin(1)].mean()
+    q_max, c_max = Q.max(1).mean(), C.max(1).mean()
+    if b <= c_floor:
+        raise ValueError("the budget must exceed the cheapest plan for the price bound to be finite")
+    R = (q_max - q_floor) / (b - c_floor)
+    G = max(b - c_floor, c_max - b)
+    return {"a": float(R / G), "R": float(R), "G": float(G)}
 
 
 @dataclass

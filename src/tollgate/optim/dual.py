@@ -53,15 +53,22 @@ def subgradient(Q: np.ndarray, Cn: np.ndarray, b: float, lam: float) -> float:
 
 
 def bisect_price(Q: np.ndarray, Cn: np.ndarray, b: float, rel_tol: float = 1e-14,
-                 max_iter: int = 300) -> tuple[float, float]:
+                 max_iter: int = 300, trace: list | None = None) -> tuple[float, float]:
     """Bracket [lo, hi] around the smallest price whose rule meets the budget.
 
     The rule at hi meets the budget, the rule at lo does not (lo == hi == 0 if the budget never binds).
+    If `trace` is a list, each rule evaluation appends (price tried, whether its plan meets the budget).
     """
-    if plan_cost(Cn, assign(Q, Cn, 0.0)) <= b:
+    def meets(lam: float) -> bool:
+        ok = plan_cost(Cn, assign(Q, Cn, lam)) <= b
+        if trace is not None:
+            trace.append((float(lam), bool(ok)))
+        return ok
+
+    if meets(0.0):
         return 0.0, 0.0
     hi = 1.0
-    while plan_cost(Cn, assign(Q, Cn, hi)) > b:
+    while not meets(hi):
         hi *= 2.0
         if hi > 1e15:
             raise InfeasibleError("no price meets the budget: it is below the cheapest possible plan")
@@ -70,7 +77,7 @@ def bisect_price(Q: np.ndarray, Cn: np.ndarray, b: float, rel_tol: float = 1e-14
         mid = 0.5 * (lo + hi)
         if mid <= lo or mid >= hi or hi - lo <= rel_tol * hi:
             break
-        if plan_cost(Cn, assign(Q, Cn, mid)) <= b:
+        if meets(mid):
             hi = mid
         else:
             lo = mid
