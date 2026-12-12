@@ -1,44 +1,44 @@
-series,total_cost,total_quality
-LP frontier,2.0,1.2
-LP frontier,2.5,1.2333333333333334
-LP frontier,3.0,1.2666666666666668
-LP frontier,3.5,1.2999999999999998
-LP frontier,4.0,1.3333333333333333
-LP frontier,4.5,1.3666666666666667
-LP frontier,5.0,1.4000000000000001
-LP frontier,5.5,1.4333333333333333
-LP frontier,6.0,1.4666666666666668
-LP frontier,6.5,1.5
-LP frontier,7.0,1.5333333333333334
-LP frontier,7.5,1.5666666666666664
-LP frontier,8.0,1.6
-LP frontier,8.5,1.6333333333333333
-LP frontier,9.0,1.6666666666666667
-LP frontier,9.5,1.7
-LP frontier,10.0,1.7333333333333334
-LP frontier,10.5,1.7666666666666666
-LP frontier,11.0,1.8
-LP frontier,11.5,1.8055555555555556
-LP frontier,12.0,1.8111111111111113
-LP frontier,12.5,1.8166666666666669
-LP frontier,13.0,1.8222222222222222
-LP frontier,13.5,1.827777777777778
-LP frontier,14.0,1.8333333333333335
-LP frontier,14.5,1.838888888888889
-LP frontier,15.0,1.8444444444444446
-LP frontier,15.5,1.85
-LP frontier,16.0,1.8555555555555556
-LP frontier,16.5,1.8611111111111112
-LP frontier,17.0,1.8666666666666667
-LP frontier,17.5,1.8722222222222222
-LP frontier,18.0,1.8777777777777778
-LP frontier,18.5,1.8833333333333333
-LP frontier,19.0,1.8888888888888888
-LP frontier,19.5,1.8944444444444444
-LP frontier,20.0,1.9
-plan: both on cheap,2.0,1.2
-plan: hard query on strong,11.0,1.8
-plan: easy query on strong,11.0,1.3
-plan: both on strong,20.0,1.9
-budget 11.0,11.0,1.8
-budget 15.5,15.5,1.85
+dataset,series,total_cost,total_quality
+Toy instance,LP frontier,2.0,1.2
+Toy instance,LP frontier,2.5,1.2333333333333334
+Toy instance,LP frontier,3.0,1.2666666666666668
+Toy instance,LP frontier,3.5,1.2999999999999998
+Toy instance,LP frontier,4.0,1.3333333333333333
+Toy instance,LP frontier,4.5,1.3666666666666667
+Toy instance,LP frontier,5.0,1.4000000000000001
+Toy instance,LP frontier,5.5,1.4333333333333333
+Toy instance,LP frontier,6.0,1.4666666666666668
+Toy instance,LP frontier,6.5,1.5
+Toy instance,LP frontier,7.0,1.5333333333333334
+Toy instance,LP frontier,7.5,1.5666666666666664
+Toy instance,LP frontier,8.0,1.6
+Toy instance,LP frontier,8.5,1.6333333333333333
+Toy instance,LP frontier,9.0,1.6666666666666667
+Toy instance,LP frontier,9.5,1.7
+Toy instance,LP frontier,10.0,1.7333333333333334
+Toy instance,LP frontier,10.5,1.7666666666666666
+Toy instance,LP frontier,11.0,1.8
+Toy instance,LP frontier,11.5,1.8055555555555556
+Toy instance,LP frontier,12.0,1.8111111111111113
+Toy instance,LP frontier,12.5,1.8166666666666669
+Toy instance,LP frontier,13.0,1.8222222222222222
+Toy instance,LP frontier,13.5,1.827777777777778
+Toy instance,LP frontier,14.0,1.8333333333333335
+Toy instance,LP frontier,14.5,1.838888888888889
+Toy instance,LP frontier,15.0,1.8444444444444446
+Toy instance,LP frontier,15.5,1.85
+Toy instance,LP frontier,16.0,1.8555555555555556
+Toy instance,LP frontier,16.5,1.8611111111111112
+Toy instance,LP frontier,17.0,1.8666666666666667
+Toy instance,LP frontier,17.5,1.8722222222222222
+Toy instance,LP frontier,18.0,1.8777777777777778
+Toy instance,LP frontier,18.5,1.8833333333333333
+Toy instance,LP frontier,19.0,1.8888888888888888
+Toy instance,LP frontier,19.5,1.8944444444444444
+Toy instance,LP frontier,20.0,1.9
+Toy instance,plan: both on cheap,2.0,1.2
+Toy instance,plan: hard query on strong,11.0,1.8
+Toy instance,plan: easy query on strong,11.0,1.3
+Toy instance,plan: both on strong,20.0,1.9
+Toy instance,budget 11.0,11.0,1.8
+Toy instance,budget 15.5,15.5,1.85

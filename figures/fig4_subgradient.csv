@@ -1,445 +1,445 @@
-panel,units,step,iteration,best_gap
-step rules,normalized,diminishing a=R/G,1,0.0030475578785900126
-step rules,normalized,diminishing a=R/G,2,6.476502973518095e-05
-step rules,normalized,diminishing a=R/G,3,2.3338874982070656e-05
-step rules,normalized,diminishing a=R/G,4,5.582366389811355e-06
-step rules,normalized,diminishing a=R/G,5,8.23970487173753e-07
-step rules,normalized,diminishing a=R/G,6,8.23970487173753e-07
-step rules,normalized,diminishing a=R/G,7,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,8,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,9,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,10,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,11,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,12,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,13,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,14,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,15,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,16,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,17,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,18,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,19,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,20,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,21,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,22,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,23,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,24,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,26,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,27,1.6356124454830478e-07
-step rules,normalized,diminishing a=R/G,29,1.456722961146184e-07
-step rules,normalized,diminishing a=R/G,30,1.456722961146184e-07
-step rules,normalized,diminishing a=R/G,32,1.456722961146184e-07
-step rules,normalized,diminishing a=R/G,34,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,36,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,38,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,40,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,42,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,44,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,47,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,49,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,52,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,55,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,58,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,61,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,65,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,68,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,72,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,76,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,80,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,85,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,89,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,94,2.497996021144644e-08
-step rules,normalized,diminishing a=R/G,100,1.9378418425475274e-08
-step rules,normalized,diminishing a=R/G,105,1.9378418425475274e-08
-step rules,normalized,diminishing a=R/G,111,1.9378418425475274e-08
-step rules,normalized,diminishing a=R/G,117,1.9378418425475274e-08
-step rules,normalized,diminishing a=R/G,124,1.9378418425475274e-08
-step rules,normalized,diminishing a=R/G,130,1.9378418425475274e-08
-step rules,normalized,diminishing a=R/G,138,1.9378418425475274e-08
-step rules,normalized,diminishing a=R/G,145,1.9378418425475274e-08
-step rules,normalized,diminishing a=R/G,153,1.9378418425475274e-08
-step rules,normalized,diminishing a=R/G,162,1.9378418425475274e-08
-step rules,normalized,diminishing a=R/G,171,1.9378418425475274e-08
-step rules,normalized,diminishing a=R/G,180,1.4481700283397458e-08
-step rules,normalized,diminishing a=R/G,190,1.3965092970913418e-08
-step rules,normalized,diminishing a=R/G,200,1.3965092970913418e-08
-step rules,normalized,diminishing a=R/G,212,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,223,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,236,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,248,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,262,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,277,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,292,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,308,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,325,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,343,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,362,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,382,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,403,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,425,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,448,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,473,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,499,1.766907287148456e-09
-step rules,normalized,diminishing a=R/G,527,4.2712045011938926e-10
-step rules,normalized,diminishing a=R/G,556,4.2712045011938926e-10
-step rules,normalized,diminishing a=R/G,586,4.2712045011938926e-10
-step rules,normalized,diminishing a=R/G,618,4.2712045011938926e-10
-step rules,normalized,diminishing a=R/G,653,4.2712045011938926e-10
-step rules,normalized,diminishing a=R/G,688,4.2712045011938926e-10
-step rules,normalized,diminishing a=R/G,726,4.2712045011938926e-10
-step rules,normalized,diminishing a=R/G,766,4.2712045011938926e-10
-step rules,normalized,diminishing a=R/G,809,2.471192139807954e-10
-step rules,normalized,diminishing a=R/G,853,2.471192139807954e-10
-step rules,normalized,diminishing a=R/G,900,2.471192139807954e-10
-step rules,normalized,diminishing a=R/G,950,2.471192139807954e-10
-step rules,normalized,diminishing a=R/G,1002,2.471192139807954e-10
-step rules,normalized,diminishing a=R/G,1057,2.471192139807954e-10
-step rules,normalized,diminishing a=R/G,1115,2.3322632713984603e-10
-step rules,normalized,diminishing a=R/G,1177,2.3322632713984603e-10
-step rules,normalized,diminishing a=R/G,1241,2.3322632713984603e-10
-step rules,normalized,diminishing a=R/G,1310,2.3322632713984603e-10
-step rules,normalized,diminishing a=R/G,1382,2.3322632713984603e-10
-step rules,normalized,diminishing a=R/G,1458,2.3322632713984603e-10
-step rules,normalized,diminishing a=R/G,1538,2.3322632713984603e-10
-step rules,normalized,diminishing a=R/G,1623,2.3322632713984603e-10
-step rules,normalized,diminishing a=R/G,1712,2.3322632713984603e-10
-step rules,normalized,diminishing a=R/G,1806,2.3322632713984603e-10
-step rules,normalized,diminishing a=R/G,1906,2.3322632713984603e-10
-step rules,normalized,diminishing a=R/G,2011,2.3322632713984603e-10
-step rules,normalized,diminishing a=R/G,2122,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,2238,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,2361,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,2491,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,2629,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,2773,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,2926,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,3087,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,3257,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,3436,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,3625,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,3825,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,4035,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,4257,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,4492,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,4739,1.168143359819851e-11
-step rules,normalized,diminishing a=R/G,5000,4.155120691962111e-12
-step rules,normalized,polyak,1,0.0030475578785900126
-step rules,normalized,polyak,2,0.0005730906802516866
-step rules,normalized,polyak,3,0.0002081308915218294
-step rules,normalized,polyak,4,3.029642566698687e-05
-step rules,normalized,polyak,5,3.453136472431062e-06
-step rules,normalized,polyak,6,2.0151389445999257e-07
-step rules,normalized,polyak,7,9.903189379656396e-14
-step rules,normalized,polyak,8,6.405986852087153e-14
-step rules,normalized,polyak,9,6.405986852087153e-14
-step rules,normalized,polyak,10,6.405986852087153e-14
-step rules,normalized,polyak,11,6.405986852087153e-14
-step rules,normalized,polyak,12,6.394884621840902e-14
-step rules,normalized,polyak,13,6.394884621840902e-14
-step rules,normalized,polyak,14,6.394884621840902e-14
-step rules,normalized,polyak,15,6.394884621840902e-14
-step rules,normalized,polyak,16,6.394884621840902e-14
-step rules,normalized,polyak,17,6.394884621840902e-14
-step rules,normalized,polyak,18,6.394884621840902e-14
-step rules,normalized,polyak,19,6.394884621840902e-14
-step rules,normalized,polyak,20,6.394884621840902e-14
-step rules,normalized,polyak,21,6.394884621840902e-14
-step rules,normalized,polyak,22,6.394884621840902e-14
-step rules,normalized,polyak,23,6.394884621840902e-14
-step rules,normalized,polyak,24,6.394884621840902e-14
-step rules,normalized,polyak,26,6.394884621840902e-14
-step rules,normalized,polyak,27,6.394884621840902e-14
-step rules,normalized,polyak,29,6.394884621840902e-14
-step rules,normalized,polyak,30,6.394884621840902e-14
-step rules,normalized,polyak,32,6.394884621840902e-14
-step rules,normalized,polyak,34,6.394884621840902e-14
-step rules,normalized,polyak,36,6.394884621840902e-14
-step rules,normalized,polyak,38,6.394884621840902e-14
-step rules,normalized,polyak,40,6.394884621840902e-14
-step rules,normalized,polyak,42,6.394884621840902e-14
-step rules,normalized,polyak,44,6.394884621840902e-14
-step rules,normalized,polyak,47,6.394884621840902e-14
-step rules,normalized,polyak,49,6.38378239159465e-14
-step rules,normalized,polyak,52,6.38378239159465e-14
-step rules,normalized,polyak,55,6.38378239159465e-14
-step rules,normalized,polyak,58,6.372680161348399e-14
-step rules,normalized,polyak,61,6.372680161348399e-14
-step rules,normalized,polyak,65,6.372680161348399e-14
-step rules,normalized,polyak,68,6.372680161348399e-14
-step rules,normalized,polyak,72,6.372680161348399e-14
-step rules,normalized,polyak,76,6.372680161348399e-14
-step rules,normalized,polyak,80,6.372680161348399e-14
-step rules,normalized,polyak,85,6.372680161348399e-14
-step rules,normalized,polyak,89,6.372680161348399e-14
-step rules,normalized,polyak,94,6.372680161348399e-14
-step rules,normalized,polyak,100,6.372680161348399e-14
-step rules,normalized,polyak,105,6.372680161348399e-14
-step rules,normalized,polyak,111,6.372680161348399e-14
-step rules,normalized,polyak,117,6.372680161348399e-14
-step rules,normalized,polyak,124,6.372680161348399e-14
-step rules,normalized,polyak,130,6.372680161348399e-14
-step rules,normalized,polyak,138,6.372680161348399e-14
-step rules,normalized,polyak,145,6.372680161348399e-14
-step rules,normalized,polyak,153,6.372680161348399e-14
-step rules,normalized,polyak,162,6.372680161348399e-14
-step rules,normalized,polyak,171,6.372680161348399e-14
-step rules,normalized,polyak,180,6.372680161348399e-14
-step rules,normalized,polyak,190,6.372680161348399e-14
-step rules,normalized,polyak,200,6.372680161348399e-14
-step rules,normalized,polyak,212,6.372680161348399e-14
-step rules,normalized,polyak,223,6.372680161348399e-14
-step rules,normalized,polyak,236,6.372680161348399e-14
-step rules,normalized,polyak,248,6.372680161348399e-14
-step rules,normalized,polyak,262,6.372680161348399e-14
-step rules,normalized,polyak,277,6.372680161348399e-14
-step rules,normalized,polyak,292,6.372680161348399e-14
-step rules,normalized,polyak,308,6.372680161348399e-14
-step rules,normalized,polyak,325,6.372680161348399e-14
-step rules,normalized,polyak,343,6.372680161348399e-14
-step rules,normalized,polyak,362,6.372680161348399e-14
-step rules,normalized,polyak,382,6.372680161348399e-14
-units,normalized,diminishing a=1,1,0.0030475578785900126
-units,normalized,diminishing a=1,2,0.002625818073479169
-units,normalized,diminishing a=1,3,0.002327602997388767
-units,normalized,diminishing a=1,4,0.0020841114073799627
-units,normalized,diminishing a=1,5,0.0018754734310219012
-units,normalized,diminishing a=1,6,0.001737217910687261
-units,normalized,diminishing a=1,7,0.0016110084653753187
-units,normalized,diminishing a=1,8,0.0014941612241244906
-units,normalized,diminishing a=1,9,0.001390642225061356
-units,normalized,diminishing a=1,10,0.0013003093770512786
-units,normalized,diminishing a=1,11,0.0012268840315379226
-units,normalized,diminishing a=1,12,0.0011617604799142311
-units,normalized,diminishing a=1,13,0.0010994094262363197
-units,normalized,diminishing a=1,14,0.0010395044715566515
-units,normalized,diminishing a=1,15,0.0009817786128196726
-units,normalized,diminishing a=1,16,0.0009263253749197675
-units,normalized,diminishing a=1,17,0.0008823872040684133
-units,normalized,diminishing a=1,18,0.0008397609171467701
-units,normalized,diminishing a=1,19,0.000799635118582942
-units,normalized,diminishing a=1,20,0.0007663279254519484
-units,normalized,diminishing a=1,21,0.0007379591325287205
-units,normalized,diminishing a=1,22,0.0007102740254454343
-units,normalized,diminishing a=1,23,0.0006846461442845397
-units,normalized,diminishing a=1,24,0.0006610399571067571
-units,normalized,diminishing a=1,26,0.0006216896602048161
-units,normalized,diminishing a=1,27,0.0006058122484213779
-units,normalized,diminishing a=1,29,0.0005831046064291856
-units,normalized,diminishing a=1,30,0.0005736694472562309
-units,normalized,diminishing a=1,32,0.000555267148357852
-units,normalized,diminishing a=1,34,0.0005374402783721033
-units,normalized,diminishing a=1,36,0.0005226231744629439
-units,normalized,diminishing a=1,38,0.0005125564239207847
-units,normalized,diminishing a=1,40,0.0005027547041730474
-units,normalized,diminishing a=1,42,0.0004933745748221252
-units,normalized,diminishing a=1,44,0.00048571829705845726
-units,normalized,diminishing a=1,47,0.0004745566512288635
-units,normalized,diminishing a=1,49,0.0004673146124706262
-units,normalized,diminishing a=1,52,0.0004567259940055912
-units,normalized,diminishing a=1,55,0.0004464415317737558
-units,normalized,diminishing a=1,58,0.0004364364307786195
-units,normalized,diminishing a=1,61,0.00042668909219434337
-units,normalized,diminishing a=1,65,0.000414061175094127
-units,normalized,diminishing a=1,68,0.0004048453585074885
-units,normalized,diminishing a=1,72,0.0003928705285998202
-units,normalized,diminishing a=1,76,0.0003812262222864238
-units,normalized,diminishing a=1,80,0.0003712127887103289
-units,normalized,diminishing a=1,85,0.0003619611765486308
-units,normalized,diminishing a=1,89,0.00035475532960060896
-units,normalized,diminishing a=1,94,0.0003459733073081228
-units,normalized,diminishing a=1,100,0.0003357393287312105
-units,normalized,diminishing a=1,105,0.00032744450587729457
-units,normalized,diminishing a=1,111,0.0003177484743926984
-units,normalized,diminishing a=1,117,0.0003083122972478147
-units,normalized,diminishing a=1,124,0.00029760552528002027
-units,normalized,diminishing a=1,130,0.0002886675003661576
-units,normalized,diminishing a=1,138,0.00027706629197965515
-units,normalized,diminishing a=1,145,0.00026718924450097603
-units,normalized,diminishing a=1,153,0.00025929687494774534
-units,normalized,diminishing a=1,162,0.00025145199729137424
-units,normalized,diminishing a=1,171,0.00024382282702040126
-units,normalized,diminishing a=1,180,0.00023639249232154658
-units,normalized,diminishing a=1,190,0.00022835185030534166
-units,normalized,diminishing a=1,200,0.00022052070733136198
-units,normalized,diminishing a=1,212,0.00021137808595683705
-units,normalized,diminishing a=1,223,0.00020322265636274484
-units,normalized,diminishing a=1,236,0.00019384015722601067
-units,normalized,diminishing a=1,248,0.0001854067049198438
-units,normalized,diminishing a=1,262,0.00017582209496336265
-units,normalized,diminishing a=1,277,0.00016583345005738437
-units,normalized,diminishing a=1,292,0.00015611226476353046
-units,normalized,diminishing a=1,308,0.0001467891172882707
-units,normalized,diminishing a=1,325,0.00014017572387314825
-units,normalized,diminishing a=1,343,0.00013335950016790665
-units,normalized,diminishing a=1,362,0.00012635621941048392
-units,normalized,diminishing a=1,382,0.00011918043043102067
-units,normalized,diminishing a=1,403,0.00011184551758547379
-units,normalized,diminishing a=1,425,0.00010436376922318136
-units,normalized,diminishing a=1,448,9.674645059409848e-05
-units,normalized,diminishing a=1,473,8.868559851971103e-05
-units,normalized,diminishing a=1,499,8.052546187031773e-05
-units,normalized,diminishing a=1,527,7.197220743471178e-05
-units,normalized,diminishing a=1,556,6.33500062531267e-05
-units,normalized,diminishing a=1,586,5.4664187706832124e-05
-units,normalized,diminishing a=1,618,4.5641199869939086e-05
-units,normalized,diminishing a=1,653,3.603609267954777e-05
-units,normalized,diminishing a=1,688,2.6685320348440733e-05
-units,normalized,diminishing a=1,726,1.679872897497603e-05
-units,normalized,diminishing a=1,766,1.0178280976269605e-05
-units,normalized,diminishing a=1,809,3.6170449965178264e-06
-units,normalized,diminishing a=1,853,2.079389547660071e-06
-units,normalized,diminishing a=1,900,5.860989659156601e-07
-units,normalized,diminishing a=1,950,9.899210451358442e-08
-units,normalized,diminishing a=1,1002,1.976119268221055e-11
-units,normalized,diminishing a=1,1057,1.976119268221055e-11
-units,normalized,diminishing a=1,1115,1.976119268221055e-11
-units,normalized,diminishing a=1,1177,1.976119268221055e-11
-units,normalized,diminishing a=1,1241,1.976119268221055e-11
-units,normalized,diminishing a=1,1310,1.976119268221055e-11
-units,normalized,diminishing a=1,1382,1.976119268221055e-11
-units,normalized,diminishing a=1,1458,1.976119268221055e-11
-units,normalized,diminishing a=1,1538,1.976119268221055e-11
-units,normalized,diminishing a=1,1623,1.976119268221055e-11
-units,normalized,diminishing a=1,1712,1.9526269490199866e-11
-units,normalized,diminishing a=1,1806,1.9526269490199866e-11
-units,normalized,diminishing a=1,1906,1.9526269490199866e-11
-units,normalized,diminishing a=1,2011,1.9526269490199866e-11
-units,normalized,diminishing a=1,2122,1.9526269490199866e-11
-units,normalized,diminishing a=1,2238,1.6534551505742456e-11
-units,normalized,diminishing a=1,2361,4.7555293036793955e-12
-units,normalized,diminishing a=1,2491,4.7555293036793955e-12
-units,normalized,diminishing a=1,2629,4.7555293036793955e-12
-units,normalized,diminishing a=1,2773,4.7555293036793955e-12
-units,normalized,diminishing a=1,2926,4.7555293036793955e-12
-units,normalized,diminishing a=1,3087,4.7555293036793955e-12
-units,normalized,diminishing a=1,3257,4.7555293036793955e-12
-units,normalized,diminishing a=1,3436,4.7555293036793955e-12
-units,normalized,diminishing a=1,3625,4.7555293036793955e-12
-units,normalized,diminishing a=1,3825,4.7555293036793955e-12
-units,normalized,diminishing a=1,4035,4.7555293036793955e-12
-units,normalized,diminishing a=1,4257,4.7555293036793955e-12
-units,normalized,diminishing a=1,4492,3.1024072200125374e-12
-units,normalized,diminishing a=1,4739,3.1024072200125374e-12
-units,normalized,diminishing a=1,5000,3.1024072200125374e-12
-units,raw,diminishing a=1,1,0.0030475578785900126
-units,raw,diminishing a=1,2,0.0030475532730863675
-units,raw,diminishing a=1,3,0.0030475500165034752
-units,raw,diminishing a=1,4,0.0030475473575146683
-units,raw,diminishing a=1,5,0.0030475450547627903
-units,raw,diminishing a=1,6,0.0030475429951190014
-units,raw,diminishing a=1,7,0.003047541114929886
-units,raw,diminishing a=1,8,0.003047539374213204
-units,raw,diminishing a=1,9,0.0030475377459217023
-units,raw,diminishing a=1,10,0.0030475362107538206
-units,raw,diminishing a=1,11,0.0030475347543655884
-units,raw,diminishing a=1,12,0.0030475333657541404
-units,raw,diminishing a=1,13,0.003047532036259737
-units,raw,diminishing a=1,14,0.003047530758922723
-units,raw,diminishing a=1,15,0.003047529528050208
-units,raw,diminishing a=1,16,0.003047528338914196
-units,raw,diminishing a=1,17,0.0030475271875385346
-units,raw,diminishing a=1,18,0.003047526070539708
-units,raw,diminishing a=1,19,0.00304752498501204
-units,raw,diminishing a=1,20,0.0030475239284369904
-units,raw,diminishing a=1,21,0.003047522898615096
-units,raw,diminishing a=1,22,0.003047521893611793
-units,raw,diminishing a=1,23,0.003047520911715007
-units,raw,diminishing a=1,24,0.0030475199514010676
-units,raw,diminishing a=1,26,0.0030475180902058696
-units,raw,diminishing a=1,27,0.0030475171869924766
-units,raw,diminishing a=1,29,0.0030475154303044594
-units,raw,diminishing a=1,30,0.0030475145750837873
-units,raw,diminishing a=1,32,0.003047512907064953
-units,raw,diminishing a=1,34,0.0030475112912038416
-units,raw,diminishing a=1,36,0.0030475097228943593
-units,raw,diminishing a=1,38,0.0030475081981703456
-units,raw,diminishing a=1,40,0.0030475067135878886
-units,raw,diminishing a=1,42,0.0030475052661351754
-units,raw,diminishing a=1,44,0.0030475038531577736
-units,raw,diminishing a=1,47,0.0030475017932595216
-units,raw,diminishing a=1,49,0.003047500456730412
-units,raw,diminishing a=1,52,0.003047498502585455
-units,raw,diminishing a=1,55,0.003047496604572708
-units,raw,diminishing a=1,58,0.003047494758116609
-units,raw,diminishing a=1,61,0.003047492959230791
-units,raw,diminishing a=1,65,0.0030474906287302206
-units,raw,diminishing a=1,68,0.0030474889279376027
-units,raw,diminishing a=1,72,0.0030474867179648424
-units,raw,diminishing a=1,76,0.0030474845689910657
-units,raw,diminishing a=1,80,0.0030474824762275476
-units,raw,diminishing a=1,85,0.003047479932979713
-units,raw,diminishing a=1,89,0.0030474779521082462
-units,raw,diminishing a=1,94,0.0030474755379497065
-units,raw,diminishing a=1,100,0.0030474727246517785
-units,raw,diminishing a=1,105,0.003047470444423106
-units,raw,diminishing a=1,111,0.0030474677790055527
-units,raw,diminishing a=1,117,0.003047465185021192
-units,raw,diminishing a=1,124,0.0030474622417534514
-units,raw,diminishing a=1,130,0.003047459784709994
-units,raw,diminishing a=1,138,0.0030474565955634914
-units,raw,diminishing a=1,145,0.003047453880384965
-units,raw,diminishing a=1,153,0.00304745085665703
-units,raw,diminishing a=1,162,0.003047447548288673
-units,raw,diminishing a=1,171,0.003047444330888993
-units,raw,diminishing a=1,180,0.003047441197343015
-units,raw,diminishing a=1,190,0.0030474378064160312
-units,raw,diminishing a=1,200,0.0030474345038398187
-units,raw,diminishing a=1,212,0.0030474306481824698
-units,raw,diminishing a=1,223,0.0030474272088469867
-units,raw,diminishing a=1,236,0.003047423252027448
-units,raw,diminishing a=1,248,0.0030474196954433097
-units,raw,diminishing a=1,262,0.003047415653388952
-units,raw,diminishing a=1,277,0.0030474114409435593
-units,raw,diminishing a=1,292,0.0030474073412924962
-units,raw,diminishing a=1,308,0.0030474030829822363
-units,raw,diminishing a=1,325,0.0030473986782280083
-units,raw,diminishing a=1,343,0.0030473941383818426
-units,raw,diminishing a=1,362,0.0030473894739488916
-units,raw,diminishing a=1,382,0.003047384694619515
-units,raw,diminishing a=1,403,0.0030473798093081372
-units,raw,diminishing a=1,425,0.0030473748261986566
-units,raw,diminishing a=1,448,0.0030473697527948485
-units,raw,diminishing a=1,473,0.0030473643839821207
-units,raw,diminishing a=1,499,0.003047358949042289
-units,raw,diminishing a=1,527,0.0030473532522721225
-units,raw,diminishing a=1,556,0.003047347509580911
-units,raw,diminishing a=1,586,0.00304734172451826
-units,raw,diminishing a=1,618,0.0030473357148892433
-units,raw,diminishing a=1,653,0.003047329317547809
-units,raw,diminishing a=1,688,0.0030473230896024273
-units,raw,diminishing a=1,726,0.0030473165047828488
-units,raw,diminishing a=1,766,0.003047309757135519
-units,raw,diminishing a=1,809,0.0030473026972327455
-units,raw,diminishing a=1,853,0.0030472956649215677
-units,raw,diminishing a=1,900,0.0030472883508031456
-units,raw,diminishing a=1,950,0.0030472807766623866
-units,raw,diminishing a=1,1002,0.0030472731082509252
-units,raw,diminishing a=1,1057,0.0030472652110916654
-units,raw,diminishing a=1,1115,0.00304725710280751
-units,raw,diminishing a=1,1177,0.00304724866536088
-units,raw,diminishing a=1,1241,0.0030472401858296916
-units,raw,diminishing a=1,1310,0.0030472312854019634
-units,raw,diminishing a=1,1382,0.0030472222446064068
-units,raw,diminishing a=1,1458,0.0030472129536177617
-units,raw,diminishing a=1,1538,0.0030472034317434726
-units,raw,diminishing a=1,1623,0.003047193582410901
-units,raw,diminishing a=1,1712,0.0030471835423110383
-units,raw,diminishing a=1,1806,0.0030471732177264066
-units,raw,diminishing a=1,1906,0.0030471625250584333
-units,raw,diminishing a=1,2011,0.0030471515955878825
-units,raw,diminishing a=1,2122,0.0030471403476183268
-units,raw,diminishing a=1,2238,0.0030471289031626103
-units,raw,diminishing a=1,2361,0.003047117087676132
-units,raw,diminishing a=1,2491,0.0030471049297684516
-units,raw,diminishing a=1,2629,0.003047092366052162
-units,raw,diminishing a=1,2773,0.003047079602953362
-units,raw,diminishing a=1,2926,0.0030470664002918424
-units,raw,diminishing a=1,3087,0.003047052874974421
-units,raw,diminishing a=1,3257,0.0030470389712004
-units,raw,diminishing a=1,3436,0.003047024718208502
-units,raw,diminishing a=1,3625,0.0030470100664248267
-units,raw,diminishing a=1,3825,0.0030469949721487755
-units,raw,diminishing a=1,4035,0.0030469795421265156
-units,raw,diminishing a=1,4257,0.003046963661026858
-units,raw,diminishing a=1,4492,0.0030469472949420373
-units,raw,diminishing a=1,4739,0.003046930548323834
-units,raw,diminishing a=1,5000,0.0030469133202485343
+panel,dataset,predictions,budget_fraction,units,step,iteration,best_gap
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,2,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,3,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,4,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,5,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,6,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,7,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,8,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,9,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,10,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,11,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,12,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,13,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,14,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,15,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,16,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,17,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,18,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,19,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,20,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,21,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,22,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,23,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,24,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,26,0.11131140568794651
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,27,0.11027177865520166
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,29,0.1082497759411627
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,30,0.1072653903714208
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,32,0.10539328900311551
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,34,0.10359600239585132
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,36,0.10185160620217149
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,38,0.10015568918166062
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,40,0.09851162349545584
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,42,0.09694771298615312
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,44,0.09542105180422755
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,47,0.09319542050659901
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,49,0.09175135854967675
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,52,0.08963998886329327
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,55,0.08759098120517694
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,58,0.08560699829052487
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,61,0.08367412892480641
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,65,0.08117140791456734
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,68,0.07934751472221058
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,72,0.0769775879183352
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,76,0.07467519915909149
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,80,0.07244268697688261
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,85,0.06978591253665056
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,89,0.06771661805506834
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,94,0.0652095042201899
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,100,0.06231106090270089
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,105,0.059965906675933156
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,111,0.05732811700993046
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,117,0.05494459024017018
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,124,0.05231145062002207
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,130,0.05016214834917809
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,138,0.04742285655377687
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,145,0.04510298331740392
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,153,0.04340651627133729
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,162,0.04179909130844228
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,171,0.040235865050920916
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,180,0.03871338044367423
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,190,0.037065843125653974
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,200,0.0354628921257949
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,212,0.033638847536935024
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,223,0.03203339732806876
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,236,0.03021070227153322
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,248,0.02859358707414894
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,262,0.026769940854356244
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,277,0.024869419643115398
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,292,0.023019787483501863
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,308,0.02117604627769354
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,325,0.01931643338561284
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,343,0.017414498924531285
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,362,0.015494287665038575
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,382,0.013725424862653157
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,403,0.011956795213758697
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,425,0.0101786690306922
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,448,0.008396457070150687
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,473,0.006616856908814306
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,499,0.004889342045396927
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,527,0.003245448302980569
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,556,0.0016117156535341293
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,586,0.0010254707661715434
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,618,0.0006389000980812076
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,653,0.00023354987840118469
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,688,2.312000243920309e-06
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,726,5.244080958366482e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,766,5.244080958366482e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,809,5.021315006015215e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,853,4.238910158438358e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,900,4.238910158438358e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,950,3.0155385566388304e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1002,1.4406206916284248e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1057,1.4406206916284248e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1115,1.4406206916284248e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1177,1.4406206916284248e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1241,1.4406206916284248e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1310,1.4406206916284248e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1382,1.4406206916284248e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1458,1.4406206916284248e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1538,1.4406206916284248e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1623,1.3965300682539095e-07
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1712,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1806,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,1906,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,2011,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,2122,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,2238,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,2361,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,2491,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,2629,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,2773,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,2926,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,3087,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,3257,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,3436,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,3625,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,3825,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,4035,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,4257,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,4492,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,4739,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,diminishing a=R/G,5000,2.541759580587666e-09
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,1,0.11261947391553295
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,2,0.05494184379735734
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,3,0.02795224700691268
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,4,0.010199692130607896
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,5,0.0028173905481304606
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,6,0.0001526344947316849
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,7,2.7755575615628914e-15
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,8,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,9,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,10,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,11,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,12,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,13,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,14,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,15,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,16,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,17,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,18,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,19,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,20,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,21,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,22,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,23,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,24,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,26,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,27,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,29,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,30,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,32,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,34,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,36,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,38,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,40,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,42,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,44,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,47,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,49,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,52,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,55,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,58,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,61,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,65,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,68,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,72,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,76,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,80,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,85,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,89,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,94,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,100,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,105,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,111,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,117,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,124,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,130,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,138,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,145,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,153,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,162,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,171,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,180,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,190,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,200,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,212,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,223,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,236,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,248,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,262,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,277,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,292,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,308,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,325,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,343,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,362,0.0
+Two step rules (normalized costs),RouterBench,task-mean,0.05,normalized,polyak,382,0.0
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1,0.11261947391553295
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,2,0.0039195485714281775
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,3,0.0034177906280998815
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,4,0.00304234205056797
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,5,0.002756118247297157
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,6,0.002500111894940482
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,7,0.0022664111381898167
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,8,0.0020500462802578445
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,9,0.0018476554880282325
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,10,0.0016568396191810608
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,11,0.0014806174159315288
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,12,0.0013291931256397271
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,13,0.0011865745137017436
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,14,0.001060196140198033
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,15,0.0009384148922976232
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,16,0.0008207630293677326
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,17,0.0007068471029232359
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,18,0.0005963324212361343
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,19,0.0004889314558041979
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,20,0.000384401349690644
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,21,0.00028288221924355206
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,22,0.00018380969243447787
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,23,8.70149994603997e-05
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,24,1.6211343358829566e-06
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,26,1.6211343358829566e-06
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,27,1.6211343358829566e-06
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,29,1.6211343358829566e-06
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,30,1.1457775536127812e-06
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,32,1.1457775536127812e-06
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,34,1.1457775536127812e-06
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,36,6.122018824106235e-07
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,38,6.122018824106235e-07
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,40,6.122018824106235e-07
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,42,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,44,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,47,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,49,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,52,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,55,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,58,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,61,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,65,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,68,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,72,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,76,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,80,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,85,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,89,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,94,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,100,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,105,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,111,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,117,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,124,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,130,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,138,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,145,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,153,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,162,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,171,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,180,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,190,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,200,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,212,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,223,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,236,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,248,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,262,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,277,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,292,5.5747719329701795e-08
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,308,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,325,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,343,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,362,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,382,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,403,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,425,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,448,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,473,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,499,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,527,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,556,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,586,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,618,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,653,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,688,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,726,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,766,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,809,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,853,5.500019550908064e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,900,3.4804926718479123e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,950,3.4804926718479123e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1002,3.4804926718479123e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1057,3.4804926718479123e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1115,3.4804926718479123e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1177,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1241,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1310,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1382,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1458,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1538,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1623,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1712,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1806,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,1906,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,2011,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,2122,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,2238,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,2361,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,2491,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,2629,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,2773,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,2926,1.28835231372193e-09
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,3087,5.076755682509315e-10
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,3257,5.076755682509315e-10
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,3436,5.076755682509315e-10
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,3625,5.076755682509315e-10
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,3825,5.076755682509315e-10
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,4035,5.076755682509315e-10
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,4257,5.076755682509315e-10
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,4492,5.076755682509315e-10
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,4739,5.076755682509315e-10
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,normalized,diminishing a=1,5000,5.076755682509315e-10
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1,0.11261947391553295
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,2,0.11261293978595877
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,3,0.11260831945862793
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,4,0.11260454697715927
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,5,0.11260127991237212
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,6,0.11259835776079208
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,7,0.11259569021356364
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,8,0.11259322054472276
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,9,0.11259091038105729
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,10,0.11258873233786593
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,11,0.11258666606466783
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,12,0.11258469595047427
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,13,0.1125828097097401
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,14,0.11258099746826178
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,15,0.11257925114867684
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,16,0.11257756404367536
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,17,0.1125759305112819
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,18,0.11257434575208147
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,19,0.11257280564297112
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,20,0.11257130661083958
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,21,0.11256984553504956
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,22,0.11256841967107933
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,23,0.11256702658997342
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,24,0.11256566412977376
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,26,0.11256302353024483
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,27,0.11256174208200631
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,29,0.11255924975376308
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,30,0.1125580363963622
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,32,0.11255566986865939
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,34,0.11255337734086646
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,36,0.11255115227740753
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,38,0.112548989051527
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,40,0.11254688277763625
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,42,0.11254482918144104
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,44,0.11254282449794017
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,47,0.11253990198547048
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,49,0.11253800576434847
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,52,0.11253523329064952
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,55,0.11253254045577754
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,58,0.11252992076752855
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,61,0.11252736857056811
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,65,0.11252406213657484
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,68,0.1125216491108163
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,72,0.11251851367807986
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,76,0.1125154647880755
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,80,0.11251249564733856
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,85,0.11250888737526366
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,89,0.11250607698331616
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,94,0.11250265185856523
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,100,0.11249866044836876
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,105,0.11249542533894696
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,111,0.11249164373645071
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,117,0.11248796348117251
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,124,0.11248378767422884
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,130,0.11248030170603862
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,138,0.11247577705503442
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,145,0.11247192485349589
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,153,0.11246763489307832
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,162,0.1124629410940935
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,171,0.1124583763585757
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,180,0.11245393059166964
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,190,0.11244911966166082
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,200,0.11244443408050186
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,212,0.11243896380692908
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,223,0.11243408419645906
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,236,0.11242847039764015
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,248,0.11242342443878572
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,262,0.11241768971168675
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,277,0.11241171323972987
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,292,0.11240589679597368
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,308,0.11239985525251839
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,325,0.11239360593953507
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,343,0.1123871649624717
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,362,0.11238054722621815
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,382,0.11237376647866237
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,403,0.11236683536732506
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,425,0.11235976550405802
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,448,0.11235256753393597
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,473,0.11234495044776505
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,499,0.11233723954283215
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,527,0.11232915716202718
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,556,0.1123210096301317
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,586,0.11231280198313343
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,618,0.11230427572868318
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,653,0.11229519940170518
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,688,0.11228636340794762
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,726,0.11227702109304916
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,766,0.11226744776442155
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,809,0.11225743141799238
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,853,0.112247454217828
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,900,0.11223707719891718
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,950,0.11222633126955861
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1002,0.11221545159236967
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1057,0.11220424737527801
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1115,0.112192743621775
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1177,0.11218077286397365
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1241,0.11216874239790386
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1310,0.11215611477828868
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1382,0.1121432880098836
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1458,0.11213010627588038
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1538,0.11211659696950271
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1623,0.1121026230766573
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1712,0.11208837852975062
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1806,0.11207373036568913
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,1906,0.11205855997765424
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,2011,0.11204305362224887
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,2122,0.11202709539129707
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,2238,0.11201085839292835
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,2361,0.11199409498845625
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,2491,0.11197684576889178
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,2629,0.11195902080233189
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,2773,0.11194091295843855
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,2926,0.1119221814781951
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,3087,0.11190299222508004
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,3257,0.11188326603064336
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,3436,0.1118630443775761
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,3625,0.11184225693279615
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,3825,0.1118208416954154
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,4035,0.11179895011269281
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,4257,0.11177641855651299
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,4492,0.11175319892087221
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,4739,0.11172943939723334
+"Same step a/√k with a = 1, two cost units",RouterBench,task-mean,0.05,raw,diminishing a=1,5000,0.11170499679896695

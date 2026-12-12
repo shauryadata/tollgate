@@ -1,6 +1,7 @@
 """Checks on the committed results files. Each test skips when its file has not been built."""
 
 import importlib.util
+import re
 
 import pandas as pd
 import pytest
@@ -108,6 +109,21 @@ def test_toy():
     assert all(abs(v - 1.85) < 1e-6 for v in s["budget_15_5_total_quality"].values())
 
 
+def test_toy_share_plane():
+    """Figure 11's feasible sets lie in the unit square within the budget, and each optimum is their best corner."""
+    plane = load("toy")["share_plane"]
+    cost, qual = plane["total_cost"], plane["total_quality"]
+    for key, rec in plane["budgets"].items():
+        corners = rec["corners"]
+        assert all(0 <= a <= 1 and 0 <= b <= 1 for a, b in corners)
+        assert all(cost["constant"] + cost["a"] * a + cost["b"] * b <= float(key) + 1e-12 for a, b in corners)
+        best = max(qual["constant"] + qual["a"] * a + qual["b"] * b for a, b in corners)
+        a, b = rec["optimum"]
+        assert qual["constant"] + qual["a"] * a + qual["b"] * b == pytest.approx(best, abs=1e-9)
+        assert rec["total_quality"] == pytest.approx(best, abs=1e-9)
+        assert rec["optimum_is_a_corner"] and rec["solvers_agree_on_optimum"]
+
+
 SEEDS = ("608", "609", "610", "611", "612")
 PREDICTORS = ("task-mean", "ridge text+task", "ridge text")
 
@@ -211,7 +227,7 @@ def test_interior_point():
 
 FIGURES = ("fig1_routerbench_frontier", "fig2_bank_frontier", "fig3_dual_function", "fig4_subgradient",
            "fig5_shadow_price", "fig6_scaling", "fig7_optimizers_curse", "fig8_caps", "fig9_toy",
-           "fig10_central_path")
+           "fig10_central_path", "fig11_toy_feasible_set")
 
 
 @pytest.mark.parametrize("name", FIGURES)
@@ -225,6 +241,69 @@ def test_figure(name):
         assert [round(d) for d in im.info["dpi"]] == [300, 300]
         assert min(im.size) >= 1000
     assert len(pd.read_csv(csv)) > 0
+
+
+# How titles name an instance. experiments/20_figures.py uses the same words.
+KIND_WORDS = {"task-mean": "task-type predictions", "oracle": "oracle"}
+BUDGET_WORDS = re.compile(r"budget (\d+(?:\.\d+)?)%|(\d+(?:\.\d+)?)% of [\w .-]+'s cost")
+
+
+def png_titles(png) -> tuple[str, list[str]]:
+    from PIL import Image
+
+    with Image.open(png) as im:
+        text = dict(im.text)
+    return text.get("Title", ""), [line for line in text.get("Description", "").split("\n") if line]
+
+
+@pytest.mark.parametrize("name", FIGURES)
+def test_figure_titles_name_their_instance(name):
+    """The key columns of each figure CSV (dataset, split, predictions, budget_fraction) must be named in the
+    titles stored in its PNG, per panel where the CSV has a panel column. A kind of prediction or a budget that
+    a title names must be the one plotted. Figure 4 once plotted oracle data under a task-type title."""
+    png, csv = FIGURES_DIR / f"{name}.png", FIGURES_DIR / f"{name}.csv"
+    if not png.exists():
+        pytest.skip(f"figures/{name}.png not built, run make ee608")
+    title, panels = png_titles(png)
+    table = pd.read_csv(csv)
+    assert "dataset" in table and table["dataset"].notna().all(), "every figure CSV names its dataset"
+    if "panel" in table:
+        assert set(table["panel"]) <= set(panels), "panel column values must be the panel titles"
+        groups = [(f"{title}\n{panel}", rows) for panel, rows in table.groupby("panel")]
+    else:
+        groups = [("\n".join([title, *panels]), table)]
+    for text, rows in groups:
+        keys = {}
+        for col in ("dataset", "split", "predictions", "budget_fraction"):
+            values = rows[col].dropna().unique() if col in rows else []
+            assert len(values) <= 1, f"{col} varies inside a panel, so it is a series and needs another name"
+            if len(values):
+                keys[col] = values[0]
+        low = text.lower()
+        assert keys["dataset"].lower() in low
+        assert "split" not in keys or keys["split"].lower() in low
+        named = {kind for kind, words in KIND_WORDS.items() if words in low}
+        assert named == ({keys["predictions"]} if "predictions" in keys else set()), (text, keys)
+        budgets = {round(float(a or b) / 100, 6) for a, b in BUDGET_WORDS.findall(text)}
+        assert budgets == ({round(keys["budget_fraction"], 6)} if "budget_fraction" in keys else set()), (text, keys)
+
+
+def test_fig4_matches_numerics():
+    """Each curve of figure 4 crosses 1e-6 where numerics.json says its run does. The history is sampled, so the
+    recorded iteration must lie after the last sample above 1e-6 and no later than the first one at or below."""
+    rows = load("numerics")["subgradient"]
+    csv = FIGURES_DIR / "fig4_subgradient.csv"
+    if not csv.exists():
+        pytest.skip("figures/fig4_subgradient.csv not built, run make ee608")
+    series = pd.read_csv(csv).groupby(["predictions", "budget_fraction", "units", "step"])
+    for (kind, frac, units, step), curve in series:
+        rec = next(r for r in rows if r["kind"] == kind and abs(r["budget_fraction"] - frac) < 1e-12
+                   and r["units"] == units and r["step"] == step)["iterations_to_1e-6"]
+        curve = curve.sort_values("iteration")
+        hit, above = curve.iteration[curve.best_gap <= 1e-6], curve.iteration[curve.best_gap > 1e-6]
+        assert (rec is None) == hit.empty, (kind, frac, units, step)
+        if rec is not None:
+            assert (above.max() if len(above) else 0) < rec <= hit.min(), (kind, frac, units, step, rec)
 
 
 def numbers_module():

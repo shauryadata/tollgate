@@ -50,10 +50,19 @@ def figure(ncols: int = 1, size=WIDE, **kw):
     return plt.subplots(1, ncols, figsize=size, layout="constrained", **kw)
 
 
+def titles(fig) -> tuple[str, list[str]]:
+    """The figure's title and its panel titles, as a reader sees them."""
+    panels = [t for ax in fig.axes for t in (ax.get_title(loc=loc) for loc in ("left", "center", "right")) if t]
+    return fig.get_suptitle(), panels
+
+
 def save(fig, name: str, table: pd.DataFrame) -> Path:
+    """Write the PNG and the CSV of its plotted data. The PNG keeps its titles (PNG keys Title and
+    Description), so a test can check that they name the instance in the CSV's key columns."""
     FIGURES.mkdir(parents=True, exist_ok=True)
     out = FIGURES / f"{name}.png"
-    fig.savefig(out, metadata={"Software": None})
+    title, panels = titles(fig)
+    fig.savefig(out, metadata={"Software": None, "Title": title, "Description": "\n".join(panels)})
     table.to_csv(FIGURES / f"{name}.csv", index=False)
     plt.close(fig)
     return out

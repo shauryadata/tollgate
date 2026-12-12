@@ -1,25 +1,25 @@
-panel,series,budget_fraction,value,cap
-quality,"LP with caps, rounded",0.05,0.6498166666666667,
-quality,"LP with caps, rounded",0.1,0.69065,
-quality,"LP with caps, rounded",0.25,0.6923166666666666,
-quality,Tuned greedy with caps,0.05,0.6304,
-quality,Tuned greedy with caps,0.1,0.6664,
-quality,Tuned greedy with caps,0.25,0.6737333333333333,
-quality,LP without caps,0.05,0.6556500000000001,
-quality,LP without caps,0.1,0.6960666666666666,
-quality,LP without caps,0.25,0.7460666666666667,
-gain,LP rounded minus greedy,0.05,0.01941666666666675,
-gain,LP rounded minus greedy,0.1,0.024249999999999994,
-gain,LP rounded minus greedy,0.25,0.018583333333333285,
-cap prices,gpt-4-1106-preview,0.05,0.0,0.1
-cap prices,Yi-34B-Chat,0.05,0.15535497685430477,0.25
-cap prices,mixtral-8x7b-chat,0.05,0.009467024953857676,0.25
-cap prices,claude-instant-v1,0.05,0.0,0.25
-cap prices,gpt-4-1106-preview,0.1,0.14451574119156477,0.1
-cap prices,Yi-34B-Chat,0.1,0.1528109029682438,0.25
-cap prices,mixtral-8x7b-chat,0.1,0.0,0.25
-cap prices,claude-instant-v1,0.1,0.004303033559569391,0.25
-cap prices,gpt-4-1106-preview,0.25,0.16561474804218443,0.1
-cap prices,Yi-34B-Chat,0.25,0.07703374011860359,0.25
-cap prices,mixtral-8x7b-chat,0.25,0.0,0.25
-cap prices,claude-instant-v1,0.25,0.0,0.25
+panel,dataset,predictions,series,budget_share,value,cap
+Caps on traffic share: LP against tuned greedy,RouterBench,task-mean,"LP with caps, rounded",0.05,0.6498166666666667,
+Caps on traffic share: LP against tuned greedy,RouterBench,task-mean,"LP with caps, rounded",0.1,0.69065,
+Caps on traffic share: LP against tuned greedy,RouterBench,task-mean,"LP with caps, rounded",0.25,0.6923166666666666,
+Caps on traffic share: LP against tuned greedy,RouterBench,task-mean,Tuned greedy with caps,0.05,0.6304,
+Caps on traffic share: LP against tuned greedy,RouterBench,task-mean,Tuned greedy with caps,0.1,0.6664,
+Caps on traffic share: LP against tuned greedy,RouterBench,task-mean,Tuned greedy with caps,0.25,0.6737333333333333,
+Caps on traffic share: LP against tuned greedy,RouterBench,task-mean,LP without caps,0.05,0.6556500000000001,
+Caps on traffic share: LP against tuned greedy,RouterBench,task-mean,LP without caps,0.1,0.6960666666666666,
+Caps on traffic share: LP against tuned greedy,RouterBench,task-mean,LP without caps,0.25,0.7460666666666667,
+Caps on traffic share: LP against tuned greedy,RouterBench,task-mean,LP rounded minus greedy,0.05,0.01941666666666675,
+Caps on traffic share: LP against tuned greedy,RouterBench,task-mean,LP rounded minus greedy,0.1,0.024249999999999994,
+Caps on traffic share: LP against tuned greedy,RouterBench,task-mean,LP rounded minus greedy,0.25,0.018583333333333285,
+Prices of the binding caps,RouterBench,task-mean,gpt-4-1106-preview,0.05,0.0,0.1
+Prices of the binding caps,RouterBench,task-mean,Yi-34B-Chat,0.05,0.15535497685430477,0.25
+Prices of the binding caps,RouterBench,task-mean,mixtral-8x7b-chat,0.05,0.009467024953857676,0.25
+Prices of the binding caps,RouterBench,task-mean,claude-instant-v1,0.05,0.0,0.25
+Prices of the binding caps,RouterBench,task-mean,gpt-4-1106-preview,0.1,0.14451574119156477,0.1
+Prices of the binding caps,RouterBench,task-mean,Yi-34B-Chat,0.1,0.1528109029682438,0.25
+Prices of the binding caps,RouterBench,task-mean,mixtral-8x7b-chat,0.1,0.0,0.25
+Prices of the binding caps,RouterBench,task-mean,claude-instant-v1,0.1,0.004303033559569391,0.25
+Prices of the binding caps,RouterBench,task-mean,gpt-4-1106-preview,0.25,0.16561474804218443,0.1
+Prices of the binding caps,RouterBench,task-mean,Yi-34B-Chat,0.25,0.07703374011860359,0.25
+Prices of the binding caps,RouterBench,task-mean,mixtral-8x7b-chat,0.25,0.0,0.25
+Prices of the binding caps,RouterBench,task-mean,claude-instant-v1,0.25,0.0,0.25

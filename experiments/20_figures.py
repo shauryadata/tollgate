@@ -1,10 +1,14 @@
-"""Step 6: the ten figures for the deck, built from the results files only.
+"""Step 6: the figures for the deck, built from the results files only.
 
-Each figure is figures/figN_<name>.png (300 dpi) with the plotted data in figures/figN_<name>.csv.
+Each figure is figures/figN_<name>.png (300 dpi) with the plotted data in figures/figN_<name>.csv. Each
+CSV starts with the columns that say which instance a panel shows (dataset, split, predictions,
+budget_fraction), taken from the results records that are plotted. tests/test_results.py checks that
+the titles stored in the PNG name that same instance.
 """
 
 import numpy as np
 import pandas as pd
+from matplotlib.colors import to_rgb
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
 
@@ -22,6 +26,17 @@ COLOR = {"task-mean": S.SERIES[0], "family": S.SERIES[0], "ridge text+task": S.S
          "oracle": S.SERIES[2]}
 # Budget levels are ordered, so they take one blue ramp, light to dark (validated with --ordinal).
 BUDGET_RAMP = ("#6aabf1", "#2370cd", "#0e3d7e")
+ROUTERBENCH, BANK, TOY = "RouterBench", "Response bank", "Toy instance"
+# How a title names each kind of quality prediction (the test uses the same words).
+KIND_LABEL = {"task-mean": "task-type predictions", "oracle": "true quality (oracle)"}
+KEYS = ("panel", "dataset", "split", "predictions", "budget_fraction")
+
+
+def frame(rows, **constant) -> pd.DataFrame:
+    """The plotted data, led by the key columns that say which instance each panel shows."""
+    t = pd.DataFrame(rows).assign(**constant)
+    lead = [k for k in KEYS if k in t]
+    return t[lead + [c for c in t if c not in lead]]
 
 
 def ticks(ax, values, fmt, axis="x"):
@@ -77,9 +92,11 @@ def fig1():
     ax.set_xlabel("Mean cost per query, log scale")
     ax.set_ylabel("Mean quality on held-out queries")
     n_test = results.read("predictors")["seeds"][str(r["primary_seed"])]["test"]
-    ax.set_title(f"RouterBench: quality against cost ({n_test:,} held-out queries, split seed {r['primary_seed']})")
+    split = f"split seed {r['primary_seed']}"
+    ax.set_title(f"{ROUTERBENCH}: quality against cost ({n_test:,} held-out queries, {split})")
     ax.legend(loc="lower right")
-    return S.save(fig, "fig1_routerbench_frontier", pd.DataFrame(rows).rename(columns={"x": "cost_dollars"}))
+    table = frame(rows, dataset=ROUTERBENCH, split=split).drop(columns="panel").rename(columns={"x": "cost_dollars"})
+    return S.save(fig, "fig1_routerbench_frontier", table)
 
 
 def fig2():
@@ -90,13 +107,16 @@ def fig2():
     mmlu = cs["family_router_at_price_0"]["by_family"]["mmlu_pro"]["calibration_tasks"]
     fig, (a1, a2) = S.figure(2, size=S.PAIR, sharey=True)
     rows, x_max = [], 3.0
+    t1 = f"{n_splits} splits: fit on {fit:.0%}, score the other {1 - fit:.0%}"
+    t2 = f"Cold start: fit on {b['calibration_tasks']} calibration tasks"
+    split = {t1: f"{n_splits} splits", t2: "cold start"}
     series = (("single_mix", "Best mix of single models", S.INK_2, 1.6),
               ("family", "Family router", COLOR["family"], 2.2),
               ("category", "Category router", COLOR["category"], 2.2), ("oracle", "Oracle", COLOR["oracle"], 2.2))
     for key, label, color, lw in series:
         m = np.asarray(cur[key]["mean"], float)
         a1.plot(grid, m, color=color, lw=lw, label=label)
-        rows += [{"panel": f"{n_splits} splits", "series": label, "cost_fraction_of_reference": g, "quality": v,
+        rows += [{"panel": t1, "series": label, "cost_fraction_of_reference": g, "quality": v,
                   "quality_p5": lo, "quality_p95": hi}
                  for g, v, lo, hi in zip(grid, m, cur[key]["p5"], cur[key]["p95"], strict=True)]
     a1.fill_between(grid, np.asarray(cur["family"]["p5"], float), np.asarray(cur["family"]["p95"], float),
@@ -105,11 +125,11 @@ def fig2():
     c_ref = cs["single_models"][ref]["cost"]
     for key, label, color, lw in series:
         env = cs["single_mix_envelope"] if key == "single_mix" else cs[key]["envelope"]
-        envelope_line(a2, env, x_max, label, color, rows, panel="cold start", lw=lw, x_scale=c_ref)
+        envelope_line(a2, env, x_max, label, color, rows, panel=t2, lw=lw, x_scale=c_ref)
     for ax, pts, panel in ((a1, {k: (v["cost_fraction_of_reference"], v["quality"])
-                                 for k, v in cur["single_models_mean"].items()}, f"{n_splits} splits"),
+                                 for k, v in cur["single_models_mean"].items()}, t1),
                            (a2, {k: (v["cost"] / c_ref, v["quality"]) for k, v in cs["single_models"].items()},
-                            "cold start")):
+                            t2)):
         S.dot(ax, [p[0] for p in pts.values()], [p[1] for p in pts.values()], S.CONTEXT, size=42, zorder=5,
               label="Single models")
         for name, (x, y) in pts.items():
@@ -121,8 +141,7 @@ def fig2():
     fam = cs["family"]["max_quality"]
     S.note(a2, 0.13, fam, f"Family router stops at {100 * fam:.1f}%: a tie on {mmlu}\ncalibration tasks sends MMLU-Pro "
            "to GLM 5.3 Flash", xytext=(0, -24), textcoords="offset points", va="top")
-    for ax, title in ((a1, f"{n_splits} splits: fit on {fit:.0%}, score the other {1 - fit:.0%}"),
-                      (a2, f"Cold start: fit on {b['calibration_tasks']} calibration tasks")):
+    for ax, title in ((a1, t1), (a2, t2)):
         ax.set_xscale("log")
         ax.set_xlim(0.12, x_max)
         ticks(ax, [0.15, 0.25, 0.5, 1.0, 2.0], pct)
@@ -132,20 +151,22 @@ def fig2():
     ticks(a1, np.arange(0.76, 0.961, 0.02), lambda v, _: f"{100 * v:.0f}%", axis="y")
     a1.set_ylabel("Mean quality on scored tasks")
     a1.legend(loc="lower right", fontsize=10)
-    fig.suptitle("Response bank: quality against cost", x=0.01, ha="left", fontweight="bold", fontsize=14)
+    fig.suptitle(f"{BANK}: quality against cost", x=0.01, ha="left", fontweight="bold", fontsize=14)
     for rw in rows:
         if "x" in rw:
             rw["cost_fraction_of_reference"] = rw.pop("x")
-    return S.save(fig, "fig2_bank_frontier", pd.DataFrame(rows))
+        rw["split"] = split[rw["panel"]]
+    return S.save(fig, "fig2_bank_frontier", frame(rows, dataset=BANK))
 
 
 def fig3():
     d = results.read("duality")
-    picks = (("task-mean", 0.05, "Task-type predictions"), ("oracle", 0.05, "True quality (oracle)"))
+    picks = (("task-mean", 0.05), ("oracle", 0.05))
     fig, axes = S.figure(2, size=S.PAIR)
     rows = []
-    for ax, (kind, f, label) in zip(axes, picks, strict=True):
+    for ax, (kind, f) in zip(axes, picks, strict=True):
         c = next(c for c in d["curves"] if c["kind"] == kind and abs(c["budget_fraction"] - f) < 1e-12)
+        title = f"{KIND_LABEL[c['kind']].capitalize()}, budget {c['budget_fraction']:.0%} of GPT-4's cost"
         lam, phi = np.asarray(c["price"]), np.asarray(c["phi"])
         ax.plot(lam, phi, color=S.SERIES[0], label="Dual function φ(λ)")
         ax.axhline(c["f_star"], color=S.INK_2, lw=1.0, zorder=1, label="Best plan's quality f*")
@@ -156,7 +177,7 @@ def fig3():
         S.note(ax, c["price_star"], c["f_star"], f"λ* = {c['price_star']:.2f}\nφ(λ*) = f* = {100 * c['f_star']:.1f}%",
                xytext=(tx, ty), textcoords="data",
                arrowprops={"arrowstyle": "-", "color": S.INK_2, "lw": 0.7, "shrinkB": 5})
-        ax.set_title(f"{label}, budget {f:.0%} of GPT-4's cost")
+        ax.set_title(title)
         ax.set_xlabel("Price λ (quality per unit of GPT-4's mean cost)")
         ax.set_xlim(0, lam[-1])
         if phi.max() - phi.min() > 0.03:
@@ -164,49 +185,54 @@ def fig3():
         else:
             ticks(ax, np.arange(np.ceil(phi.min() * 1000) / 1000, phi.max() + 1e-9, 0.001),
                   lambda v, _: f"{100 * v:.1f}%", axis="y")
-        rows += [{"predictions": kind, "budget_fraction": f, "price": x, "phi": y, "f_star": c["f_star"],
-                  "price_star": c["price_star"], "unit_dollars": c["unit_dollars"]}
+        rows += [{"panel": title, "predictions": c["kind"], "budget_fraction": c["budget_fraction"], "price": x,
+                  "phi": y, "f_star": c["f_star"], "price_star": c["price_star"], "unit_dollars": c["unit_dollars"]}
                  for x, y in zip(lam, phi, strict=True)]
     axes[0].set_ylabel("φ(λ), an upper bound on quality")
     axes[0].legend(loc="upper right")
-    fig.suptitle(f"The dual function is convex and touches the optimum at λ* ({d['n']:,} queries)", x=0.01,
-                 ha="left", fontweight="bold", fontsize=14)
-    return S.save(fig, "fig3_dual_function", pd.DataFrame(rows))
+    fig.suptitle(f"The dual function is convex and touches the optimum at λ* ({ROUTERBENCH}, {d['n']:,} queries)",
+                 x=0.01, ha="left", fontweight="bold", fontsize=14)
+    return S.save(fig, "fig3_dual_function", frame(rows, dataset=ROUTERBENCH))
 
 
 def fig4():
     n = results.read("numerics")
-    H = [h for h in n["histories"] if abs(h["budget_fraction"] - 0.05) < 1e-12]
+    kind, frac = "task-mean", 0.05
+    H = [h for h in n["histories"] if h["kind"] == kind and abs(h["budget_fraction"] - frac) < 1e-12]
 
     def get(units, step):
         h = next(h for h in H if h["units"] == units and h["step"] == step)
         gap = np.asarray(h["best_gap"], float)
-        return np.asarray(h["iteration"]), np.where(gap > 0, gap, np.nan), gap
+        return h, np.asarray(h["iteration"]), np.where(gap > 0, gap, np.nan), gap
 
     fig, (a1, a2) = S.figure(2, size=S.PAIR, sharey=True)
     rows = []
-    panels = ((a1, (("normalized", "diminishing a=R/G", "Diminishing step a/√k, a = R/G"),
-                    ("normalized", "polyak", "Polyak step (uses the optimum)"))),
-              (a2, (("normalized", "diminishing a=1", "Costs divided by GPT-4's mean cost"),
-                    ("raw", "diminishing a=1", "Costs in dollars"))))
-    for p, (ax, lines) in enumerate(panels):
+    panels = ((a1, "Two step rules (normalized costs)",
+               (("normalized", "diminishing a=R/G", "Diminishing step a/√k, a = R/G"),
+                ("normalized", "polyak", "Polyak step (uses the optimum)"))),
+              (a2, "Same step a/√k with a = 1, two cost units",
+               (("normalized", "diminishing a=1", "Costs divided by GPT-4's mean cost"),
+                ("raw", "diminishing a=1", "Costs in dollars"))))
+    for p, (ax, title, lines) in enumerate(panels):
         for i, (units, step, label) in enumerate(lines):
-            it, gap, raw = get(units, step)
+            h, it, gap, raw = get(units, step)
             k = 2 * p + i
             ax.plot(it, gap, color=S.SERIES[k], label=label, marker=S.MARKERS[k], markevery=12, markersize=5)
-            rows += [{"panel": "step rules" if ax is a1 else "units", "units": units, "step": step, "iteration": k,
-                      "best_gap": g} for k, g in zip(it, raw, strict=True)]
+            rows += [{"panel": title, "predictions": h["kind"], "budget_fraction": h["budget_fraction"],
+                      "units": units, "step": step, "iteration": j, "best_gap": g}
+                     for j, g in zip(it, raw, strict=True)]
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_xlabel("Iteration, log scale")
-        ax.legend(loc="upper right" if ax is a1 else "lower left", fontsize=10.5)
-    a1.set_title("Two step rules (normalized costs)")
-    a2.set_title("Same step a/√k with a = 1, two cost units")
+        ax.set_title(title)
+        # On the left the a = R/G curve runs along the top and the Polyak curve drops through the lower left,
+        # so only the lower right is free there.
+        ax.legend(loc="lower right" if ax is a1 else "lower left", fontsize=10.5)
     a1.set_ylabel("Best dual value minus optimum, log scale")
     a1.set_ylim(1e-12, 2)
-    fig.suptitle("Projected subgradient on the dual (task-type predictions, budget 5% of GPT-4's cost)",
-                 x=0.01, ha="left", fontweight="bold", fontsize=14)
-    return S.save(fig, "fig4_subgradient", pd.DataFrame(rows))
+    fig.suptitle(f"Projected subgradient on the dual ({ROUTERBENCH}, {n['n']:,} queries, {KIND_LABEL[kind]}, "
+                 f"budget {frac:.0%} of GPT-4's cost)", x=0.01, ha="left", fontweight="bold", fontsize=14)
+    return S.save(fig, "fig4_subgradient", frame(rows, dataset=ROUTERBENCH))
 
 
 def fig5():
@@ -221,7 +247,9 @@ def fig5():
         a1.plot(P.budget_fraction, P.f_star, color=color, label=labels[c["kind"]])
         price = P.price.where(P.price > 0)
         a2.plot(P.budget_fraction, price, color=color, label=labels[c["kind"]], drawstyle="steps-mid")
-        rows += [{"predictions": c["kind"], **rec, "unit_dollars": c["unit_dollars"]} for rec in c["points"]]
+        rows += [{"series": c["kind"], "budget_share": rec["budget_fraction"], "f_star": rec["f_star"],
+                  "price": rec["price"], "price_raw": rec["price_raw"], "unit_dollars": c["unit_dollars"]}
+                 for rec in c["points"]]
         if c["kind"] == "task-mean":
             for b0 in (0.02, 0.10):
                 row = results.resolve(d, f"rows[kind=task-mean,budget_fraction={b0}]")
@@ -247,12 +275,16 @@ def fig5():
            va="center")
     a2.set_ylim(0.025, None)
     a1.legend(loc="lower right")
-    return S.save(fig, "fig5_shadow_price", pd.DataFrame(rows))
+    fig.suptitle(f"How the best plan and its price move with the budget ({ROUTERBENCH}, {s['n']:,} queries)",
+                 x=0.01, ha="left", fontweight="bold", fontsize=14)
+    return S.save(fig, "fig5_shadow_price", frame(rows, dataset=ROUTERBENCH))
 
 
 def fig6():
     sc = results.read("scaling")
-    rows_in = [r for r in sc["rows"] if abs(r["budget_fraction"] - 0.05) < 1e-12]
+    kind, frac = sc["kind"], 0.05
+    rows_in = [r for r in sc["rows"] if abs(r["budget_fraction"] - frac) < 1e-12]
+    models = rows_in[0]["variables"] // rows_in[0]["n"]
     methods = (("highs", "LP solver (HiGHS)"), ("clarabel", "LP, interior point (Clarabel)"),
                ("dual_exact", "Dual: price search, closed-form rule, tie fill"))
     fig, ax = S.figure()
@@ -261,26 +293,31 @@ def fig6():
         n = np.array([r["n"] for r in rows_in])
         t = np.array([r[m]["median_seconds"] for r in rows_in])
         ax.plot(n, t, color=S.SERIES[i], marker=S.MARKERS[i], label=label)
-        exp = sc["summary"]["growth_exponent"][f"{m}_0.05"]
+        exp = sc["summary"]["growth_exponent"][f"{m}_{frac:g}"]
         S.note(ax, n[-1], t[-1], f"slope {exp:.1f}", xytext=(8, 0), textcoords="offset points")
-        rows += [{"method": m, "n_queries": a, "median_seconds": b, "growth_exponent": exp}
+        rows += [{"predictions": kind, "budget_fraction": frac, "method": m, "n_queries": a, "median_seconds": b,
+                  "growth_exponent": exp}
                  for a, b in zip(n, t, strict=True)]
     ax.set_xscale("log")
     ax.set_yscale("log")
     ratio = max(r["dual_exact"]["median_seconds"] / r["dual_rule"]["median_seconds"] for r in rows_in)
-    rows += [{"method": "dual_rule", "n_queries": r["n"], "median_seconds": r["dual_rule"]["median_seconds"],
-              "growth_exponent": sc["summary"]["growth_exponent"]["dual_rule_0.05"]} for r in rows_in]
+    rows += [{"predictions": kind, "budget_fraction": frac, "method": "dual_rule", "n_queries": r["n"],
+              "median_seconds": r["dual_rule"]["median_seconds"],
+              "growth_exponent": sc["summary"]["growth_exponent"][f"dual_rule_{frac:g}"]} for r in rows_in]
     S.note(ax, 500, 1.5e-2, f"The dual rule alone (no tie fill) takes the same time\nwithin a factor of {ratio:.2f}, "
            "so it is not drawn", va="center")
     ticks(ax, [500, 1000, 2000, 4000, 10950], lambda v, _: f"{v:,.0f}")
     ax.set_xlim(420, 16000)
-    ax.set_xlabel(f"Queries, log scale (11 models, budget 5%, median of {sc['repeats']} runs)")
+    ax.set_xlabel(f"Queries, log scale (median of {sc['repeats']} runs)")
     ax.set_ylabel("Seconds, log scale")
-    hi, du = sc["summary"]["highs_seconds_at_largest"]["0.05"], sc["summary"]["dual_exact_seconds_at_largest"]["0.05"]
-    ax.set_title(f"Solve time: at {sc['summary']['largest_n']:,} queries the LP takes {hi:.1f} s, "
-                 f"the dual {1000 * du:.0f} ms")
+    hi = sc["summary"]["highs_seconds_at_largest"][f"{frac:g}"]
+    du = sc["summary"]["dual_exact_seconds_at_largest"][f"{frac:g}"]
+    fig.suptitle(f"Solve time: at {sc['summary']['largest_n']:,} queries the LP takes {hi:.1f} s, "
+                 f"the dual {1000 * du:.0f} ms", x=0.01, ha="left", fontweight="bold", fontsize=14)
+    ax.set_title(f"{ROUTERBENCH}, {models} models, {KIND_LABEL[kind]}, budget {frac:.0%} of GPT-4's cost",
+                 fontweight="normal", color=S.INK_2, fontsize=12)
     ax.legend(loc="upper left", fontsize=10.5)
-    return S.save(fig, "fig6_scaling", pd.DataFrame(rows))
+    return S.save(fig, "fig6_scaling", frame(rows, dataset=ROUTERBENCH))
 
 
 def fig7():
@@ -291,7 +328,9 @@ def fig7():
              ("ridge text", "Ridge,\ntext only"))
     fig, axes = S.figure(3, size=S.TRIPLE)
     rows = []
+    split = f"mean of {len(cu['seeds'])} splits"
     for ax, f in zip(axes[:2], ("0.05", "0.25"), strict=True):
+        title = f"{ROUTERBENCH}, budget {float(f):.0%} of GPT-4's cost"
         for pi, (pk, _) in enumerate(preds):
             for fi, (fk, flabel) in enumerate(fixes):
                 rec = summ[pk][f][fk]
@@ -299,32 +338,35 @@ def fig7():
                 ax.plot([pos, pos], [planned, delivered], color=S.AXIS, lw=1.4, zorder=2)
                 S.dot(ax, [pos], [planned], S.SERIES[fi], marker=S.MARKERS[fi], filled=False, size=58)
                 S.dot(ax, [pos], [delivered], S.SERIES[fi], marker=S.MARKERS[fi], size=58)
-                rows.append({"panel": f"RouterBench, budget {float(f):.0%}", "predictor": pk, "fix": flabel,
+                rows.append({"panel": title, "dataset": ROUTERBENCH, "split": split, "budget_fraction": float(f),
+                             "predictor": pk, "fix": flabel,
                              "planned_mean": planned, "delivered_mean": delivered,
                              "gap_mean": rec["gap"]["mean"], "gap_std": rec["gap"]["std"],
                              "delivered_change_vs_no_fix": rec.get("delivered_change", {}).get("mean")})
         ax.set_xticks([1, 5, 9], [p[1] for p in preds])
         ax.set_xlim(-0.8, 10.8)
-        ax.set_title(f"RouterBench, budget {float(f):.0%} of GPT-4's cost")
+        ax.set_title(title)
         ax.grid(axis="x", visible=False)
         S.percent_axis(ax)
     n = bank["splits"]
     cats = (("family", "sixty_splits", f"Family,\n{n} splits"), ("category", "sixty_splits", f"Category,\n{n} splits"),
             ("family", "cold_start", "Family,\ncold start"), ("category", "cold_start", "Category,\ncold start"))
-    ax = axes[2]
+    ax, bf = axes[2], "0.5"
+    title = f"{BANK}, {float(bf):.0%} of {SHORT[results.read('bank')['reference_model']]}'s cost"
     for pos, (lab, proto, _) in enumerate(cats):
-        rec = bank[proto][lab]["0.5"]
+        rec = bank[proto][lab][bf]
         planned = rec["planned"]["mean"] if proto == "sixty_splits" else rec["planned"]
         delivered = rec["delivered"]["mean"] if proto == "sixty_splits" else rec["delivered"]
         ax.plot([pos, pos], [planned, delivered], color=S.AXIS, lw=1.4, zorder=2)
         S.dot(ax, [pos], [planned], S.SERIES[0], filled=False, size=58)
         S.dot(ax, [pos], [delivered], S.SERIES[0], size=58)
-        rows.append({"panel": "Response bank, budget 50%", "predictor": f"{lab} ({proto})", "fix": "No fix",
+        rows.append({"panel": title, "dataset": BANK, "budget_fraction": float(bf), "predictor": f"{lab} ({proto})",
+                     "fix": "No fix",
                      "planned_mean": planned, "delivered_mean": delivered, "gap_mean": planned - delivered})
     ax.set_xticks(range(4), [c[2] for c in cats])
     ax.set_xlim(-0.6, 3.6)
     ax.grid(axis="x", visible=False)
-    ax.set_title("Response bank, 50% of DeepSeek V4 Pro's cost")
+    ax.set_title(title)
     S.percent_axis(ax)
     axes[0].set_ylabel("Mean quality")
     handles = [Line2D([], [], color=S.SERIES[i], marker=S.MARKERS[i], lw=0, markersize=8, label=lab)
@@ -335,12 +377,14 @@ def fig7():
     fig.legend(handles=handles, loc="outside lower center", ncols=5, fontsize=10.5)
     fig.suptitle("Optimizer's curse: planned against delivered quality on held-out data (RouterBench: mean of "
                  f"{len(cu['seeds'])} splits)", x=0.01, ha="left", fontweight="bold", fontsize=14)
-    return S.save(fig, "fig7_optimizers_curse", pd.DataFrame(rows))
+    return S.save(fig, "fig7_optimizers_curse", frame(rows))
 
 
 def fig8():
     c = results.read("caps")
-    rows_in = [r for r in c["rows"] if r["predictor"] == "task-mean"]
+    kind = "task-mean"
+    rows_in = [r for r in c["rows"] if r["predictor"] == kind]
+    t1, t2 = "Caps on traffic share: LP against tuned greedy", "Prices of the binding caps"
     fig, (a1, a2) = S.figure(2, size=S.PAIR)
     rows = []
     fr = [r["budget_fraction"] for r in rows_in]
@@ -350,18 +394,18 @@ def fig8():
     for key, label, color, marker in series:
         y = [r[key] for r in rows_in]
         a1.plot(range(len(fr)), y, color=color, marker=marker, label=label, lw=1.6 if color == S.CONTEXT else 2.2)
-        rows += [{"panel": "quality", "series": label, "budget_fraction": f, "value": v}
+        rows += [{"panel": t1, "series": label, "budget_share": f, "value": v}
                  for f, v in zip(fr, y, strict=True)]
     gain = [r["lp_rounded_minus_greedy_q"] for r in rows_in]
     lines = "\n".join(f"+{100 * g:.1f} points at {f:.0%}" for g, f in zip(gain, fr, strict=True))
     S.note(a1, 0.03, 0.97, "LP over tuned greedy:\n" + lines, xycoords="axes fraction", va="top")
-    rows += [{"panel": "gain", "series": "LP rounded minus greedy", "budget_fraction": f, "value": g}
+    rows += [{"panel": t1, "series": "LP rounded minus greedy", "budget_share": f, "value": g}
              for f, g in zip(fr, gain, strict=True)]
     a1.set_xlim(-0.25, 2.25)
     a1.set_xticks(range(len(fr)), [f"{f:.0%}" for f in fr])
     a1.set_xlabel("Budget, share of GPT-4's mean cost")
     a1.set_ylabel("True mean quality")
-    a1.set_title("Caps on traffic share: LP against tuned greedy")
+    a1.set_title(t1)
     S.percent_axis(a1)
     a1.legend(loc="lower right")
     models = sorted({m for r in rows_in for m, p in r["cap_prices"].items() if p > 1e-9},
@@ -371,17 +415,18 @@ def fig8():
         xs = [r["cap_prices"][m] for m in models]
         a2.hlines(ys, 0, xs, color=BUDGET_RAMP[i], lw=2.4, label=f"Budget {r['budget_fraction']:.0%}")
         S.dot(a2, xs, ys, BUDGET_RAMP[i], size=36)
-        rows += [{"panel": "cap prices", "series": m, "budget_fraction": r["budget_fraction"],
+        rows += [{"panel": t2, "series": m, "budget_share": r["budget_fraction"],
                   "value": r["cap_prices"][m], "cap": c["caps"][m]} for m in models]
     a2.set_yticks(range(len(models)), [f"{SHORT[m]} (cap {c['caps'][m]:.0%})" for m in models])
     a2.invert_yaxis()
     a2.grid(axis="y", visible=False)
     a2.set_xlabel("Cap price μ (quality gained per unit of extra traffic share)")
-    a2.set_title("Prices of the binding caps")
+    a2.set_title(t2)
     a2.legend(loc="lower right")
-    fig.suptitle(f"Traffic caps, task-type predictions, {c['n']:,} queries", x=0.01, ha="left", fontweight="bold",
-                 fontsize=14)
-    return S.save(fig, "fig8_caps", pd.DataFrame(rows))
+    fig.suptitle(f"Traffic caps on {ROUTERBENCH}, {KIND_LABEL[kind]}, {c['n']:,} queries", x=0.01, ha="left",
+                 fontweight="bold", fontsize=14)
+    (plotted,) = {r["predictor"] for r in rows_in}
+    return S.save(fig, "fig8_caps", frame(rows, dataset=ROUTERBENCH, predictions=plotted))
 
 
 def fig9():
@@ -416,9 +461,9 @@ def fig9():
     ax.set_ylim(1.12, 1.99)
     ax.set_xlabel("Total cost B")
     ax.set_ylabel("Total quality")
-    ax.set_title("Toy instance: two queries, two models")
+    ax.set_title(f"{TOY}: two queries, two models")
     ax.legend(loc="upper left")
-    return S.save(fig, "fig9_toy", pd.DataFrame(rows))
+    return S.save(fig, "fig9_toy", frame(rows, dataset=TOY))
 
 
 def fig10():
@@ -448,13 +493,99 @@ def fig10():
     a2.set_title("Price estimate λ(t) = 1/(t·s) settles on λ*")
     for ax in (a1, a2):
         ax.set_xlabel("Barrier weight t, log scale")
-    fig.suptitle(f"Log-barrier method by hand: {ip['n_queries']} queries × {len(ip['models'])} models, budget "
-                 f"{ip['budget_fraction']:.0%} of GPT-4's cost, task-type predictions",
+    fig.suptitle(f"Log-barrier method by hand: {ip['n_queries']} {ROUTERBENCH} queries × {len(ip['models'])} models, "
+                 f"budget {ip['budget_fraction']:.0%} of GPT-4's cost, {KIND_LABEL[ip['kind']]}",
                  x=0.01, ha="left", fontweight="bold", fontsize=14)
     rows = P[["t", "gap_bound", "gap", "phi_minus_f_star", "price"]].assign(price_star=star)
-    return S.save(fig, "fig10_central_path", rows)
+    return S.save(fig, "fig10_central_path", frame(rows, dataset=ROUTERBENCH, predictions=ip["kind"],
+                                                   budget_fraction=ip["budget_fraction"]))
+
+
+def chord(coef: dict, level: float) -> np.ndarray:
+    """End points of the line constant + a*x + b*y = level where it crosses the unit square."""
+    ca, cb, rhs = coef["a"], coef["b"], level - coef["constant"]
+    pts = {(a, (rhs - ca * a) / cb) for a in (0.0, 1.0)} | {((rhs - cb * b) / ca, b) for b in (0.0, 1.0)}
+    inside = sorted({(round(a, 9), round(b, 9)) for a, b in pts if -1e-9 <= a <= 1 + 1e-9 and -1e-9 <= b <= 1 + 1e-9})
+    return np.array([inside[0], inside[-1]])
+
+
+def tint(color: str, share: float) -> tuple:
+    """The colour mixed with white, so an area fill stays light behind lines and labels."""
+    return tuple(1 - share * (1 - c) for c in to_rgb(color))
+
+
+def fig11():
+    t = results.read("toy")
+    sp = t["share_plane"]
+    cost, qual = sp["total_cost"], sp["total_quality"]
+    low, high = sorted(sp["budgets"], key=float)
+    fig, ax = S.figure(size=(9.6, 5.6))
+    rows = []
+    regions = ((high, tint(BUDGET_RAMP[1], 0.50), f"Feasible at B = {float(high):g} only"),
+               (low, tint(BUDGET_RAMP[0], 0.30), "Feasible at both budgets"))
+    for key, color, label in regions:  # the larger set first, so the smaller one sits on top
+        corners = np.asarray(sp["budgets"][key]["corners"])
+        ax.fill(corners[:, 0], corners[:, 1], color=color, lw=0, zorder=1, label=label)
+        rows += [{"series": "feasible set corner", "total_budget": float(key), "a": a, "b": b} for a, b in corners]
+    ax.plot([0, 1, 1, 0, 0], [0, 0, 1, 1, 0], color=S.AXIS, lw=1.0, zorder=2)
+    # The budget line has slope -a/b in an equal-aspect plot, so its labels can follow it.
+    angle = np.degrees(np.arctan2(-cost["a"], cost["b"]))
+    for key, where in ((low, 0.3), (high, 0.5)):
+        ends = chord(cost, float(key))
+        ax.plot(ends[:, 0], ends[:, 1], color=S.INK_2, lw=1.6, zorder=3)
+        x, y = ends[0] + where * (ends[1] - ends[0])
+        S.note(ax, x, y, f"B = {float(key):g}", xytext=(-7, -7), textcoords="offset points", rotation=angle,
+               rotation_mode="anchor", ha="center", va="top")
+        rows += [{"series": "budget line end", "total_budget": float(key), "a": a, "b": b} for a, b in ends]
+    # Contours through the plan "easy query on strong", which costs B = 11 like the best plan, and through
+    # the best plan at each budget.
+    other = next(p for p in t["plans"] if p["easy"] == "strong" and p["hard"] == "cheap")["total_quality"]
+    levels = [other] + [sp["budgets"][k]["total_quality"] for k in (low, high)]
+    tilt = np.degrees(np.arctan2(-qual["a"], qual["b"]))
+    for i, level in enumerate(levels):
+        ends = chord(qual, level)
+        ax.plot(ends[:, 0], ends[:, 1], color=S.CONTEXT, lw=1.1, ls=(0, (4, 3)), zorder=3)
+        share, ha = (0.04, "left") if i == 0 else (0.97, "right")
+        S.note(ax, *(ends[0] + share * (ends[1] - ends[0])), f"quality {level:g}", xytext=(0, 3),
+               textcoords="offset points", ha=ha, va="bottom", rotation=tilt, rotation_mode="anchor")
+        rows += [{"series": "equal-quality line end", "quality": level, "a": a, "b": b} for a, b in ends]
+    g = np.array([qual["a"], qual["b"]]) / np.hypot(qual["a"], qual["b"])
+    tail = np.array([0.42, 0.05])
+    ax.annotate("", xy=tail + 0.3 * g, xytext=tail, zorder=5,
+                arrowprops={"arrowstyle": "-|>", "color": S.INK, "lw": 1.3, "mutation_scale": 14})
+    S.note(ax, *(tail + 0.14 * g), "Quality rises", xytext=(9, 0), textcoords="offset points")
+    for key in (low, high):
+        (a, b), q = sp["budgets"][key]["optimum"], sp["budgets"][key]["total_quality"]
+        S.dot(ax, [a], [b], S.SERIES[1], size=90, zorder=6)
+        S.note(ax, a, b, f"Best plan, B = {float(key):g}", xytext=(0, 10), textcoords="offset points",
+               ha="center" if a > 0 else "left", va="bottom")
+        rows.append({"series": "best plan", "total_budget": float(key), "quality": q, "a": a, "b": b})
+    ax.scatter([], [], s=90, color=S.SERIES[1], label="Best plan (LP optimum)")
+    ax.plot([], [], color=S.CONTEXT, lw=1.1, ls=(0, (4, 3)), label="Equal total quality")
+    ax.plot([], [], color=S.INK_2, lw=1.6, label="Budget line")
+    handles, labels = ax.get_legend_handles_labels()
+    order = [1, 0, 2, 3, 4]  # both budgets before the larger one
+    ax.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper left", bbox_to_anchor=(1.04, 1.0))
+    best = "\n".join(f"B = {float(k):g}: best plan ({sp['budgets'][k]['optimum'][0]:g}, "
+                     f"{sp['budgets'][k]['optimum'][1]:g}), quality {sp['budgets'][k]['total_quality']:g}"
+                     for k in (low, high))
+    S.note(ax, 1.06, 0.6, f"Total cost = {cost['constant']:g} + {cost['a']:g}a + {cost['b']:g}b ≤ B\n"
+           f"Total quality = {qual['constant']:g} + {qual['a']:g}a + {qual['b']:g}b\n\n{best}",
+           xycoords="axes fraction", va="top", fontsize=11, linespacing=1.5)
+    ax.set_aspect("equal")
+    ax.set_xlim(-0.04, 1.04)
+    ax.set_ylim(-0.04, 1.13)
+    ticks(ax, [0, 0.25, 0.5, 0.75, 1], lambda v, _: f"{v:g}")
+    ticks(ax, [0, 0.25, 0.5, 0.75, 1], lambda v, _: f"{v:g}", axis="y")
+    ax.grid(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_visible(False)
+    ax.set_xlabel(f"a: {sp['a']}")
+    ax.set_ylabel(f"b: {sp['b']}")
+    ax.set_title(f"{TOY}: the feasible plans and the best plan at two budgets")
+    return S.save(fig, "fig11_toy_feasible_set", frame(rows, dataset=TOY))
 
 
 if __name__ == "__main__":
-    for make in (fig1, fig2, fig3, fig4, fig5, fig6, fig7, fig8, fig9, fig10):
+    for make in (fig1, fig2, fig3, fig4, fig5, fig6, fig7, fig8, fig9, fig10, fig11):
         print("wrote", make().name)
