@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/07_sensitivity.py",
-  "written_utc": "2026-12-12T19:46:58+00:00",
-  "seconds": 25.66,
-  "git_commit": "fd6e684",
+  "written_utc": "2026-12-12T22:07:55+00:00",
+  "seconds": 26.42,
+  "git_commit": "4c2bfd3",
   "seeds": {
    "subsample": 608,
    "routerbench_split": 608
@@ -17,7 +17,9 @@
    "cvxpy": "1.9.4",
    "clarabel": "0.11.1",
    "highspy": "1.16.1",
-   "machine": "arm64"
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
   }
  },
  "description": "Step 4.5: central finite differences of f*(b) against the HiGHS shadow price (normalized units, steps relative to b), left and right slopes at kinks, and the curve f*(b) with its price for the figure. f* comes from the exact dual solve. budget_fraction_where_price_reaches_0 is the cost of the best-quality plan with ties to the cheaper model, the smallest budget at which the budget no longer binds.",

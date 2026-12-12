@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/05_brute_force.py",
-  "written_utc": "2026-12-12T19:46:18+00:00",
-  "seconds": 15.84,
-  "git_commit": "fd6e684",
+  "written_utc": "2026-12-12T22:07:14+00:00",
+  "seconds": 16.28,
+  "git_commit": "4c2bfd3",
   "seeds": {
    "tiny_instances": 608,
    "subsample": 608
@@ -17,7 +17,9 @@
    "cvxpy": "1.9.4",
    "clarabel": "0.11.1",
    "highspy": "1.16.1",
-   "machine": "arm64"
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
   }
  },
  "description": "Step 4.3: every one-model-per-query plan enumerated on tiny instances (3 to 8 queries, 2 or 3 models, budgets drawn between the cheapest plan and the best-quality plan; the grouped type repeats two rows to create ties). Gaps are in queries (mean quality difference times N). Then the pure dual rule against the LP on the 3,000-query RouterBench instances.",

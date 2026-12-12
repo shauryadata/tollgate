@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/02_ridge_solver_sensitivity.py",
-  "written_utc": "2026-12-12T19:45:22+00:00",
-  "seconds": 137.34,
-  "git_commit": "fd6e684",
+  "written_utc": "2026-12-12T22:06:17+00:00",
+  "seconds": 141.38,
+  "git_commit": "4c2bfd3",
   "seeds": {
    "routerbench_split": 608,
    "random_tie_subsets": [
@@ -20,7 +20,9 @@
    "cvxpy": "1.9.4",
    "clarabel": "0.11.1",
    "highspy": "1.16.1",
-   "machine": "arm64"
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
   }
  },
  "question": "Why do ridge-based numbers differ slightly from the feasibility run?",
@@ -34,21 +36,21 @@
    "max_q": 0.743456621005,
    "q_at_5pct": 0.6536907713877955,
    "q_at_25pct": 0.7276543806801681,
-   "seconds": 15.4,
+   "seconds": 16.0,
    "max_abs_pred_diff_vs_default": 0.0
   },
   "tol 1e-4, 1 thread": {
    "max_q": 0.743456621005,
    "q_at_5pct": 0.6536907713877955,
    "q_at_25pct": 0.7276543806801681,
-   "seconds": 15.5,
+   "seconds": 16.1,
    "max_abs_pred_diff_vs_default": 0.0
   },
   "tol 1e-8, all threads": {
    "max_q": 0.743456621005,
    "q_at_5pct": 0.6536450933543554,
    "q_at_25pct": 0.7276543290073288,
-   "seconds": 28.2,
+   "seconds": 28.7,
    "max_abs_pred_diff_vs_default": 0.00033442322620425013
   }
  },
@@ -65,32 +67,32 @@
    "max_q": 0.743456621005,
    "q_at_5pct": 0.6536907713877955,
    "q_at_25pct": 0.7276543806801681,
-   "seconds": 15.4,
+   "seconds": 16.0,
    "max_abs_pred_diff_vs_default": 0.0
   },
   "first tied terms alphabetically": {
    "max_q": 0.744050228311,
    "q_at_5pct": 0.6537477726531971,
    "q_at_25pct": 0.7276385300289597,
-   "seconds": 15.5
+   "seconds": 15.9
   },
   "last tied terms alphabetically": {
    "max_q": 0.743415525114,
    "q_at_5pct": 0.6517966156254691,
    "q_at_25pct": 0.7271734263726697,
-   "seconds": 15.7
+   "seconds": 16.2
   },
   "random tied subset, seed 1": {
    "max_q": 0.744529680365,
    "q_at_5pct": 0.6524353626905379,
    "q_at_25pct": 0.7265967526430539,
-   "seconds": 15.7
+   "seconds": 16.2
   },
   "random tied subset, seed 2": {
    "max_q": 0.742753424658,
    "q_at_5pct": 0.6518399284825088,
    "q_at_25pct": 0.7265796810754391,
-   "seconds": 15.7
+   "seconds": 16.1
   }
  },
  "part_b_range_across_tie_breaks": {

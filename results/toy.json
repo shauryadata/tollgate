@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/12_toy.py",
-  "written_utc": "2026-12-12T21:54:07+00:00",
-  "seconds": 0.12,
-  "git_commit": "8742b48+uncommitted-src",
+  "written_utc": "2026-12-12T22:12:15+00:00",
+  "seconds": 0.1,
+  "git_commit": "4c2bfd3",
   "seeds": {},
   "environment": {
    "python": "3.13.16",

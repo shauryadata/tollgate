@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/14_frontiers.py",
-  "written_utc": "2026-12-12T19:58:56+00:00",
-  "seconds": 3.94,
-  "git_commit": "fd6e684",
+  "written_utc": "2026-12-12T22:20:05+00:00",
+  "seconds": 3.9,
+  "git_commit": "4c2bfd3",
   "seeds": {
    "routerbench_splits": [
     608,
@@ -23,7 +23,9 @@
    "cvxpy": "1.9.4",
    "clarabel": "0.11.1",
    "highspy": "1.16.1",
-   "machine": "arm64"
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
   }
  },
  "description": "Step 5.2: held-out RouterBench frontiers. Costs are mean dollars per query, quality is mean held-out quality. Savings are relative to GPT-4's cost at GPT-4's quality (or 0.5 points below it). quality_at_Xpct is the router's envelope at X% of GPT-4's cost; single_mix is the best mix of single models at the same cost. Seeds 608 to 612 refit every predictor.",

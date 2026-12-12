@@ -66,7 +66,7 @@ The full list for the deck, about 190 rows, is in `docs/ee608/NUMBERS.md`. These
 | Shadow price against a finite difference of f*: largest relative error | 3.2e-12 | `sensitivity` `summary/max_closest_rel_error_where_budget_binds` |
 | Log barrier: gap to the HiGHS optimum at its last centre | 7.4e-08 | `interior_point` `summary/final_gap` |
 | Log barrier: relative price difference from HiGHS | 4.9e-07 | `interior_point` `summary/barrier_price_rel_diff` |
-| HiGHS time over dual time, 10,950 queries, budget 5% | 644 times | `scaling` `rows[n=10950,budget_fraction=0.05]/highs_over_dual_exact` |
+| HiGHS time over dual time, 10,950 queries, budget 5% | 637 times | `scaling` `rows[n=10950,budget_fraction=0.05]/highs_over_dual_exact` |
 | GPT-4 on held-out queries: mean quality | 78.3% | `reproduction` `routerbench_single_models/gpt-4-1106-preview/quality` |
 | GPT-4: mean cost per query | $0.00330 | `reproduction` `routerbench_single_models/gpt-4-1106-preview/cost` |
 | Task-type router at 25% of GPT-4's cost, mean of 5 seeds | 75.4% | `frontier_routerbench` `seed_spread/task-mean/quality_at_25pct/mean` |

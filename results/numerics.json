@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/09_numerics.py",
-  "written_utc": "2026-12-12T21:45:13+00:00",
-  "seconds": 46.26,
-  "git_commit": "61558f9",
+  "written_utc": "2026-12-12T22:11:21+00:00",
+  "seconds": 44.83,
+  "git_commit": "4c2bfd3",
   "seeds": {
    "subsample": 608,
    "routerbench_split": 608
@@ -17,7 +17,9 @@
    "cvxpy": "1.9.4",
    "clarabel": "0.11.1",
    "highspy": "1.16.1",
-   "machine": "arm64"
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
   }
  },
  "description": "Step 4.7: subgradient runs in raw dollars and normalized units (gaps are best dual value minus f*), bisection's best dual value per rule evaluation, the feasibility tie epsilon on all 10,950 held-out queries, and Clarabel's accuracy with the rows divided by N (mean form) or not (total form). See sensitivity.json for kink prices that depend on a one-ulp budget change.",

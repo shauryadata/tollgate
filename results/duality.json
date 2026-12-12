@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/04_duality.py",
-  "written_utc": "2026-12-12T19:46:01+00:00",
-  "seconds": 14.28,
-  "git_commit": "fd6e684",
+  "written_utc": "2026-12-12T22:06:57+00:00",
+  "seconds": 14.48,
+  "git_commit": "4c2bfd3",
   "seeds": {
    "subsample": 608,
    "routerbench_split": 608
@@ -17,7 +17,9 @@
    "cvxpy": "1.9.4",
    "clarabel": "0.11.1",
    "highspy": "1.16.1",
-   "machine": "arm64"
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
   }
  },
  "description": "Step 4.2: phi(lam) - f* on a grid of prices (weak duality) and at the optimal price (strong duality). Prices in normalized units. Curves are phi on a uniform grid from 0 to max(3 lam*, 1), for the figure.",

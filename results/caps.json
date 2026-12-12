@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/11_caps.py",
-  "written_utc": "2026-12-12T19:51:14+00:00",
-  "seconds": 43.02,
-  "git_commit": "fd6e684",
+  "written_utc": "2026-12-12T22:12:14+00:00",
+  "seconds": 43.05,
+  "git_commit": "4c2bfd3",
   "seeds": {
    "subsample_then_order": 608,
    "routerbench_split": 608
@@ -17,7 +17,9 @@
    "cvxpy": "1.9.4",
    "clarabel": "0.11.1",
    "highspy": "1.16.1",
-   "machine": "arm64"
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
   }
  },
  "description": "Caps comparison (Step 3.7, ported from feas_rb_cap.py). Qualities and costs are true held-out values of plans made on the predictor's numbers. cost_over_B is true mean cost over the budget. Cap prices are quality per unit of traffic share, the same in any cost unit.",

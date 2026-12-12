@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/run_all.py",
-  "written_utc": "2026-12-12T20:00:48+00:00",
-  "seconds": 1123.87,
-  "git_commit": "fd6e684",
+  "written_utc": "2026-12-12T22:21:56+00:00",
+  "seconds": 1143.6,
+  "git_commit": "4c2bfd3",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -14,50 +14,52 @@
    "cvxpy": "1.9.4",
    "clarabel": "0.11.1",
    "highspy": "1.16.1",
-   "machine": "arm64"
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
   }
  },
  "description": "Wall-clock time of each experiment script in one `make ee608` run, in seconds. Scripts ran one at a time, each in its own process. total_seconds is their sum.",
  "scripts": [
   {
    "script": "experiments/01_reproduce_feasibility.py",
-   "seconds": 60.4
+   "seconds": 62.5
   },
   {
    "script": "experiments/02_ridge_solver_sensitivity.py",
-   "seconds": 138.6
+   "seconds": 142.7
   },
   {
    "script": "experiments/03_solver_agreement.py",
-   "seconds": 23.3
+   "seconds": 23.9
   },
   {
    "script": "experiments/04_duality.py",
-   "seconds": 15.2
+   "seconds": 15.4
   },
   {
    "script": "experiments/05_brute_force.py",
-   "seconds": 16.8
+   "seconds": 17.2
   },
   {
    "script": "experiments/06_random_properties.py",
-   "seconds": 13.2
+   "seconds": 14.1
   },
   {
    "script": "experiments/07_sensitivity.py",
-   "seconds": 26.6
+   "seconds": 27.5
   },
   {
    "script": "experiments/08_scaling.py",
-   "seconds": 158.0
+   "seconds": 159.7
   },
   {
    "script": "experiments/09_numerics.py",
-   "seconds": 45.7
+   "seconds": 45.8
   },
   {
    "script": "experiments/10_infeasibility.py",
-   "seconds": 8.9
+   "seconds": 9.0
   },
   {
    "script": "experiments/11_caps.py",
@@ -65,44 +67,44 @@
   },
   {
    "script": "experiments/12_toy.py",
-   "seconds": 1.0
+   "seconds": 0.8
   },
   {
    "script": "experiments/13_predictors.py",
-   "seconds": 456.0
+   "seconds": 465.2
   },
   {
    "script": "experiments/14_frontiers.py",
-   "seconds": 4.9
+   "seconds": 5.0
   },
   {
    "script": "experiments/15_bootstrap.py",
-   "seconds": 3.2
+   "seconds": 3.1
   },
   {
    "script": "experiments/16_bank.py",
-   "seconds": 24.1
+   "seconds": 23.9
   },
   {
    "script": "experiments/17_optimizers_curse.py",
-   "seconds": 30.2
+   "seconds": 30.1
   },
   {
    "script": "experiments/18_ridge_penalty_check.py",
-   "seconds": 50.2
+   "seconds": 49.7
   },
   {
    "script": "experiments/19_interior_point.py",
-   "seconds": 1.2
+   "seconds": 1.0
   },
   {
    "script": "experiments/20_figures.py",
-   "seconds": 2.3
+   "seconds": 2.5
   },
   {
    "script": "experiments/21_numbers.py",
    "seconds": 0.2
   }
  ],
- "total_seconds": 1124.0
+ "total_seconds": 1143.3
 }

@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/16_bank.py",
-  "written_utc": "2026-12-12T19:59:23+00:00",
-  "seconds": 23.12,
-  "git_commit": "fd6e684",
+  "written_utc": "2026-12-12T22:20:32+00:00",
+  "seconds": 23.01,
+  "git_commit": "4c2bfd3",
   "seeds": {
    "bank_splits": "0..59"
   },
@@ -16,7 +16,9 @@
    "cvxpy": "1.9.4",
    "clarabel": "0.11.1",
    "highspy": "1.16.1",
-   "machine": "arm64"
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
   }
  },
  "description": "Step 5.2 and 5.3 on the response bank. sixty_splits: mean, median and 5th to 95th percentiles over 60 random fit/held-out splits (30% of each family fits). cold_start: fit on the 256 calibration tasks, score on all 13,059 evaluation tasks. Reference deepseek-v4-pro. curves: quality of the envelope at budget fractions GRID of the reference cost, over splits.",

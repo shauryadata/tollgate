@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/06_random_properties.py",
-  "written_utc": "2026-12-12T19:46:31+00:00",
-  "seconds": 12.45,
-  "git_commit": "fd6e684",
+  "written_utc": "2026-12-12T22:07:27+00:00",
+  "seconds": 13.09,
+  "git_commit": "4c2bfd3",
   "seeds": {
    "instances": 608
   },
@@ -16,7 +16,9 @@
    "cvxpy": "1.9.4",
    "clarabel": "0.11.1",
    "highspy": "1.16.1",
-   "machine": "arm64"
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
   }
  },
  "description": "Step 4.4: property checks on seeded random instances (uniform, binary and grouped quality; 2 to 8 models; 20 to 500 queries). Splits are counted on HiGHS dual-simplex vertex solutions with tolerance 1e-9.",

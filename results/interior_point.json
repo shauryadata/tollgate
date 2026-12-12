@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/19_interior_point.py",
-  "written_utc": "2026-12-12T20:00:45+00:00",
-  "seconds": 0.23,
-  "git_commit": "fd6e684",
+  "written_utc": "2026-12-12T22:21:53+00:00",
+  "seconds": 0.22,
+  "git_commit": "4c2bfd3",
   "seeds": {
    "subsample": 608,
    "routerbench_split": 608
@@ -17,7 +17,9 @@
    "cvxpy": "1.9.4",
    "clarabel": "0.11.1",
    "highspy": "1.16.1",
-   "machine": "arm64"
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
   }
  },
  "description": "Stretch: a log-barrier interior-point method written by hand (src/tollgate/optim/barrier.py) on 50 held-out queries and 4 models, budget 25% of GPT-4's mean cost, task-type predictions. f* and price_star are HiGHS's. Prices are in normalized units unless named _raw. path has one row per centre: gap is f* minus the centre's objective, gap_bound is m / t, phi_at_price is the dual function at the price estimate 1 / (t s). sandwich_holds checks f* <= phi(price) <= objective + gap_bound. vanishing counts the inequalities whose variable tends to 0, whose share k / m the gap over its bound should approach. limits runs three instances on to a gap bound of 1e-11 and records the smallest bound down to which every centre is centred and passes both checks.",
@@ -72,7 +74,7 @@
    "price": 0.21363552321784296,
    "price_raw": 69.39057184312408,
    "price_rel_diff": 0.0,
-   "seconds": 0.002057499994407408
+   "seconds": 0.002014332996623125
   },
   "clarabel": {
    "objective": 0.7190713059849893,
@@ -80,7 +82,7 @@
    "price": 0.21363552128236152,
    "price_raw": 69.39057121446382,
    "price_rel_diff": 9.059736005655732e-09,
-   "seconds": 0.0071412079996662214
+   "seconds": 0.007321417004277464
   },
   "bisection": {
    "objective": 0.719071307159185,
@@ -88,7 +90,7 @@
    "price": 0.21363552321784113,
    "price_raw": 69.3905718431235,
    "price_rel_diff": 8.574734964669535e-15,
-   "seconds": 0.0004464169978746213,
+   "seconds": 0.0004048330010846257,
    "split_queries": 1
   },
   "barrier": {
@@ -97,7 +99,7 @@
    "price": 0.2136354175278793,
    "price_raw": 69.3905375141562,
    "price_rel_diff": 4.947209250495459e-07,
-   "seconds": 0.0015167909950832836
+   "seconds": 0.0014224589976947755
   }
  },
  "path": [
