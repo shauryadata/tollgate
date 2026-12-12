@@ -1,0 +1,208 @@
+{
+ "meta": {
+  "script": "experiments/05_brute_force.py",
+  "written_utc": "2026-12-12T18:16:22+00:00",
+  "seconds": 15.81,
+  "git_commit": "00024ec",
+  "seeds": {
+   "tiny_instances": 608,
+   "subsample": 608
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64"
+  }
+ },
+ "description": "Step 4.3: every one-model-per-query plan enumerated on tiny instances (3 to 8 queries, 2 or 3 models, budgets drawn between the cheapest plan and the best-quality plan; the grouped type repeats two rows to create ties). Gaps are in queries (mean quality difference times N). Then the pure dual rule against the LP on the 3,000-query RouterBench instances.",
+ "sizes": [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "models": [
+  2,
+  3
+ ],
+ "types": [
+  "uniform",
+  "binary",
+  "routerbench",
+  "grouped"
+ ],
+ "reps_per_cell": 40,
+ "summary": {
+  "tiny_instances": 1920,
+  "violations": 0,
+  "all_checks_pass": true,
+  "by_type": {
+   "uniform": {
+    "instances": 480,
+    "integrality_gap_queries": {
+     "mean": 0.14712616858483743,
+     "max": 0.7977442878875642,
+     "share_above_one_query": 0.0
+    },
+    "rounding_loss_queries": {
+     "mean": 0.17196575444092613,
+     "max": 0.8717773331111505,
+     "share_above_one_query": 0.0
+    },
+    "rule_gap_queries": {
+     "mean": 0.17196575444092616,
+     "max": 0.8717773331111505,
+     "share_above_one_query": 0.0
+    }
+   },
+   "binary": {
+    "instances": 480,
+    "integrality_gap_queries": {
+     "mean": 0.4135757750870071,
+     "max": 0.9857622850112685,
+     "share_above_one_query": 0.0
+    },
+    "rounding_loss_queries": {
+     "mean": 0.4135757750870071,
+     "max": 0.9857622850112685,
+     "share_above_one_query": 0.0
+    },
+    "rule_gap_queries": {
+     "mean": 0.4135757750870071,
+     "max": 0.9857622850112685,
+     "share_above_one_query": 0.0
+    }
+   },
+   "routerbench": {
+    "instances": 480,
+    "integrality_gap_queries": {
+     "mean": 0.31589030850815225,
+     "max": 0.9857957488494089,
+     "share_above_one_query": 0.0
+    },
+    "rounding_loss_queries": {
+     "mean": 0.3210986418414856,
+     "max": 0.9857957488494089,
+     "share_above_one_query": 0.0
+    },
+    "rule_gap_queries": {
+     "mean": 0.3210986418414856,
+     "max": 0.9857957488494089,
+     "share_above_one_query": 0.0
+    }
+   },
+   "grouped": {
+    "instances": 480,
+    "integrality_gap_queries": {
+     "mean": 0.11682083093854402,
+     "max": 0.7110723208433454,
+     "share_above_one_query": 0.0
+    },
+    "rounding_loss_queries": {
+     "mean": 0.12738344691058648,
+     "max": 0.7110723208433454,
+     "share_above_one_query": 0.0
+    },
+    "rule_gap_queries": {
+     "mean": 0.37669023241778987,
+     "max": 2.5889589937713264,
+     "share_above_one_query": 0.12291666666666666
+    }
+   }
+  },
+  "max_rounding_loss_queries": 0.9857957488494089,
+  "max_rule_gap_queries": 2.5889589937713264,
+  "max_split_queries": 1
+ },
+ "violations": [],
+ "routerbench_rule_gap": [
+  {
+   "kind": "oracle",
+   "budget_fraction": 0.02,
+   "lp": 0.7397690533871495,
+   "rule": 0.7390666666666666,
+   "rule_gap_queries": 2.107160161448518,
+   "rule_unused_budget_share": 0.001579242546203563,
+   "queries_tied_at_price": 5,
+   "price": 22.238088829071327
+  },
+  {
+   "kind": "oracle",
+   "budget_fraction": 0.05,
+   "lp": 0.90420244212141,
+   "rule": 0.904,
+   "rule_gap_queries": 0.6073263642298876,
+   "rule_unused_budget_share": 0.01317407154111383,
+   "queries_tied_at_price": 1,
+   "price": 0.30733417655593176
+  },
+  {
+   "kind": "oracle",
+   "budget_fraction": 0.1,
+   "lp": 0.9072499999999607,
+   "rule": 0.90725,
+   "rule_gap_queries": -1.1790568521519162e-10,
+   "rule_unused_budget_share": 0.2946369543683818,
+   "queries_tied_at_price": 0,
+   "price": 0.0
+  },
+  {
+   "kind": "oracle",
+   "budget_fraction": 0.25,
+   "lp": 0.9072499999999607,
+   "rule": 0.90725,
+   "rule_gap_queries": -1.1790568521519162e-10,
+   "rule_unused_budget_share": 0.7178547817473526,
+   "queries_tied_at_price": 0,
+   "price": 0.0
+  },
+  {
+   "kind": "task-mean",
+   "budget_fraction": 0.02,
+   "lp": 0.4852320537300868,
+   "rule": 0.4651841755432099,
+   "rule_gap_queries": 60.143634560630765,
+   "rule_unused_budget_share": 0.08006931596445788,
+   "queries_tied_at_price": 806,
+   "price": 12.519076718338265
+  },
+  {
+   "kind": "task-mean",
+   "budget_fraction": 0.05,
+   "lp": 0.6689199347230275,
+   "rule": 0.6646747086303594,
+   "rule_gap_queries": 12.735678278004258,
+   "rule_unused_budget_share": 0.09028197793954484,
+   "queries_tied_at_price": 604,
+   "price": 0.940437103740278
+  },
+  {
+   "kind": "task-mean",
+   "budget_fraction": 0.1,
+   "lp": 0.7079040295307969,
+   "rule": 0.707439563791709,
+   "rule_gap_queries": 1.3933972172636144,
+   "rule_unused_budget_share": 0.009272661239107638,
+   "queries_tied_at_price": 10,
+   "price": 0.5008979915298939
+  },
+  {
+   "kind": "task-mean",
+   "budget_fraction": 0.25,
+   "lp": 0.7501302996931201,
+   "rule": 0.7434513671789048,
+   "rule_gap_queries": 20.036797542645758,
+   "rule_unused_budget_share": 0.15734418485775903,
+   "queries_tied_at_price": 806,
+   "price": 0.1697916582107078
+  }
+ ]
+}
