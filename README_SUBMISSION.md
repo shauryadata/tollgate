@@ -51,7 +51,7 @@ python -I -m tollgate.data.prepare
 python -I experiments/run_all.py
 ```
 
-`make ee608` runs the numbered scripts in `experiments/` in order, one at a time. Each script writes one JSON file to `results/`. The last two scripts draw the figures and write `docs/ee608/NUMBERS.md`, and they read only the results files. The time each script took is in `results/run_all.json`. On my laptop (an Apple M3 Pro) the scripts took 1,124 seconds in all.
+`make ee608` runs the numbered scripts in `experiments/` in order, one at a time. Each script writes one JSON file to `results/`. The last two scripts draw the figures and write `docs/ee608/NUMBERS.md`, and they read only the results files. The time each script took is in `results/run_all.json`. On my laptop (an Apple M3 Pro) the scripts took 1,143 seconds in all.
 
 ## What each folder holds
 

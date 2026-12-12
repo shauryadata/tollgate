@@ -89,8 +89,8 @@ The full list for the deck, about 190 rows, is in `docs/ee608/NUMBERS.md`. These
 ## Tests, lint and runtime
 
 - `make test` runs ruff and pytest. At the end of the gate, ruff reports no problems and pytest reports `142 passed`, none skipped.
-- `make ee608` took 1,124.0 seconds on this laptop (Apple M3 Pro). That is the sum of the per-script times in `run_all`, key `total_seconds`. The slowest scripts were `13_predictors.py` at 456.0 s, `08_scaling.py` at 158.0 s and `02_ridge_solver_sensitivity.py` at 138.6 s (`run_all`, key `scripts`).
-- The final run started from a clean checkout of commit fd6e684 and rewrote every file in `results/` and `figures/`. Every results file records that commit in `meta/git_commit`. A script compared every value outside `meta` with the files committed before the run. Only timings changed.
+- In Gate 1, `make ee608` took 1,124.0 seconds on this laptop (Apple M3 Pro). That is the sum of the per-script times in `run_all` as committed at 61558f9, key `total_seconds`. The slowest scripts were `13_predictors.py` at 456.0 s, `08_scaling.py` at 158.0 s and `02_ridge_solver_sensitivity.py` at 138.6 s (same file, key `scripts`). The Gate 1b rerun is at the end of this report.
+- The Gate 1 run started from a clean checkout of commit fd6e684 and rewrote every file in `results/` and `figures/`. Every results file recorded that commit in `meta/git_commit`. A script compared every value outside `meta` with the files committed before the run. Only timings changed.
 - The archive was tested from a fresh unzip, outside the repo. With uv, `make setup` and `make test` pass (139 passed, 3 skipped because the archive has no data). With plain pip, as `README_SUBMISSION.md` describes, the install works and the tests give the same counts. With the processed data linked in, 141 pass and 1 skips (this report is not in the archive). `12_toy.py`, `19_interior_point.py` and `21_numbers.py` rerun there reproduce the committed values exactly, apart from timings. The download step and the full run were not repeated in that copy.
 - The run log shows three RuntimeWarnings from numpy. All three come from values that are undefined on purpose: a bootstrap percentile taken over resamples where a saving is missing (counted as minus infinity), and the response bank's mean curve at budgets below the cheapest plan, where no split has a value.
 
@@ -123,7 +123,7 @@ The full list for the deck, about 190 rows, is in `docs/ee608/NUMBERS.md`. These
 
 ## Open questions for you
 
-1. **The AI-assistance line.** The last line of `README_SUBMISSION.md` is a draft. Edit it to match what the syllabus asks before you submit.
+1. **The AI-assistance line.** It was removed from `README_SUBMISSION.md` in Gate 1b, at your request. The syllabus requires an acknowledgement, so add your reworded line before you submit.
 2. **Which saving leads the deck.** The saving at GPT-4's quality is real but fragile: 30.4% on seed 608 with a bootstrap interval of 20.6% to 43.0%, and 22.0% to 35.9% across the five seeds. The gain at 25% of GPT-4's cost is stable: +7.7 points over the best mix of single models, mean of 5 seeds. I would lead with the second and give the first with its interval.
 3. **The response bank.** On 2026 models the family router helps at half the reference's cost (+1.5 points over the best mix). At the reference's full quality it usually costs more: it reaches that quality in 81.7% of the splits, with a median saving of -5.4% there. Keep it in the main deck as the honest second dataset, or move it to backup?
 4. **The barrier figure.** fig10 fits the validation slide. Main deck or backup?

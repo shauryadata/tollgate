@@ -101,7 +101,7 @@ Caps limit each model's share of traffic. Each cap gets its own price `mu_j`, an
 - **Ties.** The feasibility code broke ties with a tiny epsilon in raw dollars. At price 0 that epsilon fell below the spacing of floating-point numbers near 1, so 3,469 queries were assigned differently from exact tie-breaking, and the plan at price 0 cost $0.000238 per query instead of $0.000231 (`numerics: tie_epsilon/...`). The oracle's best point did not move.
 - **Barrier precision.** See section 6.
 
-## 13. The ten figures
+## 13. The eleven figures
 
 Each PNG in `figures/` has a CSV beside it with the numbers it draws.
 
@@ -110,13 +110,14 @@ Each PNG in `figures/` has a CSV beside it with the numbers it draws.
 | `fig1_routerbench_frontier` | Cost against quality on RouterBench: single models, the best mix of single models, the task-type router and the oracle. | Major Conclusions |
 | `fig2_bank_frontier` | The same on the response bank, where the models are closer together. | Major Conclusions |
 | `fig3_dual_function` | `phi` against the price, convex and piecewise linear, with `lam*` marked at its minimum. | Proposed Solution |
-| `fig4_subgradient` | Subgradient convergence for both step rules, and raw dollars against normalized units. | Proposed Solution |
+| `fig4_subgradient` | Subgradient convergence on the task-type instance at budget 5% of GPT-4's cost: two step rules, and raw dollars against normalized units. | Proposed Solution |
 | `fig5_shadow_price` | The price as the slope of the optimal-quality curve, falling as the budget grows. | Key Insights |
 | `fig6_scaling` | LP time against dual time as the number of queries grows. | Proposed Solution |
 | `fig7_optimizers_curse` | Planned against delivered quality for each predictor, before and after the two fixes. | Key Insights |
 | `fig8_caps` | The capped LP against tuned greedy, and the cap prices. | Key Insights |
 | `fig9_toy` | The toy instance: its four whole plans, the LP frontier and the two budgets. | Optimization Model |
 | `fig10_central_path` | The barrier's gap and price along the central path. | Validating Solution |
+| `fig11_toy_feasible_set` | The toy instance as a picture: the feasible plans in the plane of the strong model's two shares, both budget lines, lines of equal quality, and the best plan at each budget, which sits at a corner. | Optimization Model |
 
 ## 14. Likely questions and short answers
 
@@ -132,7 +133,7 @@ Each PNG in `figures/` has a CSV beside it with the numbers it draws.
 
 **Why bisection if the course taught subgradient methods?** `phi` has one variable and its subgradient changes sign at `lam*`, so bisection on that sign halves the interval at every step, and the tie fill then makes the plan exactly optimal. The subgradient method is there to show the course method and its sensitivity to step size and units.
 
-**How fast is the dual compared with an LP solver?** On the full held-out set (10,950 queries, budget 5%) the dual with bisection and tie fill is 636 times faster than HiGHS, and across all sizes and budgets the ratio runs from 25 to 636 (`scaling: rows[n=10950,budget_fraction=0.05]/highs_over_dual_exact`, `summary/speedup_range`). Each price costs one pass over the `N x M` table, and on the 3,000-query instance bisection reached a gap below 1e-6 in 12 steps (`numerics: subgradient[kind=task-mean,budget_fraction=0.05,units=normalized,step=bisection]/iterations_to_1e-6`).
+**How fast is the dual compared with an LP solver?** On the full held-out set (10,950 queries, budget 5%) the dual with bisection and tie fill is 637 times faster than HiGHS on this laptop (an Apple M3 Pro), and across all sizes and budgets the ratio runs from 23 to 637 (`scaling: rows[n=10950,budget_fraction=0.05]/highs_over_dual_exact`, `summary/speedup_range`). Each price costs one pass over the `N x M` table, and on the 3,000-query instance bisection reached a gap below 1e-6 in 12 steps (`numerics: subgradient[kind=task-mean,budget_fraction=0.05,units=normalized,step=bisection]/iterations_to_1e-6`).
 
 **How do you know the savings are not overfit?** Predictors are fitted on training queries only and scored on held-out queries. Headline numbers come with bootstrap intervals and the spread over five split seeds, and the response bank uses 60 random splits.
 
