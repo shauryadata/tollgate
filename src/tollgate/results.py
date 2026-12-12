@@ -28,7 +28,22 @@ def environment() -> dict:
         "python": platform.python_version(), "numpy": np.__version__, "pandas": pandas.__version__,
         "scipy": scipy.__version__, "scikit-learn": sklearn.__version__, "cvxpy": cvxpy.__version__,
         "clarabel": version("clarabel"), "highspy": version("highspy"), "machine": platform.machine(),
+        "system": platform.system(), "cpu": cpu_name(),
     }
+
+
+def cpu_name() -> str | None:
+    """The processor's name. Timings depend on it, so NUMBERS.md names it next to them."""
+    try:
+        if platform.system() == "Darwin":
+            out = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True)
+            return out.stdout.strip() or None
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or None
 
 
 def git_commit() -> str | None:
