@@ -1,0 +1,47 @@
+[project]
+name = "tollgate"
+version = "0.1.0"
+description = "Budget-constrained routing of language-model requests, solved as a linear program."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Shauryaditya Singh" }]
+dependencies = [
+    "numpy==2.5.3",
+    "pandas==3.0.5",
+    "scipy==1.18.1",
+    "scikit-learn==1.9.1",
+    "pyarrow==26.0.1",
+    "matplotlib==3.11.2",
+    "cvxpy==1.9.4",
+    "clarabel==0.11.1",
+    "requests==2.34.2",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "ruff==0.17.7"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tollgate"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"experiments/*" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "data: needs the processed datasets in data/processed",
+    "results: checks a committed results file",
+]
