@@ -1,0 +1,405 @@
+{
+ "meta": {
+  "script": "experiments/15_bootstrap.py",
+  "written_utc": "2026-12-12T18:39:27+00:00",
+  "seconds": 2.41,
+  "git_commit": "c9dc226+uncommitted-src",
+  "seeds": {
+   "bootstrap": 2026,
+   "routerbench_split": 608
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64"
+  }
+ },
+ "description": "Step 5.3: 1,000 bootstrap resamples of the 10,950 held-out queries (split seed 608). point is the full-sample value, median and ci95_defined use the resamples where the number exists, ci95_all_reps counts a missing saving as minus infinity. Gains are quality points as fractions (0.08 = 8 points).",
+ "reps": 1000,
+ "stats": {
+  "oracle": {
+   "max_quality": {
+    "point": 0.914210045662,
+    "share_missing": 0.0,
+    "median": 0.914237442922,
+    "ci95_defined": [
+     0.91052910958875,
+     0.9180139269405
+    ]
+   },
+   "saving_at_reference_quality_pct": {
+    "point": 97.7783427508418,
+    "share_missing": 0.0,
+    "median": 97.77612554288504,
+    "ci95_defined": [
+     97.72781252079523,
+     97.82983944877984
+    ],
+    "ci95_all_reps": [
+     97.72781252079523,
+     97.82983944877984
+    ]
+   },
+   "saving_at_0.5_points_below_pct": {
+    "point": 97.80283586155167,
+    "share_missing": 0.0,
+    "median": 97.8007370155512,
+    "ci95_defined": [
+     97.75248045537401,
+     97.85370805283581
+    ],
+    "ci95_all_reps": [
+     97.75248045537401,
+     97.85370805283581
+    ]
+   },
+   "quality_at_5pct": {
+    "point": 0.9112612243125316,
+    "share_missing": 0.0,
+    "median": 0.9113142815296609,
+    "ci95_defined": [
+     0.9076614356855837,
+     0.9149581905561983
+    ]
+   },
+   "quality_at_25pct": {
+    "point": 0.914210045662,
+    "share_missing": 0.0,
+    "median": 0.914237442922,
+    "ci95_defined": [
+     0.91052910958875,
+     0.9180139269405
+    ]
+   },
+   "gain_over_single_mix_at_5pct": {
+    "point": 0.302515153234286,
+    "share_missing": 0.0,
+    "median": 0.302023846671319,
+    "ci95_defined": [
+     0.2950453078140901,
+     0.30933458594732816
+    ]
+   },
+   "gain_over_single_mix_at_10pct": {
+    "point": 0.2588720438663553,
+    "share_missing": 0.0,
+    "median": 0.2588609019003448,
+    "ci95_defined": [
+     0.2514661501276414,
+     0.2667118175433614
+    ]
+   },
+   "gain_over_single_mix_at_25pct": {
+    "point": 0.23755014310065437,
+    "share_missing": 0.0,
+    "median": 0.2374966802360281,
+    "ci95_defined": [
+     0.23057310956562546,
+     0.2446460356766278
+    ]
+   }
+  },
+  "task-mean": {
+   "max_quality": {
+    "point": 0.785780821918,
+    "share_missing": 0.0,
+    "median": 0.786070776256,
+    "ci95_defined": [
+     0.779250228310975,
+     0.792582305936275
+    ]
+   },
+   "saving_at_reference_quality_pct": {
+    "point": 30.449601609521093,
+    "share_missing": 0.009,
+    "median": 31.623479617531935,
+    "ci95_defined": [
+     21.557272870790783,
+     43.143019652944616
+    ],
+    "ci95_all_reps": [
+     20.59913539740485,
+     43.03021160278981
+    ]
+   },
+   "saving_at_0.5_points_below_pct": {
+    "point": 55.310265378448165,
+    "share_missing": 0.0,
+    "median": 56.44192885544336,
+    "ci95_defined": [
+     44.92721880044149,
+     62.17653716371078
+    ],
+    "ci95_all_reps": [
+     44.92721880044149,
+     62.17653716371078
+    ]
+   },
+   "quality_at_5pct": {
+    "point": 0.665406927484355,
+    "share_missing": 0.0,
+    "median": 0.6654115598353674,
+    "ci95_defined": [
+     0.6576093082440383,
+     0.6734225491037437
+    ]
+   },
+   "quality_at_25pct": {
+    "point": 0.755913327461509,
+    "share_missing": 0.0,
+    "median": 0.7561209567255416,
+    "ci95_defined": [
+     0.7490446046742553,
+     0.7628496372629816
+    ]
+   },
+   "gain_over_single_mix_at_5pct": {
+    "point": 0.056660856406109406,
+    "share_missing": 0.0,
+    "median": 0.05628449168143418,
+    "ci95_defined": [
+     0.05024195960182535,
+     0.06243295720755703
+    ]
+   },
+   "gain_over_single_mix_at_10pct": {
+    "point": 0.050938567200895624,
+    "share_missing": 0.0,
+    "median": 0.05116415815783937,
+    "ci95_defined": [
+     0.04515202004115439,
+     0.057278451684113246
+    ]
+   },
+   "gain_over_single_mix_at_25pct": {
+    "point": 0.0792534249001633,
+    "share_missing": 0.0,
+    "median": 0.0793693346410948,
+    "ci95_defined": [
+     0.07375271390898172,
+     0.08484063926980098
+    ]
+   }
+  },
+  "ridge text+task": {
+   "max_quality": {
+    "point": 0.784378995434,
+    "share_missing": 0.0,
+    "median": 0.784863013699,
+    "ci95_defined": [
+     0.77740057077625,
+     0.7912683789957751
+    ]
+   },
+   "saving_at_reference_quality_pct": {
+    "point": 27.033080123734877,
+    "share_missing": 0.182,
+    "median": 30.566211179950663,
+    "ci95_defined": [
+     20.33718684823993,
+     46.55797854258779
+    ],
+    "ci95_all_reps": [
+     null,
+     45.9318889920481
+    ]
+   },
+   "saving_at_0.5_points_below_pct": {
+    "point": 56.28202307749702,
+    "share_missing": 0.0,
+    "median": 57.585437875464606,
+    "ci95_defined": [
+     40.907913931908695,
+     71.01229680280228
+    ],
+    "ci95_all_reps": [
+     40.907913931908695,
+     71.01229680280228
+    ]
+   },
+   "quality_at_5pct": {
+    "point": 0.6745882715868156,
+    "share_missing": 0.0,
+    "median": 0.6746429685662234,
+    "ci95_defined": [
+     0.6666303744238733,
+     0.6828241604816097
+    ]
+   },
+   "quality_at_25pct": {
+    "point": 0.767886951744399,
+    "share_missing": 0.0,
+    "median": 0.7684581032609757,
+    "ci95_defined": [
+     0.7612101439910225,
+     0.7750024951740254
+    ]
+   },
+   "gain_over_single_mix_at_5pct": {
+    "point": 0.06584220050856993,
+    "share_missing": 0.0,
+    "median": 0.06553334226917251,
+    "ci95_defined": [
+     0.05912042145425315,
+     0.071874737783997
+    ]
+   },
+   "gain_over_single_mix_at_10pct": {
+    "point": 0.05751147522769817,
+    "share_missing": 0.0,
+    "median": 0.057666194306146334,
+    "ci95_defined": [
+     0.05119894885782517,
+     0.06437589010765979
+    ]
+   },
+   "gain_over_single_mix_at_25pct": {
+    "point": 0.09122704918305335,
+    "share_missing": 0.0,
+    "median": 0.0916844813733878,
+    "ci95_defined": [
+     0.08591117975137023,
+     0.09790500667884124
+    ]
+   }
+  },
+  "ridge text": {
+   "max_quality": {
+    "point": 0.786237442922,
+    "share_missing": 0.0,
+    "median": 0.786710045662,
+    "ci95_defined": [
+     0.779496803653,
+     0.7931662100460001
+    ]
+   },
+   "saving_at_reference_quality_pct": {
+    "point": 35.65148097704386,
+    "share_missing": 0.008,
+    "median": 37.37482038211112,
+    "ci95_defined": [
+     23.323838467469905,
+     55.13861371152796
+    ],
+    "ci95_all_reps": [
+     22.790218134521755,
+     55.10998869599354
+    ]
+   },
+   "saving_at_0.5_points_below_pct": {
+    "point": 62.00701873522452,
+    "share_missing": 0.0,
+    "median": 63.54135137844604,
+    "ci95_defined": [
+     48.57393259718671,
+     69.75773223131047
+    ],
+    "ci95_all_reps": [
+     48.57393259718671,
+     69.75773223131047
+    ]
+   },
+   "quality_at_5pct": {
+    "point": 0.6712015235231213,
+    "share_missing": 0.0,
+    "median": 0.671529082549123,
+    "ci95_defined": [
+     0.6636594442010864,
+     0.6800278069301033
+    ]
+   },
+   "quality_at_25pct": {
+    "point": 0.7662072098046732,
+    "share_missing": 0.0,
+    "median": 0.7669432519431314,
+    "ci95_defined": [
+     0.7595445836961288,
+     0.7732920073037403
+    ]
+   },
+   "gain_over_single_mix_at_5pct": {
+    "point": 0.062455452444875714,
+    "share_missing": 0.0,
+    "median": 0.062469709652101635,
+    "ci95_defined": [
+     0.05634017845124485,
+     0.0685174794372105
+    ]
+   },
+   "gain_over_single_mix_at_10pct": {
+    "point": 0.053953518972247205,
+    "share_missing": 0.0,
+    "median": 0.054311532610772095,
+    "ci95_defined": [
+     0.04749578202706369,
+     0.06100120957645799
+    ]
+   },
+   "gain_over_single_mix_at_25pct": {
+    "point": 0.08954730724332749,
+    "share_missing": 0.0,
+    "median": 0.09012802438883771,
+    "ci95_defined": [
+     0.08408907597825595,
+     0.09650577954771365
+    ]
+   }
+  }
+ },
+ "paired_differences": {
+  "ridge text+task minus task-mean: quality_at_25pct": {
+   "point": 0.01197362428289006,
+   "ci95": [
+    0.008708554463452704,
+    0.016071059772509715
+   ],
+   "share_above_zero": 1.0
+  },
+  "ridge text+task minus task-mean: max_quality": {
+   "point": -0.0014018264840000016,
+   "ci95": [
+    -0.003799086758000003,
+    0.0012337899549999857
+   ],
+   "share_above_zero": 0.169
+  },
+  "ridge text minus task-mean: quality_at_25pct": {
+   "point": 0.010293882343164196,
+   "ci95": [
+    0.006717910906746372,
+    0.014767661603342981
+   ],
+   "share_above_zero": 1.0
+  },
+  "ridge text minus task-mean: max_quality": {
+   "point": 0.00045662100400001293,
+   "ci95": [
+    -0.002009132420000004,
+    0.0031055936072500036
+   ],
+   "share_above_zero": 0.652
+  },
+  "ridge text minus ridge text+task: quality_at_25pct": {
+   "point": -0.001679741939725865,
+   "ci95": [
+    -0.0039734978080735615,
+    0.0005875390491222154
+   ],
+   "share_above_zero": 0.084
+  },
+  "ridge text minus ridge text+task: max_quality": {
+   "point": 0.0018584474880000146,
+   "ci95": [
+    0.0005795662102249966,
+    0.0032286529687499867
+   ],
+   "share_above_zero": 0.994
+  }
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "meta": {
+  "script": "experiments/18_ridge_penalty_check.py",
+  "written_utc": "2026-12-12T18:49:50+00:00",
+  "seconds": 49.04,
+  "git_commit": "c9dc226+uncommitted-src",
+  "seeds": {
+   "routerbench_split": 608
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64"
+  }
+ },
+ "description": "Ridge frontier numbers on split seed 608 under three settings: Step 2 (alpha 1, scikit-learn vocabulary), alpha 1 with the deterministic vocabulary, and Step 5 (alpha chosen on the validation fold). If the middle column matches Step 2, the gain comes from the penalty.",
+ "results": {
+  "ridge text+task": {
+   "max_quality": {
+    "step2_alpha1_sklearn_vocabulary": 0.743456621005,
+    "alpha1_deterministic_vocabulary": 0.744095890411,
+    "step5_alpha_chosen": 0.784378995434
+   },
+   "quality_at_5pct": {
+    "step2_alpha1_sklearn_vocabulary": 0.6536907713877954,
+    "alpha1_deterministic_vocabulary": 0.6538392061060209,
+    "step5_alpha_chosen": 0.6745882715868156
+   },
+   "quality_at_10pct": {
+    "step2_alpha1_sklearn_vocabulary": 0.6861924575296636,
+    "alpha1_deterministic_vocabulary": 0.686855937283114,
+    "step5_alpha_chosen": 0.7128494770233429
+   },
+   "quality_at_25pct": {
+    "step2_alpha1_sklearn_vocabulary": 0.7276543806801681,
+    "alpha1_deterministic_vocabulary": 0.7276549952629344,
+    "step5_alpha_chosen": 0.767886951744399
+   },
+   "saving_at_reference_quality_pct": {
+    "step2_alpha1_sklearn_vocabulary": null,
+    "alpha1_deterministic_vocabulary": null,
+    "step5_alpha_chosen": 27.033080123734877
+   }
+  },
+  "ridge text": {
+   "max_quality": {
+    "step2_alpha1_sklearn_vocabulary": 0.743520547945,
+    "alpha1_deterministic_vocabulary": 0.743520547945,
+    "step5_alpha_chosen": 0.786237442922
+   },
+   "quality_at_5pct": {
+    "step2_alpha1_sklearn_vocabulary": 0.6506670128755196,
+    "alpha1_deterministic_vocabulary": 0.651008379087116,
+    "step5_alpha_chosen": 0.6712015235231213
+   },
+   "quality_at_10pct": {
+    "step2_alpha1_sklearn_vocabulary": 0.6859235311909176,
+    "alpha1_deterministic_vocabulary": 0.6867327777873219,
+    "step5_alpha_chosen": 0.7092915207678919
+   },
+   "quality_at_25pct": {
+    "step2_alpha1_sklearn_vocabulary": 0.7271254419526717,
+    "alpha1_deterministic_vocabulary": 0.7259096821521129,
+    "step5_alpha_chosen": 0.7662072098046732
+   },
+   "saving_at_reference_quality_pct": {
+    "step2_alpha1_sklearn_vocabulary": null,
+    "alpha1_deterministic_vocabulary": null,
+    "step5_alpha_chosen": 35.65148097704386
+   }
+  }
+ }
+}

@@ -88,3 +88,89 @@ def test_toy():
     lo, hi = s["budget_11_price_interval"]
     assert all(lo - 1e-7 <= v <= hi + 1e-7 for v in s["budget_11_prices"].values())
     assert all(abs(v - 1.85) < 1e-6 for v in s["budget_15_5_total_quality"].values())
+
+
+SEEDS = ("608", "609", "610", "611", "612")
+PREDICTORS = ("task-mean", "ridge text+task", "ridge text")
+
+
+def test_predictors():
+    r = load("predictors")
+    assert set(r["seeds"]) == set(SEEDS)
+    alphas = r["alphas_tried"]
+    for rec in r["seeds"].values():
+        for key in ("ridge_text_task", "ridge_text"):
+            # the chosen penalties sit inside the grid, not at its edge
+            assert alphas[0] < rec[key]["alpha_quality"] < alphas[-1]
+            assert alphas[0] < rec[key]["alpha_log_cost"] < alphas[-1]
+        assert rec["ridge_text_task"]["test_quality_rmse"] < rec["task_mean"]["test_quality_rmse"]
+
+
+def test_frontier_routerbench():
+    r = load("frontier_routerbench")
+    for seed in SEEDS:
+        rec = r["seeds"][seed]
+        assert rec["oracle"]["saving_at_reference_quality_pct"] > 97
+        for p in PREDICTORS:
+            for f in ("5pct", "10pct", "25pct"):
+                assert rec[p][f"gain_over_single_mix_at_{f}"] > 0
+    step2 = r["compared_with_step2"]
+    assert abs(step2["task-mean"]["now"]["saving_at_reference_quality_pct"]
+               - step2["task-mean"]["step2"]["saving_vs_best_single_pct"]) < 1e-9
+    assert abs(step2["oracle"]["now"]["max_quality"] - step2["oracle"]["step2"]["max_q"]) < 1e-12
+    # the saving at GPT-4 quality is fragile: it moves by more than 10 points across seeds
+    spread = r["seed_spread"]["task-mean"]["saving_at_reference_quality_pct"]
+    assert spread["max"] - spread["min"] > 10
+
+
+def test_bootstrap_routerbench():
+    r = load("bootstrap_routerbench")
+    assert r["reps"] == 1000
+    for p in PREDICTORS:
+        s = r["stats"][p]
+        for k in ("quality_at_25pct", "gain_over_single_mix_at_25pct"):
+            lo, hi = s[k]["ci95_defined"]
+            assert lo <= s[k]["point"] <= hi
+        assert s["gain_over_single_mix_at_25pct"]["ci95_defined"][0] > 0
+    paired = r["paired_differences"]["ridge text+task minus task-mean: quality_at_25pct"]
+    assert paired["ci95"][0] > 0
+
+
+def test_bank():
+    r = load("bank")
+    step2 = results.read("reproduction")["bank_60_split_means"]
+    six = r["sixty_splits"]
+    assert abs(six["family"]["single_mix_quality_at_50pct"]["mean"] - step2["single_mix_q_half"]) < 1e-9
+    assert abs(six["oracle"]["max_quality"]["mean"] - step2["oracle_q"]) < 1e-9
+    assert abs(six["family"]["quality_at_50pct"]["mean"] - step2["router_q_half"]) < 1e-4
+    for row in r["splits"]:
+        for lab in ("family", "category"):
+            assert row["oracle"]["max_quality"] >= row[lab]["max_quality"]
+    diag = r["cold_start"]["family_router_at_price_0"]["by_family"]["mmlu_pro"]
+    assert set(diag["tied_at_top_in_calibration"]) == {"deepseek-v4-flash", "glm-5-3-flash"}
+    assert diag["chosen_at_price_0"] == "glm-5-3-flash"
+
+
+def test_optimizers_curse():
+    r = load("optimizers_curse")
+    for rec in r["seeds"].values():
+        for v in rec["oracle"].values():
+            assert abs(v["gap"]) < 1e-12
+    s = r["summary"]
+    for f in ("0.05", "0.1"):
+        assert s["ridge text+task"][f]["base"]["gap"]["min"] > 0
+    # neither fix moves mean delivered quality by more than 0.2 points
+    for p in PREDICTORS:
+        for f in ("0.05", "0.1", "0.25"):
+            for fix in ("lcb", "shrink"):
+                assert abs(s[p][f][fix]["delivered_change"]["mean"]) < 0.002
+    cold = r["bank"]["cold_start"]["family"]["0.5"]
+    assert cold["gap"] > 0.04
+
+
+def test_ridge_penalty_check():
+    r = load("ridge_penalty_check")["results"]
+    for v in r.values():
+        for k in ("max_quality", "quality_at_5pct", "quality_at_10pct", "quality_at_25pct"):
+            assert abs(v[k]["alpha1_deterministic_vocabulary"] - v[k]["step2_alpha1_sklearn_vocabulary"]) < 0.002
+            assert v[k]["step5_alpha_chosen"] > v[k]["alpha1_deterministic_vocabulary"] + 0.01

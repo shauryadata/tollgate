@@ -28,3 +28,14 @@ def bank_split(family: np.ndarray, seed: int, fit_frac: float = 0.30) -> np.ndar
         ix = np.where(family == f)[0]
         fit[g.choice(ix, size=max(1, int(fit_frac * len(ix))), replace=False)] = True
     return fit
+
+
+def validation_mask(eval_name_train: np.ndarray, seed: int, frac: float = 0.20, rare_threshold: int = 5) -> np.ndarray:
+    """Boolean mask of a validation fold inside the training split, stratified by task type like the split."""
+    idx = np.arange(len(eval_name_train))
+    counts = pd.Series(eval_name_train).value_counts()
+    strat = np.where(pd.Series(eval_name_train).map(counts).to_numpy() < rare_threshold, "_rare", eval_name_train)
+    _, val = train_test_split(idx, test_size=frac, random_state=seed, stratify=strat)
+    mask = np.zeros(len(idx), bool)
+    mask[val] = True
+    return mask
