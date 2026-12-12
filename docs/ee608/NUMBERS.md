@@ -152,11 +152,11 @@ How to read it:
 
 | Number | Value | Source |
 |---|---|---|
-| HiGHS (LP solver) | 13.6 s | `scaling` `summary/highs_seconds_at_largest/0.05` |
-| Clarabel (interior point) | 2.5 s | `scaling` `rows[n=10950,budget_fraction=0.05]/clarabel/median_seconds` |
-| Dual: price search, closed-form rule, tie fill | 21.4 ms | `scaling` `summary/dual_exact_seconds_at_largest/0.05` |
-| HiGHS time over dual time at this size | 636 times | `scaling` `rows[n=10950,budget_fraction=0.05]/highs_over_dual_exact` |
-| Range of that ratio over all sizes and budgets | [25 times, 636 times] | `scaling` `summary/speedup_range` |
+| HiGHS (LP solver) | 13.9 s | `scaling` `summary/highs_seconds_at_largest/0.05` |
+| Clarabel (interior point) | 2.6 s | `scaling` `rows[n=10950,budget_fraction=0.05]/clarabel/median_seconds` |
+| Dual: price search, closed-form rule, tie fill | 21.5 ms | `scaling` `summary/dual_exact_seconds_at_largest/0.05` |
+| HiGHS time over dual time at this size | 644 times | `scaling` `rows[n=10950,budget_fraction=0.05]/highs_over_dual_exact` |
+| Range of that ratio over all sizes and budgets | [25 times, 644 times] | `scaling` `summary/speedup_range` |
 | Growth exponent of HiGHS time in the number of queries | 1.90 | `scaling` `summary/growth_exponent/highs_0.05` |
 | Growth exponent of Clarabel time | 1.38 | `scaling` `summary/growth_exponent/clarabel_0.05` |
 | Growth exponent of the dual's time | 0.89 | `scaling` `summary/growth_exponent/dual_exact_0.05` |
@@ -388,7 +388,7 @@ How to read it:
 | Task-type router at 25% of GPT-4's cost, mean of 5 seeds | 75.4% | `frontier_routerbench` `seed_spread/task-mean/quality_at_25pct/mean` |
 | Its gain over the best mix of single models, mean of 5 seeds | +7.7 points | `frontier_routerbench` `seed_spread/task-mean/gain_over_single_mix_at_25pct/mean` |
 | Saving at GPT-4's quality, seed 608, with its bootstrap interval | 30.4% [20.6%, 43.0%] | `bootstrap_routerbench` `stats/task-mean/saving_at_reference_quality_pct` |
-| Dual against HiGHS at 10,950 queries | 636 times | `scaling` `rows[n=10950,budget_fraction=0.05]/highs_over_dual_exact` |
+| Dual against HiGHS at 10,950 queries | 644 times | `scaling` `rows[n=10950,budget_fraction=0.05]/highs_over_dual_exact` |
 | Optimizer's curse, cold start, category router | +7.2 points | `optimizers_curse` `bank/cold_start/category/0.5/gap` |
 | Optimizer's curse, 60 splits, family router | +0.01 points | `optimizers_curse` `bank/sixty_splits/family/0.5/gap/mean` |
 

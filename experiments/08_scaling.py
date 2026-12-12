@@ -17,6 +17,7 @@ from tollgate.results import Run
 SIZES = (500, 1000, 2000, 4000, 8000, 10950)
 FRACTIONS = (0.02, 0.05)
 REPEATS = 3
+KIND = "oracle"
 
 run = Run(__file__, seeds={"subsample": instances.SUBSAMPLE_SEED, "routerbench_split": 608})
 METHODS = {
@@ -28,7 +29,7 @@ METHODS = {
 rows = []
 for frac in FRACTIONS:
     for n in SIZES:
-        p = instances.problem(n, frac, "oracle")
+        p = instances.problem(n, frac, KIND)
         row = {"n": n, "budget_fraction": frac, "variables": n * p.M}
         for name, fn in METHODS.items():
             times, value = [], None
@@ -65,5 +66,5 @@ print(summary)
 run.write("scaling", {
     "description": "Step 4.6: wall-clock seconds per full solve (median of repeats) on this machine. The dual "
                    "rule's objective is lower than the LP's by at most a few queries (see brute_force.json).",
-    "sizes": SIZES, "budget_fractions": FRACTIONS, "repeats": REPEATS, "summary": summary, "rows": rows,
+    "kind": KIND, "sizes": SIZES, "budget_fractions": FRACTIONS, "repeats": REPEATS, "summary": summary, "rows": rows,
 })
