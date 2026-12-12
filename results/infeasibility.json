@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/10_infeasibility.py",
-  "written_utc": "2026-12-12T18:30:27+00:00",
-  "seconds": 8.17,
-  "git_commit": "9f76363+uncommitted-src",
+  "written_utc": "2026-12-12T19:50:30+00:00",
+  "seconds": 7.87,
+  "git_commit": "fd6e684",
   "seeds": {
    "subsample": 608,
    "routerbench_split": 608

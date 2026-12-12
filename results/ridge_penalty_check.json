@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/18_ridge_penalty_check.py",
-  "written_utc": "2026-12-12T18:49:50+00:00",
-  "seconds": 49.04,
-  "git_commit": "c9dc226+uncommitted-src",
+  "written_utc": "2026-12-12T20:00:44+00:00",
+  "seconds": 49.03,
+  "git_commit": "fd6e684",
   "seeds": {
    "routerbench_split": 608
   },

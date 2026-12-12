@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/16_bank.py",
-  "written_utc": "2026-12-12T19:15:02+00:00",
-  "seconds": 22.51,
-  "git_commit": "0d0358a+uncommitted-src",
+  "written_utc": "2026-12-12T19:59:23+00:00",
+  "seconds": 23.12,
+  "git_commit": "fd6e684",
   "seeds": {
    "bank_splits": "0..59"
   },

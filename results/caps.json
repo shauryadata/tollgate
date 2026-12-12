@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/11_caps.py",
-  "written_utc": "2026-12-12T18:31:12+00:00",
-  "seconds": 43.83,
-  "git_commit": "9f76363+uncommitted-src",
+  "written_utc": "2026-12-12T19:51:14+00:00",
+  "seconds": 43.02,
+  "git_commit": "fd6e684",
   "seeds": {
    "subsample_then_order": 608,
    "routerbench_split": 608

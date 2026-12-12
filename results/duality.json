@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/04_duality.py",
-  "written_utc": "2026-12-12T18:16:05+00:00",
-  "seconds": 13.91,
-  "git_commit": "00024ec",
+  "written_utc": "2026-12-12T19:46:01+00:00",
+  "seconds": 14.28,
+  "git_commit": "fd6e684",
   "seeds": {
    "subsample": 608,
    "routerbench_split": 608

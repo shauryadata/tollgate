@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/17_optimizers_curse.py",
-  "written_utc": "2026-12-12T19:16:19+00:00",
-  "seconds": 29.06,
-  "git_commit": "0d0358a+uncommitted-src",
+  "written_utc": "2026-12-12T19:59:54+00:00",
+  "seconds": 29.07,
+  "git_commit": "fd6e684",
   "seeds": {
    "routerbench_splits": [
     608,

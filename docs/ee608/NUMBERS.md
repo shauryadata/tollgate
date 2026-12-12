@@ -152,9 +152,9 @@ How to read it:
 
 | Number | Value | Source |
 |---|---|---|
-| HiGHS (LP solver) | 13.7 s | `scaling` `summary/highs_seconds_at_largest/0.05` |
-| Clarabel (interior point) | 2.6 s | `scaling` `rows[n=10950,budget_fraction=0.05]/clarabel/median_seconds` |
-| Dual: price search, closed-form rule, tie fill | 21.5 ms | `scaling` `summary/dual_exact_seconds_at_largest/0.05` |
+| HiGHS (LP solver) | 13.6 s | `scaling` `summary/highs_seconds_at_largest/0.05` |
+| Clarabel (interior point) | 2.5 s | `scaling` `rows[n=10950,budget_fraction=0.05]/clarabel/median_seconds` |
+| Dual: price search, closed-form rule, tie fill | 21.4 ms | `scaling` `summary/dual_exact_seconds_at_largest/0.05` |
 | HiGHS time over dual time at this size | 636 times | `scaling` `rows[n=10950,budget_fraction=0.05]/highs_over_dual_exact` |
 | Range of that ratio over all sizes and budgets | [25 times, 636 times] | `scaling` `summary/speedup_range` |
 | Growth exponent of HiGHS time in the number of queries | 1.90 | `scaling` `summary/growth_exponent/highs_0.05` |

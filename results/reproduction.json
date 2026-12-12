@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/01_reproduce_feasibility.py",
-  "written_utc": "2026-12-12T17:49:38+00:00",
-  "seconds": 58.6,
-  "git_commit": "99bb8fc+uncommitted-src",
+  "written_utc": "2026-12-12T19:43:04+00:00",
+  "seconds": 59.14,
+  "git_commit": "fd6e684",
   "seeds": {
    "routerbench_split": 608,
    "lp_subsample_and_order": 608,
@@ -369,8 +369,8 @@
    "dual_rule_cost": 6.598722533333334e-05,
    "gap_lp_minus_rule": 0.0007023867204820622,
    "fractional_queries": 1,
-   "lp_seconds": 0.93,
-   "dual_seconds": 0.0053
+   "lp_seconds": 0.924,
+   "dual_seconds": 0.0051
   },
   {
    "budget_frac": 0.05,
@@ -383,7 +383,7 @@
    "dual_rule_cost": 0.00016305226133333335,
    "gap_lp_minus_rule": 0.00020244212140996254,
    "fractional_queries": 1,
-   "lp_seconds": 1.05,
+   "lp_seconds": 1.069,
    "dual_seconds": 0.0055
   },
   {
@@ -397,7 +397,7 @@
    "dual_rule_cost": 0.00024022019333333334,
    "gap_lp_minus_rule": -3.941291737419306e-14,
    "fractional_queries": 1,
-   "lp_seconds": 1.521,
+   "lp_seconds": 1.515,
    "dual_seconds": 0.0001
   },
   {
@@ -411,7 +411,7 @@
    "dual_rule_cost": 0.00024022019333333334,
    "gap_lp_minus_rule": -3.930189507173054e-14,
    "fractional_queries": 0,
-   "lp_seconds": 1.533,
+   "lp_seconds": 1.524,
    "dual_seconds": 0.0001
   }
  ],
@@ -506,7 +506,7 @@
   "oracle_cost_match": 0.0005691250718946547
  },
  "extra": {
-  "ridge_seconds": 24.4,
+  "ridge_seconds": 24.7,
   "ridge_rmse_per_model": [
    0.4456,
    0.4365,
@@ -583,5 +583,5 @@
    }
   }
  },
- "total_seconds": 58.6
+ "total_seconds": 59.1
 }

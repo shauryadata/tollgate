@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/14_frontiers.py",
-  "written_utc": "2026-12-12T18:45:17+00:00",
+  "written_utc": "2026-12-12T19:58:56+00:00",
   "seconds": 3.94,
-  "git_commit": "c9dc226+uncommitted-src",
+  "git_commit": "fd6e684",
   "seeds": {
    "routerbench_splits": [
     608,

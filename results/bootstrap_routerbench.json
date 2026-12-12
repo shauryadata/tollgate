@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/15_bootstrap.py",
-  "written_utc": "2026-12-12T18:39:27+00:00",
-  "seconds": 2.41,
-  "git_commit": "c9dc226+uncommitted-src",
+  "written_utc": "2026-12-12T19:58:59+00:00",
+  "seconds": 2.31,
+  "git_commit": "fd6e684",
   "seeds": {
    "bootstrap": 2026,
    "routerbench_split": 608

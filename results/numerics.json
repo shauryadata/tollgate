@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/09_numerics.py",
-  "written_utc": "2026-12-12T18:26:21+00:00",
-  "seconds": 44.95,
-  "git_commit": "9f76363",
+  "written_utc": "2026-12-12T19:50:21+00:00",
+  "seconds": 44.74,
+  "git_commit": "fd6e684",
   "seeds": {
    "subsample": 608,
    "routerbench_split": 608

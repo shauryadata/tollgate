@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/13_predictors.py",
-  "written_utc": "2026-12-12T18:45:06+00:00",
-  "seconds": 455.56,
-  "git_commit": "c9dc226+uncommitted-src",
+  "written_utc": "2026-12-12T19:58:51+00:00",
+  "seconds": 454.97,
+  "git_commit": "fd6e684",
   "seeds": {
    "routerbench_splits": [
     608,
@@ -108,7 +108,7 @@
    "train": 25547,
    "test": 10950,
    "validation": 5110,
-   "seconds": 90.9
+   "seconds": 90.8
   },
   "609": {
    "task_mean": {
@@ -182,7 +182,7 @@
    "train": 25547,
    "test": 10950,
    "validation": 5110,
-   "seconds": 92.0
+   "seconds": 91.5
   },
   "610": {
    "task_mean": {
@@ -256,7 +256,7 @@
    "train": 25547,
    "test": 10950,
    "validation": 5110,
-   "seconds": 90.9
+   "seconds": 90.7
   },
   "611": {
    "task_mean": {
@@ -330,7 +330,7 @@
    "train": 25547,
    "test": 10950,
    "validation": 5110,
-   "seconds": 90.8
+   "seconds": 91.0
   },
   "612": {
    "task_mean": {
@@ -404,7 +404,7 @@
    "train": 25547,
    "test": 10950,
    "validation": 5110,
-   "seconds": 90.8
+   "seconds": 91.0
   }
  }
 }

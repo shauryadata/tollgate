@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/19_interior_point.py",
-  "written_utc": "2026-12-12T19:36:56+00:00",
-  "seconds": 0.33,
-  "git_commit": "ddd27ec+uncommitted-src",
+  "written_utc": "2026-12-12T20:00:45+00:00",
+  "seconds": 0.23,
+  "git_commit": "fd6e684",
   "seeds": {
    "subsample": 608,
    "routerbench_split": 608
@@ -72,7 +72,7 @@
    "price": 0.21363552321784296,
    "price_raw": 69.39057184312408,
    "price_rel_diff": 0.0,
-   "seconds": 0.0038534580016857944
+   "seconds": 0.002057499994407408
   },
   "clarabel": {
    "objective": 0.7190713059849893,
@@ -80,7 +80,7 @@
    "price": 0.21363552128236152,
    "price_raw": 69.39057121446382,
    "price_rel_diff": 9.059736005655732e-09,
-   "seconds": 0.0064754999984870665
+   "seconds": 0.0071412079996662214
   },
   "bisection": {
    "objective": 0.719071307159185,
@@ -88,7 +88,7 @@
    "price": 0.21363552321784113,
    "price_raw": 69.3905718431235,
    "price_rel_diff": 8.574734964669535e-15,
-   "seconds": 0.0004204159995424561,
+   "seconds": 0.0004464169978746213,
    "split_queries": 1
   },
   "barrier": {
@@ -97,7 +97,7 @@
    "price": 0.2136354175278793,
    "price_raw": 69.3905375141562,
    "price_rel_diff": 4.947209250495459e-07,
-   "seconds": 0.0013589590016636066
+   "seconds": 0.0015167909950832836
   }
  },
  "path": [

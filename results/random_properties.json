@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/06_random_properties.py",
-  "written_utc": "2026-12-12T18:15:24+00:00",
-  "seconds": 12.25,
-  "git_commit": "00024ec",
+  "written_utc": "2026-12-12T19:46:31+00:00",
+  "seconds": 12.45,
+  "git_commit": "fd6e684",
   "seeds": {
    "instances": 608
   },

@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/05_brute_force.py",
-  "written_utc": "2026-12-12T18:16:22+00:00",
-  "seconds": 15.81,
-  "git_commit": "00024ec",
+  "written_utc": "2026-12-12T19:46:18+00:00",
+  "seconds": 15.84,
+  "git_commit": "fd6e684",
   "seeds": {
    "tiny_instances": 608,
    "subsample": 608

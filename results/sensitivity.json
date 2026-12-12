@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/07_sensitivity.py",
-  "written_utc": "2026-12-12T19:13:26+00:00",
-  "seconds": 25.36,
-  "git_commit": "0d0358a+uncommitted-src",
+  "written_utc": "2026-12-12T19:46:58+00:00",
+  "seconds": 25.66,
+  "git_commit": "fd6e684",
   "seeds": {
    "subsample": 608,
    "routerbench_split": 608
