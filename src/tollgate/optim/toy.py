@@ -76,3 +76,38 @@ def optimal_total_quality(total_budget: float) -> float:
     if t <= 20:
         return 1.8 + (t - 11) * 0.1 / 9
     return 1.9
+
+
+def share_plane() -> dict:
+    """Total cost and total quality as affine functions of (a, b), each {"constant", "a", "b"}.
+
+    a is the share of the easy query on the strong model and b the share of the hard query on it.
+    With a and b fixed, the row constraints are met, so the feasible set is a part of the unit square.
+    """
+    cheap, strong = NAMES.index("cheap"), NAMES.index("strong")
+    easy, hard = QUERIES.index("easy"), QUERIES.index("hard")
+
+    def affine(M: np.ndarray) -> dict:
+        return {"constant": float(M[:, cheap].sum()), "a": float(M[easy, strong] - M[easy, cheap]),
+                "b": float(M[hard, strong] - M[hard, cheap])}
+
+    return {"total_cost": affine(C), "total_quality": affine(Q)}
+
+
+def feasible_polygon(total_budget: float) -> list[tuple[float, float]]:
+    """Corners of the plans (a, b) in the unit square whose total cost is within the budget, in order."""
+    c = share_plane()["total_cost"]
+
+    def slack(point: tuple[float, float]) -> float:
+        return total_budget - (c["constant"] + c["a"] * point[0] + c["b"] * point[1])
+
+    square = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+    corners = []
+    for p, q in zip(square, square[1:] + square[:1], strict=True):
+        sp, sq = slack(p), slack(q)
+        if sp >= 0:
+            corners.append(p)
+        if (sp > 0 > sq) or (sp < 0 < sq):  # this edge crosses the budget line
+            t = sp / (sp - sq)
+            corners.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+    return corners
