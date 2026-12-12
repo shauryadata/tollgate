@@ -88,6 +88,18 @@ How to read it:
 | Budget 15.5: share of the easy query on the strong model | 0.50 | `toy` `budgets/15.5/expected/x_easy_strong` |
 | Budget 15.5: the unique optimal price | 0.0111 | `toy` `budgets/15.5/solvers/highs/price` |
 
+### Toy instance as a picture (figure 11): a and b are the strong model's shares of the easy and hard query
+
+| Number | Value | Source |
+|---|---|---|
+| Total cost of a plan | 2 + 9a + 9b | `toy` `share_plane/total_cost/constant` `share_plane/total_cost/a` `share_plane/total_cost/b` |
+| Total quality of a plan | 1.2 + 0.1a + 0.6b | `toy` `share_plane/total_quality/constant` `share_plane/total_quality/a` `share_plane/total_quality/b` |
+| Budget 11: corners of the feasible set | (0, 0), (1, 0), (0, 1) | `toy` `share_plane/budgets/11.0/corners` |
+| Budget 11: best plan (a, b) | (0, 1) | `toy` `share_plane/budgets/11.0/optimum` |
+| Budget 15.5: corners of the feasible set | (0, 0), (1, 0), (1, 0.5), (0.5, 1), (0, 1) | `toy` `share_plane/budgets/15.5/corners` |
+| Budget 15.5: best plan (a, b) | (0.5, 1) | `toy` `share_plane/budgets/15.5/optimum` |
+| The best plan is a corner of the feasible set, and every solver finds it | yes | `toy` `share_plane/budgets/11.0/optimum_is_a_corner` `share_plane/budgets/15.5/optimum_is_a_corner` `share_plane/budgets/11.0/solvers_agree_on_optimum` `share_plane/budgets/15.5/solvers_agree_on_optimum` |
+
 ### Size, feasibility and the structure of the optimum
 
 | Number | Value | Source |
@@ -161,6 +173,8 @@ How to read it:
 | Growth exponent of Clarabel time | 1.38 | `scaling` `summary/growth_exponent/clarabel_0.05` |
 | Growth exponent of the dual's time | 0.89 | `scaling` `summary/growth_exponent/dual_exact_0.05` |
 | Largest objective difference between the methods in these runs | 6.4e-08 | `scaling` `summary/max_abs_objective_diff` |
+
+These times were measured on an Apple M3 Pro (Darwin, arm64), the machine named in `scaling` `meta/environment`, and other machines give other times and ratios.
 
 ## Validating Solution
 
@@ -368,6 +382,8 @@ How to read it:
 | Cap price for GPT-4, budget 10% | 0.145 | `caps` `rows[predictor=task-mean,budget_fraction=0.1]/cap_prices/gpt-4-1106-preview` |
 | Cap price for GPT-4, budget 25% | 0.166 | `caps` `rows[predictor=task-mean,budget_fraction=0.25]/cap_prices/gpt-4-1106-preview` |
 | Most split queries with caps (theory: 1 + binding caps) | 3 | `caps` `summary/max_split_queries` |
+
+With task-type predictions the capped LP has many optimal plans with the same planned quality, so the delivered quality of the returned plan can move by a few hundredths of a point from one machine to another.
 
 ### Small choices that move results
 

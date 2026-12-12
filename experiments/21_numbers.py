@@ -87,6 +87,23 @@ def every(f):
     return lambda v: f"{f(v[0])} on every seed" if len(set(v)) == 1 else ", ".join(f(x) for x in v)
 
 
+def affine(v):
+    constant, a, b = v
+    return f"{constant:g} + {a:g}a + {b:g}b"
+
+
+def point(v):
+    return f"({v[0]:g}, {v[1]:g})"
+
+
+def points(v):
+    return ", ".join(point(p) for p in v)
+
+
+def machine(env):
+    return f"{env['cpu']} ({env['system']}, {env['machine']})"
+
+
 USD = sig(3, "$")
 RB = "frontier_routerbench"
 IP = "interior_point"
@@ -96,7 +113,8 @@ SUB = "subgradient[kind=task-mean,budget_fraction=0.05,units={},step={}]"
 CAP = "rows[predictor=task-mean,budget_fraction={}]"
 CURSE = "summary/{}/{}/{}"
 
-# Each section is a list of tables. A table is (heading, [(label, file, key, format), ...]).
+# Each section is a list of tables. A table is (heading, [(label, file, key, format), ...]), with an
+# optional note under it: a sentence, or a function that builds one from the results files.
 SECTIONS = [
     ("Problem Description", [
         ("RouterBench (11 models, one quality score and one dollar cost per query and model)", [
@@ -168,6 +186,20 @@ SECTIONS = [
             ("Budget 15.5: share of the easy query on the strong model", "toy", "budgets/15.5/expected/x_easy_strong",
              fixed(2)),
             ("Budget 15.5: the unique optimal price", "toy", "budgets/15.5/solvers/highs/price", fixed(4)),
+        ]),
+        ("Toy instance as a picture (figure 11): a and b are the strong model's shares of the easy and hard query", [
+            ("Total cost of a plan", "toy", tuple(f"share_plane/total_cost/{k}" for k in ("constant", "a", "b")),
+             affine),
+            ("Total quality of a plan", "toy", tuple(f"share_plane/total_quality/{k}" for k in ("constant", "a", "b")),
+             affine),
+            ("Budget 11: corners of the feasible set", "toy", "share_plane/budgets/11.0/corners", points),
+            ("Budget 11: best plan (a, b)", "toy", "share_plane/budgets/11.0/optimum", point),
+            ("Budget 15.5: corners of the feasible set", "toy", "share_plane/budgets/15.5/corners", points),
+            ("Budget 15.5: best plan (a, b)", "toy", "share_plane/budgets/15.5/optimum", point),
+            ("The best plan is a corner of the feasible set, and every solver finds it", "toy",
+             ("share_plane/budgets/11.0/optimum_is_a_corner", "share_plane/budgets/15.5/optimum_is_a_corner",
+              "share_plane/budgets/11.0/solvers_agree_on_optimum",
+              "share_plane/budgets/15.5/solvers_agree_on_optimum"), lambda v: yes(all(v))),
         ]),
         ("Size, feasibility and the structure of the optimum", [
             ("LP variables at 10,950 queries and 11 models", "scaling", "rows[n=10950,budget_fraction=0.05]/variables",
@@ -258,7 +290,8 @@ SECTIONS = [
             ("Growth exponent of the dual's time", "scaling", "summary/growth_exponent/dual_exact_0.05", fixed(2)),
             ("Largest objective difference between the methods in these runs", "scaling",
              "summary/max_abs_objective_diff", sci),
-        ]),
+        ], lambda read: "These times were measured on an " + machine(read("scaling")["meta"]["environment"])
+           + ", the machine named in `scaling` `meta/environment`, and other machines give other times and ratios."),
     ]),
     ("Validating Solution", [
         ("Step 2: the earlier feasibility numbers, recomputed (full table in the gate report)", [
@@ -514,7 +547,9 @@ SECTIONS = [
             ("Cap price for GPT-4, budget 10%", "caps", f"{CAP.format(0.1)}/cap_prices/gpt-4-1106-preview", fixed(3)),
             ("Cap price for GPT-4, budget 25%", "caps", f"{CAP.format(0.25)}/cap_prices/gpt-4-1106-preview", fixed(3)),
             ("Most split queries with caps (theory: 1 + binding caps)", "caps", "summary/max_split_queries", integer),
-        ]),
+        ], "With task-type predictions the capped LP has many optimal plans with the same planned quality, so the "
+           "delivered quality of the returned plan can move by a few hundredths of a point from one machine to "
+           "another."),
         ("Small choices that move results", [
             ("Ridge text router at 25%, Step 2 setting (penalty 1)", "ridge_penalty_check",
              "results/ridge text+task/quality_at_25pct/step2_alpha1_sklearn_vocabulary", pct(1)),
@@ -657,8 +692,10 @@ def render() -> str:
     lines = [HEADER]
     for section, tables in SECTIONS:
         lines.append(f"## {section}\n")
-        for heading, rows in tables:
+        for heading, rows, *note in tables:
             lines += [f"### {heading}\n", *table(rows, cache), ""]
+            for n in note:
+                lines += [n(lambda name: cache.setdefault(name, results.read(name))) if callable(n) else n, ""]
     return "\n".join(lines).rstrip() + "\n"
 
 
