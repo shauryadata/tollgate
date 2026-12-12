@@ -11,7 +11,7 @@ Two public datasets. Neither is stored in git. `make data` downloads them, check
 | Size | 99,567,659 bytes |
 | SHA-256 | `ba4f77f19517610a707c374e99322d7750c30fc4ae7ff5527888595a1e65d36d` |
 | Content | 36,497 prompts from 86 task types (MMLU, GSM8K, MBPP, Hellaswag, Winogrande, MT-Bench and others). Each prompt is answered by 11 models from 2023. Each answer has a quality score in [0, 1] and a cost in dollars. |
-| License | The dataset card states no license. We never redistribute the file. We only load it from Hugging Face and cite the paper. |
+| License | The dataset card states no license. I never redistribute the file. I only load it from Hugging Face and cite the paper. |
 | Citation | Q. J. Hu, J. Bieker, X. Li, N. Jiang, B. Keigwin, G. Ranganath, K. Keutzer, S. K. Upadhyay. RouterBench: A Benchmark for Multi-LLM Routing System. arXiv:2403.12031, 2024. |
 
 The file is a pandas pickle. Unpickling can run arbitrary code, so the file is never opened with `pickle.load` or `pandas.read_pickle`. `src/tollgate/data/safe_pickle.py` does two things:

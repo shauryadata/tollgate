@@ -71,5 +71,3 @@ python -I experiments/run_all.py
 | `docs/DATA.md` | Dataset sources, hashes, licenses and citations. |
 | `tools/` | The script that builds this archive. |
 | `Makefile`, `pyproject.toml`, `uv.lock`, `requirements.txt`, `.python-version` | The commands above and the pinned environment. |
-
-**AI assistance (edit this line before submitting):** I used Claude Code, an AI coding assistant from Anthropic, to help write and test the code and documentation in this archive.
