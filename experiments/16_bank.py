@@ -10,13 +10,13 @@ Writes results/bank.json.
 import numpy as np
 
 from tollgate.data import response_bank
-from tollgate.data.splits import bank_split
+from tollgate.data.splits import BANK_FIT_FRACTION, BANK_SEEDS, bank_split
 from tollgate.evaluate import frontier
 from tollgate.optim import dual
 from tollgate.predict.group_mean import GroupMean
 from tollgate.results import Run
 
-SPLITS = range(60)
+SPLITS = BANK_SEEDS
 FRACTIONS = (0.25, 0.50, 1.00)
 GRID = np.geomspace(0.15, 1.5, 40)  # budget as a fraction of the reference cost, for the figure
 run = Run(__file__, seeds={"bank_splits": "0..59"})
@@ -37,6 +37,7 @@ def evaluate(Qh, Ch, Qt, Ct):
 
 
 split_rows, curves = [], {k: [] for k in ("family", "category", "oracle", "single_mix")}
+single_points = []
 for seed in SPLITS:
     fit = bank_split(bank.family, seed)
     ho = ~fit
@@ -50,6 +51,7 @@ for seed in SPLITS:
     rec["oracle"] = s
     curves["oracle"].append(curve)
     zero = frontier.upper_envelope(single)
+    single_points.append(np.c_[single[:, 0] / single[ref, 0], single[:, 1]])
     curves["single_mix"].append([frontier.q_at_cost(zero, g * single[ref, 0]) for g in GRID])
     split_rows.append(rec)
 
@@ -70,6 +72,9 @@ sixty["shortfall_at_half_cost_points_mean"] = {
     for label in ("family", "category")}
 curve_summary = {label: {"mean": np.nanmean(np.array(v, float), 0), "p5": np.nanpercentile(np.array(v, float), 5, 0),
                          "p95": np.nanpercentile(np.array(v, float), 95, 0)} for label, v in curves.items()}
+mean_single = np.mean(single_points, 0)
+curve_summary["single_models_mean"] = {name: {"cost_fraction_of_reference": float(mean_single[j, 0]),
+                                              "quality": float(mean_single[j, 1])} for j, name in enumerate(names)}
 
 cold = {}
 for label, (k_cal, k_ev) in {"family": (cal.family, bank.family), "category": (cal.category, bank.category)}.items():
@@ -113,6 +118,7 @@ run.write("bank", {
                    "over 60 random fit/held-out splits (30% of each family fits). cold_start: fit on the 256 "
                    "calibration tasks, score on all 13,059 evaluation tasks. Reference deepseek-v4-pro. "
                    "curves: quality of the envelope at budget fractions GRID of the reference cost, over splits.",
-    "reference_model": names[ref], "fractions": FRACTIONS, "sixty_splits": sixty, "cold_start": cold,
+    "reference_model": names[ref], "fit_fraction": BANK_FIT_FRACTION, "calibration_tasks": len(cal.Q),
+    "evaluation_tasks": len(Q), "fractions": FRACTIONS, "sixty_splits": sixty, "cold_start": cold,
     "curve_grid_fraction_of_reference": GRID, "curves_60_splits": curve_summary, "splits": split_rows,
 })

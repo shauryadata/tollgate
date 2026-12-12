@@ -69,7 +69,11 @@ for kind in instances.KINDS:
             continue
         s = dual.solve(RoutingProblem(base.Q, base.C, b * base.unit, reference=base.reference, unit=base.unit))
         pts.append({"budget_fraction": float(b), "f_star": s.objective, "price": s.lam, "price_raw": s.lam / base.unit})
-    curves.append({"kind": kind, "unit_dollars": base.unit, "points": pts})
+    # At price 0 the rule picks each query's best model, ties to the cheaper one. Any budget at or above
+    # that plan's cost buys the best possible quality, so the budget stops binding and the price is 0.
+    free = dual.plan_cost(base.Cn, dual.assign(base.Q, base.Cn, 0.0))
+    curves.append({"kind": kind, "unit_dollars": base.unit, "budget_fraction_where_price_reaches_0": free,
+                   "points": pts})
 
 summary = {
     "max_closest_rel_error_where_budget_binds": max(s["closest_rel_error"] for s in smooth if s["price_highs"] > 0),
@@ -83,6 +87,8 @@ print(summary)
 run.write("sensitivity", {
     "description": "Step 4.5: central finite differences of f*(b) against the HiGHS shadow price (normalized "
                    "units, steps relative to b), left and right slopes at kinks, and the curve f*(b) with its "
-                   "price for the figure. f* comes from the exact dual solve.",
+                   "price for the figure. f* comes from the exact dual solve. "
+                   "budget_fraction_where_price_reaches_0 is the cost of the best-quality plan with ties to the "
+                   "cheaper model, the smallest budget at which the budget no longer binds.",
     "n": N, "summary": summary, "differentiable_points": smooth, "kinks": kinks, "curves": curves,
 })

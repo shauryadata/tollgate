@@ -25,7 +25,7 @@ Writes results/optimizers_curse.json.
 import numpy as np
 
 from tollgate.data import response_bank, routerbench
-from tollgate.data.splits import bank_split
+from tollgate.data.splits import BANK_SEEDS, bank_split
 from tollgate.optim import dual
 from tollgate.optim.problem import RoutingProblem
 from tollgate.paths import CACHE
@@ -146,7 +146,7 @@ for label in PREDICTORS:
 bank, cal = response_bank.load("eval"), response_bank.load("cal")
 bref = bank.models.index(response_bank.REFERENCE)
 bank_rows = {lab: {f"{f:g}": [] for f in BANK_FRACTIONS} for lab in ("family", "category")}
-for seed in range(60):
+for seed in BANK_SEEDS:
     fit = bank_split(bank.family, seed)
     ho = ~fit
     for lab, keys in (("family", bank.family), ("category", bank.category)):
@@ -186,10 +186,10 @@ run.write("optimizers_curse", {
                    "(0.01 = 1 point). gap = planned - delivered. Budgets are fractions of GPT-4's mean cost on "
                    "the fitting rows. Fix strengths chosen on the validation fold. summary gives the mean, std, "
                    "min and max over split seeds 608 to 612. bank: response bank group-mean routers, base "
-                   "predictor only, over 60 splits and in the cold start. "
+                   "predictor only, over 60 splits and in the cold start. shares follow the order in models. "
                    "cold_start_fix_grid_at_50pct scores the fixes over the whole grid, with no strength chosen.",
-    "fractions": FRACTIONS, "grids": GRIDS, "primary_seed": PRIMARY, "summary": summary,
-    "primary": per_seed[str(PRIMARY)], "seeds": per_seed,
-    "bank": {"sixty_splits": bank_summary, "cold_start": cold,
+    "fractions": FRACTIONS, "grids": GRIDS, "primary_seed": PRIMARY, "models": list(d.models),
+    "summary": summary, "primary": per_seed[str(PRIMARY)], "seeds": per_seed,
+    "bank": {"models": bank.models, "splits": len(BANK_SEEDS), "sixty_splits": bank_summary, "cold_start": cold,
              "cold_start_fix_grid_at_50pct": cold_grid},
 })

@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/16_bank.py",
-  "written_utc": "2026-12-12T18:44:34+00:00",
-  "seconds": 23.43,
-  "git_commit": "c9dc226+uncommitted-src",
+  "written_utc": "2026-12-12T19:15:02+00:00",
+  "seconds": 22.51,
+  "git_commit": "0d0358a+uncommitted-src",
   "seeds": {
    "bank_splits": "0..59"
   },
@@ -21,6 +21,9 @@
  },
  "description": "Step 5.2 and 5.3 on the response bank. sixty_splits: mean, median and 5th to 95th percentiles over 60 random fit/held-out splits (30% of each family fits). cold_start: fit on the 256 calibration tasks, score on all 13,059 evaluation tasks. Reference deepseek-v4-pro. curves: quality of the envelope at budget fractions GRID of the reference cost, over splits.",
  "reference_model": "deepseek-v4-pro",
+ "fit_fraction": 0.3,
+ "calibration_tasks": 256,
+ "evaluation_tasks": 13059,
  "fractions": [
   0.25,
   0.5,
@@ -1852,6 +1855,28 @@
     0.8754566334903,
     0.8754566334903
    ]
+  },
+  "single_models_mean": {
+   "deepseek-v4-flash": {
+    "cost_fraction_of_reference": 0.8320045388185733,
+    "quality": 0.8610065988552265
+   },
+   "deepseek-v4-pro": {
+    "cost_fraction_of_reference": 1.0,
+    "quality": 0.8718072113456564
+   },
+   "glm-5-3-flash": {
+    "cost_fraction_of_reference": 0.22289892288654078,
+    "quality": 0.8450800247912791
+   },
+   "glm-5.3": {
+    "cost_fraction_of_reference": 2.4526940348862856,
+    "quality": 0.8551004411389406
+   },
+   "kimi-k2.7-code": {
+    "cost_fraction_of_reference": 2.616455310422874,
+    "quality": 0.871763462029239
+   }
   }
  },
  "splits": [

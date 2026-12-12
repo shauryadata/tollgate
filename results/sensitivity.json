@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/07_sensitivity.py",
-  "written_utc": "2026-12-12T18:17:44+00:00",
-  "seconds": 25.52,
-  "git_commit": "9f76363",
+  "written_utc": "2026-12-12T19:13:26+00:00",
+  "seconds": 25.36,
+  "git_commit": "0d0358a+uncommitted-src",
   "seeds": {
    "subsample": 608,
    "routerbench_split": 608
@@ -20,14 +20,14 @@
    "machine": "arm64"
   }
  },
- "description": "Step 4.5: central finite differences of f*(b) against the HiGHS shadow price (normalized units, steps relative to b), left and right slopes at kinks, and the curve f*(b) with its price for the figure. f* comes from the exact dual solve.",
+ "description": "Step 4.5: central finite differences of f*(b) against the HiGHS shadow price (normalized units, steps relative to b), left and right slopes at kinks, and the curve f*(b) with its price for the figure. f* comes from the exact dual solve. budget_fraction_where_price_reaches_0 is the cost of the best-quality plan with ties to the cheaper model, the smallest budget at which the budget no longer binds.",
  "n": 3000,
  "summary": {
   "max_closest_rel_error_where_budget_binds": 3.241974793091446e-12,
   "kinks_checked": 6,
   "all_kink_prices_inside_interval": true,
   "all_kink_solutions_pass_kkt": true,
-  "kinks_with_distinct_highs_and_bisection_prices": 4
+  "kinks_with_distinct_highs_and_bisection_prices": 5
  },
  "differentiable_points": [
   {
@@ -475,7 +475,7 @@
    "left_slope": 1.0165960848154956,
    "right_slope": 0.9404355862932917,
    "price_highs": 1.0165945779039456,
-   "price_bisection": 1.0165945779039458,
+   "price_bisection": 0.9404371037288826,
    "highs_in_interval": true,
    "bisection_in_interval": true,
    "both_pass_kkt": true
@@ -509,6 +509,7 @@
   {
    "kind": "oracle",
    "unit_dollars": 0.00330458,
+   "budget_fraction_where_price_reaches_0": 0.07053630456316183,
    "points": [
     {
      "budget_fraction": 0.013451248420413555,
@@ -905,6 +906,7 @@
   {
    "kind": "task-mean",
    "unit_dollars": 0.003311556837522103,
+   "budget_fraction_where_price_reaches_0": 0.8219010964179858,
    "points": [
     {
      "budget_fraction": 0.014119869975677659,

@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/17_optimizers_curse.py",
-  "written_utc": "2026-12-12T18:48:41+00:00",
-  "seconds": 29.1,
-  "git_commit": "c9dc226+uncommitted-src",
+  "written_utc": "2026-12-12T19:16:19+00:00",
+  "seconds": 29.06,
+  "git_commit": "0d0358a+uncommitted-src",
   "seeds": {
    "routerbench_splits": [
     608,
@@ -26,7 +26,7 @@
    "machine": "arm64"
   }
  },
- "description": "Step 5.4: planned against delivered quality on held-out queries. Quality as a fraction (0.01 = 1 point). gap = planned - delivered. Budgets are fractions of GPT-4's mean cost on the fitting rows. Fix strengths chosen on the validation fold. summary gives the mean, std, min and max over split seeds 608 to 612. bank: response bank group-mean routers, base predictor only, over 60 splits and in the cold start. cold_start_fix_grid_at_50pct scores the fixes over the whole grid, with no strength chosen.",
+ "description": "Step 5.4: planned against delivered quality on held-out queries. Quality as a fraction (0.01 = 1 point). gap = planned - delivered. Budgets are fractions of GPT-4's mean cost on the fitting rows. Fix strengths chosen on the validation fold. summary gives the mean, std, min and max over split seeds 608 to 612. bank: response bank group-mean routers, base predictor only, over 60 splits and in the cold start. shares follow the order in models. cold_start_fix_grid_at_50pct scores the fixes over the whole grid, with no strength chosen.",
  "fractions": [
   0.05,
   0.1,
@@ -61,6 +61,19 @@
   ]
  },
  "primary_seed": 608,
+ "models": [
+  "WizardLM/WizardLM-13B-V1.2",
+  "claude-instant-v1",
+  "claude-v1",
+  "claude-v2",
+  "gpt-3.5-turbo-1106",
+  "gpt-4-1106-preview",
+  "meta/code-llama-instruct-34b-chat",
+  "meta/llama-2-70b-chat",
+  "mistralai/mistral-7b-chat",
+  "mistralai/mixtral-8x7b-chat",
+  "zero-one-ai/Yi-34B-Chat"
+ ],
  "summary": {
   "task-mean": {
    "0.05": {
@@ -25224,6 +25237,14 @@
   }
  },
  "bank": {
+  "models": [
+   "deepseek-v4-flash",
+   "deepseek-v4-pro",
+   "glm-5-3-flash",
+   "glm-5.3",
+   "kimi-k2.7-code"
+  ],
+  "splits": 60,
   "sixty_splits": {
    "family": {
     "0.25": {

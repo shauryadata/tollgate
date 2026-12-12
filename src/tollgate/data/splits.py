@@ -8,6 +8,7 @@ from sklearn.model_selection import train_test_split
 
 ROUTERBENCH_SEED = 608
 BANK_SEEDS = range(60)
+BANK_FIT_FRACTION = 0.30
 
 
 def routerbench_split(eval_name: np.ndarray, seed: int = ROUTERBENCH_SEED, test_size: float = 0.30,
@@ -20,7 +21,7 @@ def routerbench_split(eval_name: np.ndarray, seed: int = ROUTERBENCH_SEED, test_
     return tr, te
 
 
-def bank_split(family: np.ndarray, seed: int, fit_frac: float = 0.30) -> np.ndarray:
+def bank_split(family: np.ndarray, seed: int, fit_frac: float = BANK_FIT_FRACTION) -> np.ndarray:
     """Boolean mask of fitting tasks: 30% of each family, families in sorted order."""
     g = np.random.default_rng(seed)
     fit = np.zeros(len(family), bool)
