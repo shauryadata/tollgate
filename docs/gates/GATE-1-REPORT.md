@@ -137,3 +137,58 @@ make submission
 ```
 
 `make test` runs ruff and every test. `make ee608` reruns every experiment from the processed data and rebuilds `results/`, `figures/` and `docs/ee608/NUMBERS.md`. `make submission` builds `EE608_FinalProject_ssingh88_code.zip` in the repo root.
+
+## Gate 1b
+
+A review reran the package on Linux x86 (Python 3.13.18) with a plain pip install. The data rebuilt with every hash check passing, ruff was clean, 141 tests passed, the five-seed RouterBench numbers matched, and figures 1 to 3 and 5 to 10 matched their numbers. It found the problems below. All are fixed.
+
+### What the review found and what changed
+
+1. **Figure 4 drew the oracle instance under a task-type title.** `numerics.json` kept subgradient histories for the oracle only, with no kind field, and `fig4()` chose them by budget alone. So the figure disagreed with NUMBERS.md. With the step `a = R/G`, for example, the oracle run reaches a gap below 1e-6 in 5 iterations and the task-type run in 726 (`numerics`, `subgradient[kind=oracle,budget_fraction=0.05,units=normalized,step=diminishing a=R/G]/iterations_to_1e-6`, and the same key with `kind=task-mean`). `numerics.json` now keeps the histories of both kinds, each with its kind. `fig4()` asks for the task-type ones by name, and its legends sit in corners the curves leave free. A new test checks that each curve crosses 1e-6 where `iterations_to_1e-6` says its run does.
+2. **Nothing tied a figure's title to the data it drew.** Every figure CSV now has columns that identify its instance: `dataset`, and `split`, `predictions` and `budget_fraction` where they apply. Each is constant within a panel, so columns that vary inside a panel were renamed (`series`, `budget_share`). Each PNG stores its titles in its metadata. A new test reads both and fails when a title names another dataset, split, kind of prediction or budget. Rebuilt the old way, figure 4 fails it, and with its CSV relabelled to match the title, the iteration test above fails instead. Titles now name their instance in full. Figure 6, for example, now says its timing runs use true quality, which `scaling.json` records in a new `kind` field.
+3. **The dollar-unit Polyak rows converted prices with `1/unit` instead of `unit`.** A dollar price is quality per dollar, so the normalized price is the dollar price times the unit. The dollar and normalized Polyak prices now agree to 5.1e-14 relative or better (`numerics`, the `subgradient` rows with `step=polyak`), and a test requires 1e-6. No figure and no NUMBERS.md row reads these two fields (checked with grep), so no reported number changed.
+4. **The toy instance had no picture of its feasible set.** Figure 11 draws it in the plane of `a` and `b`, the strong model's shares of the easy and the hard query. The budget `2 + 9a + 9b <= B` cuts the unit square, quality is `1.2 + 0.1a + 0.6b`, and the best plan is the corner (0, 1) at budget 11 and the corner (0.5, 1) at budget 15.5 (`toy`, key `share_plane`, which `12_toy.py` now writes). The figure reads every number from there, and NUMBERS.md lists them under Optimization Model.
+5. **Wording.** `docs/DATA.md` says "I" where it said "We". The AI-assistance line is removed from `README_SUBMISSION.md` at your request, to be reworded and added before you submit.
+6. **`test_ridge_penalty_check` failed on Linux.** Ridge fits differ slightly between machines. The legacy ridge rows moved by up to 0.003 in quality, against a limit of 0.002. The limit is now 0.005, still 4 times below the smallest validated gain (0.020), and the check's next line still asks for a gain above 0.01.
+7. **Machine-dependent numbers are marked.** Every results file now records the operating system and processor in `meta/environment`. NUMBERS.md names the processor under the timing table. A note under the caps table says that with task-type predictions the capped LP has many optimal plans, so the delivered quality of the returned plan can move by a few hundredths of a point between machines.
+
+### Other limits checked
+
+I checked the other limits in `tests/test_results.py` on ridge-derived numbers. Each clears its limit by more than twice the largest move the review saw in that kind of number, so none was loosened.
+
+| Check | Value here | Limit | Largest move on Linux |
+|---|---|---|---|
+| Smallest ridge gain over the best mix of single models (`frontier_routerbench`, `seeds/*/<ridge>/gain_over_single_mix_at_*`) | 0.0496 | above 0 | 0.003 |
+| Lower ends of the ridge gains' bootstrap intervals (`bootstrap_routerbench`, `stats/<ridge>/gain_over_single_mix_at_25pct/ci95_defined`) | 0.0841, 0.0859 | above 0 | 0.003 |
+| Lower end of the paired interval, ridge minus task-type, at 25% (`bootstrap_routerbench`, `paired_differences`) | 0.0087 | above 0 | 0.003 |
+| Ridge planned-minus-delivered gaps at 5% and 10% (`optimizers_curse`, `summary/ridge text+task/<budget>/base/gap/min`) | 0.0115, 0.0127 | above 0 | 0.003 |
+| Largest change in delivered quality from either fix (`optimizers_curse`, `summary/<predictor>/<budget>/<fix>/delivered_change/mean`) | 0.00141 | below 0.002 | 0.0001 |
+| Smallest test RMSE margin of ridge over task-type (`predictors`, `seeds/*/<predictor>/test_quality_rmse`) | 0.00281 | above 0 | 7.3e-7 |
+| Smallest validated ridge-penalty gain (`ridge_penalty_check`, `results`) | 0.0202 | above 0.01 | 0.003 |
+
+The limits on numbers that depend on which optimal plan the solver returns need no change either. The bound on split queries holds for any optimal corner. The capped LP in dollars matched the feasibility rows exactly on both machines (`caps`, `summary/matches_feasibility/max_abs_diff_lp_q_raw_units` is 0 here). That check would fail if a later version of HiGHS returned another optimal plan.
+
+### Rerun and comparison
+
+- `make ee608` ran from a clean checkout of commit 4c2bfd3, and every results file records that commit in `meta/git_commit`. It took 1,143.3 seconds on this laptop (`run_all`, `total_seconds`). The slowest scripts were `13_predictors.py` at 465.2 s, `08_scaling.py` at 159.7 s and `02_ridge_solver_sensitivity.py` at 142.7 s (same file, key `scripts`).
+- A script compared every value outside `meta` with the results files committed at 61558f9, the end of Gate 1. Eleven files are identical and six differ only in times. `scaling` differs in times and the new `kind` field, `toy` in the new `share_plane` block, and `numerics` in the 32 corrected price fields and the added task-type histories. Nothing else changed.
+- A second script compared each figure CSV with its Gate 1 version, column by column. Apart from the new identifying columns, only figure 4's gaps (now the task-type runs) and figure 6's times moved.
+- NUMBERS.md differs from Gate 1 only in the times, the new figure 11 table and the two notes. The ratio of HiGHS time to dual time at 10,950 queries is 637 times, against 636 in Gate 1.
+- `make test` reports ruff clean and 156 passed, none skipped.
+- The archive was tested from a fresh unzip. Both install routes work. Without data, 153 tests pass and 3 skip. With the processed data linked in, 155 pass and 1 skips (this report is not in the archive). `12_toy.py`, `19_interior_point.py` and `21_numbers.py` rerun there reproduce the committed values exactly, apart from times.
+
+### Reproduced on a second machine
+
+The review compared its Linux x86 run with the Gate 1 results from this Mac. The outcomes below come from the review, not from a results file in this repo, except where a key is given.
+
+| Results file | Linux x86 against the Mac |
+|---|---|
+| bank, brute_force, duality, infeasibility, numerics, sensitivity, solver_agreement, toy, scaling apart from times | Identical to about 1e-12. One solver_agreement row names a different worst KKT residual, and both pass. |
+| frontier, bootstrap, optimizers_curse, predictors | Only ridge values move. Ridge RMSEs differ by at most 7.3e-7. The ridge router's saving at GPT-4's quality on seed 608 is 27.0% here (`frontier_routerbench`, `seeds/608/ridge text+task/saving_at_reference_quality_pct`) and 26.8% on Linux. |
+| interior_point | Summary identical to 7 digits. |
+| random_properties | `splits_with_caps` differs by 1 on two rows. Both stay within the bound. |
+| caps | Planned quality identical. The delivered quality of the returned plan moves by 0.0003 on two task-type rows. |
+| reproduction, reproduction_ridge_sensitivity, ridge_penalty_check | Legacy ridge rows move by up to 0.003 in quality. Every row is within tolerance on both machines. |
+| scaling, times | HiGHS time over dual time at 10,950 queries: 636 times here in Gate 1 (`scaling` at 61558f9, `rows[n=10950,budget_fraction=0.05]/highs_over_dual_exact`), 332 times on Linux. |
+
+Of the 405 lines in Gate 1's NUMBERS.md, 16 differed on Linux: 9 times, 4 ridge numbers, 2 caps numbers and 1 rounding residual (5.7e-15 against 1.1e-14). Apart from ridge fits, the solver's choice among optimal plans and times, the results agree to about 1e-12, and the barrier's summary to 7 digits.
