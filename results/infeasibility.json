@@ -1,0 +1,110 @@
+{
+ "meta": {
+  "script": "experiments/10_infeasibility.py",
+  "written_utc": "2026-12-12T18:30:27+00:00",
+  "seconds": 8.17,
+  "git_commit": "9f76363+uncommitted-src",
+  "seeds": {
+   "subsample": 608,
+   "routerbench_split": 608
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64"
+  }
+ },
+ "description": "Step 4.8: each case is checked by RoutingProblem.check() and by HiGHS on the same LP without that check. 3,000 held-out RouterBench queries, true costs.",
+ "summary": {
+  "all_cases_correct": true,
+  "all_bad_inputs_rejected": true,
+  "cheapest_plan_dollars": 4.435283333333333e-05,
+  "cheapest_plan_fraction_of_gpt4": 0.013421624936704008,
+  "capped_floor_dollars": 0.00016593443866666645
+ },
+ "cases": [
+  {
+   "case": "budget 1% below the cheapest plan",
+   "budget": 4.3909305e-05,
+   "budget_fraction_of_gpt4": 0.013287408687336967,
+   "expect_infeasible": true,
+   "caps_sum": null,
+   "highs_without_check": "infeasible",
+   "caught": true,
+   "message": "the budget of $4.39093e-05 per query is below the cheapest possible plan, which costs $4.43528e-05 per query (every query sent to its cheapest allowed model)",
+   "correct": true
+  },
+  {
+   "case": "budget equal to the cheapest plan",
+   "budget": 4.435283333333333e-05,
+   "budget_fraction_of_gpt4": 0.013421624936704008,
+   "expect_infeasible": false,
+   "caps_sum": null,
+   "highs_without_check": "optimal",
+   "caught": false,
+   "message": null,
+   "objective": 0.30665000000012455,
+   "mean_cost": 4.4352833333333394e-05,
+   "dual_objective": 0.30665000000000003,
+   "correct": true
+  },
+  {
+   "case": "caps adding up to 0.55",
+   "budget": 0.00016522900000000003,
+   "budget_fraction_of_gpt4": 0.05000000000000001,
+   "expect_infeasible": true,
+   "caps_sum": 0.55,
+   "highs_without_check": "infeasible",
+   "caught": true,
+   "message": "the traffic caps add up to 0.5500 of the traffic, but every query needs a model, so the caps must add up to at least 1",
+   "correct": true
+  },
+  {
+   "case": "three cheapest models capped at 0, budget below the capped floor",
+   "budget": 0.0001493409947999998,
+   "budget_fraction_of_gpt4": 0.045192125716429866,
+   "expect_infeasible": true,
+   "caps_sum": 8.0,
+   "highs_without_check": "infeasible",
+   "caught": true,
+   "message": "the budget of $0.000149341 per query is below the cheapest possible plan that respects the caps, which costs $0.000165934 per query (every query sent to its cheapest allowed model)",
+   "correct": true
+  },
+  {
+   "case": "three cheapest models capped at 0, budget at the capped floor",
+   "budget": 0.00016593443866666645,
+   "budget_fraction_of_gpt4": 0.050213473018255406,
+   "expect_infeasible": false,
+   "caps_sum": 8.0,
+   "highs_without_check": "optimal",
+   "caught": false,
+   "message": null,
+   "objective": 0.2040166666647516,
+   "mean_cost": 0.00016593443866666605,
+   "correct": true
+  }
+ ],
+ "bad_inputs": [
+  {
+   "case": "negative cost",
+   "rejected": true,
+   "message": "every cost must be positive"
+  },
+  {
+   "case": "shapes differ",
+   "rejected": true,
+   "message": "Q and C must be matching 2-D arrays, got (3000, 11) and (3000, 5)"
+  },
+  {
+   "case": "cap vector of the wrong length",
+   "rejected": true,
+   "message": "caps must be one non-negative share per model"
+  }
+ ]
+}

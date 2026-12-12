@@ -1,0 +1,1296 @@
+{
+ "meta": {
+  "script": "experiments/07_sensitivity.py",
+  "written_utc": "2026-12-12T18:17:44+00:00",
+  "seconds": 25.52,
+  "git_commit": "9f76363",
+  "seeds": {
+   "subsample": 608,
+   "routerbench_split": 608
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64"
+  }
+ },
+ "description": "Step 4.5: central finite differences of f*(b) against the HiGHS shadow price (normalized units, steps relative to b), left and right slopes at kinks, and the curve f*(b) with its price for the figure. f* comes from the exact dual solve.",
+ "n": 3000,
+ "summary": {
+  "max_closest_rel_error_where_budget_binds": 3.241974793091446e-12,
+  "kinks_checked": 6,
+  "all_kink_prices_inside_interval": true,
+  "all_kink_solutions_pass_kkt": true,
+  "kinks_with_distinct_highs_and_bisection_prices": 4
+ },
+ "differentiable_points": [
+  {
+   "kind": "oracle",
+   "budget_fraction": 0.02,
+   "price_highs": 22.238088829071327,
+   "price_highs_raw": 6729.475100942124,
+   "steps": [
+    {
+     "rel_step": 0.1,
+     "central": 23.120073122431084
+    },
+    {
+     "rel_step": 0.01,
+     "central": 22.26159193183946
+    },
+    {
+     "rel_step": 0.001,
+     "central": 22.238088829074073
+    },
+    {
+     "rel_step": 0.0001,
+     "central": 22.238088829035213
+    },
+    {
+     "rel_step": 1e-05,
+     "central": 22.23808882900746
+    },
+    {
+     "rel_step": 1e-06,
+     "central": 22.238088831505465
+    },
+    {
+     "rel_step": 1e-07,
+     "central": 22.23808881485212
+    },
+    {
+     "rel_step": 1e-08,
+     "central": 22.238088592807514
+    },
+    {
+     "rel_step": 1e-09,
+     "central": 22.238094699034146
+    },
+    {
+     "rel_step": 1e-10,
+     "central": 22.238044738998042
+    }
+   ],
+   "closest_rel_step": 0.001,
+   "closest_rel_error": 1.2349297166772185e-13
+  },
+  {
+   "kind": "oracle",
+   "budget_fraction": 0.05,
+   "price_highs": 0.30733417655593176,
+   "price_highs_raw": 93.00249246679813,
+   "steps": [
+    {
+     "rel_step": 0.1,
+     "central": 0.35339732005084107
+    },
+    {
+     "rel_step": 0.01,
+     "central": 0.3072716495720051
+    },
+    {
+     "rel_step": 0.001,
+     "central": 0.30733417655692813
+    },
+    {
+     "rel_step": 0.0001,
+     "central": 0.30733417655248724
+    },
+    {
+     "rel_step": 1e-05,
+     "central": 0.3073341765524872
+    },
+    {
+     "rel_step": 1e-06,
+     "central": 0.3073341758863535
+    },
+    {
+     "rel_step": 1e-07,
+     "central": 0.3073341803272455
+    },
+    {
+     "rel_step": 1e-08,
+     "central": 0.30733404710048257
+    },
+    {
+     "rel_step": 1e-09,
+     "central": 0.307334158122785
+    },
+    {
+     "rel_step": 1e-10,
+     "central": 0.3073541421372283
+    }
+   ],
+   "closest_rel_step": 0.001,
+   "closest_rel_error": 3.241974793091446e-12
+  },
+  {
+   "kind": "oracle",
+   "budget_fraction": 0.1,
+   "price_highs": 0.0,
+   "price_highs_raw": 0.0,
+   "steps": [
+    {
+     "rel_step": 0.1,
+     "central": 0.0
+    },
+    {
+     "rel_step": 0.01,
+     "central": 0.0
+    },
+    {
+     "rel_step": 0.001,
+     "central": 0.0
+    },
+    {
+     "rel_step": 0.0001,
+     "central": 0.0
+    },
+    {
+     "rel_step": 1e-05,
+     "central": 0.0
+    },
+    {
+     "rel_step": 1e-06,
+     "central": 0.0
+    },
+    {
+     "rel_step": 1e-07,
+     "central": 0.0
+    },
+    {
+     "rel_step": 1e-08,
+     "central": 0.0
+    },
+    {
+     "rel_step": 1e-09,
+     "central": 0.0
+    },
+    {
+     "rel_step": 1e-10,
+     "central": 0.0
+    }
+   ],
+   "closest_rel_step": 0.1,
+   "closest_rel_error": 0.0
+  },
+  {
+   "kind": "oracle",
+   "budget_fraction": 0.25,
+   "price_highs": 0.0,
+   "price_highs_raw": 0.0,
+   "steps": [
+    {
+     "rel_step": 0.1,
+     "central": 0.0
+    },
+    {
+     "rel_step": 0.01,
+     "central": 0.0
+    },
+    {
+     "rel_step": 0.001,
+     "central": 0.0
+    },
+    {
+     "rel_step": 0.0001,
+     "central": 0.0
+    },
+    {
+     "rel_step": 1e-05,
+     "central": 0.0
+    },
+    {
+     "rel_step": 1e-06,
+     "central": 0.0
+    },
+    {
+     "rel_step": 1e-07,
+     "central": 0.0
+    },
+    {
+     "rel_step": 1e-08,
+     "central": 0.0
+    },
+    {
+     "rel_step": 1e-09,
+     "central": 0.0
+    },
+    {
+     "rel_step": 1e-10,
+     "central": 0.0
+    }
+   ],
+   "closest_rel_step": 0.1,
+   "closest_rel_error": 0.0
+  },
+  {
+   "kind": "task-mean",
+   "budget_fraction": 0.02,
+   "price_highs": 12.519076718338265,
+   "price_highs_raw": 3780.4203075994183,
+   "steps": [
+    {
+     "rel_step": 0.1,
+     "central": 12.581016229262415
+    },
+    {
+     "rel_step": 0.01,
+     "central": 12.519076718338074
+    },
+    {
+     "rel_step": 0.001,
+     "central": 12.519076718336962
+    },
+    {
+     "rel_step": 0.0001,
+     "central": 12.519076718328634
+    },
+    {
+     "rel_step": 1e-05,
+     "central": 12.519076718203735
+    },
+    {
+     "rel_step": 1e-06,
+     "central": 12.519076715566957
+    },
+    {
+     "rel_step": 1e-07,
+     "central": 12.519076719730293
+    },
+    {
+     "rel_step": 1e-08,
+     "central": 12.519076747485869
+    },
+    {
+     "rel_step": 1e-09,
+     "central": 12.519078829154038
+    },
+    {
+     "rel_step": 1e-10,
+     "central": 12.519082992490382
+    }
+   ],
+   "closest_rel_step": 0.01,
+   "closest_rel_error": 1.5324336049015923e-14
+  },
+  {
+   "kind": "task-mean",
+   "budget_fraction": 0.05,
+   "price_highs": 0.940437103740278,
+   "price_highs_raw": 283.986399715237,
+   "steps": [
+    {
+     "rel_step": 0.1,
+     "central": 0.9515536261883726
+    },
+    {
+     "rel_step": 0.01,
+     "central": 0.9404371037402548
+    },
+    {
+     "rel_step": 0.001,
+     "central": 0.9404371037402548
+    },
+    {
+     "rel_step": 0.0001,
+     "central": 0.940437103746916
+    },
+    {
+     "rel_step": 1e-05,
+     "central": 0.940437103746916
+    },
+    {
+     "rel_step": 1e-06,
+     "central": 0.9404371037469161
+    },
+    {
+     "rel_step": 1e-07,
+     "central": 0.9404371059673622
+    },
+    {
+     "rel_step": 1e-08,
+     "central": 0.9404371725807436
+    },
+    {
+     "rel_step": 1e-09,
+     "central": 0.9404366174692312
+    },
+    {
+     "rel_step": 1e-10,
+     "central": 0.9404366174692312
+    }
+   ],
+   "closest_rel_step": 0.01,
+   "closest_rel_error": 2.4673272803019865e-14
+  },
+  {
+   "kind": "task-mean",
+   "budget_fraction": 0.1,
+   "price_highs": 0.5008979915298939,
+   "price_highs_raw": 151.25755531488764,
+   "steps": [
+    {
+     "rel_step": 0.1,
+     "central": 0.5215003403707174
+    },
+    {
+     "rel_step": 0.01,
+     "central": 0.49747887137063795
+    },
+    {
+     "rel_step": 0.001,
+     "central": 0.49774776567368395
+    },
+    {
+     "rel_step": 0.0001,
+     "central": 0.5008979915399614
+    },
+    {
+     "rel_step": 1e-05,
+     "central": 0.500897991528859
+    },
+    {
+     "rel_step": 1e-06,
+     "central": 0.5008979914178369
+    },
+    {
+     "rel_step": 1e-07,
+     "central": 0.5008979897525023
+    },
+    {
+     "rel_step": 1e-08,
+     "central": 0.5008979897525023
+    },
+    {
+     "rel_step": 1e-09,
+     "central": 0.5008982117971071
+    },
+    {
+     "rel_step": 1e-10,
+     "central": 0.5008993220201319
+    }
+   ],
+   "closest_rel_step": 1e-05,
+   "closest_rel_error": 2.065967320197068e-12
+  },
+  {
+   "kind": "task-mean",
+   "budget_fraction": 0.25,
+   "price_highs": 0.1697916582107078,
+   "price_highs_raw": 51.27245780197922,
+   "steps": [
+    {
+     "rel_step": 0.1,
+     "central": 0.16979165821070508
+    },
+    {
+     "rel_step": 0.01,
+     "central": 0.16979165821069397
+    },
+    {
+     "rel_step": 0.001,
+     "central": 0.1697916582108494
+    },
+    {
+     "rel_step": 0.0001,
+     "central": 0.16979165821107145
+    },
+    {
+     "rel_step": 1e-05,
+     "central": 0.1697916581999692
+    },
+    {
+     "rel_step": 1e-06,
+     "central": 0.16979165828878706
+    },
+    {
+     "rel_step": 1e-07,
+     "central": 0.16979165851083167
+    },
+    {
+     "rel_step": 1e-08,
+     "central": 0.16979164740860142
+    },
+    {
+     "rel_step": 1e-09,
+     "central": 0.1697917362264434
+    },
+    {
+     "rel_step": 1e-10,
+     "central": 0.1697908480480237
+    }
+   ],
+   "closest_rel_step": 0.1,
+   "closest_rel_error": 1.6019906036585815e-14
+  }
+ ],
+ "kinks": [
+  {
+   "kind": "oracle",
+   "near_budget_fraction": 0.02,
+   "kink_budget": 0.01996841514907593,
+   "left_slope": 22.268059971892804,
+   "right_slope": 22.238086575000406,
+   "price_highs": 22.238088829071327,
+   "price_bisection": 22.238088829041658,
+   "highs_in_interval": true,
+   "bisection_in_interval": true,
+   "both_pass_kkt": true
+  },
+  {
+   "kind": "oracle",
+   "near_budget_fraction": 0.05,
+   "kink_budget": 0.04934129642294432,
+   "left_slope": 0.30944347337937994,
+   "right_slope": 0.30733514009774765,
+   "price_highs": 0.3094407820810483,
+   "price_bisection": 0.30733417655562434,
+   "highs_in_interval": true,
+   "bisection_in_interval": true,
+   "both_pass_kkt": true
+  },
+  {
+   "kind": "task-mean",
+   "near_budget_fraction": 0.02,
+   "kink_budget": 0.018398613680710843,
+   "left_slope": 12.675958005698302,
+   "right_slope": 12.519075895955552,
+   "price_highs": 12.675958353119803,
+   "price_bisection": 12.519076718309861,
+   "highs_in_interval": true,
+   "bisection_in_interval": true,
+   "both_pass_kkt": true
+  },
+  {
+   "kind": "task-mean",
+   "near_budget_fraction": 0.05,
+   "kink_budget": 0.04548590110302276,
+   "left_slope": 1.0165960848154956,
+   "right_slope": 0.9404355862932917,
+   "price_highs": 1.0165945779039456,
+   "price_bisection": 1.0165945779039458,
+   "highs_in_interval": true,
+   "bisection_in_interval": true,
+   "both_pass_kkt": true
+  },
+  {
+   "kind": "task-mean",
+   "near_budget_fraction": 0.1,
+   "kink_budget": 0.09907273387608924,
+   "left_slope": 0.5173314990572814,
+   "right_slope": 0.5008943314450812,
+   "price_highs": 0.517329714902887,
+   "price_bisection": 0.5008979915250791,
+   "highs_in_interval": true,
+   "bisection_in_interval": true,
+   "both_pass_kkt": true
+  },
+  {
+   "kind": "task-mean",
+   "near_budget_fraction": 0.25,
+   "kink_budget": 0.21066395378556024,
+   "left_slope": 0.17173140353645375,
+   "right_slope": 0.16979147462113242,
+   "price_highs": 0.17173051697295544,
+   "price_bisection": 0.1697916582078296,
+   "highs_in_interval": true,
+   "bisection_in_interval": true,
+   "both_pass_kkt": true
+  }
+ ],
+ "curves": [
+  {
+   "kind": "oracle",
+   "unit_dollars": 0.00330458,
+   "points": [
+    {
+     "budget_fraction": 0.013451248420413555,
+     "f_star": 0.32416807216146065,
+     "price": 472.0828571428573,
+     "price_raw": 142857.1428571429
+    },
+    {
+     "budget_fraction": 0.014119869975677659,
+     "f_star": 0.48265297762334025,
+     "price": 109.42317880794704,
+     "price_raw": 33112.58278145696
+    },
+    {
+     "budget_fraction": 0.014821726719988246,
+     "f_star": 0.546454392289912,
+     "price": 74.4274774774775,
+     "price_raw": 22522.522522522526
+    },
+    {
+     "budget_fraction": 0.015558470675752112,
+     "f_star": 0.5938656106046935,
+     "price": 56.00983050847458,
+     "price_raw": 16949.15254237288
+    },
+    {
+     "budget_fraction": 0.016331835982496812,
+     "f_star": 0.6314643485762246,
+     "price": 42.52998712998714,
+     "price_raw": 12870.012870012873
+    },
+    {
+     "budget_fraction": 0.017143642978668515,
+     "f_star": 0.6624708268050111,
+     "price": 34.858438818565396,
+     "price_raw": 10548.523206751053
+    },
+    {
+     "budget_fraction": 0.017995802486323886,
+     "f_star": 0.6896962558176516,
+     "price": 29.71744604316547,
+     "price_raw": 8992.805755395684
+    },
+    {
+     "budget_fraction": 0.01889032030880132,
+     "f_star": 0.714027679085317,
+     "price": 25.34187116564417,
+     "price_raw": 7668.711656441717
+    },
+    {
+     "budget_fraction": 0.01982930195195794,
+     "f_star": 0.7359487464423331,
+     "price": 22.51076294277929,
+     "price_raw": 6811.989100817438
+    },
+    {
+     "budget_fraction": 0.02081495758008528,
+     "f_star": 0.7575912328138412,
+     "price": 21.458311688311685,
+     "price_raw": 6493.506493506492
+    },
+    {
+     "budget_fraction": 0.02184960721816883,
+     "f_star": 0.7792518002115129,
+     "price": 20.348399014778327,
+     "price_raw": 6157.635467980296
+    },
+    {
+     "budget_fraction": 0.022935686212736422,
+     "f_star": 0.8006864270240351,
+     "price": 18.980930499712812,
+     "price_raw": 5743.825387708214
+    },
+    {
+     "budget_fraction": 0.02407575096414912,
+     "f_star": 0.8206006274864898,
+     "price": 15.895045695045695,
+     "price_raw": 4810.00481000481
+    },
+    {
+     "budget_fraction": 0.025272484943827233,
+     "f_star": 0.8362445132096424,
+     "price": 10.564153822546546,
+     "price_raw": 3196.8219327559164
+    },
+    {
+     "budget_fraction": 0.026528705010574815,
+     "f_star": 0.8475184571520126,
+     "price": 7.868047619047618,
+     "price_raw": 2380.9523809523807
+    },
+    {
+     "budget_fraction": 0.027847368040869794,
+     "f_star": 0.8560659354633083,
+     "price": 5.674072802197802,
+     "price_raw": 1717.032967032967
+    },
+    {
+     "budget_fraction": 0.02923157788872612,
+     "f_star": 0.8631452482665266,
+     "price": 4.617915036333147,
+     "price_raw": 1397.428731134712
+    },
+    {
+     "budget_fraction": 0.030684592691509954,
+     "f_star": 0.869346187369791,
+     "price": 3.9661305808929437,
+     "price_raw": 1200.192030724916
+    },
+    {
+     "budget_fraction": 0.03220983253890636,
+     "f_star": 0.8750723128719056,
+     "price": 3.4401207578596713,
+     "price_raw": 1041.0160316468873
+    },
+    {
+     "budget_fraction": 0.033810887523087356,
+     "f_star": 0.880171300028013,
+     "price": 2.981934668832341,
+     "price_raw": 902.3641941887746
+    },
+    {
+     "budget_fraction": 0.035491526189029954,
+     "f_star": 0.8849428170374909,
+     "price": 2.680983287360052,
+     "price_raw": 811.2932013629726
+    },
+    {
+     "budget_fraction": 0.03725570440487439,
+     "f_star": 0.8894382969759779,
+     "price": 2.325204052913031,
+     "price_raw": 703.6307345904869
+    },
+    {
+     "budget_fraction": 0.039107574673201556,
+     "f_star": 0.893443607519459,
+     "price": 1.84242863514719,
+     "price_raw": 557.5379125780553
+    },
+    {
+     "budget_fraction": 0.041051495905146146,
+     "f_star": 0.8967761838773531,
+     "price": 1.6419457418264929,
+     "price_raw": 496.8697207592169
+    },
+    {
+     "budget_fraction": 0.04309204368035202,
+     "f_star": 0.8998224379951653,
+     "price": 1.3483678798759589,
+     "price_raw": 408.03003101028236
+    },
+    {
+     "budget_fraction": 0.045234021016919555,
+     "f_star": 0.9021776862069968,
+     "price": 0.9013638099394466,
+     "price_raw": 272.7619878893677
+    },
+    {
+     "budget_fraction": 0.04748246967669471,
+     "f_star": 0.9033646580461048,
+     "price": 0.38107198044235335,
+     "price_raw": 115.31631264558683
+    },
+    {
+     "budget_fraction": 0.049842682032510834,
+     "f_star": 0.9041540929334532,
+     "price": 0.3073341765559317,
+     "price_raw": 93.0024924667981
+    },
+    {
+     "budget_fraction": 0.052320213525315316,
+     "f_star": 0.9049080413034256,
+     "price": 0.29722791869041193,
+     "price_raw": 89.94423457456377
+    },
+    {
+     "budget_fraction": 0.05492089574050337,
+     "f_star": 0.9054862194178992,
+     "price": 0.18469182446178267,
+     "price_raw": 55.88965147213342
+    },
+    {
+     "budget_fraction": 0.05765085013423718,
+     "f_star": 0.9059094392312068,
+     "price": 0.14558903868182219,
+     "price_raw": 44.05674508767292
+    },
+    {
+     "budget_fraction": 0.06051650244205961,
+     "f_star": 0.9063162461075399,
+     "price": 0.13827157394389772,
+     "price_raw": 41.842404766686755
+    },
+    {
+     "budget_fraction": 0.06352459780371748,
+     "f_star": 0.9066976305194349,
+     "price": 0.11578604364339673,
+     "price_raw": 35.03805132373758
+    },
+    {
+     "budget_fraction": 0.0666822166397944,
+     "f_star": 0.9070116917584061,
+     "price": 0.07956554819323523,
+     "price_raw": 24.077355728484477
+    },
+    {
+     "budget_fraction": 0.0699967913175243,
+     "f_star": 0.90721955698584,
+     "price": 0.05642681510825764,
+     "price_raw": 17.075336384126768
+    },
+    {
+     "budget_fraction": 0.0734761236450125,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.07712840323504296,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.08096222678169523,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.08498661829514538,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.08921105034227793,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.09364546634310617,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.09830030397548072,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.10318651974317662,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.10831561476518735,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.11369966184692726,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.11935133389706383,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.12528393375686522,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.13151142551227693,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.13804846736242762,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.1449104461219318,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.15211351343819812,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.1596746238089935,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.16761157448974656,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.17594304738452435,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.18468865301928591,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.19386897670091408,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.2035056269706769,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.21362128646616524,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.22423976531142728,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.23538605716096644,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.24708639802952143,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.2593683280460978,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.2722607562776104,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.28579402877471594,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    },
+    {
+     "budget_fraction": 0.3,
+     "f_star": 0.90725,
+     "price": 0.0,
+     "price_raw": 0.0
+    }
+   ]
+  },
+  {
+   "kind": "task-mean",
+   "unit_dollars": 0.003311556837522103,
+   "points": [
+    {
+     "budget_fraction": 0.014119869975677659,
+     "f_star": 0.3456063024386949,
+     "price": 84.35047240504475,
+     "price_raw": 25471.54602611641
+    },
+    {
+     "budget_fraction": 0.014821726719988246,
+     "f_star": 0.38531874943971645,
+     "price": 32.99584061071928,
+     "price_raw": 9963.845474990747
+    },
+    {
+     "budget_fraction": 0.015558470675752112,
+     "f_star": 0.40595007915380826,
+     "price": 26.443237898211176,
+     "price_raw": 7985.137865849684
+    },
+    {
+     "budget_fraction": 0.016331835982496812,
+     "f_star": 0.4262834017987997,
+     "price": 26.213570774363767,
+     "price_raw": 7915.784647675945
+    },
+    {
+     "budget_fraction": 0.017143642978668515,
+     "f_star": 0.44504379793787924,
+     "price": 19.137522177081035,
+     "price_raw": 5779.010633379564
+    },
+    {
+     "budget_fraction": 0.017995802486323886,
+     "f_star": 0.45988500780636543,
+     "price": 14.564441730735735,
+     "price_raw": 4398.064851465357
+    },
+    {
+     "budget_fraction": 0.01889032030880132,
+     "f_star": 0.4713398885431901,
+     "price": 12.519076718338262,
+     "price_raw": 3780.420307599417
+    },
+    {
+     "budget_fraction": 0.01982930195195794,
+     "f_star": 0.48309507177097916,
+     "price": 12.519076718338262,
+     "price_raw": 3780.420307599417
+    },
+    {
+     "budget_fraction": 0.02081495758008528,
+     "f_star": 0.49543457019736714,
+     "price": 12.519076718338262,
+     "price_raw": 3780.420307599417
+    },
+    {
+     "budget_fraction": 0.02184960721816883,
+     "f_star": 0.5083874283931362,
+     "price": 12.519076718338262,
+     "price_raw": 3780.420307599417
+    },
+    {
+     "budget_fraction": 0.022935686212736422,
+     "f_star": 0.5219841346483037,
+     "price": 12.519076718338262,
+     "price_raw": 3780.420307599417
+    },
+    {
+     "budget_fraction": 0.02407575096414912,
+     "f_star": 0.5362566927351126,
+     "price": 12.519076718338262,
+     "price_raw": 3780.420307599417
+    },
+    {
+     "budget_fraction": 0.025272484943827233,
+     "f_star": 0.5512386972381446,
+     "price": 12.519076718338262,
+     "price_raw": 3780.420307599417
+    },
+    {
+     "budget_fraction": 0.026528705010574815,
+     "f_star": 0.5669654126288731,
+     "price": 12.519076718338262,
+     "price_raw": 3780.420307599417
+    },
+    {
+     "budget_fraction": 0.027847368040869794,
+     "f_star": 0.5834738562707719,
+     "price": 12.519076718338262,
+     "price_raw": 3780.420307599417
+    },
+    {
+     "budget_fraction": 0.02923157788872612,
+     "f_star": 0.6005657097435132,
+     "price": 11.893980277700837,
+     "price_raw": 3591.6582022492466
+    },
+    {
+     "budget_fraction": 0.030684592691509954,
+     "f_star": 0.6156482917844744,
+     "price": 7.885284953223515,
+     "price_raw": 2381.14136042543
+    },
+    {
+     "budget_fraction": 0.03220983253890636,
+     "f_star": 0.6253426276269319,
+     "price": 5.721063826505104,
+     "price_raw": 1727.6055061721158
+    },
+    {
+     "budget_fraction": 0.033810887523087356,
+     "f_star": 0.6337145868175721,
+     "price": 4.936441743587215,
+     "price_raw": 1490.6710003144456
+    },
+    {
+     "budget_fraction": 0.035491526189029954,
+     "f_star": 0.6420109616840177,
+     "price": 4.936441743587215,
+     "price_raw": 1490.6710003144456
+    },
+    {
+     "budget_fraction": 0.03725570440487439,
+     "f_star": 0.65069849789459,
+     "price": 4.230669865885789,
+     "price_raw": 1277.547109549664
+    },
+    {
+     "budget_fraction": 0.039107574673201556,
+     "f_star": 0.6562924890388996,
+     "price": 2.002332035869095,
+     "price_raw": 604.6497566284728
+    },
+    {
+     "budget_fraction": 0.041051495905146146,
+     "f_star": 0.659244840101966,
+     "price": 1.2312875360108226,
+     "price_raw": 371.81531117314074
+    },
+    {
+     "budget_fraction": 0.04309204368035202,
+     "f_star": 0.6617573411442117,
+     "price": 1.2312875360108226,
+     "price_raw": 371.81531117314074
+    },
+    {
+     "budget_fraction": 0.045234021016919555,
+     "f_star": 0.664394731141145,
+     "price": 1.2312875360108226,
+     "price_raw": 371.81531117314074
+    },
+    {
+     "budget_fraction": 0.04748246967669471,
+     "f_star": 0.6665523557972022,
+     "price": 0.9404371037402778,
+     "price_raw": 283.98639971523687
+    },
+    {
+     "budget_fraction": 0.049842682032510834,
+     "f_star": 0.668771987069318,
+     "price": 0.9404371037402778,
+     "price_raw": 283.98639971523687
+    },
+    {
+     "budget_fraction": 0.052320213525315316,
+     "f_star": 0.6711019496108362,
+     "price": 0.9404371037402778,
+     "price_raw": 283.98639971523687
+    },
+    {
+     "budget_fraction": 0.05492089574050337,
+     "f_star": 0.6735477276610367,
+     "price": 0.9404371037402778,
+     "price_raw": 283.98639971523687
+    },
+    {
+     "budget_fraction": 0.05765085013423718,
+     "f_star": 0.6761150780644227,
+     "price": 0.9404371037402778,
+     "price_raw": 283.98639971523687
+    },
+    {
+     "budget_fraction": 0.06051650244205961,
+     "f_star": 0.678810043821118,
+     "price": 0.9404371037402778,
+     "price_raw": 283.98639971523687
+    },
+    {
+     "budget_fraction": 0.06352459780371748,
+     "f_star": 0.6816389683108102,
+     "price": 0.9404371037402778,
+     "price_raw": 283.98639971523687
+    },
+    {
+     "budget_fraction": 0.0666822166397944,
+     "f_star": 0.6846085102237262,
+     "price": 0.9404371037402778,
+     "price_raw": 283.98639971523687
+    },
+    {
+     "budget_fraction": 0.0699967913175243,
+     "f_star": 0.6877256592337814,
+     "price": 0.9404371037402778,
+     "price_raw": 283.98639971523687
+    },
+    {
+     "budget_fraction": 0.0734761236450125,
+     "f_star": 0.6908587496918284,
+     "price": 0.8684228457037485,
+     "price_raw": 262.24005454593146
+    },
+    {
+     "budget_fraction": 0.07712840323504296,
+     "f_star": 0.6937753367368457,
+     "price": 0.7625363758921342,
+     "price_raw": 230.26522367126503
+    },
+    {
+     "budget_fraction": 0.08096222678169523,
+     "f_star": 0.6965336677096645,
+     "price": 0.6294540276324591,
+     "price_raw": 190.07797797710538
+    },
+    {
+     "budget_fraction": 0.08498661829514538,
+     "f_star": 0.6990668371565756,
+     "price": 0.6294540276324591,
+     "price_raw": 190.07797797710538
+    },
+    {
+     "budget_fraction": 0.08921105034227793,
+     "f_star": 0.7017259229231028,
+     "price": 0.6294540276324591,
+     "price_raw": 190.07797797710538
+    },
+    {
+     "budget_fraction": 0.09364546634310617,
+     "f_star": 0.7044605923164746,
+     "price": 0.5581085984018719,
+     "price_raw": 168.53360089675547
+    },
+    {
+     "budget_fraction": 0.09830030397548072,
+     "f_star": 0.7070394824801521,
+     "price": 0.5472830174929292,
+     "price_raw": 165.26457021418292
+    },
+    {
+     "budget_fraction": 0.10318651974317662,
+     "f_star": 0.7094499970381555,
+     "price": 0.48008265874742556,
+     "price_raw": 144.9718915610251
+    },
+    {
+     "budget_fraction": 0.10831561476518735,
+     "f_star": 0.7118944419967201,
+     "price": 0.4481869495325279,
+     "price_raw": 135.34025581390506
+    },
+    {
+     "budget_fraction": 0.11369966184692726,
+     "f_star": 0.7142552805806305,
+     "price": 0.4336326903482064,
+     "price_raw": 130.945265814213
+    },
+    {
+     "budget_fraction": 0.11935133389706383,
+     "f_star": 0.7166581288277765,
+     "price": 0.41773133928084366,
+     "price_raw": 126.14349074359063
+    },
+    {
+     "budget_fraction": 0.12528393375686522,
+     "f_star": 0.719081417462618,
+     "price": 0.399183089344968,
+     "price_raw": 120.54242428273092
+    },
+    {
+     "budget_fraction": 0.13151142551227693,
+     "f_star": 0.7215279034990535,
+     "price": 0.38934689366990105,
+     "price_raw": 117.57216100244644
+    },
+    {
+     "budget_fraction": 0.13804846736242762,
+     "f_star": 0.724030899199267,
+     "price": 0.362356617736371,
+     "price_raw": 109.42183254432892
+    },
+    {
+     "budget_fraction": 0.1449104461219318,
+     "f_star": 0.7265145726369862,
+     "price": 0.3618059216525379,
+     "price_raw": 109.25553732100876
+    },
+    {
+     "budget_fraction": 0.15211351343819812,
+     "f_star": 0.7290970687766949,
+     "price": 0.34481188343661257,
+     "price_raw": 104.12380048250074
+    },
+    {
+     "budget_fraction": 0.1596746238089935,
+     "f_star": 0.7315483725705496,
+     "price": 0.29711928329420406,
+     "price_raw": 89.72193378282034
+    },
+    {
+     "budget_fraction": 0.16761157448974656,
+     "f_star": 0.7338435217721758,
+     "price": 0.2678689626390971,
+     "price_raw": 80.88913335382522
+    },
+    {
+     "budget_fraction": 0.17594304738452435,
+     "f_star": 0.7359845572157122,
+     "price": 0.24526235456129802,
+     "price_raw": 74.06255323246012
+    },
+    {
+     "budget_fraction": 0.18468865301928591,
+     "f_star": 0.737907506522369,
+     "price": 0.2159082791921842,
+     "price_raw": 65.19842170480129
+    },
+    {
+     "budget_fraction": 0.19386897670091408,
+     "f_star": 0.7398896144108967,
+     "price": 0.2159082791921842,
+     "price_raw": 65.19842170480129
+    },
+    {
+     "budget_fraction": 0.2035056269706769,
+     "f_star": 0.7419702469878181,
+     "price": 0.2159082791921842,
+     "price_raw": 65.19842170480129
+    },
+    {
+     "budget_fraction": 0.21362128646616524,
+     "f_star": 0.7439534975986257,
+     "price": 0.16979165821070877,
+     "price_raw": 51.27245780197951
+    },
+    {
+     "budget_fraction": 0.22423976531142728,
+     "f_star": 0.745756426729438,
+     "price": 0.16979165821070877,
+     "price_raw": 51.27245780197951
+    },
+    {
+     "budget_fraction": 0.23538605716096644,
+     "f_star": 0.7476489741054718,
+     "price": 0.16979165821070877,
+     "price_raw": 51.27245780197951
+    },
+    {
+     "budget_fraction": 0.24708639802952143,
+     "f_star": 0.7496355943831744,
+     "price": 0.16979165821070877,
+     "price_raw": 51.27245780197951
+    },
+    {
+     "budget_fraction": 0.2593683280460978,
+     "f_star": 0.7517209636467166,
+     "price": 0.16979165821070877,
+     "price_raw": 51.27245780197951
+    },
+    {
+     "budget_fraction": 0.2722607562776104,
+     "f_star": 0.7539099904145078,
+     "price": 0.16979165821070877,
+     "price_raw": 51.27245780197951
+    },
+    {
+     "budget_fraction": 0.28579402877471594,
+     "f_star": 0.7562078271928085,
+     "price": 0.16979165821070877,
+     "price_raw": 51.27245780197951
+    },
+    {
+     "budget_fraction": 0.3,
+     "f_star": 0.7586198826036431,
+     "price": 0.16979165821070877,
+     "price_raw": 51.27245780197951
+    }
+   ]
+  }
+ ]
+}

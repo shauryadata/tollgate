@@ -111,3 +111,51 @@ def test_at_most_one_plus_k_split_queries_with_caps(seed):
     h = lp.solve_highs(pc, method="highs-ds")
     k = int((pc.shares(h.x) >= caps - 1e-9).sum())
     assert len(h.split_queries()) <= 1 + k
+
+
+# ---------- 4.5 sensitivity ----------
+
+def test_shadow_price_is_the_slope_and_kinks_bracket_it():
+    p = instance(9, n=300, frac=0.1)
+    h = lp.solve_highs(p)
+
+    def f(b):
+        return dual.solve(RoutingProblem(p.Q, p.C, b * p.unit, reference=p.reference, unit=p.unit)).objective
+
+    dh = 1e-9 * p.b
+    assert (f(p.b + dh) - f(p.b - dh)) / (2 * dh) == pytest.approx(h.lam, rel=1e-5)
+    b_k = dual.plan_cost(p.Cn, dual.assign(p.Q, p.Cn, 1.5 * h.lam))
+    left, right = (f(b_k) - f(b_k - dh)) / dh, (f(b_k + dh) - f(b_k)) / dh
+    assert left > right
+    k = lp.solve_highs(RoutingProblem(p.Q, p.C, b_k * p.unit, reference=p.reference, unit=p.unit))
+    assert right - 1e-5 <= k.lam <= left + 1e-5
+
+
+# ---------- 4.7 numerics ----------
+
+def test_polyak_is_scale_free_and_a_fixed_step_is_not():
+    p = instance(3, n=200, frac=0.1)
+    f = lp.solve_highs(p).objective
+    raw = (p.C, p.budget)
+    poly = [projected_subgradient(p.Q, C, b, 100, "polyak", phi_star=f) for C, b in ((p.Cn, p.b), raw)]
+    np.testing.assert_allclose(poly[0].best, poly[1].best, rtol=1e-9, atol=1e-12)
+    fixed = [projected_subgradient(p.Q, C, b, 100, "diminishing", a=1.0) for C, b in ((p.Cn, p.b), raw)]
+    assert abs(fixed[0].best[-1] - fixed[1].best[-1]) > 1e-6
+
+
+def test_feasibility_tie_epsilon_is_lost_near_quality_one():
+    from tollgate import legacy
+
+    Q, C = np.array([[1.0, 1.0]]), np.array([[2e-5, 1e-5]])
+    assert legacy.dual_assign(Q, C, 0.0)[0] == 0
+    assert dual.assign(Q, C / 1e-5, 0.0)[0] == 1
+
+
+# ---------- 4.8 infeasibility ----------
+
+def test_budget_exactly_at_the_cheapest_plan_solves():
+    p = instance(5, n=400)
+    floor = RoutingProblem(p.Q, p.C, p.min_mean_cost(), reference=p.reference)
+    s, h = dual.solve(floor), lp.solve_highs(floor)
+    assert s.objective == pytest.approx(h.objective, abs=1e-9)
+    assert s.mean_cost <= floor.budget * (1 + 1e-12)

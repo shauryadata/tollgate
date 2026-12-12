@@ -1,0 +1,389 @@
+{
+ "meta": {
+  "script": "experiments/08_scaling.py",
+  "written_utc": "2026-12-12T18:25:31+00:00",
+  "seconds": 157.35,
+  "git_commit": "9f76363",
+  "seeds": {
+   "subsample": 608,
+   "routerbench_split": 608
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64"
+  }
+ },
+ "description": "Step 4.6: wall-clock seconds per full solve (median of repeats) on this machine. The dual rule's objective is lower than the LP's by at most a few queries (see brute_force.json).",
+ "sizes": [
+  500,
+  1000,
+  2000,
+  4000,
+  8000,
+  10950
+ ],
+ "budget_fractions": [
+  0.02,
+  0.05
+ ],
+ "repeats": 3,
+ "summary": {
+  "largest_n": 10950,
+  "highs_seconds_at_largest": {
+   "0.02": 11.896894249999605,
+   "0.05": 13.686420582998835
+  },
+  "dual_exact_seconds_at_largest": {
+   "0.02": 0.021932707997621037,
+   "0.05": 0.021521833004953805
+  },
+  "speedup_range": [
+   24.69274307314598,
+   635.931919918185
+  ],
+  "max_abs_objective_diff": 6.378525407857438e-08,
+  "growth_exponent": {
+   "highs_0.02": 1.8826843649499823,
+   "highs_0.05": 1.8954662787888115,
+   "clarabel_0.02": 1.042842820508966,
+   "clarabel_0.05": 1.3818712361958427,
+   "dual_exact_0.02": 0.8773922764284209,
+   "dual_exact_0.05": 0.8873634047105108,
+   "dual_rule_0.02": 0.8867227638600705,
+   "dual_rule_0.05": 0.8912801691821068
+  }
+ },
+ "rows": [
+  {
+   "n": 500,
+   "budget_fraction": 0.02,
+   "variables": 5500,
+   "highs": {
+    "median_seconds": 0.03662037499452708,
+    "min_seconds": 0.036490458995103836,
+    "objective": 0.7345928362183742
+   },
+   "clarabel": {
+    "median_seconds": 0.05058462499437155,
+    "min_seconds": 0.05004183299752185,
+    "objective": 0.7345928368592233
+   },
+   "dual_exact": {
+    "median_seconds": 0.0014830419968347996,
+    "min_seconds": 0.0014710839968756773,
+    "objective": 0.7345928362183755
+   },
+   "dual_rule": {
+    "median_seconds": 0.0013955419999547303,
+    "min_seconds": 0.001386666001053527,
+    "objective": 0.7333
+   },
+   "highs_over_dual_exact": 24.69274307314598,
+   "max_abs_objective_diff_lp_methods": 6.408490405007683e-10
+  },
+  {
+   "n": 1000,
+   "budget_fraction": 0.02,
+   "variables": 11000,
+   "highs": {
+    "median_seconds": 0.11866658400685992,
+    "min_seconds": 0.11838404199806973,
+    "objective": 0.7462608150064666
+   },
+   "clarabel": {
+    "median_seconds": 0.10963537500356324,
+    "min_seconds": 0.10922366700106068,
+    "objective": 0.7462608253076476
+   },
+   "dual_exact": {
+    "median_seconds": 0.0025154169998131692,
+    "min_seconds": 0.002471208994393237,
+    "objective": 0.7462608150064685
+   },
+   "dual_rule": {
+    "median_seconds": 0.00242370900377864,
+    "min_seconds": 0.002420167002128437,
+    "objective": 0.74605
+   },
+   "highs_over_dual_exact": 47.17571043515799,
+   "max_abs_objective_diff_lp_methods": 1.0301181019300998e-08
+  },
+  {
+   "n": 2000,
+   "budget_fraction": 0.02,
+   "variables": 22000,
+   "highs": {
+    "median_seconds": 0.4326056670033722,
+    "min_seconds": 0.43126266699982807,
+    "objective": 0.7448803723404049
+   },
+   "clarabel": {
+    "median_seconds": 0.22852324999985285,
+    "min_seconds": 0.228029666999646,
+    "objective": 0.7448803730495798
+   },
+   "dual_exact": {
+    "median_seconds": 0.004454915993846953,
+    "min_seconds": 0.00442858300084481,
+    "objective": 0.7448803723404256
+   },
+   "dual_rule": {
+    "median_seconds": 0.004321958003856707,
+    "min_seconds": 0.004283166999812238,
+    "objective": 0.7424749999999999
+   },
+   "highs_over_dual_exact": 97.10748027591971,
+   "max_abs_objective_diff_lp_methods": 7.091748299714595e-10
+  },
+  {
+   "n": 4000,
+   "budget_fraction": 0.02,
+   "variables": 44000,
+   "highs": {
+    "median_seconds": 1.6411794579980779,
+    "min_seconds": 1.626858750001702,
+    "objective": 0.739115749999954
+   },
+   "clarabel": {
+    "median_seconds": 0.44599700000253506,
+    "min_seconds": 0.4438543750002282,
+    "objective": 0.7391157597284741
+   },
+   "dual_exact": {
+    "median_seconds": 0.008318374995724298,
+    "min_seconds": 0.008284832998469938,
+    "objective": 0.73911575
+   },
+   "dual_rule": {
+    "median_seconds": 0.008092750002106186,
+    "min_seconds": 0.008077500002400484,
+    "objective": 0.738275
+   },
+   "highs_over_dual_exact": 197.2956808080491,
+   "max_abs_objective_diff_lp_methods": 9.728520100615867e-09
+  },
+  {
+   "n": 8000,
+   "budget_fraction": 0.02,
+   "variables": 88000,
+   "highs": {
+    "median_seconds": 6.291297458999907,
+    "min_seconds": 6.2912214579992,
+    "objective": 0.7367046467391712
+   },
+   "clarabel": {
+    "median_seconds": 0.9387900839938084,
+    "min_seconds": 0.9284674160007853,
+    "objective": 0.7367046906273718
+   },
+   "dual_exact": {
+    "median_seconds": 0.01614437500393251,
+    "min_seconds": 0.016061374997661915,
+    "objective": 0.7367046467391304
+   },
+   "dual_rule": {
+    "median_seconds": 0.01567520800017519,
+    "min_seconds": 0.015672959001676645,
+    "objective": 0.7366187500000001
+   },
+   "highs_over_dual_exact": 389.6897499883054,
+   "max_abs_objective_diff_lp_methods": 4.388820051826059e-08
+  },
+  {
+   "n": 10950,
+   "budget_fraction": 0.02,
+   "variables": 120450,
+   "highs": {
+    "median_seconds": 11.896894249999605,
+    "min_seconds": 11.896178874994803,
+    "objective": 0.7359119634703862
+   },
+   "clarabel": {
+    "median_seconds": 1.292559583998809,
+    "min_seconds": 1.2743490830034716,
+    "objective": 0.7359120272556403
+   },
+   "dual_exact": {
+    "median_seconds": 0.021932707997621037,
+    "min_seconds": 0.021825750001880806,
+    "objective": 0.7359119634703195
+   },
+   "dual_rule": {
+    "median_seconds": 0.02139316700049676,
+    "min_seconds": 0.02129316600621678,
+    "objective": 0.7358858447488584
+   },
+   "highs_over_dual_exact": 542.4270569457277,
+   "max_abs_objective_diff_lp_methods": 6.378525407857438e-08
+  },
+  {
+   "n": 500,
+   "budget_fraction": 0.05,
+   "variables": 5500,
+   "highs": {
+    "median_seconds": 0.04002195900102379,
+    "min_seconds": 0.03989916700083995,
+    "objective": 0.9016974450355252
+   },
+   "clarabel": {
+    "median_seconds": 0.03768733300239546,
+    "min_seconds": 0.03765870800270932,
+    "objective": 0.9016974449769649
+   },
+   "dual_exact": {
+    "median_seconds": 0.0014232910034479573,
+    "min_seconds": 0.0014022079994902015,
+    "objective": 0.901697445035527
+   },
+   "dual_rule": {
+    "median_seconds": 0.0013652499983436428,
+    "min_seconds": 0.0013588329966296442,
+    "objective": 0.9015
+   },
+   "highs_over_dual_exact": 28.11930863335018,
+   "max_abs_objective_diff_lp_methods": 5.856026774608836e-11
+  },
+  {
+   "n": 1000,
+   "budget_fraction": 0.05,
+   "variables": 11000,
+   "highs": {
+    "median_seconds": 0.1340477080011624,
+    "min_seconds": 0.13386854199779918,
+    "objective": 0.8971729362746934
+   },
+   "clarabel": {
+    "median_seconds": 0.09061691600072663,
+    "min_seconds": 0.09058216700213961,
+    "objective": 0.8971729354340021
+   },
+   "dual_exact": {
+    "median_seconds": 0.0024047499973676167,
+    "min_seconds": 0.002397750002273824,
+    "objective": 0.8971729362746921
+   },
+   "dual_rule": {
+    "median_seconds": 0.0023223339958349243,
+    "min_seconds": 0.0023154579976107925,
+    "objective": 0.89675
+   },
+   "highs_over_dual_exact": 55.74288726391477,
+   "max_abs_objective_diff_lp_methods": 8.406912943570433e-10
+  },
+  {
+   "n": 2000,
+   "budget_fraction": 0.05,
+   "variables": 22000,
+   "highs": {
+    "median_seconds": 0.5004305420006858,
+    "min_seconds": 0.49277862499729963,
+    "objective": 0.8995680114206737
+   },
+   "clarabel": {
+    "median_seconds": 0.2182302079963847,
+    "min_seconds": 0.21791337500326335,
+    "objective": 0.8995680106964421
+   },
+   "dual_exact": {
+    "median_seconds": 0.0043377080000936985,
+    "min_seconds": 0.00432412500231294,
+    "objective": 0.8995680114207061
+   },
+   "dual_rule": {
+    "median_seconds": 0.004215875000227243,
+    "min_seconds": 0.004203832999337465,
+    "objective": 0.899125
+   },
+   "highs_over_dual_exact": 115.3675032966433,
+   "max_abs_objective_diff_lp_methods": 7.242315636091234e-10
+  },
+  {
+   "n": 4000,
+   "budget_fraction": 0.05,
+   "variables": 44000,
+   "highs": {
+    "median_seconds": 1.8567670410047867,
+    "min_seconds": 1.8550352080055745,
+    "objective": 0.9044053918567422
+   },
+   "clarabel": {
+    "median_seconds": 0.5898059999963152,
+    "min_seconds": 0.5858378749981057,
+    "objective": 0.9044053901701161
+   },
+   "dual_exact": {
+    "median_seconds": 0.008196124996175058,
+    "min_seconds": 0.008148875000188127,
+    "objective": 0.9044053918567984
+   },
+   "dual_rule": {
+    "median_seconds": 0.007945915996970143,
+    "min_seconds": 0.007941832998767495,
+    "objective": 0.9043
+   },
+   "highs_over_dual_exact": 226.54206004316637,
+   "max_abs_objective_diff_lp_methods": 1.6866260610370887e-09
+  },
+  {
+   "n": 8000,
+   "budget_fraction": 0.05,
+   "variables": 88000,
+   "highs": {
+    "median_seconds": 7.21882545799599,
+    "min_seconds": 7.206342499994207,
+    "objective": 0.9087541688516844
+   },
+   "clarabel": {
+    "median_seconds": 1.715543082995282,
+    "min_seconds": 1.652111708004668,
+    "objective": 0.9087541687884215
+   },
+   "dual_exact": {
+    "median_seconds": 0.015921000005619135,
+    "min_seconds": 0.015852415999688674,
+    "objective": 0.9087541688515994
+   },
+   "dual_rule": {
+    "median_seconds": 0.015446124998561572,
+    "min_seconds": 0.015444042001035996,
+    "objective": 0.90874375
+   },
+   "highs_over_dual_exact": 453.41532915320573,
+   "max_abs_objective_diff_lp_methods": 6.326283941149313e-11
+  },
+  {
+   "n": 10950,
+   "budget_fraction": 0.05,
+   "variables": 120450,
+   "highs": {
+    "median_seconds": 13.686420582998835,
+    "min_seconds": 13.61527420800121,
+    "objective": 0.9112620385645006
+   },
+   "clarabel": {
+    "median_seconds": 2.5732536249997793,
+    "min_seconds": 2.536178499998641,
+    "objective": 0.9112620384227511
+   },
+   "dual_exact": {
+    "median_seconds": 0.021521833004953805,
+    "min_seconds": 0.02150283399532782,
+    "objective": 0.9112620385643723
+   },
+   "dual_rule": {
+    "median_seconds": 0.020962833004887216,
+    "min_seconds": 0.02093770799547201,
+    "objective": 0.9112009132420092
+   },
+   "highs_over_dual_exact": 635.931919918185,
+   "max_abs_objective_diff_lp_methods": 1.4174950102585626e-10
+  }
+ ]
+}

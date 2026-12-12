@@ -23,6 +23,9 @@ import numpy as np
 from tollgate.optim.problem import InfeasibleError, RoutingProblem, Solution
 
 TIE_TOL = 1e-12
+# A mean over thousands of costs carries rounding error near 1e-13 of its size, so a plan whose cost
+# equals the budget can come out a hair above it. Accept that much (see experiments/10_infeasibility.py).
+BUDGET_RTOL = 1e-12
 
 
 def assign(Q: np.ndarray, Cn: np.ndarray, lam: float, mu: np.ndarray | None = None) -> np.ndarray:
@@ -60,7 +63,7 @@ def bisect_price(Q: np.ndarray, Cn: np.ndarray, b: float, rel_tol: float = 1e-14
     If `trace` is a list, each rule evaluation appends (price tried, whether its plan meets the budget).
     """
     def meets(lam: float) -> bool:
-        ok = plan_cost(Cn, assign(Q, Cn, lam)) <= b
+        ok = plan_cost(Cn, assign(Q, Cn, lam)) <= b * (1 + BUDGET_RTOL)
         if trace is not None:
             trace.append((float(lam), bool(ok)))
         return ok

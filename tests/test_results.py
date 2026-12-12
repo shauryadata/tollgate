@@ -46,3 +46,45 @@ def test_random_properties():
     s = load("random_properties")["summary"]
     assert s["all_properties_hold"] and s["sharper_bound_violations"] == 0
     assert s["max_splits_no_caps"] <= 1
+
+
+def test_sensitivity():
+    s = load("sensitivity")["summary"]
+    assert s["max_closest_rel_error_where_budget_binds"] < 1e-8
+    assert s["all_kink_prices_inside_interval"] and s["all_kink_solutions_pass_kkt"]
+
+
+def test_scaling():
+    r = load("scaling")
+    g = r["summary"]["growth_exponent"]
+    assert g["highs_0.05"] > g["dual_exact_0.05"]
+    assert r["summary"]["max_abs_objective_diff"] < 1e-6
+    assert r["sizes"][-1] == 10950
+
+
+def test_numerics():
+    r = load("numerics")
+    s = r["summary"]
+    assert s["subgradient_raw_equals_normalized_max_gap_diff"]["polyak"] < 1e-9
+    assert s["clarabel_forms"]["total"]["kkt_passed_1e-6"] == s["clarabel_forms"]["total"]["instances"]
+    assert s["tie_epsilon"]["mean_cost_at_price_0_legacy"] >= s["tie_epsilon"]["mean_cost_at_price_0_exact"]
+
+
+def test_infeasibility():
+    s = load("infeasibility")["summary"]
+    assert s["all_cases_correct"] and s["all_bad_inputs_rejected"]
+
+
+def test_caps():
+    s = load("caps")["summary"]
+    assert s["all_kkt_pass"] and s["lp_beats_greedy_everywhere"]
+    assert s["matches_feasibility"]["max_abs_diff_lp_q_raw_units"] < 1e-12
+    assert s["matches_feasibility"]["max_abs_diff_greedy_q"] < 1e-12
+
+
+def test_toy():
+    s = load("toy")["summary"]
+    assert s["frontier_matches_closed_form"] and s["all_kkt_pass"]
+    lo, hi = s["budget_11_price_interval"]
+    assert all(lo - 1e-7 <= v <= hi + 1e-7 for v in s["budget_11_prices"].values())
+    assert all(abs(v - 1.85) < 1e-6 for v in s["budget_15_5_total_quality"].values())
