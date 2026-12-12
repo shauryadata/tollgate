@@ -1,4 +1,4 @@
-"""Step 6: the nine figures for the deck, built from the results files only.
+"""Step 6: the ten figures for the deck, built from the results files only.
 
 Each figure is figures/figN_<name>.png (300 dpi) with the plotted data in figures/figN_<name>.csv.
 """
@@ -421,6 +421,40 @@ def fig9():
     return S.save(fig, "fig9_toy", pd.DataFrame(rows))
 
 
+def fig10():
+    ip = results.read("interior_point")
+    sm, P = ip["summary"], pd.DataFrame(ip["path"])
+    fig, (a1, a2) = S.figure(2, size=S.PAIR, sharex=True)
+    a1.plot(P.t, P.gap_bound, color=S.CONTEXT, ls="--", lw=1.6, label="Bound m/t")
+    a1.plot(P.t, P.gap, color=S.SERIES[0], marker=S.MARKERS[0], markersize=6, label="Primal gap f* − f(x(t))")
+    dual_gap = P.phi_minus_f_star.where(P.phi_minus_f_star > 0)
+    a1.plot(P.t, dual_gap, color=S.SERIES[1], marker=S.MARKERS[1], markersize=6, label="Dual gap φ(λ(t)) − f*")
+    a1.set_xscale("log")
+    a1.set_yscale("log")
+    a1.set_ylabel("Gap in mean quality, log scale")
+    a1.set_title("At every centre, primal gap + dual gap ≤ m/t")
+    k, m, share = sm["vanishing"]["count"], ip["m_inequalities"], sm["predicted_gap_over_bound"]
+    S.note(a1, 0.03, 0.04, f"For large t the primal gap is {share:.3f} × m/t:\n{k} of the {m} inequalities "
+           f"are tight\nat the limit, and {k}/{m} = {share:.3f}", xycoords="axes fraction", va="bottom")
+    a1.legend(loc="upper right", fontsize=10.5)
+    star, last = sm["price_star"], P.price.iloc[-1]
+    a2.axhline(star, color=S.INK, lw=1.1, zorder=2)
+    a2.plot(P.t, P.price, color=S.SERIES[1], marker=S.MARKERS[1], markersize=6, zorder=4)
+    S.note(a2, P.t.iloc[-1], star, f"λ* = {star:.4f}\n(HiGHS, Clarabel, bisection)", xytext=(-6, 28),
+           textcoords="offset points", ha="right", va="bottom")
+    S.note(a2, 0.97, 0.95, f"Last centre: {last:.6f},\nrelative difference {sm['barrier_price_rel_diff']:.1e}",
+           xycoords="axes fraction", ha="right", va="top")
+    a2.set_ylabel("λ (quality per unit of GPT-4's cost)")
+    a2.set_title("Price estimate λ(t) = 1/(t·s) settles on λ*")
+    for ax in (a1, a2):
+        ax.set_xlabel("Barrier weight t, log scale")
+    fig.suptitle(f"Log-barrier method by hand: {ip['n_queries']} queries × {len(ip['models'])} models, budget "
+                 f"{ip['budget_fraction']:.0%} of GPT-4's cost, task-type predictions",
+                 x=0.01, ha="left", fontweight="bold", fontsize=14)
+    rows = P[["t", "gap_bound", "gap", "phi_minus_f_star", "price"]].assign(price_star=star)
+    return S.save(fig, "fig10_central_path", rows)
+
+
 if __name__ == "__main__":
-    for make in (fig1, fig2, fig3, fig4, fig5, fig6, fig7, fig8, fig9):
+    for make in (fig1, fig2, fig3, fig4, fig5, fig6, fig7, fig8, fig9, fig10):
         print("wrote", make().name)

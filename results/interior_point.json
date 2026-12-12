@@ -1,0 +1,594 @@
+{
+ "meta": {
+  "script": "experiments/19_interior_point.py",
+  "written_utc": "2026-12-12T19:36:56+00:00",
+  "seconds": 0.33,
+  "git_commit": "ddd27ec+uncommitted-src",
+  "seeds": {
+   "subsample": 608,
+   "routerbench_split": 608
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64"
+  }
+ },
+ "description": "Stretch: a log-barrier interior-point method written by hand (src/tollgate/optim/barrier.py) on 50 held-out queries and 4 models, budget 25% of GPT-4's mean cost, task-type predictions. f* and price_star are HiGHS's. Prices are in normalized units unless named _raw. path has one row per centre: gap is f* minus the centre's objective, gap_bound is m / t, phi_at_price is the dual function at the price estimate 1 / (t s). sandwich_holds checks f* <= phi(price) <= objective + gap_bound. vanishing counts the inequalities whose variable tends to 0, whose share k / m the gap over its bound should approach. limits runs three instances on to a gap bound of 1e-11 and records the smallest bound down to which every centre is centred and passes both checks.",
+ "n_queries": 50,
+ "models": [
+  "mistral-7b-chat",
+  "Yi-34B-Chat",
+  "gpt-3.5-turbo-1106",
+  "gpt-4-1106-preview"
+ ],
+ "kind": "task-mean",
+ "budget_fraction": 0.25,
+ "m_inequalities": 201,
+ "mu": 10.0,
+ "unit_dollars": 0.0030787399144198307,
+ "distinct_queries": 20,
+ "summary": {
+  "f_star": 0.7190713071591849,
+  "price_star": 0.21363552321784296,
+  "price_star_raw": 69.39057184312408,
+  "centres": 8,
+  "newton_steps_total": 54,
+  "final_gap_bound": 1e-07,
+  "final_gap": 7.363180332120578e-08,
+  "final_gap_over_bound": 0.7363180332120578,
+  "every_centre_centred": true,
+  "every_gap_within_bound": true,
+  "every_sandwich_holds": true,
+  "barrier_objective_minus_highs": -7.363180332120578e-08,
+  "barrier_price_rel_diff": 4.947209250495459e-07,
+  "max_abs_objective_minus_highs_other_solvers": 1.1741956296162925e-09,
+  "vanishing": {
+   "x_entries": 200,
+   "vanishing_x": 147,
+   "budget_slack_vanishes": true,
+   "count": 148,
+   "largest_vanishing_x_times_t": 11175.864368979703,
+   "smallest_other_x_times_t": 413485669.37977237,
+   "queries_with_two_positive_shares": 3
+  },
+  "predicted_gap_over_bound": 0.736318407960199,
+  "max_row_residual": 4.440892098500626e-16,
+  "min_share": 3.806988028738986e-08,
+  "budget_used_over_budget": 0.999999990684832,
+  "accurate_down_to_gap_bound_worst": 1e-07,
+  "default_eps": 1e-07
+ },
+ "solvers": {
+  "highs": {
+   "objective": 0.7190713071591849,
+   "objective_minus_highs": 0.0,
+   "price": 0.21363552321784296,
+   "price_raw": 69.39057184312408,
+   "price_rel_diff": 0.0,
+   "seconds": 0.0038534580016857944
+  },
+  "clarabel": {
+   "objective": 0.7190713059849893,
+   "objective_minus_highs": -1.1741956296162925e-09,
+   "price": 0.21363552128236152,
+   "price_raw": 69.39057121446382,
+   "price_rel_diff": 9.059736005655732e-09,
+   "seconds": 0.0064754999984870665
+  },
+  "bisection": {
+   "objective": 0.719071307159185,
+   "objective_minus_highs": 1.1102230246251565e-16,
+   "price": 0.21363552321784113,
+   "price_raw": 69.3905718431235,
+   "price_rel_diff": 8.574734964669535e-15,
+   "seconds": 0.0004204159995424561,
+   "split_queries": 1
+  },
+  "barrier": {
+   "objective": 0.7190712335273816,
+   "objective_minus_highs": -7.363180332120578e-08,
+   "price": 0.2136354175278793,
+   "price_raw": 69.3905375141562,
+   "price_rel_diff": 4.947209250495459e-07,
+   "seconds": 0.0013589590016636066
+  }
+ },
+ "path": [
+  {
+   "t": 201.0,
+   "gap_bound": 1.0,
+   "objective": 0.581876597726779,
+   "gap": 0.13719470943240586,
+   "gap_over_bound": 0.13719470943240586,
+   "price": 0.3859380874583097,
+   "price_raw": 125.35585927564048,
+   "price_rel_err": 0.8065258138964595,
+   "phi_at_price": 0.7306848334031629,
+   "phi_minus_f_star": 0.011613526243978045,
+   "slack": 0.012890990912232475,
+   "newton_steps": 6,
+   "centred": true,
+   "gap_within_bound": true,
+   "sandwich_holds": true
+  },
+  {
+   "t": 2010.0,
+   "gap_bound": 0.1,
+   "objective": 0.6668756413572429,
+   "gap": 0.052195665801942015,
+   "gap_over_bound": 0.5219566580194201,
+   "price": 0.21639398020136874,
+   "price_raw": 70.28654131771532,
+   "price_rel_err": 0.012911977099955507,
+   "phi_at_price": 0.7191841779756124,
+   "phi_minus_f_star": 0.00011287081642752383,
+   "slack": 0.0022991047964826816,
+   "newton_steps": 6,
+   "centred": true,
+   "gap_within_bound": true,
+   "sandwich_holds": true
+  },
+  {
+   "t": 20100.0,
+   "gap_bound": 0.01,
+   "objective": 0.7119486027176143,
+   "gap": 0.007122704441570593,
+   "gap_over_bound": 0.7122704441570593,
+   "price": 0.20521660724007776,
+   "price_raw": 66.6560388160458,
+   "price_rel_err": -0.03940784683631704,
+   "phi_at_price": 0.719160527591013,
+   "phi_minus_f_star": 8.922043182812978e-05,
+   "slack": 0.00024243283450686715,
+   "newton_steps": 9,
+   "centred": true,
+   "gap_within_bound": true,
+   "sandwich_holds": true
+  },
+  {
+   "t": 201000.0,
+   "gap_bound": 0.001,
+   "objective": 0.7183384672084115,
+   "gap": 0.0007328399507733341,
+   "gap_over_bound": 0.7328399507733341,
+   "price": 0.21248548888115812,
+   "price_raw": 69.01703124903283,
+   "price_rel_err": -0.005383160624987227,
+   "phi_at_price": 0.7190834947805376,
+   "phi_minus_f_star": 1.218762135268836e-05,
+   "slack": 2.3413948897432757e-05,
+   "newton_steps": 8,
+   "centred": true,
+   "gap_within_bound": true,
+   "sandwich_holds": true
+  },
+  {
+   "t": 2010000.0,
+   "gap_bound": 0.0001,
+   "objective": 0.7189977118610023,
+   "gap": 7.359529818262711e-05,
+   "gap_over_bound": 0.7359529818262711,
+   "price": 0.21352990508995942,
+   "price_raw": 69.35626620808526,
+   "price_rel_err": -0.0004943846711102928,
+   "phi_at_price": 0.719072426459461,
+   "phi_minus_f_star": 1.1193002761311632e-06,
+   "slack": 2.3299426729073147e-06,
+   "newton_steps": 7,
+   "centred": true,
+   "gap_within_bound": true,
+   "sandwich_holds": true
+  },
+  {
+   "t": 20100000.0,
+   "gap_bound": 1e-05,
+   "objective": 0.7190639443420384,
+   "gap": 7.362817146527867e-06,
+   "gap_over_bound": 0.7362817146527866,
+   "price": 0.2136250764520337,
+   "price_raw": 69.38717864782353,
+   "price_rel_err": -4.889994721801738e-05,
+   "phi_at_price": 0.7190714178699888,
+   "phi_minus_f_star": 1.107108039688498e-07,
+   "slack": 2.328904668280618e-07,
+   "newton_steps": 6,
+   "centred": true,
+   "gap_within_bound": true,
+   "sandwich_holds": true
+  },
+  {
+   "t": 201000000.0,
+   "gap_bound": 1e-06,
+   "objective": 0.7190705708444544,
+   "gap": 7.363147305206041e-07,
+   "gap_over_bound": 0.7363147305206041,
+   "price": 0.2136344815482357,
+   "price_raw": 69.39023350028376,
+   "price_rel_err": -4.8759194706260445e-06,
+   "phi_at_price": 0.7190713181983986,
+   "phi_minus_f_star": 1.1039213765329237e-08,
+   "slack": 2.3288021400169612e-08,
+   "newton_steps": 6,
+   "centred": true,
+   "gap_within_bound": true,
+   "sandwich_holds": true
+  },
+  {
+   "t": 2010000000.0,
+   "gap_bound": 1e-07,
+   "objective": 0.7190712335273816,
+   "gap": 7.363180332120578e-08,
+   "gap_over_bound": 0.7363180332120578,
+   "price": 0.2136354175278793,
+   "price_raw": 69.3905375141562,
+   "price_rel_err": -4.947209250039108e-07,
+   "phi_at_price": 0.7190713082792467,
+   "phi_minus_f_star": 1.1200618210693847e-09,
+   "slack": 2.328791937067365e-09,
+   "newton_steps": 6,
+   "centred": true,
+   "gap_within_bound": true,
+   "sandwich_holds": true
+  }
+ ],
+ "limits": [
+  {
+   "kind": "task-mean",
+   "budget_fraction": 0.1,
+   "price_star": 0.5801827785583392,
+   "accurate_down_to_gap_bound": 1e-08,
+   "first_failure_gap_bound": 1e-09,
+   "centres": [
+    {
+     "gap_bound": 1.0,
+     "centred": true,
+     "gap_over_bound": 0.13583641684963765,
+     "price_rel_err": 6.069577683385146,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 8
+    },
+    {
+     "gap_bound": 0.1,
+     "centred": true,
+     "gap_over_bound": 0.5013276019494461,
+     "price_rel_err": 0.482629791178687,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 0.01,
+     "centred": true,
+     "gap_over_bound": 0.7155337825067387,
+     "price_rel_err": -0.002352989540363004,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 9
+    },
+    {
+     "gap_bound": 0.001,
+     "centred": true,
+     "gap_over_bound": 0.7426116401152427,
+     "price_rel_err": -5.842814440126798e-05,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 8
+    },
+    {
+     "gap_bound": 0.0001,
+     "centred": true,
+     "gap_over_bound": 0.7460121674618403,
+     "price_rel_err": 0.00012631624619729998,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 8
+    },
+    {
+     "gap_bound": 1e-05,
+     "centred": true,
+     "gap_over_bound": 0.7462447198736121,
+     "price_rel_err": 1.4534290186940524e-05,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 1e-06,
+     "centred": true,
+     "gap_over_bound": 0.746266273443652,
+     "price_rel_err": 1.4818274747252502e-06,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 1e-07,
+     "centred": true,
+     "gap_over_bound": 0.7462684092907068,
+     "price_rel_err": 2.8260403595048444e-07,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 1e-08,
+     "centred": true,
+     "gap_over_bound": 0.7462686135717433,
+     "price_rel_err": 4.120747141289627e-07,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 10
+    },
+    {
+     "gap_bound": 1e-09,
+     "centred": false,
+     "gap_over_bound": 0.5175778694521682,
+     "price_rel_err": 5.1164383815690915,
+     "gap_within_bound": true,
+     "sandwich_holds": false,
+     "newton_steps": 3
+    },
+    {
+     "gap_bound": 1e-10,
+     "centred": false,
+     "gap_over_bound": 5.175778694521682,
+     "price_rel_err": -0.38835616184309085,
+     "gap_within_bound": false,
+     "sandwich_holds": false,
+     "newton_steps": 0
+    },
+    {
+     "gap_bound": 1e-11,
+     "centred": false,
+     "gap_over_bound": 51.75778694521682,
+     "price_rel_err": -0.9388356161843091,
+     "gap_within_bound": false,
+     "sandwich_holds": false,
+     "newton_steps": 0
+    }
+   ]
+  },
+  {
+   "kind": "task-mean",
+   "budget_fraction": 0.25,
+   "price_star": 0.21363552321784296,
+   "accurate_down_to_gap_bound": 1e-08,
+   "first_failure_gap_bound": 1e-09,
+   "centres": [
+    {
+     "gap_bound": 1.0,
+     "centred": true,
+     "gap_over_bound": 0.13719470943240586,
+     "price_rel_err": 0.8065258138964595,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 0.1,
+     "centred": true,
+     "gap_over_bound": 0.5219566580194201,
+     "price_rel_err": 0.012911977099955507,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 0.01,
+     "centred": true,
+     "gap_over_bound": 0.7122704441570593,
+     "price_rel_err": -0.03940784683631704,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 9
+    },
+    {
+     "gap_bound": 0.001,
+     "centred": true,
+     "gap_over_bound": 0.7328399507733341,
+     "price_rel_err": -0.005383160624987227,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 8
+    },
+    {
+     "gap_bound": 0.0001,
+     "centred": true,
+     "gap_over_bound": 0.7359529818262711,
+     "price_rel_err": -0.0004943846711102928,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 7
+    },
+    {
+     "gap_bound": 1e-05,
+     "centred": true,
+     "gap_over_bound": 0.7362817146527866,
+     "price_rel_err": -4.889994721801738e-05,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 1e-06,
+     "centred": true,
+     "gap_over_bound": 0.7363147305206041,
+     "price_rel_err": -4.8759194706260445e-06,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 1e-07,
+     "centred": true,
+     "gap_over_bound": 0.7363180332120578,
+     "price_rel_err": -4.947209250039108e-07,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 1e-08,
+     "centred": true,
+     "gap_over_bound": 0.7363183729403033,
+     "price_rel_err": -8.284370724975787e-07,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 7
+    },
+    {
+     "gap_bound": 1e-09,
+     "centred": false,
+     "gap_over_bound": 0.7361967702124161,
+     "price_rel_err": 0.014024498612539738,
+     "gap_within_bound": true,
+     "sandwich_holds": false,
+     "newton_steps": 11
+    },
+    {
+     "gap_bound": 1e-10,
+     "centred": false,
+     "gap_over_bound": 6.287054210574183,
+     "price_rel_err": 1.0346662097423973,
+     "gap_within_bound": false,
+     "sandwich_holds": false,
+     "newton_steps": 1
+    },
+    {
+     "gap_bound": 1e-11,
+     "centred": false,
+     "gap_over_bound": 21.028567775971396,
+     "price_rel_err": -0.8166203381318633,
+     "gap_within_bound": false,
+     "sandwich_holds": false,
+     "newton_steps": 2
+    }
+   ]
+  },
+  {
+   "kind": "oracle",
+   "budget_fraction": 0.05,
+   "price_star": 2.6017024295087765,
+   "accurate_down_to_gap_bound": 1e-07,
+   "first_failure_gap_bound": 1e-08,
+   "centres": [
+    {
+     "gap_bound": 1.0,
+     "centred": true,
+     "gap_over_bound": 0.22375774249369618,
+     "price_rel_err": 5.827165107743841,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 9
+    },
+    {
+     "gap_bound": 0.1,
+     "centred": true,
+     "gap_over_bound": 0.5484370074593092,
+     "price_rel_err": 0.6158732632250636,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 11
+    },
+    {
+     "gap_bound": 0.01,
+     "centred": true,
+     "gap_over_bound": 0.7287512657648598,
+     "price_rel_err": 0.004372663265916676,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 12
+    },
+    {
+     "gap_bound": 0.001,
+     "centred": true,
+     "gap_over_bound": 0.7446876937058367,
+     "price_rel_err": 1.2843434311626822e-05,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 7
+    },
+    {
+     "gap_bound": 0.0001,
+     "centred": true,
+     "gap_over_bound": 0.7461120546881084,
+     "price_rel_err": -2.026183527403802e-06,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 1e-05,
+     "centred": true,
+     "gap_over_bound": 0.7462530048574222,
+     "price_rel_err": -2.267085390528223e-07,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 1e-06,
+     "centred": true,
+     "gap_over_bound": 0.7462670855717946,
+     "price_rel_err": -4.455084234855633e-08,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 1e-07,
+     "centred": true,
+     "gap_over_bound": 0.74626850588011,
+     "price_rel_err": 5.705108918618862e-08,
+     "gap_within_bound": true,
+     "sandwich_holds": true,
+     "newton_steps": 8
+    },
+    {
+     "gap_bound": 1e-08,
+     "centred": false,
+     "gap_over_bound": 0.5228336985574344,
+     "price_rel_err": 3.223659203691171,
+     "gap_within_bound": true,
+     "sandwich_holds": false,
+     "newton_steps": 4
+    },
+    {
+     "gap_bound": 1e-09,
+     "centred": false,
+     "gap_over_bound": 1.121439718865247,
+     "price_rel_err": 2.234417582771249,
+     "gap_within_bound": false,
+     "sandwich_holds": false,
+     "newton_steps": 6
+    },
+    {
+     "gap_bound": 1e-10,
+     "centred": false,
+     "gap_over_bound": 11.21439718865247,
+     "price_rel_err": -0.676558241722875,
+     "gap_within_bound": false,
+     "sandwich_holds": false,
+     "newton_steps": 0
+    },
+    {
+     "gap_bound": 1e-11,
+     "centred": false,
+     "gap_over_bound": 112.1439718865247,
+     "price_rel_err": -0.9676558241722875,
+     "gap_within_bound": false,
+     "sandwich_holds": false,
+     "newton_steps": 0
+    }
+   ]
+  }
+ ]
+}

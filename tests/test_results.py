@@ -186,8 +186,24 @@ def test_ridge_penalty_check():
             assert v[k]["step5_alpha_chosen"] > v[k]["alpha1_deterministic_vocabulary"] + 0.01
 
 
+def test_interior_point():
+    r = load("interior_point")
+    s = r["summary"]
+    assert s["every_centre_centred"] and s["every_gap_within_bound"] and s["every_sandwich_holds"]
+    assert s["final_gap_bound"] <= s["default_eps"] * (1 + 1e-9)
+    assert 0 <= -s["barrier_objective_minus_highs"] <= s["final_gap_bound"]
+    assert s["barrier_price_rel_diff"] < 1e-5 and s["max_abs_objective_minus_highs_other_solvers"] < 1e-8
+    # The gap over its bound approaches the share of inequalities that are tight at the limit.
+    assert abs(s["final_gap_over_bound"] - s["predicted_gap_over_bound"]) < 1e-3
+    v = s["vanishing"]
+    assert v["smallest_other_x_times_t"] > 1e3 * v["largest_vanishing_x_times_t"]
+    # The default stopping bound is one at which every recorded instance is still accurate.
+    assert all(c["accurate_down_to_gap_bound"] <= s["default_eps"] * (1 + 1e-9) for c in r["limits"])
+
+
 FIGURES = ("fig1_routerbench_frontier", "fig2_bank_frontier", "fig3_dual_function", "fig4_subgradient",
-           "fig5_shadow_price", "fig6_scaling", "fig7_optimizers_curse", "fig8_caps", "fig9_toy")
+           "fig5_shadow_price", "fig6_scaling", "fig7_optimizers_curse", "fig8_caps", "fig9_toy",
+           "fig10_central_path")
 
 
 @pytest.mark.parametrize("name", FIGURES)
@@ -204,12 +220,12 @@ def test_figure(name):
 
 
 def test_numbers_doc_is_current():
-    """docs/ee608/NUMBERS.md must be what experiments/20_numbers.py writes from the current results."""
+    """docs/ee608/NUMBERS.md must be what experiments/21_numbers.py writes from the current results."""
     doc = ROOT / "docs" / "ee608" / "NUMBERS.md"
     if not doc.exists():
         pytest.skip("docs/ee608/NUMBERS.md not built, run make ee608")
-    spec = importlib.util.spec_from_file_location("numbers_doc", ROOT / "experiments" / "20_numbers.py")
+    spec = importlib.util.spec_from_file_location("numbers_doc", ROOT / "experiments" / "21_numbers.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    assert mod.render() == doc.read_text(), "NUMBERS.md is stale, run experiments/20_numbers.py"
+    assert mod.render() == doc.read_text(), "NUMBERS.md is stale, run experiments/21_numbers.py"
 
