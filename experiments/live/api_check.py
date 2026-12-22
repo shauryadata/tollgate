@@ -4,7 +4,6 @@ Needs the free preflight report and the smoke test's raw answers, both under dat
 the pricing page. It sends nothing to the API and needs no key.
 """
 
-import re
 import urllib.request
 from datetime import UTC, datetime
 
@@ -13,6 +12,7 @@ import pandas as pd
 from tollgate.live.config import load_config
 from tollgate.live.ledger import Ledger
 from tollgate.live.preflight import load_report
+from tollgate.live.pricing_page import read_prices
 from tollgate.live.store import Store
 from tollgate.results import Run
 
@@ -21,25 +21,16 @@ NAMES = {"claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-6": "Claude So
          "claude-opus-5-6": "Claude Opus 5.6"}
 
 
-def price_rows(page: str, name: str) -> list[list[float]]:
-    """Every dollar figure in each table row of the pricing page that starts with this model's name."""
-    rows = [line for line in page.splitlines() if re.match(rf"\|\s*\**\[?{re.escape(name)}\b", line)]
-    return [[float(x) for x in re.findall(r"\$([0-9]+(?:\.[0-9]+)?)", row)] for row in rows]
-
-
 def prices(config) -> dict:
     request = urllib.request.Request(PAGE, headers={"User-Agent": "python"})
     page = urllib.request.urlopen(request, timeout=30).read().decode()
     out = {"source": PAGE, "read_utc": datetime.now(UTC).isoformat(timespec="seconds"), "models": {}}
     for model, name in NAMES.items():
-        rows = price_rows(page, name)
-        standard, batch = rows[0], next(r for r in rows if len(r) == 2)
         ours, half = config.prices[model], config.batch_multiplier
-        expected = [ours.input, ours.output, ours.input * half, ours.output * half]
-        out["models"][model] = {
-            "page_input": standard[0], "page_output": standard[-1], "page_batch_input": batch[0],
-            "page_batch_output": batch[1], "live_toml_input": ours.input, "live_toml_output": ours.output,
-            "equal": [standard[0], standard[-1], *batch] == expected}
+        expected = {"input": ours.input, "output": ours.output,
+                    "batch_input": ours.input * half, "batch_output": ours.output * half}
+        found = read_prices(page, name)
+        out["models"][model] = {"page": found, "live_toml": expected, "equal": found == expected}
     return out
 
 
@@ -96,6 +87,8 @@ def main() -> None:
         "api_version": report["api_version"], "preflight_utc": report["checked_at"], "all_ok": all(checks.values()),
         "checks": checks, "models": report["models"], "prices": page, "smoke": rows,
         "largest_count_tokens_gap": float(gap.max()) if len(t) else None})
+    if not all(checks.values()):
+        raise SystemExit("a check failed: stop before spending")
 
 
 if __name__ == "__main__":
