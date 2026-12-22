@@ -1,0 +1,94 @@
+{
+ "meta": {
+  "script": "experiments/live/grader_parity.py",
+  "written_utc": "2026-12-22T19:56:26+00:00",
+  "seconds": 0.49,
+  "git_commit": "0c479e5",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "mmlu_pro": {
+  "grader": "mcq",
+  "grader_version": "1",
+  "target": 0.995,
+  "rule": "the last 'answer is (X)', any case, parentheses optional, X one of the options",
+  "tasks": 4128,
+  "cells": 20640,
+  "agree": 20623,
+  "agreement": 0.9991763565891473,
+  "per_model": {
+   "deepseek-v4-flash": {
+    "cells": 4128,
+    "agree": 4124,
+    "agreement": 0.999031007751938
+   },
+   "deepseek-v4-pro": {
+    "cells": 4128,
+    "agree": 4117,
+    "agreement": 0.9973352713178295
+   },
+   "glm-5-3-flash": {
+    "cells": 4128,
+    "agree": 4128,
+    "agreement": 1.0
+   },
+   "glm-5.3": {
+    "cells": 4128,
+    "agree": 4128,
+    "agreement": 1.0
+   },
+   "kimi-k2.7-code": {
+    "cells": 4128,
+    "agree": 4126,
+    "agreement": 0.999515503875969
+   }
+  },
+  "counts": {
+   "ours_0_bank_0": 2836,
+   "ours_0_bank_1": 0,
+   "ours_1_bank_0": 17,
+   "ours_1_bank_1": 17787
+  },
+  "disagreement_causes": {
+   "says 'the correct answer is' or 'the best answer is', and the bank wants 'the answer is'": 16,
+   "cut off, and the bank scores a cut-off answer 0": 1
+  },
+  "with_the_cut_off_rule": {
+   "cells": 20640,
+   "agree": 20624,
+   "agreement": 0.9992248062015504
+  },
+  "a_stricter_rule_not_used": {
+   "rule": "the last 'the answer is (X)'",
+   "cells": 20640,
+   "agree": 20639,
+   "agreement": 0.9999515503875969
+  },
+  "no_letter_read": {
+   "answers": 98,
+   "bank_scores_1": 0,
+   "end_in_a_decorated_letter": 38,
+   "of_those_the_right_letter": 32
+  },
+  "no_text": {
+   "cells": 1,
+   "bank_scores_1": 0
+  },
+  "cut_off": {
+   "cells": 45,
+   "bank_scores_1": 0
+  }
+ }
+}
