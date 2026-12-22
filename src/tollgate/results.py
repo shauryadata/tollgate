@@ -79,7 +79,8 @@ class Run:
     """Context for one experiment: `run = Run(__file__, seeds={...})`, then `run.write(name, payload)`."""
 
     def __init__(self, script: str, seeds: dict | None = None):
-        self.script = Path(script).name
+        file, home = Path(script).resolve(), ROOT / "experiments"
+        self.script = file.relative_to(home).as_posix() if file.is_relative_to(home) else file.name
         self.seeds = seeds or {}
         self.t0 = time.time()
 
@@ -89,8 +90,8 @@ class Run:
             "seconds": round(time.time() - self.t0, 2), "git_commit": git_commit(), "seeds": self.seeds,
             "environment": environment(),
         }
-        RESULTS.mkdir(parents=True, exist_ok=True)
         out = RESULTS / f"{name}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(clean({"meta": meta, **payload}), indent=1) + "\n")
         print(f"wrote {out.relative_to(ROOT)}")
         return out
