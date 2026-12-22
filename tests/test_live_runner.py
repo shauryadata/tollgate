@@ -272,6 +272,20 @@ def test_the_main_run_goes_as_far_as_the_cap_allows(tmp_path):
     assert left["opus-xhigh"] == [c for c in wanted if c not in answered] == wanted[-len(left["opus-xhigh"]):]
 
 
+def test_an_arm_can_be_held_after_its_first_tasks(bench):
+    """Its first answers count for the run. Lifting the hold sends the rest and repeats nothing."""
+    assert bench.runner().run_batches("p1", hold={"opus-xhigh": 20})
+    wanted = [s.custom_id for s in run_specs(bench.config, "p1", bench.manifest)]
+    opus = [c for c in wanted if c.startswith("p1-opus-xhigh")]
+    first = [c for c in opus if int(c.split("-")[3]) % 128 < 20]  # 128 multiple-choice tasks, then the coding tasks
+    assert len(first) == 40
+    assert set(bench.server.sent_ids()) == {c for c in wanted if "opus" not in c} | set(first)
+    planned = [json.loads(x)["requests"] for x in bench.runner().store.plans_file.read_text().splitlines()]
+    assert sum(planned) == 1080  # the projection on record covers the whole run
+    assert bench.runner().run_batches("p1")
+    assert sorted(bench.server.sent_ids()) == sorted(wanted)
+
+
 def test_one_long_first_answer_does_not_call_the_main_run_off(tmp_path):
     """After the smoke test the dearest group is priced from one answer. Later answers correct a bad price."""
     bench = Bench(tmp_path, cap=25.0)

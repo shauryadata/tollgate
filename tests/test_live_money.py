@@ -31,7 +31,7 @@ def test_arms_are_the_corrected_table():
 def test_the_config_states_where_prices_come_from_and_the_cap():
     assert CONFIG.price_source["source"].startswith("https://platform.claude.com/docs/")
     assert CONFIG.price_source["checked"].isoformat() == "2026-12-22"
-    assert CONFIG.caps == {"gate": "2A", "usd": 25.0, "measured_multiplier": 1.5}
+    assert CONFIG.caps == {"gate": "2A", "usd": 30.0, "measured_multiplier": 1.5}
 
 
 def test_full_coverage_runs_use_exactly_the_full_coverage_arms():

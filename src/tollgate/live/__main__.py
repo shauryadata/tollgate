@@ -86,7 +86,14 @@ def cmd_run(args) -> int:
     if args.name not in config.runs:
         print(f"no run named {args.name}. live.toml has: {', '.join(config.runs)}")
         return 2
-    print("\n".join(plan_lines(config, _runner(config), args.name)), flush=True)
+    hold = {}
+    if args.hold:
+        arm, _, count = args.hold.partition("=")
+        if arm not in config.runs[args.name].arms or not count.isdigit() or config.runs[args.name].mode != "batch":
+            print(f"--hold {args.hold}: needs a batch run, one of its arms, and a number")
+            return 2
+        hold = {arm: int(count)}
+    print("\n".join(plan_lines(config, _runner(config), args.name, hold)), flush=True)
     if not args.execute:
         print("\ndry run, nothing was sent. Add --execute to spend.")
         return 0
@@ -100,7 +107,7 @@ def cmd_run(args) -> int:
             print()
             finished = True
             if config.runs[args.name].mode == "batch":
-                finished = runner.run_batches(args.name, max_seconds=args.max_minutes * 60)
+                finished = runner.run_batches(args.name, args.max_minutes * 60, hold)
             else:
                 runner.run_single(args.name)
             tables.build(config, runner.store)
@@ -198,6 +205,7 @@ def main(argv: list[str] | None = None) -> int:
     run = add("run", cmd_run, "send a run from live.toml (a dry run unless --execute is given)")
     run.add_argument("name")
     run.add_argument("--execute", action="store_true", help="spend money")
+    run.add_argument("--hold", metavar="ARM=N", help="batch runs: ARM answers only its first N tasks of each family")
     run.add_argument("--max-minutes", type=float, default=float("inf"), help="stop waiting for batches after this long")
     add("build-grader", cmd_build_grader, "build the grading container (needs Docker and the network)")
     bank_code = add("grade-bank-code", cmd_grade_bank_code, "grade the bank's coding answers in containers")

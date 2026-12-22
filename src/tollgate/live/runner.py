@@ -9,6 +9,7 @@ batch in the workspace's own list before anything else is sent.
 from __future__ import annotations
 
 import json
+import math
 import time
 from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping
@@ -88,11 +89,18 @@ class Runner:
                 self._read[chunk] = [(custom_id, "lost", 0) for custom_id in self._sent_ids(chunk)]
         return self._read[chunk]
 
-    def plan(self, run: str) -> list[Group]:
-        """What the run still has to send, cheapest per request first, priced with the latest measurements."""
+    def plan(self, run: str, hold: Mapping[str, int] | None = None) -> list[Group]:
+        """What the run still has to send, cheapest per request first, priced with the latest measurements.
+
+        `hold` maps an arm to how many tasks of each family it may answer for now, so that its first answers can
+        be looked at before the rest is paid for.
+        """
         done, out, failed, _ = self._outcomes()
-        waiting = defaultdict(list)
+        waiting, place = defaultdict(list), Counter()
         for spec in run_specs(self.config, run, self.manifest):
+            place[spec.arm, spec.family] += 1
+            if place[spec.arm, spec.family] > (hold or {}).get(spec.arm, math.inf):
+                continue
             if spec.custom_id not in done | out and failed[spec.custom_id] < self.config.batch["max_attempts"]:
                 waiting[spec.arm, spec.family].append(spec)
         groups = [Group(arm, family, specs, self._price(arm, family, specs, run))
@@ -244,10 +252,10 @@ class Runner:
             return 0, reason
         return part, reason
 
-    def _send_what_fits(self, run: str) -> tuple[int, str | None]:
+    def _send_what_fits(self, run: str, hold: Mapping[str, int] | None) -> tuple[int, str | None]:
         """Send waiting chunks, cheapest first. The run's very first chunk goes alone, as a cheap test."""
         sent, limit = 0, self.config.batch["max_requests_per_chunk"]
-        for group in self.plan(run):
+        for group in self.plan(run, hold):
             for start in range(0, len(group.specs), limit):
                 mine = [s for s in self.ledger.chunks.values() if s.estimate.run == run]
                 if not any(s.closed and s.closed.kind == "actual" for s in mine) and any(not s.closed for s in mine):
@@ -262,7 +270,7 @@ class Runner:
                     return sent, reason
         return sent, None
 
-    def run_batches(self, run: str, max_seconds: float = float("inf")) -> bool:
+    def run_batches(self, run: str, max_seconds: float = float("inf"), hold: Mapping[str, int] | None = None) -> bool:
         """Send, wait, and collect until every request of the run has an answer or has used its attempts.
 
         False means that `max_seconds` passed first. Batches in flight are safe, the next call picks them up.
@@ -274,7 +282,7 @@ class Runner:
             try:
                 self.reconcile()
                 settled = self.collect()
-                sent, blocked = self._send_what_fits(run)
+                sent, blocked = self._send_what_fits(run, hold)
             except Unavailable as err:
                 silent += 1
                 if silent >= SILENT_POLLS:
@@ -284,7 +292,7 @@ class Runner:
                 settled = sent = 0
             else:
                 silent = 0
-                if not self.ledger.in_flight and not self.plan(run):
+                if not self.ledger.in_flight and not self.plan(run, hold):
                     return True
                 if not self.ledger.in_flight and not sent and blocked:
                     raise CapExceeded(f"run {run} stopped: {blocked}")

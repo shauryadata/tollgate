@@ -7,7 +7,7 @@ facts_checked = 2026-12-22
 
 [caps]
 gate = "2A"
-usd = 25.00
+usd = 30.00  # the gate prompt says 25. Shaurya raised it to 30 on 2026-12-22, before anything was spent.
 # Once an arm has data, its projection is the measured mean output times this.
 measured_multiplier = 1.5
 

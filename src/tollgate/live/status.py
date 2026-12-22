@@ -39,11 +39,12 @@ def status_lines(config: Config, runner: Runner, *, key: bool | None = None, doc
     return lines
 
 
-def plan_lines(config: Config, runner: Runner, run: str) -> list[str]:
+def plan_lines(config: Config, runner: Runner, run: str, hold: dict[str, int] | None = None) -> list[str]:
     """What a run would send now and what it should cost. Printed by every dry run."""
-    groups = runner.plan(run)
+    groups = runner.plan(run, hold)
     ledger = runner.ledger
-    lines = [f"run {run}: {config.runs[run].purpose}", "",
+    held = [f"{arm} answers only its first {n} tasks of each family for now" for arm, n in (hold or {}).items()]
+    lines = [f"run {run}: {config.runs[run].purpose}", *held, "",
              f"{'arm':12s}{'family':15s}{'requests':>9s}{'in tok':>8s}{'out tok':>9s}{'projected $':>13s}"
              f"{'at most $':>11s}  output tokens from"]
     for g in groups:
