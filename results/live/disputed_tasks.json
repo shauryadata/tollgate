@@ -1,0 +1,125 @@
+{
+ "meta": {
+  "script": "experiments/live/disputed_tasks.py",
+  "written_utc": "2026-12-22T21:56:38+00:00",
+  "seconds": 17.37,
+  "git_commit": "8204fb7",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "answer_keys": [
+  {
+   "task_id": "mmlu_pro:3725",
+   "formula": "magnetic moment of a carbon-13 nucleus: gamma * hbar * sqrt(I * (I + 1)), I = 1/2, in J/T",
+   "value": 6.1448474748949226e-27,
+   "letter_by_formula": "I",
+   "option_over_formula": 0.9999434526412019,
+   "letter_in_key": "A",
+   "key_over_formula": 1.4881573606766167,
+   "arms_that_chose_the_formula": [
+    "haiku-med",
+    "opus-xhigh",
+    "sonnet-low",
+    "sonnet-med"
+   ]
+  },
+  {
+   "task_id": "mmlu_pro:9685",
+   "formula": "peak wavelength at 300 K by Wien's law, from the question's own 500 nm at 6,000 K, in m",
+   "value": 1e-05,
+   "letter_by_formula": "C",
+   "option_over_formula": 1.0,
+   "letter_in_key": "G",
+   "key_over_formula": null,
+   "arms_that_chose_the_formula": [
+    "haiku-med",
+    "haiku-off",
+    "opus-xhigh",
+    "sonnet-low",
+    "sonnet-med"
+   ]
+  }
+ ],
+ "coding_tests": {
+  "tasks": 388,
+  "with_a_function_to_call": 164,
+  "malformed": [
+   {
+    "task_id": "livecodebench:3344",
+    "tests": 27,
+    "malformed": [
+     20
+    ],
+    "split": "cal"
+   }
+  ]
+ },
+ "says_any_answer_will_do": {
+  "cal": [
+   "livecodebench:arc191_c",
+   "livecodebench:abc315_e"
+  ],
+  "eval": [
+   "livecodebench:abc398_f",
+   "livecodebench:arc181_c",
+   "livecodebench:abc333_e",
+   "livecodebench:abc343_e",
+   "livecodebench:abc373_g"
+  ]
+ },
+ "passed_by_no_model": {
+  "tasks": [
+   "livecodebench:3344",
+   "livecodebench:abc315_e",
+   "livecodebench:arc188_c",
+   "livecodebench:arc191_c"
+  ],
+  "of": 88,
+  "others": 84,
+  "passed_by_arm": {
+   "haiku-med": 77,
+   "haiku-off": 70,
+   "opus-xhigh": 83,
+   "sonnet-low": 83,
+   "sonnet-med": 82
+  }
+ },
+ "refused_outputs": [
+  {
+   "task_id": "livecodebench:abc315_e",
+   "answers": 10,
+   "valid": 7,
+   "not_valid": 1,
+   "too_long_to_check": 1,
+   "other_failure": 1
+  },
+  {
+   "task_id": "livecodebench:arc188_c",
+   "answers": 10,
+   "valid": 8,
+   "not_valid": 1,
+   "too_long_to_check": 0,
+   "other_failure": 1
+  },
+  {
+   "task_id": "livecodebench:arc191_c",
+   "answers": 10,
+   "valid": 9,
+   "not_valid": 0,
+   "too_long_to_check": 0,
+   "other_failure": 1
+  }
+ ]
+}

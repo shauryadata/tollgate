@@ -25,7 +25,11 @@ An arm is a model at one effort level. These are the six arms, with your correct
 
 Adding a column can never lower the true optimum, because the old plan is still allowed and simply gives the new arm no traffic. With predicted values there is a price for it: more columns give the optimizer more chances to pick one whose quality was overestimated. That is the optimizer's curse from Gate 1.
 
-Effort is a hint and not a token budget. The model still decides how long to think on each task. So the cost of an arm has to be measured. It cannot be worked out from the settings.
+Effort is a hint and not a token budget. The model still decides on each task whether to think, and for how long. In the smoke test Opus at `xhigh` thought in one of its three answers (`api_check: smoke`). That is by design. The documentation says that no level guarantees thinking. So the cost of an arm has to be measured. It cannot be worked out from the settings.
+
+**What if an answer is cut off?** Thinking counts toward `max_tokens`, the most an answer may write. An answer that reaches the limit scores 0, even if it was on its way to the right result. An arm that is cut off often would look worse than it is. You did not want that, so there is a rule: Opus at `xhigh` first answers 20 tasks of each family, and if 2 or more of the 20 are cut off, a lower level takes its place.
+
+The rule was committed before any Claude answer existed. That order matters. Someone who picks the threshold after seeing the answers can always find one that gives the result they hoped for, without meaning to.
 
 ## 3. The Batch API, and why it fits evaluation
 
@@ -144,6 +148,8 @@ Each PNG in `figures/live/` has a CSV beside it with the numbers it draws.
 **Why the Batch API?** Nobody waits for an evaluation, the requests are independent, and every token is half price. Speed was measured separately with single streaming requests.
 
 **How do you make sure you never overspend?** Every chunk is written to a ledger with its projected and worst-case cost before it is sent. It goes out only if spent plus in flight plus next stays under the cap for both numbers. Paid commands are dry runs unless `--execute` is given.
+
+**Why write the rule for cut-off answers before the run?** So that the results could not influence it. The commit dates prove the order.
 
 **What if the program crashes right after submitting?** The estimate line without a batch id marks that moment. The next start searches the workspace for the unknown batch and adopts it instead of sending it again.
 

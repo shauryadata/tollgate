@@ -1,0 +1,37 @@
+family,arm,tasks,part,mean_tokens
+mmlu_pro,haiku-off,128,Input,1928.2109375
+mmlu_pro,haiku-off,128,Thinking,0.0
+mmlu_pro,haiku-off,128,Visible answer,266.4375
+mmlu_pro,haiku-med,128,Input,1930.2109375
+mmlu_pro,haiku-med,128,Thinking,270.75
+mmlu_pro,haiku-med,128,Visible answer,242.1015625
+mmlu_pro,sonnet-low,128,Input,1930.2109375
+mmlu_pro,sonnet-low,128,Thinking,74.625
+mmlu_pro,sonnet-low,128,Visible answer,333.8984375
+mmlu_pro,sonnet-med,128,Input,1930.2109375
+mmlu_pro,sonnet-med,128,Thinking,109.796875
+mmlu_pro,sonnet-med,128,Visible answer,352.203125
+mmlu_pro,opus-xhigh,128,Input,1930.2109375
+mmlu_pro,opus-xhigh,128,Thinking,148.4453125
+mmlu_pro,opus-xhigh,128,Visible answer,337.2265625
+mmlu_pro,opus-med,30,Input,1939.6333333333334
+mmlu_pro,opus-med,30,Thinking,0.0
+mmlu_pro,opus-med,30,Visible answer,302.46666666666664
+livecodebench,haiku-off,88,Input,669.1363636363636
+livecodebench,haiku-off,88,Thinking,0.0
+livecodebench,haiku-off,88,Visible answer,642.8636363636364
+livecodebench,haiku-med,88,Input,671.1363636363636
+livecodebench,haiku-med,88,Thinking,1804.875
+livecodebench,haiku-med,88,Visible answer,627.1363636363636
+livecodebench,sonnet-low,88,Input,671.1363636363636
+livecodebench,sonnet-low,88,Thinking,109.75
+livecodebench,sonnet-low,88,Visible answer,467.34090909090907
+livecodebench,sonnet-med,88,Input,671.1363636363636
+livecodebench,sonnet-med,88,Thinking,151.3181818181818
+livecodebench,sonnet-med,88,Visible answer,477.77272727272725
+livecodebench,opus-xhigh,88,Input,671.1363636363636
+livecodebench,opus-xhigh,88,Thinking,312.0
+livecodebench,opus-xhigh,88,Visible answer,567.7840909090909
+livecodebench,opus-med,30,Input,694.7333333333333
+livecodebench,opus-med,30,Thinking,0.0
+livecodebench,opus-med,30,Visible answer,601.8

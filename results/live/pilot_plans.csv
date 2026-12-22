@@ -1,0 +1,40 @@
+run,arm,family,requests,usd,basis,time
+smoke,haiku-off,mmlu_pro,2,0.000726608355,guess,2026-12-22T21:13:26+00:00
+smoke,haiku-med,mmlu_pro,2,0.001126962498,guess,2026-12-22T21:13:26+00:00
+smoke,haiku-off,livecodebench,1,0.000801630683,guess,2026-12-22T21:13:26+00:00
+smoke,haiku-med,livecodebench,1,0.001551792789,guess,2026-12-22T21:13:26+00:00
+smoke,sonnet-low,mmlu_pro,2,0.01853924996,guess,2026-12-22T21:13:26+00:00
+smoke,sonnet-med,mmlu_pro,2,0.02653924996,guess,2026-12-22T21:13:26+00:00
+smoke,opus-med,mmlu_pro,2,0.05307849992,guess,2026-12-22T21:13:26+00:00
+smoke,sonnet-low,livecodebench,1,0.03103585577,guess,2026-12-22T21:13:26+00:00
+smoke,sonnet-med,livecodebench,1,0.05103585577,guess,2026-12-22T21:13:26+00:00
+smoke,opus-xhigh,mmlu_pro,2,0.1330784999,guess,2026-12-22T21:13:26+00:00
+smoke,opus-med,livecodebench,1,0.1020717115,guess,2026-12-22T21:13:26+00:00
+smoke,opus-xhigh,livecodebench,1,0.2420717115,guess,2026-12-22T21:13:26+00:00
+p1,haiku-off,mmlu_pro,128,0.01976279911,measured mean of 2 x 1.5,2026-12-22T21:15:30+00:00
+p1,haiku-off,livecodebench,88,0.01395540941,measured mean of 1 x 1.5,2026-12-22T21:15:30+00:00
+p1,haiku-med,mmlu_pro,128,0.02503234294,measured mean of 2 x 1.5,2026-12-22T21:15:30+00:00
+p1,haiku-med,livecodebench,88,0.02412830865,measured mean of 1 x 1.5,2026-12-22T21:15:30+00:00
+p1,sonnet-low,mmlu_pro,128,0.5294468588,measured mean of 2 x 1.5,2026-12-22T21:15:30+00:00
+p1,sonnet-med,mmlu_pro,128,0.5942468588,measured mean of 2 x 1.5,2026-12-22T21:15:30+00:00
+p1,sonnet-low,livecodebench,88,0.425806173,measured mean of 1 x 1.5,2026-12-22T21:15:30+00:00
+p1,sonnet-med,livecodebench,88,0.462106173,measured mean of 1 x 1.5,2026-12-22T21:15:30+00:00
+p1,opus-xhigh,mmlu_pro,128,1.076173718,measured mean of 2 x 1.5,2026-12-22T21:15:30+00:00
+p1,opus-xhigh,livecodebench,88,1.248932346,measured mean of 1 x 1.5,2026-12-22T21:15:30+00:00
+p2,haiku-off,mmlu_pro,128,0.02519492218,measured mean of 130 x 1.5,2026-12-22T21:27:14+00:00
+p2,haiku-med,mmlu_pro,128,0.03693523525,measured mean of 130 x 1.5,2026-12-22T21:27:14+00:00
+p2,sonnet-low,mmlu_pro,128,0.640533628,measured mean of 130 x 1.5,2026-12-22T21:27:14+00:00
+p2,sonnet-med,mmlu_pro,128,0.6920782434,measured mean of 130 x 1.5,2026-12-22T21:27:14+00:00
+p2,opus-xhigh,mmlu_pro,128,1.427179256,measured mean of 130 x 1.5,2026-12-22T21:27:14+00:00
+p3,opus-med,mmlu_pro,30,0.2398555159,measured mean of 2 x 1.5,2026-12-22T21:31:29+00:00
+p3,opus-med,livecodebench,30,0.4177851543,measured mean of 1 x 1.5,2026-12-22T21:31:29+00:00
+p4,haiku-off,mmlu_pro,20,0.007780932519,measured mean of 258 x 1.5,2026-12-22T21:35:07+00:00
+p4,haiku-off,livecodebench,10,0.005399713773,measured mean of 89 x 1.5,2026-12-22T21:35:07+00:00
+p4,haiku-med,mmlu_pro,20,0.01165592395,measured mean of 258 x 1.5,2026-12-22T21:35:07+00:00
+p4,haiku-med,livecodebench,10,0.01869540233,measured mean of 89 x 1.5,2026-12-22T21:35:07+00:00
+p4,sonnet-low,livecodebench,10,0.09865130509,measured mean of 89 x 1.5,2026-12-22T21:35:07+00:00
+p4,sonnet-low,mmlu_pro,20,0.2002987115,measured mean of 258 x 1.5,2026-12-22T21:35:07+00:00
+p4,sonnet-med,livecodebench,10,0.1064563613,measured mean of 89 x 1.5,2026-12-22T21:35:07+00:00
+p4,sonnet-med,mmlu_pro,20,0.2154998743,measured mean of 258 x 1.5,2026-12-22T21:35:07+00:00
+p4,opus-xhigh,mmlu_pro,20,0.4336671905,measured mean of 258 x 1.5,2026-12-22T21:35:07+00:00
+p4,opus-xhigh,livecodebench,10,0.2881048574,measured mean of 89 x 1.5,2026-12-22T21:35:07+00:00

@@ -1,0 +1,759 @@
+{
+ "meta": {
+  "script": "experiments/live/pilot_report.py",
+  "written_utc": "2026-12-22T21:56:40+00:00",
+  "seconds": 0.66,
+  "git_commit": "8204fb7",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "safety_factor": 1.25,
+ "repeat_share": 0.1,
+ "extra_arm": "opus-med",
+ "budgets_usd": [
+  60,
+  100,
+  150
+ ],
+ "unit_costs": [
+  {
+   "arm": "haiku-med",
+   "family": "livecodebench",
+   "calibration_tasks_missing": 0,
+   "requests": 88,
+   "batch_usd": 0.0006415596590909091,
+   "live_usd": 0.00054074
+  },
+  {
+   "arm": "haiku-med",
+   "family": "mmlu_pro",
+   "calibration_tasks_missing": 0,
+   "requests": 256,
+   "batch_usd": 0.00022700078125,
+   "live_usd": 0.00038736500000000003
+  },
+  {
+   "arm": "haiku-off",
+   "family": "livecodebench",
+   "calibration_tasks_missing": 0,
+   "requests": 88,
+   "batch_usd": 0.00019417272727272728,
+   "live_usd": 0.00030774000000000003
+  },
+  {
+   "arm": "haiku-off",
+   "family": "mmlu_pro",
+   "calibration_tasks_missing": 0,
+   "requests": 256,
+   "batch_usd": 0.0001620970703125,
+   "live_usd": 0.00030009
+  },
+  {
+   "arm": "opus-med",
+   "family": "livecodebench",
+   "calibration_tasks_missing": 58,
+   "requests": 30,
+   "batch_usd": 0.007407466666666667,
+   "live_usd": 0.014814933333333334
+  },
+  {
+   "arm": "opus-med",
+   "family": "mmlu_pro",
+   "calibration_tasks_missing": 98,
+   "requests": 30,
+   "batch_usd": 0.006903933333333333,
+   "live_usd": 0.013807866666666667
+  },
+  {
+   "arm": "opus-xhigh",
+   "family": "livecodebench",
+   "calibration_tasks_missing": 0,
+   "requests": 88,
+   "batch_usd": 0.010140113636363636,
+   "live_usd": 0.0145956
+  },
+  {
+   "arm": "opus-xhigh",
+   "family": "mmlu_pro",
+   "calibration_tasks_missing": 0,
+   "requests": 256,
+   "batch_usd": 0.0085299140625,
+   "live_usd": 0.0150536
+  },
+  {
+   "arm": "sonnet-low",
+   "family": "livecodebench",
+   "calibration_tasks_missing": 0,
+   "requests": 88,
+   "batch_usd": 0.003556590909090909,
+   "live_usd": 0.0051448
+  },
+  {
+   "arm": "sonnet-low",
+   "family": "mmlu_pro",
+   "calibration_tasks_missing": 0,
+   "requests": 256,
+   "batch_usd": 0.00398757421875,
+   "live_usd": 0.0076863
+  },
+  {
+   "arm": "sonnet-med",
+   "family": "livecodebench",
+   "calibration_tasks_missing": 0,
+   "requests": 88,
+   "batch_usd": 0.003816590909090909,
+   "live_usd": 0.0053688
+  },
+  {
+   "arm": "sonnet-med",
+   "family": "mmlu_pro",
+   "calibration_tasks_missing": 0,
+   "requests": 256,
+   "batch_usd": 0.00424026953125,
+   "live_usd": 0.008039300000000001
+  }
+ ],
+ "plans": [
+  {
+   "mmlu_pro": 1500,
+   "livecodebench": 0,
+   "with_extra_arm": false,
+   "arms": 5,
+   "main_usd": 32.150354370117185,
+   "repeat_usd": 3.2150354370117187,
+   "latency_usd": 1.111137375,
+   "calibration_usd": 0.0,
+   "total_usd": 36.4765271821289,
+   "usd_by_arm": {
+    "haiku-off": 0.34567420751953126,
+    "haiku-med": 0.484632486328125,
+    "sonnet-low": 8.480839326171875,
+    "sonnet-med": 9.013648408203125,
+    "opus-xhigh": 18.15173275390625
+   },
+   "fits": {
+    "60": true,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 1500,
+   "livecodebench": 150,
+   "with_extra_arm": false,
+   "arms": 5,
+   "main_usd": 35.59079709028764,
+   "repeat_usd": 3.5590797090287642,
+   "latency_usd": 1.111137375,
+   "calibration_usd": 0.0,
+   "total_usd": 40.26101417431641,
+   "usd_by_arm": {
+    "haiku-off": 0.38572233251953125,
+    "haiku-med": 0.6169541660156251,
+    "sonnet-low": 9.214386201171873,
+    "sonnet-med": 9.800820283203125,
+    "opus-xhigh": 20.243131191406246
+   },
+   "fits": {
+    "60": true,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 1500,
+   "livecodebench": 300,
+   "with_extra_arm": false,
+   "arms": 5,
+   "main_usd": 39.031239810458096,
+   "repeat_usd": 3.90312398104581,
+   "latency_usd": 1.111137375,
+   "calibration_usd": 0.0,
+   "total_usd": 44.045501166503904,
+   "usd_by_arm": {
+    "haiku-off": 0.42577045751953124,
+    "haiku-med": 0.7492758457031251,
+    "sonnet-low": 9.947933076171875,
+    "sonnet-med": 10.587992158203125,
+    "opus-xhigh": 22.33452962890625
+   },
+   "fits": {
+    "60": true,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 2000,
+   "livecodebench": 0,
+   "with_extra_arm": false,
+   "arms": 5,
+   "main_usd": 42.86713916015624,
+   "repeat_usd": 4.286713916015625,
+   "latency_usd": 1.111137375,
+   "calibration_usd": 0.0,
+   "total_usd": 48.264990451171876,
+   "usd_by_arm": {
+    "haiku-off": 0.457115943359375,
+    "haiku-med": 0.6406955234375001,
+    "sonnet-low": 11.222296601562498,
+    "sonnet-med": 11.9288337109375,
+    "opus-xhigh": 24.016048671874998
+   },
+   "fits": {
+    "60": true,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 2000,
+   "livecodebench": 150,
+   "with_extra_arm": false,
+   "arms": 5,
+   "main_usd": 46.30758188032671,
+   "repeat_usd": 4.6307581880326705,
+   "latency_usd": 1.111137375,
+   "calibration_usd": 0.0,
+   "total_usd": 52.04947744335938,
+   "usd_by_arm": {
+    "haiku-off": 0.49716406835937504,
+    "haiku-med": 0.7730172031250001,
+    "sonnet-low": 11.9558434765625,
+    "sonnet-med": 12.7160055859375,
+    "opus-xhigh": 26.107447109375002
+   },
+   "fits": {
+    "60": true,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 2000,
+   "livecodebench": 300,
+   "with_extra_arm": false,
+   "arms": 5,
+   "main_usd": 49.74802460049716,
+   "repeat_usd": 4.974802460049715,
+   "latency_usd": 1.111137375,
+   "calibration_usd": 0.0,
+   "total_usd": 55.833964435546875,
+   "usd_by_arm": {
+    "haiku-off": 0.537212193359375,
+    "haiku-med": 0.9053388828125001,
+    "sonnet-low": 12.6893903515625,
+    "sonnet-med": 13.5031774609375,
+    "opus-xhigh": 28.198845546875
+   },
+   "fits": {
+    "60": true,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 3000,
+   "livecodebench": 0,
+   "with_extra_arm": false,
+   "arms": 5,
+   "main_usd": 64.30070874023437,
+   "repeat_usd": 6.430070874023437,
+   "latency_usd": 1.111137375,
+   "calibration_usd": 0.0,
+   "total_usd": 71.8419169892578,
+   "usd_by_arm": {
+    "haiku-off": 0.6799994150390625,
+    "haiku-med": 0.9528215976562501,
+    "sonnet-low": 16.70521115234375,
+    "sonnet-med": 17.75920431640625,
+    "opus-xhigh": 35.7446805078125
+   },
+   "fits": {
+    "60": false,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 3000,
+   "livecodebench": 150,
+   "with_extra_arm": false,
+   "arms": 5,
+   "main_usd": 67.74115146040484,
+   "repeat_usd": 6.774115146040483,
+   "latency_usd": 1.111137375,
+   "calibration_usd": 0.0,
+   "total_usd": 75.6264039814453,
+   "usd_by_arm": {
+    "haiku-off": 0.7200475400390625,
+    "haiku-med": 1.08514327734375,
+    "sonnet-low": 17.43875802734375,
+    "sonnet-med": 18.546376191406253,
+    "opus-xhigh": 37.836078945312494
+   },
+   "fits": {
+    "60": false,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 3000,
+   "livecodebench": 300,
+   "with_extra_arm": false,
+   "arms": 5,
+   "main_usd": 71.18159418057527,
+   "repeat_usd": 7.1181594180575285,
+   "latency_usd": 1.111137375,
+   "calibration_usd": 0.0,
+   "total_usd": 79.41089097363282,
+   "usd_by_arm": {
+    "haiku-off": 0.7600956650390625,
+    "haiku-med": 1.2174649570312501,
+    "sonnet-low": 18.172304902343747,
+    "sonnet-med": 19.33354806640625,
+    "opus-xhigh": 39.92747738281249
+   },
+   "fits": {
+    "60": false,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 4000,
+   "livecodebench": 0,
+   "with_extra_arm": false,
+   "arms": 5,
+   "main_usd": 85.73427832031248,
+   "repeat_usd": 8.57342783203125,
+   "latency_usd": 1.111137375,
+   "calibration_usd": 0.0,
+   "total_usd": 95.41884352734375,
+   "usd_by_arm": {
+    "haiku-off": 0.9028828867187499,
+    "haiku-med": 1.2649476718750001,
+    "sonnet-low": 22.188125703124996,
+    "sonnet-med": 23.589574921875002,
+    "opus-xhigh": 47.473312343749996
+   },
+   "fits": {
+    "60": false,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 4000,
+   "livecodebench": 150,
+   "with_extra_arm": false,
+   "arms": 5,
+   "main_usd": 89.17472104048295,
+   "repeat_usd": 8.917472104048294,
+   "latency_usd": 1.111137375,
+   "calibration_usd": 0.0,
+   "total_usd": 99.20333051953125,
+   "usd_by_arm": {
+    "haiku-off": 0.9429310117187499,
+    "haiku-med": 1.3972693515625,
+    "sonnet-low": 22.921672578124998,
+    "sonnet-med": 24.376746796875,
+    "opus-xhigh": 49.56471078125
+   },
+   "fits": {
+    "60": false,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 4000,
+   "livecodebench": 300,
+   "with_extra_arm": false,
+   "arms": 5,
+   "main_usd": 92.61516376065342,
+   "repeat_usd": 9.261516376065341,
+   "latency_usd": 1.111137375,
+   "calibration_usd": 0.0,
+   "total_usd": 102.98781751171875,
+   "usd_by_arm": {
+    "haiku-off": 0.9829791367187501,
+    "haiku-med": 1.52959103125,
+    "sonnet-low": 23.655219453125,
+    "sonnet-med": 25.163918671875003,
+    "opus-xhigh": 51.656109218750004
+   },
+   "fits": {
+    "60": false,
+    "100": false,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 1500,
+   "livecodebench": 0,
+   "with_extra_arm": true,
+   "arms": 6,
+   "main_usd": 45.09522937011718,
+   "repeat_usd": 4.5095229370117185,
+   "latency_usd": 1.6415207083333332,
+   "calibration_usd": 0.8457318333333332,
+   "total_usd": 52.09200484879557,
+   "usd_by_arm": {
+    "haiku-off": 0.34567420751953126,
+    "haiku-med": 0.484632486328125,
+    "sonnet-low": 8.480839326171875,
+    "sonnet-med": 9.013648408203125,
+    "opus-xhigh": 18.15173275390625,
+    "opus-med": 15.615477666666667
+   },
+   "fits": {
+    "60": true,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 1500,
+   "livecodebench": 150,
+   "with_extra_arm": true,
+   "arms": 6,
+   "main_usd": 49.92457209028764,
+   "repeat_usd": 4.992457209028764,
+   "latency_usd": 1.6415207083333332,
+   "calibration_usd": 1.3827731666666665,
+   "total_usd": 57.9413231743164,
+   "usd_by_arm": {
+    "haiku-off": 0.38572233251953125,
+    "haiku-med": 0.6169541660156251,
+    "sonnet-low": 9.214386201171873,
+    "sonnet-med": 9.800820283203125,
+    "opus-xhigh": 20.243131191406246,
+    "opus-med": 17.680309
+   },
+   "fits": {
+    "60": true,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 1500,
+   "livecodebench": 300,
+   "with_extra_arm": true,
+   "arms": 6,
+   "main_usd": 54.7539148104581,
+   "repeat_usd": 5.4753914810458095,
+   "latency_usd": 1.6415207083333332,
+   "calibration_usd": 1.3827731666666665,
+   "total_usd": 63.2536001665039,
+   "usd_by_arm": {
+    "haiku-off": 0.42577045751953124,
+    "haiku-med": 0.7492758457031251,
+    "sonnet-low": 9.947933076171875,
+    "sonnet-med": 10.587992158203125,
+    "opus-xhigh": 22.33452962890625,
+    "opus-med": 19.208099
+   },
+   "fits": {
+    "60": false,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 2000,
+   "livecodebench": 0,
+   "with_extra_arm": true,
+   "arms": 6,
+   "main_usd": 60.126972493489575,
+   "repeat_usd": 6.0126972493489586,
+   "latency_usd": 1.6415207083333332,
+   "calibration_usd": 0.8457318333333332,
+   "total_usd": 68.62692228450521,
+   "usd_by_arm": {
+    "haiku-off": 0.457115943359375,
+    "haiku-med": 0.6406955234375001,
+    "sonnet-low": 11.222296601562498,
+    "sonnet-med": 11.9288337109375,
+    "opus-xhigh": 24.016048671874998,
+    "opus-med": 20.36193183333333
+   },
+   "fits": {
+    "60": false,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 2000,
+   "livecodebench": 150,
+   "with_extra_arm": true,
+   "arms": 6,
+   "main_usd": 64.95631521366005,
+   "repeat_usd": 6.495631521366004,
+   "latency_usd": 1.6415207083333332,
+   "calibration_usd": 1.3827731666666665,
+   "total_usd": 74.47624061002605,
+   "usd_by_arm": {
+    "haiku-off": 0.49716406835937504,
+    "haiku-med": 0.7730172031250001,
+    "sonnet-low": 11.9558434765625,
+    "sonnet-med": 12.7160055859375,
+    "opus-xhigh": 26.107447109375002,
+    "opus-med": 22.426763166666664
+   },
+   "fits": {
+    "60": false,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 2000,
+   "livecodebench": 300,
+   "with_extra_arm": true,
+   "arms": 6,
+   "main_usd": 69.78565793383049,
+   "repeat_usd": 6.978565793383048,
+   "latency_usd": 1.6415207083333332,
+   "calibration_usd": 1.3827731666666665,
+   "total_usd": 79.78851760221355,
+   "usd_by_arm": {
+    "haiku-off": 0.537212193359375,
+    "haiku-med": 0.9053388828125001,
+    "sonnet-low": 12.6893903515625,
+    "sonnet-med": 13.5031774609375,
+    "opus-xhigh": 28.198845546875,
+    "opus-med": 23.954553166666667
+   },
+   "fits": {
+    "60": false,
+    "100": true,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 3000,
+   "livecodebench": 0,
+   "with_extra_arm": true,
+   "arms": 6,
+   "main_usd": 90.19045874023436,
+   "repeat_usd": 9.019045874023437,
+   "latency_usd": 1.6415207083333332,
+   "calibration_usd": 0.8457318333333332,
+   "total_usd": 101.69675715592447,
+   "usd_by_arm": {
+    "haiku-off": 0.6799994150390625,
+    "haiku-med": 0.9528215976562501,
+    "sonnet-low": 16.70521115234375,
+    "sonnet-med": 17.75920431640625,
+    "opus-xhigh": 35.7446805078125,
+    "opus-med": 29.854840166666666
+   },
+   "fits": {
+    "60": false,
+    "100": false,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 3000,
+   "livecodebench": 150,
+   "with_extra_arm": true,
+   "arms": 6,
+   "main_usd": 95.01980146040484,
+   "repeat_usd": 9.501980146040482,
+   "latency_usd": 1.6415207083333332,
+   "calibration_usd": 1.3827731666666665,
+   "total_usd": 107.54607548144531,
+   "usd_by_arm": {
+    "haiku-off": 0.7200475400390625,
+    "haiku-med": 1.08514327734375,
+    "sonnet-low": 17.43875802734375,
+    "sonnet-med": 18.546376191406253,
+    "opus-xhigh": 37.836078945312494,
+    "opus-med": 31.9196715
+   },
+   "fits": {
+    "60": false,
+    "100": false,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 3000,
+   "livecodebench": 300,
+   "with_extra_arm": true,
+   "arms": 6,
+   "main_usd": 99.84914418057528,
+   "repeat_usd": 9.984914418057528,
+   "latency_usd": 1.6415207083333332,
+   "calibration_usd": 1.3827731666666665,
+   "total_usd": 112.8583524736328,
+   "usd_by_arm": {
+    "haiku-off": 0.7600956650390625,
+    "haiku-med": 1.2174649570312501,
+    "sonnet-low": 18.172304902343747,
+    "sonnet-med": 19.33354806640625,
+    "opus-xhigh": 39.92747738281249,
+    "opus-med": 33.4474615
+   },
+   "fits": {
+    "60": false,
+    "100": false,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 4000,
+   "livecodebench": 0,
+   "with_extra_arm": true,
+   "arms": 6,
+   "main_usd": 120.25394498697915,
+   "repeat_usd": 12.025394498697917,
+   "latency_usd": 1.6415207083333332,
+   "calibration_usd": 0.8457318333333332,
+   "total_usd": 134.76659202734373,
+   "usd_by_arm": {
+    "haiku-off": 0.9028828867187499,
+    "haiku-med": 1.2649476718750001,
+    "sonnet-low": 22.188125703124996,
+    "sonnet-med": 23.589574921875002,
+    "opus-xhigh": 47.473312343749996,
+    "opus-med": 39.347748499999994
+   },
+   "fits": {
+    "60": false,
+    "100": false,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 4000,
+   "livecodebench": 150,
+   "with_extra_arm": true,
+   "arms": 6,
+   "main_usd": 125.08328770714962,
+   "repeat_usd": 12.50832877071496,
+   "latency_usd": 1.6415207083333332,
+   "calibration_usd": 1.3827731666666665,
+   "total_usd": 140.61591035286457,
+   "usd_by_arm": {
+    "haiku-off": 0.9429310117187499,
+    "haiku-med": 1.3972693515625,
+    "sonnet-low": 22.921672578124998,
+    "sonnet-med": 24.376746796875,
+    "opus-xhigh": 49.56471078125,
+    "opus-med": 41.41257983333333
+   },
+   "fits": {
+    "60": false,
+    "100": false,
+    "150": true
+   }
+  },
+  {
+   "mmlu_pro": 4000,
+   "livecodebench": 300,
+   "with_extra_arm": true,
+   "arms": 6,
+   "main_usd": 129.9126304273201,
+   "repeat_usd": 12.991263042732008,
+   "latency_usd": 1.6415207083333332,
+   "calibration_usd": 1.3827731666666665,
+   "total_usd": 145.9281873450521,
+   "usd_by_arm": {
+    "haiku-off": 0.9829791367187501,
+    "haiku-med": 1.52959103125,
+    "sonnet-low": 23.655219453125,
+    "sonnet-med": 25.163918671875003,
+    "opus-xhigh": 51.656109218750004,
+    "opus-med": 42.94036983333333
+   },
+   "fits": {
+    "60": false,
+    "100": false,
+    "150": true
+   }
+  }
+ ],
+ "precision": [
+  {
+   "family": "mmlu_pro",
+   "pair": [
+    "haiku-off",
+    "opus-xhigh"
+   ],
+   "disagree": {
+    "count": 16,
+    "of": 128,
+    "share": 0.125,
+    "low": 0.07842644638761664,
+    "high": 0.19342627081751468
+   },
+   "half_width": {
+    "1500": 0.017014256784127837,
+    "2000": 0.014734778601566436,
+    "3000": 0.012030896348906014,
+    "4000": 0.01041906186845006
+   }
+  },
+  {
+   "family": "livecodebench",
+   "pair": [
+    "haiku-off",
+    "opus-xhigh"
+   ],
+   "disagree": {
+    "count": 13,
+    "of": 88,
+    "share": 0.14772727272727273,
+    "low": 0.08841251043157246,
+    "high": 0.23651110471869252
+   },
+   "half_width": {
+    "150": 0.0567834920631182,
+    "300": 0.040151992297283376
+   }
+  }
+ ],
+ "recommended": {
+  "mmlu_pro": 2000,
+  "livecodebench": 300,
+  "with_extra_arm": false,
+  "arms": 5,
+  "main_usd": 49.74802460049716,
+  "repeat_usd": 4.974802460049715,
+  "latency_usd": 1.111137375,
+  "calibration_usd": 0.0,
+  "total_usd": 55.833964435546875,
+  "usd_by_arm": {
+   "haiku-off": 0.537212193359375,
+   "haiku-med": 0.9053388828125001,
+   "sonnet-low": 12.6893903515625,
+   "sonnet-med": 13.5031774609375,
+   "opus-xhigh": 28.198845546875
+  },
+  "fits": {
+   "60": true,
+   "100": true,
+   "150": true
+  },
+  "limit_usd": 60,
+  "reason": "It is the largest plan that fits the standing limit of $60 a month, and it measures the gap between any two arms to about 1.5 points on multiple choice, while 4,000 tasks would cost $47 more to reach 1.0. `opus-med` stays out, because on the 60 tasks that both Opus arms answered it scored the same as `opus-xhigh` and cost only 9% to 16% less."
+ }
+}

@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/cutoff_check.py",
-  "written_utc": "2026-12-22T21:13:16+00:00",
-  "seconds": 0.05,
-  "git_commit": "859e7df",
+  "written_utc": "2026-12-22T21:56:21+00:00",
+  "seconds": 0.06,
+  "git_commit": "8204fb7",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -22,7 +22,29 @@
  "rule": "replace the arm if 2 or more of its first 20 answers in either family reach max_tokens",
  "first": 20,
  "too_many": 2,
- "tried": {},
+ "tried": {
+  "opus-xhigh": {
+   "families": {
+    "mmlu_pro": {
+     "answers": 20,
+     "cut_off": 0,
+     "max_tokens": 8000,
+     "too_many": false,
+     "output_tokens_median": 300.0,
+     "output_tokens_max": 769
+    },
+    "livecodebench": {
+     "answers": 20,
+     "cut_off": 0,
+     "max_tokens": 20000,
+     "too_many": false,
+     "output_tokens_median": 564.0,
+     "output_tokens_max": 2301
+    }
+   },
+   "replace": false
+  }
+ },
  "share_cut_off_in_the_bank": {
   "mmlu_pro": {
    "deepseek-v4-flash": 0.001695736434108527,

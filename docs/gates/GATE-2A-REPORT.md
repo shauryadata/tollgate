@@ -21,6 +21,14 @@ Every number below names its results file (in `results/`, add `.json`) and the k
 ## Spend
 
 <!-- spend table start -->
+| Run | Requests | Projected before the run | Billed |
+|---|---|---|---|
+| smoke | 18 | $0.6617 | $0.1333 |
+| p1 | 1,080 | $4.4196 | $3.8314 |
+| p2 | 640 | $2.8219 | $2.1729 |
+| p3 | 60 | $0.6576 | $0.4293 |
+| p4 | 150 | $1.3862 | $0.8889 |
+| total | 1,948 | $9.9470 | $7.4559 |
 <!-- spend table end -->
 
 Source: `live/pilot`, key `spend`. TBD-SPEND
@@ -45,6 +53,19 @@ The docs also say things that the table does not, and that shaped the harness or
 ## Grader parity
 
 <!-- parity table start -->
+| | MMLU-Pro | LiveCodeBench |
+|---|---|---|
+| Answers graded | 20,640 | 1,940 |
+| Same score as the bank | 99.92% | 99.69% |
+| Same, on the calibration tasks alone | 99.84% | 100.00% |
+| deepseek-v4-flash | 99.90% | 99.23% |
+| deepseek-v4-pro | 99.73% | 99.48% |
+| glm-5-3-flash | 100.00% | 99.74% |
+| glm-5.3 | 100.00% | 100.00% |
+| kimi-k2.7-code | 99.95% | 100.00% |
+| easy |  | 100.00% |
+| medium |  | 99.85% |
+| hard |  | 99.25% |
 <!-- parity table end -->
 
 Source: `live/grader_parity`. The targets, set before looking, were 99.5% for multiple choice and 98% for code.
@@ -84,11 +105,54 @@ These are calibration tasks, so they show what an answer costs and how the arms 
 ### MMLU-Pro
 
 <!-- mmlu table start -->
+| Arm | haiku-off | haiku-med | sonnet-low | sonnet-med | opus-xhigh | opus-med |
+|---|---|---|---|---|---|---|
+| Tasks | 128 | 128 | 128 | 128 | 128 | 30 |
+| Quality, 95% interval | 85.2% [78.0%, 90.3%] | 89.1% [82.5%, 93.4%] | 93.0% [87.2%, 96.3%] | 93.8% [88.2%, 96.8%] | 96.1% [91.2%, 98.3%] | 100.0% [88.6%, 100.0%] |
+| Input tokens, mean | 1,928 | 1,930 | 1,930 | 1,930 | 1,930 | 1,940 |
+| Output tokens, mean | 266 | 513 | 409 | 462 | 486 | 302 |
+| Output tokens, median | 207 | 362 | 373 | 436 | 390 | 264 |
+| Output tokens, 95th percentile | 663 | 1,448 | 785 | 856 | 1,120 | 528 |
+| Output tokens, largest | 821 | 2,246 | 1,009 | 1,091 | 4,598 | 597 |
+| Thinking tokens, mean | 0 | 271 | 75 | 110 | 148 | 0 |
+| Thinking tokens, median | 0 | 158 | 50 | 80 | 0 | 0 |
+| Thinking tokens, 95th percentile | 0 | 786 | 265 | 344 | 598 | 0 |
+| Thinking tokens, largest | 0 | 1,759 | 542 | 486 | 4,119 | 0 |
+| Answers with any thinking | 0.0% (0 of 128) | 90.6% (116 of 128) | 68.8% (88 of 128) | 97.7% (125 of 128) | 46.9% (60 of 128) | 0.0% (0 of 30) |
+| List cost per task, mean | $0.000326 | $0.000449 | $0.00795 | $0.00848 | $0.0174 | $0.0138 |
+| Billed cost per task, mean | $0.000163 | $0.000225 | $0.00397 | $0.00424 | $0.00872 | $0.00690 |
+| Cut off by `max_tokens` | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 30) |
+| Refused | 0.8% (1 of 128) | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 30) |
+| No answer could be read | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 30) |
+| Failed API requests | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 128) | 0.0% (0 of 30) |
 <!-- mmlu table end -->
 
 ### LiveCodeBench
 
 <!-- code table start -->
+| Arm | haiku-off | haiku-med | sonnet-low | sonnet-med | opus-xhigh | opus-med |
+|---|---|---|---|---|---|---|
+| Tasks | 88 | 88 | 88 | 88 | 88 | 30 |
+| Quality, 95% interval | 79.5% [70.0%, 86.7%] | 87.5% [79.0%, 92.9%] | 94.3% [87.4%, 97.5%] | 93.2% [85.9%, 96.8%] | 94.3% [87.4%, 97.5%] | 100.0% [88.6%, 100.0%] |
+| Quality, easy | 100.0% [87.9%, 100.0%] | 100.0% [87.9%, 100.0%] | 100.0% [87.9%, 100.0%] | 100.0% [87.9%, 100.0%] | 100.0% [87.9%, 100.0%] | 100.0% [72.2%, 100.0%] |
+| Quality, medium | 80.0% [60.9%, 91.1%] | 96.0% [80.5%, 99.3%] | 100.0% [86.7%, 100.0%] | 100.0% [86.7%, 100.0%] | 100.0% [86.7%, 100.0%] | 100.0% [67.6%, 100.0%] |
+| Quality, hard | 62.9% [46.3%, 76.8%] | 71.4% [54.9%, 83.7%] | 85.7% [70.6%, 93.7%] | 82.9% [67.3%, 91.9%] | 85.7% [70.6%, 93.7%] | 100.0% [75.8%, 100.0%] |
+| Input tokens, mean | 669 | 671 | 671 | 671 | 671 | 695 |
+| Output tokens, mean | 643 | 2,432 | 577 | 629 | 880 | 602 |
+| Output tokens, median | 488 | 804 | 412 | 453 | 589 | 479 |
+| Output tokens, 95th percentile | 1,631 | 10,040 | 1,726 | 1,549 | 2,059 | 1,438 |
+| Output tokens, largest | 2,473 | 20,000 | 4,397 | 6,093 | 13,819 | 1,700 |
+| Thinking tokens, mean | 0 | 1,805 | 110 | 151 | 312 | 0 |
+| Thinking tokens, median | 0 | 0 | 0 | 0 | 0 | 0 |
+| Thinking tokens, 95th percentile | 0 | 8,942 | 784 | 641 | 1,073 | 0 |
+| Thinking tokens, largest | 0 | 20,000 | 2,600 | 4,421 | 12,352 | 0 |
+| Answers with any thinking | 0.0% (0 of 88) | 47.7% (42 of 88) | 12.5% (11 of 88) | 18.2% (16 of 88) | 31.8% (28 of 88) | 0.0% (0 of 30) |
+| List cost per task, mean | $0.000388 | $0.00128 | $0.00711 | $0.00763 | $0.0203 | $0.0148 |
+| Billed cost per task, mean | $0.000194 | $0.000642 | $0.00356 | $0.00382 | $0.0101 | $0.00741 |
+| Cut off by `max_tokens` | 0.0% (0 of 88) | 3.4% (3 of 88) | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 30) |
+| Refused | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 30) |
+| No answer could be read | 3.4% (3 of 88) | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 30) |
+| Failed API requests | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 88) | 0.0% (0 of 30) |
 <!-- code table end -->
 
 ### Effort levels on equal terms
@@ -96,21 +160,66 @@ These are calibration tasks, so they show what an answer costs and how the arms 
 The sixth arm answered only the first 30 tasks of each family. So this table shows every arm on those 60 tasks alone.
 
 <!-- same tasks table start -->
+| Arm | haiku-off | haiku-med | sonnet-low | sonnet-med | opus-xhigh | opus-med |
+|---|---|---|---|---|---|---|
+| LiveCodeBench: tasks | 30 | 30 | 30 | 30 | 30 | 30 |
+| LiveCodeBench: quality | 90.0% [74.4%, 96.5%] | 96.7% [83.3%, 99.4%] | 96.7% [83.3%, 99.4%] | 96.7% [83.3%, 99.4%] | 100.0% [88.6%, 100.0%] | 100.0% [88.6%, 100.0%] |
+| LiveCodeBench: list cost, mean | $0.000395 | $0.000990 | $0.00659 | $0.00684 | $0.0176 | $0.0148 |
+| LiveCodeBench: output tokens, mean | 652 | 1,841 | 520 | 545 | 740 | 602 |
+| LiveCodeBench: thinking tokens, mean | 0 | 1,228 | 72 | 80 | 193 | 0 |
+| LiveCodeBench: answers with any thinking | 0.0% (0 of 30) | 46.7% (14 of 30) | 10.0% (3 of 30) | 13.3% (4 of 30) | 26.7% (8 of 30) | 0.0% (0 of 30) |
+| MMLU-Pro: tasks | 30 | 30 | 30 | 30 | 30 | 30 |
+| MMLU-Pro: quality | 90.0% [74.4%, 96.5%] | 96.7% [83.3%, 99.4%] | 100.0% [88.6%, 100.0%] | 100.0% [88.6%, 100.0%] | 100.0% [88.6%, 100.0%] | 100.0% [88.6%, 100.0%] |
+| MMLU-Pro: list cost, mean | $0.000294 | $0.000387 | $0.00734 | $0.00794 | $0.0152 | $0.0138 |
+| MMLU-Pro: output tokens, mean | 200 | 385 | 346 | 406 | 371 | 302 |
+| MMLU-Pro: thinking tokens, mean | 0 | 178 | 48 | 87 | 69 | 0 |
+| MMLU-Pro: answers with any thinking | 0.0% (0 of 30) | 86.7% (26 of 30) | 60.0% (18 of 30) | 96.7% (29 of 30) | 36.7% (11 of 30) | 0.0% (0 of 30) |
 <!-- same tasks table end -->
 
 ### Run-to-run noise
 
 <!-- noise table start -->
+| Arm | haiku-off | haiku-med | sonnet-low | sonnet-med | opus-xhigh |
+|---|---|---|---|---|---|
+| Tasks asked twice | 128 | 128 | 128 | 128 | 128 |
+| Correctness changed | 4.7% [2.2%, 9.8%] | 3.1% [1.2%, 7.8%] | 3.1% [1.2%, 7.8%] | 0.0% [0.0%, 2.9%] | 0.0% [0.0%, 2.9%] |
+| Chosen letter changed | 7.8% [4.3%, 13.8%] | 4.7% [2.2%, 9.8%] | 3.9% [1.7%, 8.8%] | 0.8% [0.1%, 4.3%] | 0.0% [0.0%, 2.9%] |
+| Quality, first time | 85.2% | 89.1% | 93.0% | 93.8% | 96.1% |
+| Quality, second time | 86.7% | 87.5% | 94.5% | 93.8% | 96.1% |
 <!-- noise table end -->
 
 ### Latency
 
 <!-- latency table start -->
+| Arm | haiku-off | haiku-med | sonnet-low | sonnet-med | opus-xhigh |
+|---|---|---|---|---|---|
+| LiveCodeBench: requests | 10 | 10 | 10 | 10 | 10 |
+| LiveCodeBench: first visible text, median | 0.5 s | 0.6 s | 0.8 s | 0.8 s | 0.7 s |
+| LiveCodeBench: first visible text, 95th percentile | 0.9 s | 6.7 s | 1.3 s | 2.1 s | 5.1 s |
+| LiveCodeBench: whole answer, median | 1.5 s | 2.7 s | 2.4 s | 2.7 s | 4.1 s |
+| LiveCodeBench: whole answer, 95th percentile | 5.8 s | 10.7 s | 5.1 s | 5.4 s | 9.2 s |
+| LiveCodeBench: output tokens per second, median | 186 | 218 | 126 | 128 | 126 |
+| MMLU-Pro: requests | 20 | 20 | 20 | 20 | 20 |
+| MMLU-Pro: first visible text, median | 0.6 s | 1.0 s | 1.3 s | 1.5 s | 1.4 s |
+| MMLU-Pro: first visible text, 95th percentile | 0.9 s | 2.9 s | 1.7 s | 2.5 s | 3.8 s |
+| MMLU-Pro: whole answer, median | 1.3 s | 1.9 s | 2.9 s | 3.1 s | 3.6 s |
+| MMLU-Pro: whole answer, 95th percentile | 2.3 s | 4.8 s | 4.5 s | 5.6 s | 7.3 s |
+| MMLU-Pro: output tokens per second, median | 137 | 163 | 122 | 121 | 94 |
 <!-- latency table end -->
 
 ### The bank's five models on the same tasks
 
 <!-- bank table start -->
+| Model | deepseek-v4-flash | deepseek-v4-pro | glm-5-3-flash | glm-5.3 | kimi-k2.7-code |
+|---|---|---|---|---|---|
+| LiveCodeBench: tasks | 88 | 88 | 88 | 88 | 88 |
+| LiveCodeBench: quality | 78.4% [68.7%, 85.7%] | 90.9% [83.1%, 95.3%] | 88.6% [80.3%, 93.7%] | 85.2% [76.3%, 91.2%] | 84.1% [75.0%, 90.3%] |
+| LiveCodeBench: cost per task, mean | $0.0352 | $0.0187 | $0.00631 | $0.0750 | $0.0323 |
+| LiveCodeBench: output tokens, mean | 125,434 | 21,196 | 12,469 | 16,890 | 7,966 |
+| MMLU-Pro: tasks | 128 | 128 | 128 | 128 | 128 |
+| MMLU-Pro: quality | 89.8% [83.4%, 94.0%] | 89.1% [82.5%, 93.4%] | 89.8% [83.4%, 94.0%] | 87.5% [80.7%, 92.2%] | 89.1% [82.5%, 93.4%] |
+| MMLU-Pro: cost per task, mean | $0.00178 | $0.00229 | $0.000385 | $0.00242 | $0.00646 |
+| MMLU-Pro: output tokens, mean | 5,675 | 2,149 | 475 | 281 | 1,384 |
 <!-- bank table end -->
 
 The two costs are not the same kind of number. The bank's cost is the provider's bill in September 2026, at reasoning effort `high`, with cache discounts. Mine is the list price from token counts in December 2026, with no caching.
@@ -120,6 +229,32 @@ TBD-PILOT
 ## Plan for Part B
 
 <!-- plan table start -->
+| MMLU-Pro | LiveCodeBench | Arms | Projected bill | Fits $60 | Fits $100 | Fits $150 |
+|---|---|---|---|---|---|---|
+| 1,500 | 0 | 5 | $36.48 | yes | yes | yes |
+| 1,500 | 150 | 5 | $40.26 | yes | yes | yes |
+| 1,500 | 300 | 5 | $44.05 | yes | yes | yes |
+| 2,000 | 0 | 5 | $48.26 | yes | yes | yes |
+| 2,000 | 150 | 5 | $52.05 | yes | yes | yes |
+| 2,000 | 300 | 5 | $55.83 | yes | yes | yes |
+| 3,000 | 0 | 5 | $71.84 | no | yes | yes |
+| 3,000 | 150 | 5 | $75.63 | no | yes | yes |
+| 3,000 | 300 | 5 | $79.41 | no | yes | yes |
+| 4,000 | 0 | 5 | $95.42 | no | yes | yes |
+| 4,000 | 150 | 5 | $99.20 | no | yes | yes |
+| 4,000 | 300 | 5 | $102.99 | no | no | yes |
+| 1,500 | 0 | 6, with `opus-med` | $52.09 | yes | yes | yes |
+| 1,500 | 150 | 6, with `opus-med` | $57.94 | yes | yes | yes |
+| 1,500 | 300 | 6, with `opus-med` | $63.25 | no | yes | yes |
+| 2,000 | 0 | 6, with `opus-med` | $68.63 | no | yes | yes |
+| 2,000 | 150 | 6, with `opus-med` | $74.48 | no | yes | yes |
+| 2,000 | 300 | 6, with `opus-med` | $79.79 | no | yes | yes |
+| 3,000 | 0 | 6, with `opus-med` | $101.70 | no | no | yes |
+| 3,000 | 150 | 6, with `opus-med` | $107.55 | no | no | yes |
+| 3,000 | 300 | 6, with `opus-med` | $112.86 | no | no | yes |
+| 4,000 | 0 | 6, with `opus-med` | $134.77 | no | no | yes |
+| 4,000 | 150 | 6, with `opus-med` | $140.62 | no | no | yes |
+| 4,000 | 300 | 6, with `opus-med` | $145.93 | no | no | yes |
 <!-- plan table end -->
 
 Source: `live/plan`, key `plans`. TBD-PLAN
