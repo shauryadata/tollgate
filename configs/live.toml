@@ -1,0 +1,154 @@
+# Settings for the live Claude runs (Gate 2). Prices and caps live here and nowhere else.
+
+[api]
+base_url = "https://api.anthropic.com"
+version = "2026-10-21"
+facts_checked = 2026-12-22
+
+[caps]
+gate = "2A"
+usd = 25.00
+# Once an arm has data, its projection is the measured mean output times this.
+measured_multiplier = 1.5
+
+[code_family]
+# On only if Docker answers and at least `min_free_gb` are free on the internal disk.
+enabled = true
+min_free_gb = 15.0
+docker_server = "29.10.2"
+free_gb = 15.95
+checked = "2026-12-22 14:32 EST"
+
+[batch]
+max_requests_per_chunk = 250
+max_attempts = 3
+poll_seconds = 15
+poll_seconds_max = 120
+# After a crash, a missing batch counts as "never created" only once the attempt is this old.
+settle_seconds = 120
+
+[max_tokens]
+mmlu_pro = 8000
+livecodebench = 20000
+
+[input_tokens]
+# Used only until `count_tokens` has run. The current tokenizer gives about 3 characters per token.
+chars_per_token_guess = 3.0
+# count_tokens is an estimate, so the worst case allows for a slightly longer prompt.
+worst_case_margin = 1.1
+sample_prompts_per_family = 8
+
+[prices]
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = 2026-12-22
+unit = "USD per million tokens, standard (not batch)"
+batch_multiplier = 0.5
+
+[prices.models.claude-haiku-5-5]
+input = 0.10
+output = 0.50
+max_prompt_tokens = 100_000  # longer prompts cost more, so the cost function refuses them
+
+[prices.models.claude-sonnet-5-6]
+input = 2.00
+output = 10.00
+
+[prices.models.claude-opus-5-6]
+input = 4.00
+output = 20.00
+
+# `guess_output_tokens` are guesses, used only until the arm has a measured response in that family.
+
+[[arms]]
+id = "haiku-off"
+model = "claude-haiku-5-5"
+thinking = "disabled"
+effort = "medium"
+full_coverage = true
+guess_output_tokens = { mmlu_pro = 400, livecodebench = 1500 }
+
+[[arms]]
+id = "haiku-med"
+model = "claude-haiku-5-5"
+thinking = "adaptive"
+effort = "medium"
+full_coverage = true
+guess_output_tokens = { mmlu_pro = 800, livecodebench = 3000 }
+
+[[arms]]
+id = "sonnet-low"
+model = "claude-sonnet-5-6"
+thinking = "adaptive"
+effort = "low"
+full_coverage = true
+guess_output_tokens = { mmlu_pro = 600, livecodebench = 3000 }
+
+[[arms]]
+id = "sonnet-med"
+model = "claude-sonnet-5-6"
+thinking = "adaptive"
+effort = "medium"
+full_coverage = true
+guess_output_tokens = { mmlu_pro = 1000, livecodebench = 5000 }
+
+# The gate prompt had Opus at medium here and Opus at low as the sixth arm. Shaurya raised both by
+# message on Dec 22: medium became "extra" (`xhigh` in the API) and low became medium. The prompt gives
+# no guess for `xhigh`, so this one is mine.
+[[arms]]
+id = "opus-xhigh"
+model = "claude-opus-5-6"
+thinking = "adaptive"
+effort = "xhigh"
+full_coverage = true
+guess_output_tokens = { mmlu_pro = 3000, livecodebench = 12000 }
+
+[[arms]]
+id = "opus-med"
+model = "claude-opus-5-6"
+thinking = "adaptive"
+effort = "medium"
+full_coverage = false
+guess_output_tokens = { mmlu_pro = 1000, livecodebench = 5000 }
+
+# Runs take the first N calibration tasks of each family, in manifest order.
+# mode: "sync" is one request at a time, "stream" also times it, "batch" is the Batch API at half price.
+
+[runs.smoke]
+purpose = "Check that every arm is accepted and that the accounting is right"
+mode = "sync"
+arms = ["haiku-off", "haiku-med", "sonnet-low", "sonnet-med", "opus-med", "opus-xhigh"]
+sample_index = 0
+tasks = { mmlu_pro = 2, livecodebench = 1 }
+tasks_without_code = { mmlu_pro = 2 }
+
+[runs.p1]
+purpose = "Quality, tokens, and cost per arm and family"
+mode = "batch"
+arms = ["haiku-off", "haiku-med", "sonnet-low", "sonnet-med", "opus-xhigh"]
+sample_index = 0
+tasks = { mmlu_pro = 128, livecodebench = 88 }
+tasks_without_code = { mmlu_pro = 128 }
+
+[runs.p2]
+purpose = "Run-to-run noise"
+mode = "batch"
+arms = ["haiku-off", "haiku-med", "sonnet-low", "sonnet-med", "opus-xhigh"]
+sample_index = 1
+tasks = { mmlu_pro = 128 }
+tasks_without_code = { mmlu_pro = 128 }
+
+[runs.p3]
+purpose = "Price the sixth arm"
+mode = "batch"
+arms = ["opus-med"]
+sample_index = 0
+tasks = { mmlu_pro = 30, livecodebench = 30 }
+tasks_without_code = { mmlu_pro = 60 }
+
+[runs.p4]
+purpose = "Latency: time to first text token, total time, output tokens per second"
+mode = "stream"
+arms = ["haiku-off", "haiku-med", "sonnet-low", "sonnet-med", "opus-xhigh"]
+sample_index = 0
+tasks = { mmlu_pro = 20, livecodebench = 10 }
+tasks_without_code = { mmlu_pro = 20 }

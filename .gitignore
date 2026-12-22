@@ -15,6 +15,7 @@ dist/
 # Secrets
 .env
 .env.*
+!.env.example
 
 # Course submission archive is built by `make submission`
 EE608_FinalProject_*.zip
