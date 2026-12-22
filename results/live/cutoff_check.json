@@ -1,0 +1,42 @@
+{
+ "meta": {
+  "script": "experiments/live/cutoff_check.py",
+  "written_utc": "2026-12-22T21:13:16+00:00",
+  "seconds": 0.05,
+  "git_commit": "859e7df",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "rule": "replace the arm if 2 or more of its first 20 answers in either family reach max_tokens",
+ "first": 20,
+ "too_many": 2,
+ "tried": {},
+ "share_cut_off_in_the_bank": {
+  "mmlu_pro": {
+   "deepseek-v4-flash": 0.001695736434108527,
+   "deepseek-v4-pro": 0.0,
+   "glm-5-3-flash": 0.0007267441860465116,
+   "glm-5.3": 0.00242306760358614,
+   "kimi-k2.7-code": 0.006056201550387597
+  },
+  "livecodebench": {
+   "deepseek-v4-flash": 0.1056701030927835,
+   "deepseek-v4-pro": 0.0,
+   "glm-5-3-flash": 0.023195876288659795,
+   "glm-5.3": 0.03865979381443299,
+   "kimi-k2.7-code": 0.061855670103092786
+  }
+ }
+}
