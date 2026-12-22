@@ -1,6 +1,7 @@
 """Runs inside the grading container. Grades every answer to one task with LiveCodeBench's own code.
 
-Reads /job/input.json and writes /job/output.json. The job folder is the only thing mounted.
+Reads /job/input.json and writes /job/output.json. The job folder is the only thing mounted, and the output
+file, which already exists, is the only thing in it that can be written.
 """
 
 import json
@@ -37,9 +38,8 @@ def main():
             "error": str(meta.get("error") or meta.get("error_message") or "")[:200],
             "solution_seconds": meta.get("execution time"),
         })
-    with open(f"{JOB}/output.part", "w") as f:
+    with open(f"{JOB}/output.json", "w") as f:
         json.dump({"seconds": seconds, "graded": graded}, f)
-    os.replace(f"{JOB}/output.part", f"{JOB}/output.json")
 
 
 if __name__ == "__main__":

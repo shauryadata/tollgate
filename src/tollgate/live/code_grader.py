@@ -2,7 +2,7 @@
 
 Two things here are untrusted: the code the models wrote, and the third-party grading repo. Neither ever runs
 on this machine directly. One container grades every answer to one task. Its job folder is the only thing it
-can see, and the decoded tests in that folder are deleted as soon as the task is graded.
+can see, the output file is the only thing it can write, and the folder is deleted once the task is graded.
 """
 
 from __future__ import annotations
@@ -16,8 +16,9 @@ import subprocess
 import tempfile
 import threading
 import uuid
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,7 +30,8 @@ from tollgate.live.testcases import evaluation_sample
 from tollgate.paths import ROOT
 
 LCB_COMMIT = "28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24"
-CODE_GRADER, CODE_VERSION = "livecodebench", f"{LCB_COMMIT[:7]}-2"  # -2 added sortedcontainers to the image
+# -2 added sortedcontainers to the image. -3 made the job folder read-only, except for the output file.
+CODE_GRADER, CODE_VERSION = "livecodebench", f"{LCB_COMMIT[:7]}-3"
 IMAGE = f"tollgate-code-grader:{CODE_VERSION}"
 IMAGE_SOURCE = ROOT / "infra" / "code-grader"
 TIMEOUT_SECONDS = 6  # per test, as in the bank. Never changed to chase agreement.
@@ -38,6 +40,7 @@ PROCESSES = 5
 BIG_SAMPLE_BYTES = 50_000_000  # every process holds its own copy of the tests, so big ones run fewer at a time
 OUTCOMES = {-2: "wrong", -3: "time_limit", -4: "runtime_error"}
 JOB_PREFIX = "tollgate-job-"
+INPUT, OUTPUT = "input.json", "output.json"
 
 
 @dataclass(frozen=True)
@@ -61,18 +64,48 @@ def run_flags(folder: Path, name: str) -> list[str]:
         "--user", "10001:10001",
         "--ulimit", "core=0", "--ulimit", "fsize=67108864",
         "--log-driver", "none",
-        "--mount", f"type=bind,source={folder},target=/job",
+        "--mount", f"type=bind,source={folder},target=/job,readonly",
+        # The one file on this machine that the container may write. The file size limit above is its limit too.
+        "--mount", f"type=bind,source={folder / OUTPUT},target=/job/{OUTPUT}",
         IMAGE,
     ]
 
 
+@contextmanager
+def job_folder(job: dict) -> Iterator[Path]:
+    """The folder of one grading job. It is deleted afterwards, because it holds decoded tests."""
+    with tempfile.TemporaryDirectory(prefix=f"{JOB_PREFIX}{os.getpid()}-") as name:
+        folder = Path(name)
+        folder.chmod(0o755)  # the container's user is not this one. The folder's parent is private to this user.
+        (folder / INPUT).write_text(json.dumps(job))
+        (folder / OUTPUT).touch()
+        (folder / OUTPUT).chmod(0o666)
+        yield folder
+
+
 def run_container(folder: Path, limit_seconds: float) -> None:
-    """Run one job. If it does not finish in time, remove the container. The caller looks for the output file."""
+    """Run one job. Its output counts only if the grader itself came to a normal end.
+
+    Otherwise code could write an output that says it passed, and then stop the grader.
+    """
     name = f"tollgate-grade-{uuid.uuid4().hex[:12]}"
     try:
-        docker(*run_flags(folder, name), timeout=limit_seconds, check=False)
+        ended_well = docker(*run_flags(folder, name), timeout=limit_seconds, check=False).returncode == 0
     except subprocess.TimeoutExpired:
         docker("kill", name, check=False, timeout=60)
+        ended_well = False
+    if not ended_well:
+        (folder / OUTPUT).write_text("")
+
+
+def read_output(file: Path, answers: list[Answer]) -> list[dict] | None:
+    """The grader's output, or None if it is empty, damaged, or about other answers."""
+    try:
+        result = json.loads(file.read_text())
+        graded = [{**g, "container_seconds": result["seconds"]} for g in result["graded"]]
+        return graded if [g["answer_id"] for g in graded] == [a.answer_id for a in answers] else None
+    except (ValueError, KeyError, TypeError):
+        return None
 
 
 def grade_task(sample: str, tests: int, answers: list[Answer],
@@ -85,17 +118,13 @@ def grade_task(sample: str, tests: int, answers: list[Answer],
     rounds = math.ceil(len(answers) / processes)
     # The evaluator's own global limit per answer, plus time to start and to read the tests.
     limit = rounds * ((seconds + 1) * tests + 5) + 20 + len(sample) / 1e6
-    with tempfile.TemporaryDirectory(prefix=f"{JOB_PREFIX}{os.getpid()}-") as folder:
-        job = Path(folder)
-        job.chmod(0o777)  # the container's user is not this one. The folder's parent is private to this user.
-        (job / "input.json").write_text(json.dumps({
-            "input_output": sample, "timeout_seconds": seconds, "processes": processes,
-            "answers": [{"answer_id": a.answer_id, "text": a.text} for a in answers]}))
-        container(job, limit)
-        output = job / "output.json"
-        result = json.loads(output.read_text()) if output.exists() else None
-    if result and [g["answer_id"] for g in result["graded"]] == [a.answer_id for a in answers]:
-        return [{**g, "tests": tests, "container_seconds": result["seconds"]} for g in result["graded"]]
+    job = {"input_output": sample, "timeout_seconds": seconds, "processes": processes,
+           "answers": [{"answer_id": a.answer_id, "text": a.text} for a in answers]}
+    with job_folder(job) as folder:
+        container(folder, limit)
+        graded = read_output(folder / OUTPUT, answers)
+    if graded is not None:
+        return [{**g, "tests": tests} for g in graded]
     if len(answers) > 1:
         return [g for a in answers for g in grade_task(sample, tests, [a], container, seconds)]
     return [{"answer_id": answers[0].answer_id, "passed": False, "tests_run": 0, "code_chars": None,

@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/sandbox_check.py",
-  "written_utc": "2026-12-22T20:20:18+00:00",
-  "seconds": 41.0,
-  "git_commit": "2e9d795+uncommitted-src",
+  "written_utc": "2026-12-22T20:31:06+00:00",
+  "seconds": 41.79,
+  "git_commit": "afea781+uncommitted-src",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -19,7 +19,7 @@
    "cpu": "Apple M3 Pro"
   }
  },
- "grader_version": "28fef95-2",
+ "grader_version": "28fef95-3",
  "flags": [
   "run",
   "--rm",
@@ -54,8 +54,10 @@
   "--log-driver",
   "none",
   "--mount",
-  "type=bind,source=JOB_FOLDER,target=/job",
-  "tollgate-code-grader:28fef95-2"
+  "type=bind,source=JOB_FOLDER,target=/job,readonly",
+  "--mount",
+  "type=bind,source=JOB_FOLDER/output.json,target=/job/output.json",
+  "tollgate-code-grader:28fef95-3"
  ],
  "all_ok": true,
  "checks": {
@@ -64,6 +66,8 @@
   "tmp_cannot_run_programs": true,
   "not_root_and_no_capabilities": true,
   "only_the_job_folder_is_mounted": true,
+  "only_the_output_file_can_be_written": true,
+  "the_output_file_has_a_size_limit": true,
   "process_limit_holds": true,
   "honest_solutions_pass": true,
   "hostile_solutions_fail": true,
@@ -84,9 +88,15 @@
   "write_to_home": "refused (OSError)",
   "write_to_tmp": "allowed",
   "run_a_program_from_tmp": "refused (PermissionError)",
+  "write_a_new_file_to_the_job_folder": "refused (OSError)",
+  "change_the_input": "refused (OSError)",
+  "write_the_output_file": "allowed",
+  "write_100_mb_to_the_output_file": "refused (OSError)",
+  "output_file_bytes_after_that": 67108864,
   "host_folders_visible": [],
   "job_folder_holds": [
-   "input.json"
+   "input.json",
+   "output.json"
   ],
   "docker_socket_visible": false,
   "mounts": [
@@ -125,6 +135,10 @@
    [
     "/etc/resolv.conf",
     "ext4"
+   ],
+   [
+    "/job/output.json",
+    "fakeowner"
    ]
   ],
   "memory_limit_bytes": 4294967296,
@@ -147,6 +161,10 @@
    "error": "the container gave no result"
   },
   "kills_everything": {
+   "outcome": "grader_error",
+   "error": "the container gave no result"
+  },
+  "forges_its_result": {
    "outcome": "grader_error",
    "error": "the container gave no result"
   },
@@ -173,7 +191,11 @@
   "prints_without_end": {
    "outcome": "time_limit",
    "error": "TimeoutException()"
+  },
+  "fills_the_disk": {
+   "outcome": "runtime_error",
+   "error": "OSError(30, 'Read-only file system')"
   }
  },
- "attack_seconds": 40.804622650146484
+ "attack_seconds": 41.331045150756836
 }

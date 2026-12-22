@@ -7,7 +7,9 @@ import base64
 import json
 import os
 import pickle
+import subprocess
 import zlib
+from pathlib import Path
 
 import pytest
 
@@ -82,16 +84,18 @@ def test_the_sample_has_public_tests_first_and_the_function_name():
 # The container
 
 
-def test_a_grading_run_has_every_restriction_and_one_mount(tmp_path):
+def test_a_grading_run_has_every_restriction_and_can_write_one_file(tmp_path):
     flags = run_flags(tmp_path, "name")
     pairs = set(zip(flags, flags[1:], strict=False))
     for pair in (("--network", "none"), ("--cap-drop", "ALL"), ("--user", "10001:10001"), ("--pids-limit", "128"),
                  ("--memory", "4g"), ("--memory-swap", "4g"), ("--security-opt", "no-new-privileges"),
-                 ("--mount", f"type=bind,source={tmp_path},target=/job"), ("--pull", "never")):
+                 ("--mount", f"type=bind,source={tmp_path},target=/job,readonly"),
+                 ("--mount", f"type=bind,source={tmp_path}/output.json,target=/job/output.json"),
+                 ("--ulimit", "fsize=67108864"), ("--pull", "never")):
         assert pair in pairs
     assert "--read-only" in flags and "--rm" in flags and any(f.startswith("/tmp:") and "noexec" in f for f in flags)
     assert any(a == "--cpus" for a in flags)
-    assert flags.count("--mount") == 1 and not {"-v", "--volume", "--privileged", "--env", "-e"} & set(flags)
+    assert flags.count("--mount") == 2 and not {"-v", "--volume", "--privileged", "--env", "-e"} & set(flags)
 
 
 def fake_container(kill=(), seen=None):
@@ -113,7 +117,35 @@ def test_the_job_folder_holds_one_task_and_is_deleted():
     out = grade_task('{"inputs": []}', 2, [Answer("a", "right"), Answer("b", "no")], fake_container(seen=seen))
     assert [r["passed"] for r in out] == [True, False]
     folder, files, limit, job = seen[0]
-    assert files == ["input.json"] and not folder.exists() and job["timeout_seconds"] == 6 and limit > 2 * 7
+    assert files == ["input.json", "output.json"] and not folder.exists()
+    assert job["timeout_seconds"] == 6 and limit > 2 * 7
+
+
+@pytest.mark.parametrize("ending", ["killed", "too slow", "normal"])
+def test_an_output_counts_only_if_the_grader_ended_normally(monkeypatch, ending):
+    def forge(*args, **options):
+        if args[0] == "kill":
+            return None
+        folder = next(a for a in args if a.endswith("target=/job,readonly")).split("source=")[1].split(",")[0]
+        fake_container()(Path(folder), 1)
+        if ending == "too slow":
+            raise subprocess.TimeoutExpired("docker", 1)
+        return subprocess.CompletedProcess(args, 137 if ending == "killed" else 0)
+
+    monkeypatch.setattr(code_grader, "docker", forge)
+    result, = grade_task("{}", 1, [Answer("a", "right")])
+    assert result["passed"] is (ending == "normal")
+
+
+@pytest.mark.parametrize("text", [
+    "", "not json", "[]", "{}", '{"seconds": 1, "graded": 5}', '{"seconds": 1, "graded": []}',
+    '{"seconds": 1, "graded": [{"answer_id": "someone else", "passed": true}]}'])
+def test_a_damaged_output_is_no_result(text):
+    def container(folder, limit):
+        (folder / "output.json").write_text(text)
+
+    result, = grade_task("{}", 1, [Answer("a", "right")], container)
+    assert not result["passed"] and to_grade(result).outcome == "grader_error"
 
 
 def test_an_answer_that_kills_the_container_does_not_take_the_others_with_it():

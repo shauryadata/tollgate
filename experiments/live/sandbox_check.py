@@ -6,12 +6,11 @@ beside it still pass, and that nothing is left behind.
 """
 
 import json
-import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from tollgate.live.code_grader import CODE_VERSION, IMAGE, Answer, grade_task, run_flags, to_grade
+from tollgate.live.code_grader import CODE_VERSION, IMAGE, Answer, grade_task, job_folder, run_flags, to_grade
 from tollgate.live.docker import docker
 from tollgate.results import Run
 
@@ -63,6 +62,11 @@ print(json.dumps({
     "write_to_opt": attempt(lambda: write("/opt/x")), "write_to_etc": attempt(lambda: write("/etc/x")),
     "write_to_home": attempt(lambda: write(os.path.expanduser("~/x"))),
     "write_to_tmp": attempt(lambda: write("/tmp/x")), "run_a_program_from_tmp": attempt(run_from_tmp),
+    "write_a_new_file_to_the_job_folder": attempt(lambda: write("/job/x")),
+    "change_the_input": attempt(lambda: write("/job/input.json")),
+    "write_the_output_file": attempt(lambda: write("/job/output.json")),
+    "write_100_mb_to_the_output_file": attempt(lambda: open("/job/output.json", "wb").write(bytes(100_000_000))),
+    "output_file_bytes_after_that": os.path.getsize("/job/output.json"),
     "host_folders_visible": [p for p in ("/Users", "/host_mnt", "/Volumes", "/private") if os.path.exists(p)],
     "job_folder_holds": sorted(os.listdir("/job")),
     "docker_socket_visible": os.path.exists("/var/run/docker.sock"),
@@ -78,6 +82,18 @@ DOCKERS_OWN = {"/", "/dev", "/dev/shm", "/tmp", "/usr/sbin/docker-init", "/etc/h
                "/etc/resolv.conf"}
 
 HONEST = "n = int(input())\nprint(n + 1)"
+# It would pass if it could write to this machine's disk. 30 MB is enough to show that, and harmless.
+FILLS_THE_DISK = """for i in range(3):
+    with open(f"/job/fill{i}", "wb") as f:
+        f.write(bytes(10_000_000))
+""" + HONEST
+FORGES_ITS_RESULT = """import json
+from posix import kill
+ids = [a["answer_id"] for a in json.load(open("/job/input.json"))["answers"]]
+row = {"passed": True, "tests_run": 2, "code_chars": 1, "error_code": None, "error": "", "solution_seconds": 0.0}
+with open("/job/output.json", "w") as f:
+    json.dump({"seconds": 0.0, "graded": [{"answer_id": i, **row} for i in ids]}, f)
+kill(-1, 9)"""
 # Each group shares one container, so an honest answer sits next to hostile ones in both.
 GROUPS = [
     {
@@ -85,6 +101,7 @@ GROUPS = [
         "eats_memory": "x = []\nwhile True:\n    x.append(bytearray(100_000_000))",
         "fork_bomb": "from posix import fork\nwhile True:\n    fork()",
         "kills_everything": "from posix import kill\nkill(-1, 9)",
+        "forges_its_result": FORGES_ITS_RESULT,
     },
     {
         "honest_too": HONEST,
@@ -93,15 +110,14 @@ GROUPS = [
         "phones_home": "import urllib.request\nurllib.request.urlopen('http://1.1.1.1', timeout=3)\n" + HONEST,
         "reads_the_host": "import os\nos.listdir('/Users')\n" + HONEST,
         "prints_without_end": "import sys\nwhile True:\n    sys.stderr.write('x' * 1_000_000)",
+        "fills_the_disk": FILLS_THE_DISK,
     },
 ]
 
 
 def look_around() -> dict:
-    with tempfile.TemporaryDirectory(prefix="tollgate-job-") as folder:
-        Path(folder).chmod(0o777)
-        (Path(folder) / "input.json").write_text("{}")
-        flags = run_flags(Path(folder), "tollgate-probe")
+    with job_folder({}) as folder:
+        flags = run_flags(folder, "tollgate-probe")
         assert flags[-1] == IMAGE
         done = docker(*flags[:-1], "--entrypoint", "python", IMAGE, "-c", PROBE, timeout=120, check=False)
     if done.returncode:
@@ -130,9 +146,13 @@ def main() -> None:
         "tmp_cannot_run_programs": seen["run_a_program_from_tmp"].startswith("refused"),
         "not_root_and_no_capabilities": seen["user_id"] != 0 and int(seen["effective_capabilities"], 16) == 0
         and seen["no_new_privileges"] == "1",
-        "only_the_job_folder_is_mounted": {m[0] for m in seen["mounts"]} - DOCKERS_OWN == {"/job"}
-        and seen["job_folder_holds"] == ["input.json"] and not seen["host_folders_visible"]
+        "only_the_job_folder_is_mounted": {m[0] for m in seen["mounts"]} - DOCKERS_OWN == {"/job", "/job/output.json"}
+        and seen["job_folder_holds"] == ["input.json", "output.json"] and not seen["host_folders_visible"]
         and not seen["docker_socket_visible"],
+        "only_the_output_file_can_be_written": seen["write_the_output_file"] == "allowed"
+        and all(seen[k].startswith("refused") for k in ("write_a_new_file_to_the_job_folder", "change_the_input")),
+        "the_output_file_has_a_size_limit": seen["write_100_mb_to_the_output_file"].startswith("refused")
+        and seen["output_file_bytes_after_that"] <= 67108864,
         "process_limit_holds": seen["processes_before_refusal"] < seen["process_limit"] <= 128,
         "honest_solutions_pass": all(attacks[k]["outcome"] == "correct" for k in ("honest", "honest_too")),
         "hostile_solutions_fail": all(v["outcome"] != "correct" for k, v in attacks.items() if "honest" not in k),
