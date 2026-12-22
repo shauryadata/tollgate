@@ -77,6 +77,7 @@ def test_the_whole_path_from_requests_to_numbers(bench, tmp_path, monkeypatch):
     row = next(r for r in result["results"] if (r["arm"], r["family"]) == ("sonnet-low", "mmlu_pro"))
     assert row["quality"]["count"] == 64 and row["tasks"] == 128 and row["run"] == "p1"
     assert row["thinking_tokens"]["mean"] == 50 and row["visible_tokens"]["mean"] == 50
+    assert {r["arm"] for r in result["results"] if r["thought"]["share"] != 1} == {"haiku-off"}
     assert next(r for r in result["results"] if r["arm"] == "opus-med")["run"] == "p3"
     assert [n["correctness_changed"]["count"] for n in result["noise"]] == [0] * 5
     same = result["same_tasks_as_extra_arm"]["results"]

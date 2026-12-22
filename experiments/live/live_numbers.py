@@ -86,6 +86,9 @@ def listing(rows: list[tuple]) -> list[str]:
 PILOT, PLAN, PARITY, BOX = "live/pilot", "live/plan", "live/grader_parity", "live/sandbox_check"
 
 
+SAME_TASKS = "Every arm on only the tasks that `{}` answered"
+
+
 def arms() -> list[str]:
     return [a["arm"] for a in results.read(PILOT)["arms"]]
 
@@ -99,7 +102,7 @@ def per_arm(family: str) -> list[tuple]:
     for kind, name in (("output", "Output tokens"), ("thinking", "Thinking tokens")):
         rows += [(f"{name}, {label}", f"{kind}_tokens/{stat}", integer) for stat, label in
                  (("mean", "mean"), ("median", "median"), ("p95", "95th percentile"), ("max", "largest"))]
-    rows += [("List cost per task, mean", "list_cost_usd/mean", usd),
+    rows += [("Answers with any thinking", "thought", rate), ("List cost per task, mean", "list_cost_usd/mean", usd),
              ("Billed cost per task, mean", "billed_cost_usd/mean", usd),
              ("Cut off by `max_tokens`", "truncated", rate), ("Refused", "refused", rate),
              ("No answer could be read", "unparsed", rate), ("Failed API requests", "api_errors", rate)]
@@ -122,8 +125,10 @@ def pilot_tables() -> list[tuple[str, list[str]]]:
         rows = [(f"{title[f]}: {label}", PILOT, at.format(f, key), fmt) for f in families for label, key, fmt in
                 (("tasks", "tasks", integer), ("quality", "quality", with_interval),
                  ("list cost, mean", "list_cost_usd/mean", usd),
-                 ("output tokens, mean", "output_tokens/mean", integer))]
-        out.append((f"Every arm on only the tasks that `{extra['extra_arm']}` answered", grid(names, rows, "Arm")))
+                 ("output tokens, mean", "output_tokens/mean", integer),
+                 ("thinking tokens, mean", "thinking_tokens/mean", integer),
+                 ("answers with any thinking", "thought", rate))]
+        out.append((SAME_TASKS.format(extra["extra_arm"]), grid(names, rows, "Arm")))
     noisy = [n["arm"] for n in p["noise"]]
     if noisy:
         at = "noise[arm=<id>]/{}"
@@ -255,7 +260,9 @@ def report_with_tables(report: str) -> str:
     report = fill(report, "parity table", parity_table())
     report = fill(report, "spend table", spend_table())
     report = fill(report, "plan table", plan_table())
+    same = SAME_TASKS.format(results.read(PILOT)["same_tasks_as_extra_arm"]["extra_arm"])
     for name, title in (("mmlu table", "Pilot, MMLU-Pro"), ("code table", "Pilot, LiveCodeBench"),
+                        ("same tasks table", same),
                         ("bank table", "The bank's five models on the same tasks"), ("latency table", "Latency"),
                         ("noise table", "Run-to-run noise: the same MMLU-Pro tasks asked twice")):
         if title in tables:

@@ -59,6 +59,7 @@ def arm_row(rows: pd.DataFrame) -> dict:
         "tasks": n, "quality": share(int(rows["quality"].sum()), n),
         "input_tokens": spread(answered["input_tokens"]), "output_tokens": spread(answered["output_tokens"]),
         "thinking_tokens": spread(answered["thinking_tokens"]),
+        "thought": share(int((answered["thinking_tokens"] > 0).sum()), len(answered)),
         "visible_tokens": spread(answered["output_tokens"] - answered["thinking_tokens"]),
         "list_cost_usd": spread(answered["list_cost_usd"]),
         "billed_cost_usd": spread(answered["billed_cost_usd"]),
