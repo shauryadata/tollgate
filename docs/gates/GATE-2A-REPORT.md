@@ -29,7 +29,9 @@ Source: `live/pilot`, key `spend`. TBD-SPEND
 
 The table was checked three times on Dec 22: against the live docs, against the models endpoint and the pricing page, and against real answers in the smoke test (`live/api_check`, keys `models`, `prices`, `smoke`, and `checks`).
 
-TBD-SMOKE
+Everything in the table held. The smoke test sent 18 requests, 3 to each arm, before any batch. Every arm was accepted (`checks/every_arm_answered`). `haiku-off` used no thinking tokens, and every cache field was zero. The free token count equaled the billed input on all 18 (`largest_count_tokens_gap`). The ledger equaled tokens times price on each one (`checks/ledger_equals_usage`).
+
+One result looked wrong, so I checked it before the pilot. `opus-xhigh` thought in only 1 of its 3 answers and wrote about as much as `opus-med`. The request was right: the two differ only in the effort value. The docs explain it: "No level guarantees a thinking block." Effort sets how readily the model thinks. Three tasks cannot show whether it matters. The table "Effort levels on equal terms" below can.
 
 The docs also say things that the table does not, and that shaped the harness or the results:
 
@@ -38,6 +40,7 @@ The docs also say things that the table does not, and that shaped the harness or
 3. **The contents of a batch are checked only when it ends.** The docs advise testing the request shape with single requests first. The smoke test does that for every arm.
 4. **Batches can go slightly over a spend limit set in the Console.** The limit in the ledger is the one that holds.
 5. **Batches reject `fallbacks`,** the server-side retry of a refused request on another model.
+6. **A prompt that asks for written reasoning can be refused.** The guide for Opus 5.6 lists this (category `reasoning_extraction`). The bank's multiple-choice prompt asks the model to think step by step. The prompt stays unchanged, and refusals score 0 and are counted. TBD-REFUSALS
 
 ## Grader parity
 
@@ -88,6 +91,13 @@ These are calibration tasks, so they show what an answer costs and how the arms 
 <!-- code table start -->
 <!-- code table end -->
 
+### Effort levels on equal terms
+
+The sixth arm answered only the first 30 tasks of each family. So this table shows every arm on those 60 tasks alone.
+
+<!-- same tasks table start -->
+<!-- same tasks table end -->
+
 ### Run-to-run noise
 
 <!-- noise table start -->
@@ -116,15 +126,17 @@ Source: `live/plan`, key `plans`. TBD-PLAN
 
 ## Deviations from the prompt
 
-1. **The two Opus arms.** You asked for "opus 5.6 med to extra and opus low to opus med". I read "extra" as the API's effort value `xhigh`, the level between `high` and `max`. So the full-coverage arm is `opus-xhigh`, and the arm that only P3 prices is `opus-med`. Wherever the prompt says `opus-med` or `opus-low`, read those two.
-2. **Stricter cap rules.** The prompt's rule compares projections with the cap. The harness also applies it to the worst case, where every answer runs to `max_tokens`. And a run other than P1 starts only if its whole projection fits. Both can only refuse more than the prompt asks, never less. P1 goes as far as the cap allows, cheapest arms first, and every part of it satisfies both rules.
-3. **The first chunk of each run goes alone.** The API checks a batch's contents only when it ends, so one cheap chunk goes first.
-4. **`sortedcontainers` is in the grading image.** The prompt asks for only the packages the evaluation code needs. One bank answer with full marks imports `sortedcontainers`, so the bank's grader had it. Without it, that answer failed here.
-5. **The job folder is mounted read-only, with one writable file inside.** The prompt asks for one mounted job folder. This is that folder, with less allowed. The reason is under "Problems hit".
-6. **More columns and three more small tables in git.** `pilot_scores.csv` also has the chosen letter, which the noise measure needs, and the family, status, attempts, outcome, and time sent. `pilot_spend.csv`, `pilot_plans.csv`, and `pilot_bank.csv` hold what the spend and bank tables need. None holds a prompt or an answer.
-7. **Plans with the sixth arm pay for its missing calibration tasks.** P3 covers part of the calibration set. A Part B with that arm needs the rest too, so those plans include them.
-8. **No server-side fallback for refusals.** Anthropic's guidance suggests it by default, but batches reject it, and it would mix two models in one arm. A refusal scores 0 and is counted.
-9. **The figure style module makes missing folders.** `save()` in `src/tollgate/viz/style.py` now creates `figures/live/`. The course figures are unchanged.
+1. **The two Opus arms.** You asked for "opus 5.6 med to extra and opus low to opus med". I read "extra" as the API's effort value `xhigh`, the level between `high` and `max`. So the full-coverage arm is `opus-xhigh`, and the arm that only P3 prices is `opus-med`. Wherever the prompt says `opus-med` or `opus-low`, read those two. You confirmed `xhigh` before the first paid request.
+2. **The cap is $30, not $25.** You raised it when you approved the spending, before anything was sent (`configs/live.toml`, `caps`). The owner setup also asks for a Console limit of $30 a month. I cannot see that limit. A higher cap would need it raised too.
+3. **A rule for cut-off answers.** You did not want the answer limit to distort the results. So I committed a rule before any Claude answer existed (`experiments/live/cutoff_check.py`). In P1, `opus-xhigh` first answers only the first 20 tasks of each family. If 2 or more of the 20 reach `max_tokens` in either family, `high` takes its place and has to pass the same test. If `high` fails too, `medium` takes its place, as in the original plan. TBD-CUTOFF
+4. **Stricter cap rules.** The prompt's rule compares projections with the cap. The harness also applies it to the worst case, where every answer runs to `max_tokens`. And a run other than P1 starts only if its whole projection fits. Both can only refuse more than the prompt asks, never less. P1 goes as far as the cap allows, cheapest arms first, and every part of it satisfies both rules.
+5. **The first chunk of each run goes alone.** The API checks a batch's contents only when it ends, so one cheap chunk goes first.
+6. **`sortedcontainers` is in the grading image.** The prompt asks for only the packages the evaluation code needs. One bank answer with full marks imports `sortedcontainers`, so the bank's grader had it. Without it, that answer failed here.
+7. **The job folder is mounted read-only, with one writable file inside.** The prompt asks for one mounted job folder. This is that folder, with less allowed. The reason is under "Problems hit".
+8. **More columns and three more small tables in git.** `pilot_scores.csv` also has the chosen letter, which the noise measure needs, and the family, status, attempts, outcome, and time sent. `pilot_spend.csv`, `pilot_plans.csv`, and `pilot_bank.csv` hold what the spend and bank tables need. None holds a prompt or an answer.
+9. **Plans with the sixth arm pay for its missing calibration tasks.** P3 covers part of the calibration set. A Part B with that arm needs the rest too, so those plans include them.
+10. **No server-side fallback for refusals.** Anthropic's guidance suggests it by default, but batches reject it, and it would mix two models in one arm. A refusal scores 0 and is counted.
+11. **The figure style module makes missing folders.** `save()` in `src/tollgate/viz/style.py` now creates `figures/live/`. The course figures are unchanged.
 
 ## Problems hit
 
