@@ -116,21 +116,55 @@ What the pickle holds is a single string. A string needs no imports. So the deco
 
 Ask the same model the same question twice and the answers can differ. The second pass over the multiple-choice tasks measured how often.
 
-TBD-NOISE
+| Arm | Moved between right and wrong | Chose another letter |
+|---|---|---|
+| `haiku-off` | 4.7% | 7.8% |
+| `haiku-med` | 3.1% | 4.7% |
+| `sonnet-low` | 3.1% | 3.9% |
+| `sonnet-med` | 0% | 0.8% |
+| `opus-xhigh` | 0% | 0% |
+
+These are shares of 128 questions (`pilot: noise`). Zero does not mean never. With 128 questions, a true rate of up to 2.9% can still show up as zero. The letters move a little more often than the scores, because an arm can go from one wrong letter to another.
 
 This matters for the "oracle", the plan that knows which arm answers each task correctly. With one sample per task and arm, the oracle does not pick the arm that is best at the task. It picks an arm that happened to be right this time.
 
-Take a task on which each of two arms is right half the time. No router can score more than 50% on it. But the chance that at least one of two single samples is right is 75%, so the oracle reports 75%. The extra 25 points are luck, and no predictor can ever reach them. With five such arms it would report 97%. On tasks where every arm is certain to be right or certain to be wrong, nothing is added. So the size of the error depends on how many tasks are close to a coin flip, and that is what a repeat run measures. If two runs of an arm disagree on a share `f` of the tasks, then the average of `p(1 - p)` is `f / 2`.
+Take a task on which each of two arms is right half the time. No router can score more than 50% on it. But the chance that at least one of two single samples is right is 75%, so the oracle reports 75%. The extra 25 points are luck, and no predictor can ever reach them. With five such arms it would report 97%. On tasks where every arm is certain to be right or certain to be wrong, nothing is added. So the size of the error depends on how many tasks are close to a coin flip, and that is what a repeat run measures. If two runs of an arm disagree on a share `f` of the tasks, then the average of `p(1 - p)` is `f / 2`. For `haiku-off` that is 2.3%, as if about 9% of the questions were pure coin flips and the rest were certain. So the effect is small here but not zero, and it is largest for the cheapest arm, which is the one a router wants to use most.
 
 The remedy is to choose with one sample and score with another. The luck of the first sample does not carry over to the second. Part B repeats a tenth of its tasks for this reason, and this gate reports no oracle at all.
 
 ## 10. What the pilot says
 
-TBD-PILOT
+The pilot ran 1,948 requests for $7.46 (`pilot: spend/total`). Its tasks are for calibration, so it says what each arm costs and how it behaves. It does not say whether routing helps.
+
+| Arm | MMLU-Pro, 128 tasks | Cost per task | Coding, 88 tasks | Cost per task |
+|---|---|---|---|---|
+| `haiku-off` | 85.2% | $0.000326 | 79.5% | $0.000388 |
+| `haiku-med` | 89.1% | $0.000449 | 87.5% | $0.00128 |
+| `sonnet-low` | 93.0% | $0.00795 | 94.3% | $0.00711 |
+| `sonnet-med` | 93.8% | $0.00848 | 93.2% | $0.00763 |
+| `opus-xhigh` | 96.1% | $0.0174 | 94.3% | $0.0203 |
+
+Costs are list prices (`pilot: results`). The 95% intervals are 7 to 17 points wide, so do not rank the top three by this table.
+
+**The jump is between Haiku and the rest.** Sonnet costs about 18 times as much as `haiku-med` per MMLU-Pro task and gets 5 more tasks right out of 128. That gap in price and that small gap in quality are the reason to try routing. Whether a router can find those few tasks in advance is the question for Part B.
+
+**Thinking helps Haiku the most.** On coding it raised the score from 70 to 77 of 88. It also has a long tail: 3 answers spent all 20,000 tokens on thinking and never wrote a program.
+
+**Effort is a hint, and the pilot shows it.** On the same 60 tasks, Opus at `medium` never thought. At `xhigh` it thought on 19 (`pilot: same_tasks_as_extra_arm`). It got all 60 right both times.
+
+**The benchmark has mistakes of its own.** Four of the 88 coding tasks were passed by no model at all, not even one of the bank's. One has a broken test. The other three accept several answers, but the grader knows only one, so it refused 24 answers that were valid. Two of the five multiple-choice tasks that Opus missed have a wrong key, which a formula shows (`disputed_tasks`). So a score near 95% can already be close to the ceiling.
+
+**A lesson from that check.** Opus and both Sonnet arms had chosen the same "wrong" letter on all five tasks. That looked like proof that the keys were wrong. Then I counted how often several arms agree on a letter against the key: on 8 of 128 tasks, and on 3 of those Opus sided with the key. Models share mistakes, so agreement is a hint. The formula is the proof.
 
 ## 11. What Part B would cost
 
-TBD-PLAN
+The plan takes the pilot's mean cost per task for each arm, adds 25% for safety, and adds a repeat run on 10% of the tasks and a new latency probe. 24 combinations are priced in `plan: plans`. 8 of them fit $60, 17 fit $100, and all fit $150.
+
+**The recommendation is 2,000 MMLU-Pro tasks, 300 coding tasks, and the five arms without `opus-med`, for a projected $55.83** (`plan: recommended`). The next larger size goes past the $60 a month.
+
+**How many tasks are enough?** That depends on how small a difference you want to see. All arms answer the same tasks, so only the tasks on which two arms disagree carry information. In the pilot the two most different arms disagreed on 12.5% of the MMLU-Pro tasks. With 2,000 tasks, the difference between them is then known to about 1.5 points either way. With 4,000 it is 1.0 (`plan: precision`). Twice the money buys only 1.4 times the precision, because the error shrinks with the square root of the number of tasks.
+
+**It can grow.** The tasks have a fixed order and Part B takes the first ones. Going from 2,000 to 4,000 later costs only the new tasks.
 
 ## 12. The two figures
 
@@ -162,6 +196,12 @@ Each PNG in `figures/live/` has a CSV beside it with the numbers it draws.
 **Is a container enough for untrusted code?** For this purpose, yes, with these flags and after attacking it. A container shares the kernel of its host. On a Mac that host is Docker's own small virtual machine, which adds a second wall. For code from real attackers I would use a virtual machine per job.
 
 **What is wrong with `pickle.loads` on a dataset?** Loading a pickle can run any command. The field needs only a string, so the decoder allows no imports.
+
+**What if the benchmark is wrong?** Some of it is. I looked at the tasks that every model failed and at the ones that the best arm missed, and checked them by calculation or by the task's own rules. The scores stay as they are, so that they can be compared with the bank's. The number of broken tasks is reported next to them.
+
+**Why not simply drop the tasks that look wrong?** Because they were found by looking at the answers. Dropping tasks that my models failed would raise my scores. A fair list has to come from a rule that does not see any score, and it has to be fixed before the next run.
+
+**Two arms agree with each other and not with the key. Is the key wrong?** Not necessarily. Models share mistakes. It is a reason to look, not a result.
 
 **Can you say that routing helps with Claude models?** Not yet. The calibration tasks are too few to support it, and one sample per task would flatter the answer. Part B is designed to settle it.
 

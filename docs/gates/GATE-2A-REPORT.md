@@ -1,6 +1,15 @@
 # Gate 2A report: live evaluation harness, grader parity, and pilot
 
-TBD-SUMMARY
+Gate 2A is finished. The harness sent 1,948 requests to Claude, and they cost $7.46 of the $30 cap (`live/pilot`, `spend/total`). No run was cut and no request failed. Both graders had passed their targets on the bank's own answers before they graded a Claude answer.
+
+What to know first:
+
+- **The arms differ a lot in price and less in quality.** On MMLU-Pro, quality goes from 85.2% for `haiku-off` to 96.1% for `opus-xhigh`. On coding it goes from 79.5% to 94.3%. At list price, `opus-xhigh` costs about 39 times as much as `haiku-med` per MMLU-Pro task, and about 16 times as much per coding task.
+- **The strong arms are close to the ceiling.** At least 6 of the 216 pilot tasks are wrong in the benchmark itself, so a right answer can score 0 there. See "Tasks where the benchmark is wrong".
+- **Answers are fairly stable.** Asked twice, an arm moved between right and wrong on 0% to 4.7% of the tasks.
+- **My recommendation for Part B** is 2,000 MMLU-Pro tasks and 300 coding tasks with the five full-coverage arms, for a projected $55.83. It needs your decision and a higher limit in the Console.
+
+These are calibration tasks. They do not say whether routing helps.
 
 Every number below names its results file (in `results/`, add `.json`) and the key inside it. The tables are written by `experiments/live/live_numbers.py` from those files, and a test fails if they fall out of date. The full list is `docs/live/NUMBERS.md`.
 
@@ -15,8 +24,8 @@ Every number below names its results file (in `results/`, add `.json`) and the k
 | 4. Multiple-choice grader | Checked against the bank's scores, then frozen. | `src/tollgate/live/grading.py` |
 | 5. Code grader | LiveCodeBench's own evaluator in a locked-down container, a test decoder that allows no imports, and a script that attacks the container. Checked against the bank's scores, then frozen. | `infra/code-grader/`, `src/tollgate/live/code_grader.py`, `testcases.py`, `experiments/live/sandbox_check.py` |
 | 6. Checks and smoke test | Models, prices, and accounting compared with the live API. | `src/tollgate/live/preflight.py`, `experiments/live/api_check.py` |
-| 7. Pilot | TBD-RUNS | `results/live/pilot_scores.csv` |
-| 8. Results and plan | Pilot results, a costed plan for Part B, two figures, and the numbers page. All of it rebuilds from git with `make live-report`. | `experiments/live/pilot_report.py`, `pilot_figures.py`, `live_numbers.py` |
+| 7. Pilot | P1 to P4 ran in full. That is 1,930 requests, all graded. None had to be sent twice. | `results/live/pilot_scores.csv` |
+| 8. Results and plan | Pilot results, a costed plan for Part B, two figures, and the numbers page. All of it rebuilds from git with `make live-report`. | `experiments/live/pilot_report.py`, `pilot_figures.py`, `live_numbers.py`, `disputed_tasks.py` |
 
 ## Spend
 
@@ -31,7 +40,9 @@ Every number below names its results file (in `results/`, add `.json`) and the k
 | total | 1,948 | $9.9470 | $7.4559 |
 <!-- spend table end -->
 
-Source: `live/pilot`, key `spend`. TBD-SPEND
+Source: `live/pilot`, key `spend`. The bill is about a quarter of the cap, and 25% below the projection. Every run cost less than projected. That is by design. The harness starts from cautious guesses and then uses the measured mean times a safety factor (`configs/live.toml`, `measured_multiplier`).
+
+This is the ledger's own count, worked out from the token numbers that the API returned. I cannot see the Console. Please compare it once with the usage page of the `tollgate` workspace, which should show the same total.
 
 ## The facts table against what the API did
 
@@ -48,7 +59,7 @@ The docs also say things that the table does not, and that shaped the harness or
 3. **The contents of a batch are checked only when it ends.** The docs advise testing the request shape with single requests first. The smoke test does that for every arm.
 4. **Batches can go slightly over a spend limit set in the Console.** The limit in the ledger is the one that holds.
 5. **Batches reject `fallbacks`,** the server-side retry of a refused request on another model.
-6. **A prompt that asks for written reasoning can be refused.** The guide for Opus 5.6 lists this (category `reasoning_extraction`). The bank's multiple-choice prompt asks the model to think step by step. The prompt stays unchanged, and refusals score 0 and are counted. TBD-REFUSALS
+6. **A prompt that asks for written reasoning can be refused.** The guide for Opus 5.6 lists this (category `reasoning_extraction`). The bank's multiple-choice prompt asks the model to think step by step. The prompt stays unchanged, and refusals score 0 and are counted. This happened twice in 1,422 multiple-choice answers, both times to `haiku-off` (`pilot_scores.csv`, `stop_reason`). Each of the two prompts was refused in one run and answered in the other. The API's message says that the request "seems to violate" the terms about duplicating model outputs. I read both as false alarms, because this is the bank's ordinary exam prompt. I mention it because it is your account.
 
 ## Grader parity
 
@@ -224,7 +235,36 @@ The sixth arm answered only the first 30 tasks of each family. So this table sho
 
 The two costs are not the same kind of number. The bank's cost is the provider's bill in September 2026, at reasoning effort `high`, with cache discounts. Mine is the list price from token counts in December 2026, with no caching.
 
-TBD-PILOT
+### What the tables say
+
+**Quality and price.** Quality rises with price up to Sonnet, and then the pilot cannot rank the arms. `sonnet-low`, `sonnet-med`, and `opus-xhigh` get 119, 120, and 123 of the 128 MMLU-Pro tasks right, and 83, 82, and 83 of the 88 coding tasks (`results`, `quality/count`). Their intervals overlap.
+
+**Effort.** It bought the most for Haiku. With thinking, Haiku got 5 more MMLU-Pro tasks and 7 more coding tasks right, at 1.4 and 3.3 times the cost. For Sonnet, `medium` against `low` changed the count by one task in each family, in opposite directions. For Opus, `medium` never thought on its 60 tasks, while `xhigh` thought on 19 of them (`same_tasks_as_extra_arm`, `thought`). Both got all 60 right, so those tasks were too easy to tell the two apart.
+
+**Noise.** On 128 questions asked twice, `haiku-off` moved between right and wrong on 6. `haiku-med` and `sonnet-low` did so on 4 each. `sonnet-med` and `opus-xhigh` did so on none, which still allows a true rate of up to 2.9% (`noise`). I checked that the second answers are new ones: no message id occurs twice.
+
+**Failures other than a wrong answer.** 3 coding answers of `haiku-med` reached the limit of 20,000 tokens. All of it was thinking, so there was no program to grade. 3 coding answers of `haiku-off` had no code block. 1 answer of `haiku-off` was refused in P1. There was nothing else.
+
+**Speed.** This is one laptop on one network, on 2026-12-22 between 21:35 and 21:43 UTC, with 20 MMLU-Pro and 10 coding requests per arm (`latency`). `haiku-off` is the quickest and `opus-xhigh` takes the longest to finish. With so few requests, the 95th percentile is little more than the slowest single request. I would not quote it.
+
+**The bank's models.** On MMLU-Pro they score between 87.5% and 89.8%, which is about the level of `haiku-med`. On coding they score between 78.4% and 90.9% (`bank`). The caveat above applies to every cost comparison.
+
+### Tasks where the benchmark is wrong
+
+At least 6 of the 216 pilot tasks are wrong in the benchmark itself (`live/disputed_tasks`). I changed no score because of this.
+
+**Coding: 4 of 88.** No model passes these four, neither a Claude arm nor one of the bank's five (`passed_by_no_model`).
+
+- `livecodebench:3344`: test 20 of 27 has an input of the wrong shape, so a right program crashes on it. No other task among the 388 in the manifest has this fault (`coding_tests`).
+- `livecodebench:abc315_e`, `arc188_c`, and `arc191_c` have several right answers, and LiveCodeBench compares with a single stored one. I wrote a small check of each task's own rules. The five Claude arms and the bank's five models gave 30 answers to these tasks, and 24 of them were refused over an output that is valid (`refused_outputs`).
+
+So 84 of 88 is the practical ceiling here. `opus-xhigh` and `sonnet-low` pass 83.
+
+**MMLU-Pro: at least 2 of 128.** `opus-xhigh` missed five tasks, the same five in both runs. Two of them can be settled with a formula. In both, the formula gives the option that Opus chose and not the one in the key (`answer_keys`). One asks for the magnetic moment of a carbon-13 nucleus. The other asks where the heat radiation of a body at 300 K peaks, and its key points to an option that reads "10:00 PM". That looks like a length that a spreadsheet turned into a time. The other three need a judgement, so I leave them open.
+
+Both Sonnet arms chose the same letter as Opus on all five (`live/pilot`, `shared_misses`). I first took that as strong evidence against the keys. It is not. On 8 of the 128 tasks, three or more arms agree on one letter against the key, and on 3 of those 8 `opus-xhigh` sides with the key. Models share mistakes. The formulas are the evidence here.
+
+This matters for Part B. A task that nobody passes lowers every arm alike. A wrong key is worse, because it takes a point from the arm that is right and can give it to one that makes the expected mistake.
 
 ## Plan for Part B
 
@@ -257,13 +297,26 @@ TBD-PILOT
 | 4,000 | 300 | 6, with `opus-med` | $145.93 | no | no | yes |
 <!-- plan table end -->
 
-Source: `live/plan`, key `plans`. TBD-PLAN
+Source: `live/plan`, key `plans`. Every figure is the pilot's mean billed cost per task times 1.25. It includes a repeat run on 10% of the tasks and a latency probe the size of P4.
+
+**Recommendation: 2,000 MMLU-Pro tasks and 300 coding tasks, five arms, $55.83** (key `recommended`).
+
+<!-- recommendation start -->
+It is the largest plan that fits the standing limit of $60 a month, and it measures the gap between any two arms to about 1.5 points on multiple choice, while 4,000 tasks would cost $47 more to reach 1.0. `opus-med` stays out, because on the 60 tasks that both Opus arms answered it scored the same as `opus-xhigh` and cost only 9% to 16% less.
+<!-- recommendation end -->
+
+What else matters for the decision:
+
+- **It can grow later.** The evaluation tasks are in a fixed order, and Part B takes the first ones. Going from 2,000 to 4,000 later costs only the new tasks.
+- **Half of the bill is one arm.** `opus-xhigh` takes $28.20 of the $55.83. The two Haiku arms together take $1.44 (`recommended/usd_by_arm`).
+- **The month matters.** The $60 is a monthly limit, and this gate used $7.46 of December. If Part B also ran in December, the total could reach $63.29. In January it fits.
+- **There is a margin in it.** Without the factor of 1.25 the projection is $44.67.
 
 ## Deviations from the prompt
 
 1. **The two Opus arms.** You asked for "opus 5.6 med to extra and opus low to opus med". I read "extra" as the API's effort value `xhigh`, the level between `high` and `max`. So the full-coverage arm is `opus-xhigh`, and the arm that only P3 prices is `opus-med`. Wherever the prompt says `opus-med` or `opus-low`, read those two. You confirmed `xhigh` before the first paid request.
 2. **The cap is $30, not $25.** You raised it when you approved the spending, before anything was sent (`configs/live.toml`, `caps`). The owner setup also asks for a Console limit of $30 a month. I cannot see that limit. A higher cap would need it raised too.
-3. **A rule for cut-off answers.** You did not want the answer limit to distort the results. So I committed a rule before any Claude answer existed (`experiments/live/cutoff_check.py`). In P1, `opus-xhigh` first answers only the first 20 tasks of each family. If 2 or more of the 20 reach `max_tokens` in either family, `high` takes its place and has to pass the same test. If `high` fails too, `medium` takes its place, as in the original plan. TBD-CUTOFF
+3. **A rule for cut-off answers.** You did not want the answer limit to distort the results. So I committed a rule before any Claude answer existed (`experiments/live/cutoff_check.py`). In P1, `opus-xhigh` first answers only the first 20 tasks of each family. If 2 or more of the 20 reach `max_tokens` in either family, `high` takes its place and has to pass the same test. If `high` fails too, `medium` takes its place, as in the original plan. The rule kept `opus-xhigh`: none of its first 20 answers was cut off in either family (`live/cutoff_check`, `tried`). None was cut off later either (`pilot_scores.csv`, `stop_reason`).
 4. **Stricter cap rules.** The prompt's rule compares projections with the cap. The harness also applies it to the worst case, where every answer runs to `max_tokens`. And a run other than P1 starts only if its whole projection fits. Both can only refuse more than the prompt asks, never less. P1 goes as far as the cap allows, cheapest arms first, and every part of it satisfies both rules.
 5. **The first chunk of each run goes alone.** The API checks a batch's contents only when it ends, so one cheap chunk goes first.
 6. **`sortedcontainers` is in the grading image.** The prompt asks for only the packages the evaluation code needs. One bank answer with full marks imports `sortedcontainers`, so the bank's grader had it. Without it, that answer failed here.
@@ -281,19 +334,31 @@ Source: `live/plan`, key `plans`. TBD-PLAN
 4. **A missing letter came back from Parquet as NaN.** Grading a second time then failed. The tables are now read as plain rows, with a test.
 5. **One commit went out with a lint error** (ef8119b). The next commit fixed it. Since then every commit follows a full `make test`.
 
-TBD-PROBLEMS
+6. **The first version of the quality figure was misleading.** A line joined the two Opus arms and made more effort look worse. The two had answered different tasks. Now a line joins two arms only if they answered the same ones, and the legend gives the score of `opus-xhigh` on the smaller set.
+7. **Broken benchmark tasks.** See "Tasks where the benchmark is wrong".
 
 ## Disk use
 
-TBD-DISK
+This gate uses 2.87 GB of the 4 GB it was allowed (`live/disk_use`).
+
+| Part | Size |
+|---|---|
+| Coding tests of the 388 tasks | 1.22 GB |
+| All of Docker's data on this Mac, with the grading image of 326 MB | 1.64 GB |
+| Everything else in `data/live/` | 0.01 GB |
+
+The SDK in `.venv` is not counted. While space was short, the coding tests were on your SSD. They are back in `data/live/bank/code_tests`, with every checksum equal, and I removed the folder that I had made on the SSD. Nothing of yours was touched. The project does not need the SSD.
 
 ## Tests
 
-TBD-TESTS
+`make test` runs ruff and 345 tests, and all pass. No test sends a request or needs the key. The API client in the tests is a fake that can fail, time out, and stop at any point. The new tests cover the ledger and its cap, a crash at every step of a submission, both graders, the test decoder with a pickle that tries to run a command, the results rebuilt from the committed tables, and whether the generated pages are current.
 
 ## Open questions for you
 
-TBD-QUESTIONS
+1. **The size and the cap of Part B.** Do you agree with 2,000 and 300 tasks at a projected $55.83, and with a cap of $60 for that gate? The Console limit has to be raised first. The owner setup put it at $30 a month.
+2. **`opus-med`: in or out?** I would leave it out. It adds $23.95 to the recommended plan.
+3. **What to do with broken tasks.** I suggest that they stay in, so that the scores remain comparable with the bank's, and that Part B also gives every result without them. The list has to come from rules that do not look at any score, and it has to be fixed before the first evaluation request. Five evaluation candidates already say in their text that any valid answer will do (`live/disputed_tasks`, `says_any_answer_will_do`).
+4. **The limit of 20,000 tokens on coding.** It cut off 3 of 88 answers of `haiku-med`. I would keep it. It is the same for every arm, and the calibration answers were made with it.
 
 ## Run it yourself
 

@@ -97,6 +97,18 @@ The order is stratified by subset with seed 608, so any prefix is a near-proport
 
 LiveCodeBench stores its private tests as a compressed pickle inside a text field. `src/tollgate/live/testcases.py` decodes them with an unpickler that allows no imports at all. The tests check that a field that calls `os.system` is refused and never runs. LiveCodeBench's code is under the MIT license. Its problems remain the copyright of their platforms, so neither problems nor tests are committed.
 
+### Known faults in the tasks
+
+`experiments/live/disputed_tasks.py` finds them and writes `results/live/disputed_tasks.json`. No score is changed because of them.
+
+| Task | Fault |
+|---|---|
+| `mmlu_pro:3725`, `mmlu_pro:9685` | The key names a wrong or damaged option. A formula gives another one. |
+| `livecodebench:3344` | One test has an input of the wrong shape, so a right program crashes. |
+| `livecodebench:abc315_e`, `arc188_c`, `arc191_c` | Several answers are right, and the grader compares with one of them. |
+
+This list covers the calibration tasks. It is not complete, because only suspicious tasks were checked. Five more coding tasks among the evaluation candidates say in their text that any valid answer will do (key `says_any_answer_will_do`).
+
 ### What the runs write
 
 | Path | Content |

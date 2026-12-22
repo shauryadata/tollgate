@@ -319,6 +319,7 @@ def report_with_tables(report: str) -> str:
     report = fill(report, "parity table", parity_table())
     report = fill(report, "spend table", spend_table())
     report = fill(report, "plan table", plan_table())
+    report = fill(report, "recommendation", [results.read(PLAN)["recommended"]["reason"]])
     same = SAME_TASKS.format(results.read(PILOT)["same_tasks_as_extra_arm"]["extra_arm"])
     for name, title in (("mmlu table", "Pilot, MMLU-Pro"), ("code table", "Pilot, LiveCodeBench"),
                         ("same tasks table", same),

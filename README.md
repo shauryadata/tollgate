@@ -16,7 +16,7 @@ make submission   # the course archive EE608_FinalProject_ssingh88_code.zip
 
 ## Live runs with Claude
 
-Gate 2 collects answers from current Claude models on the bank's own tasks and prompts. An arm is a model at one effort level. `configs/live.toml` holds the arms, the runs, the prices, and the spending cap.
+Gate 2 collects answers from current Claude models on the bank's own tasks and prompts. An arm is a model at one effort level. `configs/live.toml` holds the arms, the runs, the prices, and the spending cap. The pilot on 216 calibration tasks is done (`docs/gates/GATE-2A-REPORT.md`). It prices the arms and plans the full run. It makes no claim about routing.
 
 ```
 make live-status  # key, Docker, spend, and progress. Sends nothing.

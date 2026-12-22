@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/disputed_tasks.py",
-  "written_utc": "2026-12-22T21:56:38+00:00",
-  "seconds": 17.37,
-  "git_commit": "8204fb7",
+  "written_utc": "2026-12-22T22:00:40+00:00",
+  "seconds": 17.72,
+  "git_commit": "13b1fc8",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
