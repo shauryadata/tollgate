@@ -12,16 +12,21 @@ import pandas as pd
 
 from tollgate.live import tables
 from tollgate.live.code_grader import CODE_GRADER, CODE_VERSION, Answer, grade_many, run_container, to_grade
-from tollgate.live.config import Config
+from tollgate.live.config import FAMILIES, Config
 from tollgate.live.grading import MCQ_GRADER, MCQ_VERSION, Grade, grade_choice, unfinished_outcome
 from tollgate.live.store import Store
 
 GRADERS = {"mmlu_pro": (MCQ_GRADER, MCQ_VERSION), "livecodebench": (CODE_GRADER, CODE_VERSION)}
 
 
-def final_answers(config: Config, requests: pd.DataFrame, responses: pd.DataFrame) -> pd.DataFrame:
-    """The last attempt of every wanted answer, once it has succeeded or used all its attempts."""
-    ended = requests.merge(responses, on="request_id", validate="one_to_one").sort_values("attempt")
+def final_answers(config: Config, requests: pd.DataFrame, responses: pd.DataFrame,
+                  families: tuple[str, ...] = FAMILIES) -> pd.DataFrame:
+    """The last attempt of every wanted answer, once it has succeeded or used all its attempts.
+
+    A judge's verdict is not an answer to a task, so it is left out unless it is asked for.
+    """
+    wanted = requests[requests["family"].isin(families)]
+    ended = wanted.merge(responses, on="request_id", validate="one_to_one").sort_values("attempt")
     ended["attempts"] = ended.groupby("custom_id")["attempt"].transform("max")
     last = ended.groupby("custom_id").tail(1)
     return last[(last["status"] == "succeeded") | (last["attempt"] >= config.batch["max_attempts"])]

@@ -22,6 +22,11 @@ KEY = "key-used-only-in-tests"
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-6": (2.0, 10.0), "claude-opus-5-6": (4.0, 20.0)}
 
 
+def perfect_judge(prompt):
+    """The right verdict on the fake answer, which always ends on (B)."""
+    return {"final_letter": "B", "matches": prompt.endswith("Reference letter: B\n")}
+
+
 class FakeAnthropic:
     def __init__(self):
         self.batches: dict[str, dict] = {}
@@ -33,6 +38,8 @@ class FakeAnthropic:
         self.clock = datetime(2026, 12, 22, 20, 0, tzinfo=UTC)
         self.outcome = lambda custom_id, params: "succeeded"
         self.output_tokens = lambda params: 100
+        self.stop_reason = lambda params: "end_turn"
+        self.verdict = perfect_judge
         self.lose_next_create = None  # "after" makes the batch and drops the answer, "before" drops the request
         self.create_status = None
         self.offline = 0
@@ -83,11 +90,15 @@ class FakeAnthropic:
         price = PRICES[params["model"]]
         self.billed += (tokens_in * price[0] + tokens_out * price[1]) / 1e6 * (0.5 if tier == "batch" else 1)
         thinking = 0 if params.get("thinking") == {"type": "disabled"} else tokens_out // 2
-        content = [{"type": "text", "text": "So the answer is (B)."}]
+        text = "So the answer is (B)."
+        if "format" in params["output_config"]:
+            text = json.dumps(self.verdict(params["messages"][0]["content"]))
+        content = [{"type": "text", "text": text}]
         if thinking:
             content.insert(0, {"type": "thinking", "thinking": "", "signature": "x"})
         return {"id": f"msg_{len(self.calls)}_{tokens_in}", "type": "message", "role": "assistant",
-                "model": params["model"], "content": content, "stop_reason": "end_turn", "stop_sequence": None,
+                "model": params["model"], "content": content, "stop_reason": self.stop_reason(params),
+                "stop_sequence": None,
                 "usage": {"input_tokens": tokens_in, "output_tokens": tokens_out, "cache_creation_input_tokens": 0,
                           "cache_read_input_tokens": 0, "service_tier": tier, "inference_geo": "global",
                           "output_tokens_details": {"thinking_tokens": thinking}}}

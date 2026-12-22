@@ -1,7 +1,7 @@
 """Command line for the live runs: `python -m tollgate.live <command>`.
 
-Only `run --execute` can spend money. Without `--execute` it prints the request count and the projected
-bill, and stops.
+Only `run` and `judge` can spend money, and only with `--execute`. Without it they print the request count
+and the projected bill, and stop.
 """
 
 from __future__ import annotations
@@ -27,6 +27,20 @@ def _runner(config, api=None):
     prompts = dict(zip(tasks["task_id"], tasks["prompt"], strict=True))
     return Runner(config, api, ledger, store, load_manifest(), prompts, tokens_per_char(load_report()),
                   say=lambda line: print(line, flush=True))
+
+
+def _judge_runner(config, api=None):
+    """The ordinary runner, with finished answers in the place of tasks."""
+    from tollgate.live.bank import load_bank
+    from tollgate.live.export import graded_answers
+    from tollgate.live.grade import load_evaluations
+    from tollgate.live.judge import draw, judge_prompts, task_list
+
+    runner = _runner(config, api)
+    answers = draw(config, graded_answers(config, runner.store))
+    runner.manifest = task_list(answers)
+    runner.prompts = judge_prompts(answers, runner.store, load_evaluations(load_bank("tasks", "cal")))
+    return runner
 
 
 def cmd_manifest(args) -> int:
@@ -74,14 +88,6 @@ def cmd_preflight(args) -> int:
 
 
 def cmd_run(args) -> int:
-    from tollgate.live import tables
-    from tollgate.live.api import Api
-    from tollgate.live.ledger import CapExceeded
-    from tollgate.live.preflight import load_report, why_not_ready
-    from tollgate.live.runner import NeedsAttention
-    from tollgate.live.status import plan_lines
-    from tollgate.live.store import Busy, Store
-
     config = load_config()
     if args.name not in config.runs:
         print(f"no run named {args.name}. live.toml has: {', '.join(config.runs)}")
@@ -93,7 +99,26 @@ def cmd_run(args) -> int:
             print(f"--hold {args.hold}: needs a batch run, one of its arms, and a number")
             return 2
         hold = {arm: int(count)}
-    print("\n".join(plan_lines(config, _runner(config), args.name, hold)), flush=True)
+    return _plan_then_send(config, _runner, args.name, args, hold)
+
+
+def cmd_judge(args) -> int:
+    from tollgate.live.judge import RUN, judge_config
+
+    return _plan_then_send(judge_config(load_config()), _judge_runner, RUN, args)
+
+
+def _plan_then_send(config, make_runner, run, args, hold=None) -> int:
+    """Print what the run would send and what it should cost. Send it only with --execute."""
+    from tollgate.live import tables
+    from tollgate.live.api import Api
+    from tollgate.live.ledger import CapExceeded
+    from tollgate.live.preflight import load_report, why_not_ready
+    from tollgate.live.runner import NeedsAttention
+    from tollgate.live.status import plan_lines
+    from tollgate.live.store import Busy, Store
+
+    print("\n".join(plan_lines(config, make_runner(config), run, hold)), flush=True)
     if not args.execute:
         print("\ndry run, nothing was sent. Add --execute to spend.")
         return 0
@@ -103,13 +128,14 @@ def cmd_run(args) -> int:
         return 1
     try:
         with Store(config.caps["gate"]).lock():
-            runner = _runner(config, Api(load_key(), config))  # read the ledger again, now that nobody else can write
+            # Read the ledger again, now that nobody else can write.
+            runner = make_runner(config, Api(load_key(), config))
             print()
             finished = True
-            if config.runs[args.name].mode == "batch":
-                finished = runner.run_batches(args.name, args.max_minutes * 60, hold)
+            if config.runs[run].mode == "batch":
+                finished = runner.run_batches(run, args.max_minutes * 60, hold)
             else:
-                runner.run_single(args.name)
+                runner.run_single(run)
             tables.build(config, runner.store)
     except (CapExceeded, NeedsAttention, Busy) as err:
         print(f"\nstopped: {err}")
@@ -142,13 +168,17 @@ def cmd_grade(args) -> int:
 
 
 def cmd_export(args) -> int:
-    from tollgate.live.bank import load_manifest
+    from tollgate.live.bank import load_bank, load_manifest
     from tollgate.live.export import export
+    from tollgate.live.grade import load_evaluations
+    from tollgate.live.judge import export_verdicts, judge_config
     from tollgate.live.store import Store
     from tollgate.paths import ROOT
 
     config = load_config()
-    for file in export(config, Store(config.caps["gate"]), load_manifest()):
+    store, evaluations = Store(config.caps["gate"]), load_evaluations(load_bank("tasks", "cal"))
+    for file in [*export(config, store, load_manifest()),
+                 *export_verdicts(judge_config(config), store, evaluations)]:
         print(f"wrote {file.relative_to(ROOT)}")
     return 0
 
@@ -204,9 +234,12 @@ def main(argv: list[str] | None = None) -> int:
     add("preflight", cmd_preflight, "free checks against the live API")
     run = add("run", cmd_run, "send a run from live.toml (a dry run unless --execute is given)")
     run.add_argument("name")
-    run.add_argument("--execute", action="store_true", help="spend money")
     run.add_argument("--hold", metavar="ARM=N", help="batch runs: ARM answers only its first N tasks of each family")
-    run.add_argument("--max-minutes", type=float, default=float("inf"), help="stop waiting for batches after this long")
+    judge = add("judge", cmd_judge, "ask a cheap arm to judge finished answers (a dry run unless --execute is given)")
+    for paid in (run, judge):
+        paid.add_argument("--execute", action="store_true", help="spend money")
+        paid.add_argument("--max-minutes", type=float, default=float("inf"),
+                          help="stop waiting for batches after this long")
     add("build-grader", cmd_build_grader, "build the grading container (needs Docker and the network)")
     bank_code = add("grade-bank-code", cmd_grade_bank_code, "grade the bank's coding answers in containers")
     bank_code.add_argument("--workers", type=int, default=2, help="containers at a time")

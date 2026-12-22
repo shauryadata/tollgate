@@ -44,7 +44,7 @@ def run_specs(config: Config, run: str, manifest: pd.DataFrame) -> list[Spec]:
 
 
 def request_params(config: Config, arm: Arm, family: str, prompt: str) -> dict:
-    """The bank's prompt, unchanged, as one user message. Nothing else, so arms differ only in model and effort."""
+    """The prompt, unchanged, as one user message. Nothing else, so arms differ only in model and effort."""
     params = {
         "model": arm.model,
         "max_tokens": config.max_tokens[family],
@@ -53,6 +53,8 @@ def request_params(config: Config, arm: Arm, family: str, prompt: str) -> dict:
     }
     if arm.thinking == "disabled":
         params["thinking"] = {"type": "disabled"}
+    if family in config.formats:
+        params["output_config"]["format"] = config.formats[family]
     return params
 
 

@@ -26,8 +26,8 @@ PLANS = ["run", "arm", "family", "requests", "usd", "basis", "time"]
 BANK = ["task_id", "family", "model_id", "quality", "cost_usd", "input_tokens", "output_tokens"]
 
 
-def scores_table(config: Config, store: Store) -> pd.DataFrame:
-    """One row per wanted answer. Costs cover its last attempt. Failed attempts are not billed."""
+def graded_answers(config: Config, store: Store) -> pd.DataFrame:
+    """The last attempt of every wanted answer, with its grade."""
     built = tables.build(config, store)
     finals = final_answers(config, built["requests"], built["responses"])
     grades = tables.read(store, "grades")
@@ -35,6 +35,12 @@ def scores_table(config: Config, store: Store) -> pd.DataFrame:
     ungraded = int(merged["quality"].isna().sum())
     if ungraded:
         raise ValueError(f"{ungraded} answers have no grade yet, run `python -m tollgate.live grade` first")
+    return merged
+
+
+def scores_table(config: Config, store: Store) -> pd.DataFrame:
+    """One row per wanted answer. Costs cover its last attempt. Failed attempts are not billed."""
+    merged = graded_answers(config, store)
     merged["sent_at"] = merged["sent_at"].dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     order = {run: i for i, run in enumerate(config.runs)}
     arms = {arm: i for i, arm in enumerate(config.arms)}

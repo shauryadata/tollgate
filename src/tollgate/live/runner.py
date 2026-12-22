@@ -198,7 +198,7 @@ class Runner:
         problem = self.store.disk_problem()
         if problem:
             raise NeedsAttention(problem)
-        stem = f"{run}-{group.arm}-{SHORT[group.family]}"
+        stem = f"{run}-{group.arm}-{SHORT.get(group.family, group.family)}"
         chunk = f"{stem}-{sum(c.rsplit('-', 1)[0] == stem for c in self.ledger.chunks):02d}"
         price = self._price(group.arm, group.family, specs, run)
         self.store.save_requests(chunk, self._rows(specs))

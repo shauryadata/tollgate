@@ -18,10 +18,10 @@ One row per request that was sent, retries included. Requests the API refused ar
 | `custom_id` | string | never | The wanted answer: run, arm, task index, sample index. Retries share it. |
 | `attempt` | int32 | never | 1 for the first try. Only failed requests are tried again. |
 | `gate` | string | never | The project gate that paid for it. |
-| `run` | string | never | The run in `configs/live.toml`. |
+| `run` | string | never | The run in `configs/live.toml`, or `judge` for the judge check. |
 | `arm` | string | never | The arm in `configs/live.toml`: a model at one effort level. |
-| `family` | string | never | `mmlu_pro` or `livecodebench`. |
-| `task_id` | string | never | The bank's task id. Joins to `configs/live_manifest.csv` and to the bank. |
+| `family` | string | never | `mmlu_pro`, `livecodebench`, or `verdict` for a judge's verdict on an answer. |
+| `task_id` | string | never | The bank's task id. Joins to `configs/live_manifest.csv` and to the bank. For a verdict, the `custom_id` of the answer that was judged. |
 | `sample_index` | int32 | never | 0 for the first sample of a task on an arm, 1 for the repeat. |
 | `chunk_id` | string | never | The ledger chunk that carried the request. |
 | `mode` | string | never | `batch`, `sync`, or `stream`. |
@@ -31,7 +31,7 @@ One row per request that was sent, retries included. Requests the API refused ar
 | `effort` | string | never | The effort level that was sent. |
 | `max_tokens` | int32 | never | The output limit that was sent. Thinking counts toward it. |
 | `prompt_chars` | int32 | never | Length of the prompt in characters. |
-| `prompt_sha256` | string | never | SHA-256 of the prompt. Equals the bank's published hash. |
+| `prompt_sha256` | string | never | SHA-256 of the prompt. For a task, the bank's published hash. |
 | `request_sha256` | string | never | SHA-256 of the whole request body, keys sorted. |
 | `api_version` | string | never | The `anthropic-version` header. |
 | `sent_at` | timestamp[us, tz=UTC] | never | When the ledger recorded the intent to send, just before the call. |

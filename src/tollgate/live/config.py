@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from tollgate.paths import DATA, FIGURES, RESULTS, ROOT
@@ -72,6 +72,8 @@ class Config:
     batch_multiplier: float
     arms: dict[str, Arm]
     runs: dict[str, RunSpec]
+    judge: dict
+    formats: dict[str, dict] = field(default_factory=dict)  # families whose answers must be JSON
 
     @property
     def families(self) -> tuple[str, ...]:
@@ -93,7 +95,8 @@ def load_config(file: Path = CONFIG_FILE) -> Config:
         raise ConfigError("two arms share an id")
     config = Config(api=raw["api"], caps=raw["caps"], code_family=raw["code_family"], batch=raw["batch"],
                     max_tokens=raw["max_tokens"], input_tokens=raw["input_tokens"], prices=prices,
-                    price_source=raw["prices"], batch_multiplier=batch_multiplier, arms=arms, runs=runs)
+                    price_source=raw["prices"], batch_multiplier=batch_multiplier, arms=arms, runs=runs,
+                    judge=raw["judge"])
     _validate(config)
     return config
 
@@ -115,5 +118,7 @@ def _validate(config: Config) -> None:
             raise ConfigError(f"run {run.id}: unknown task family")
         if run.mode == "sync" and max(config.max_tokens.values()) > MAX_NONSTREAMING_TOKENS:
             raise ConfigError(f"run {run.id}: max_tokens is too long for a request that is not streamed")
+    if config.judge["arm"] not in config.arms or not set(config.judge["from_runs"]) <= set(config.runs):
+        raise ConfigError("judge: unknown arm or run")
     if not 1 <= config.batch["max_requests_per_chunk"] <= 250:
         raise ConfigError("chunks hold between 1 and 250 requests")

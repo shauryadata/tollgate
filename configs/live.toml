@@ -110,6 +110,16 @@ effort = "medium"
 full_coverage = false
 guess_output_tokens = { mmlu_pro = 1000, livecodebench = 5000 }
 
+# The stretch of Gate 2A. One arm reads finished multiple-choice answers and says whether the final letter is the
+# reference letter. The deterministic grader already knows, so this tests the judge. A verdict is never a score.
+[judge]
+arm = "haiku-off"
+answers = 600  # every answer that the grader scored 0, and right ones at random
+from_runs = ["p1", "p2", "p3", "p4"]
+seed = 608
+max_tokens = 200
+guess_output_tokens = 30
+
 # Runs take the first N calibration tasks of each family, in manifest order.
 # mode: "sync" is one request at a time, "stream" also times it, "batch" is the Batch API at half price.
 
