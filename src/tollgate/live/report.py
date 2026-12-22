@@ -16,6 +16,7 @@ TABLES = ("pilot_scores", "pilot_spend", "pilot_plans", "pilot_bank")
 SAFETY = 1.25
 REPEAT_SHARE = 0.10
 MMLU_SIZES, CODE_SIZES, BUDGETS = (1500, 2000, 3000, 4000), (0, 150, 300), (60, 100, 150)
+CROWD = 3  # this many arms on one wrong letter make a crowd
 
 
 def load_tables(folder: Path = LIVE_RESULTS) -> dict[str, pd.DataFrame]:
@@ -114,7 +115,8 @@ def noise(scores: pd.DataFrame, arms: list[str]) -> list[dict]:
 def shared_misses(scores: pd.DataFrame, bank: pd.DataFrame) -> dict:
     """The multiple-choice tasks the best arm misses, and how many other arms pick the very same wrong letter.
 
-    Different models rarely make the same mistake. When they do, the answer key is the first suspect.
+    That makes a task worth a look and proves nothing, because models share mistakes too. So this also counts the
+    tasks where a crowd of arms agrees against the key while the best arm sides with it.
     """
     first = scores[(scores["run"] == "p1") & (scores["family"] == "mmlu_pro")]
     if first.empty:
@@ -124,8 +126,13 @@ def shared_misses(scores: pd.DataFrame, bank: pd.DataFrame) -> dict:
     missed = first.loc[(first["arm"] == best) & (first["quality"] == 0) & first["parsed_answer"].notna(), "task_id"]
     mine = letters.loc[missed, best]
     right = bank[bank["quality"] == 1].groupby("task_id").size()
+    wrong = first[(first["quality"] == 0) & first["parsed_answer"].notna()]
+    crowds = wrong.groupby(["task_id", "parsed_answer"])["arm"].agg(set)
+    crowds = crowds[crowds.map(len) >= CROWD]
     return {"arm": best, "missed": len(missed),
             "same_letter": {arm: int((letters.loc[missed, arm] == mine).sum()) for arm in letters if arm != best},
+            "crowd_against_the_key": {"arms_at_least": CROWD, "tasks": len(crowds),
+                                      "with_the_best_arm": int(crowds.map(lambda arms: best in arms).sum())},
             "tasks": [{"task_id": t, "bank_models_right": int(right.get(t, 0))} for t in missed]}
 
 

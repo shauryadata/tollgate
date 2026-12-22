@@ -178,7 +178,16 @@ def test_shared_misses_compare_letters_on_the_best_arms_mistakes():
     result = shared_misses(rows, bank)
     assert result["arm"] == "best" and result["missed"] == 2  # an answer without a letter shows nothing
     assert result["same_letter"] == {"other": 1, "third": 2}
+    assert result["crowd_against_the_key"] == {"arms_at_least": 3, "tasks": 1, "with_the_best_arm": 1}  # t1
     assert result["tasks"] == [{"task_id": "t1", "bank_models_right": 2}, {"task_id": "t2", "bank_models_right": 0}]
+
+
+def test_a_crowd_can_be_wrong_without_the_best_arm():
+    letters = {"best": "ABA", "a": "BBA", "b": "BBA", "c": "BCA"}  # the key is A for every task
+    rows = pd.DataFrame([{"run": "p1", "family": "mmlu_pro", "arm": arm, "task_id": f"t{i}", "parsed_answer": x,
+                          "quality": int(x == "A")} for arm, word in letters.items() for i, x in enumerate(word)])
+    crowd = shared_misses(rows, pd.DataFrame({"task_id": [], "quality": []}))["crowd_against_the_key"]
+    assert crowd == {"arms_at_least": 3, "tasks": 2, "with_the_best_arm": 1}
 
 
 def test_noise_counts_changed_letters_and_changed_correctness():

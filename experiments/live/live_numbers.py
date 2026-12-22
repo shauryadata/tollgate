@@ -84,6 +84,7 @@ def listing(rows: list[tuple]) -> list[str]:
 
 
 PILOT, PLAN, PARITY, BOX = "live/pilot", "live/plan", "live/grader_parity", "live/sandbox_check"
+DISPUTED = "live/disputed_tasks"
 
 
 SAME_TASKS = "Every arm on only the tasks that `{}` answered"
@@ -161,9 +162,36 @@ def pilot_tables() -> list[tuple[str, list[str]]]:
 def misses_table() -> list[str]:
     """On the tasks the best arm got wrong: who picked the very same wrong letter?"""
     found = results.read(PILOT)["shared_misses"]
+    crowd, at = found["crowd_against_the_key"], "shared_misses/crowd_against_the_key"
     return listing([(f"Multiple-choice tasks that `{found['arm']}` missed", PILOT, "shared_misses/missed", integer),
-                    *[(f"`{arm}` chose the same wrong letter", PILOT, f"shared_misses/same_letter/{arm}", integer)
-                      for arm in found["same_letter"]]])
+                    *[(f"Of those, `{arm}` chose the same wrong letter on", PILOT, f"shared_misses/same_letter/{arm}",
+                       integer) for arm in found["same_letter"]],
+                    (f"Tasks where {crowd['arms_at_least']} or more arms agree on one wrong letter", PILOT,
+                     f"{at}/tasks", integer),
+                    (f"Of those, `{found['arm']}` is one of them on", PILOT, f"{at}/with_the_best_arm", integer)])
+
+
+def disputed_tables() -> list[str]:
+    """Tasks where the benchmark itself is wrong."""
+    found = results.read(DISPUTED)
+    keys, code = found["answer_keys"], found["refused_outputs"]
+    return [
+        *listing([(f"`{k['task_id']}`: option {label}", DISPUTED, f"answer_keys[task_id={k['task_id']}]/{part}", text)
+                  for k in keys
+                  for part, label in (("letter_by_formula", "that the formula gives"), ("letter_in_key", "in the key"))
+                  ]), "",
+        *listing([
+            ("Coding tasks that no model passed", DISPUTED, "passed_by_no_model/tasks", lambda v: str(len(v))),
+            ("Coding tasks that at least one model passed", DISPUTED, "passed_by_no_model/others", integer),
+            *[(f"Coding tasks that `{arm}` passed", DISPUTED, f"passed_by_no_model/passed_by_arm/{arm}", integer)
+              for arm in found["passed_by_no_model"]["passed_by_arm"]],
+            (f"Coding tasks with a malformed test, of all {found['coding_tests']['tasks']} in the manifest", DISPUTED,
+             "coding_tests/malformed", lambda v: str(len(v))),
+            *[(f"`{r['task_id']}`: answers refused over a valid output, of {r['answers']}", DISPUTED,
+               f"refused_outputs[task_id={r['task_id']}]/valid", integer) for r in code],
+            *[(f"Statements that say any valid answer will do, {name}", DISPUTED, f"says_any_answer_will_do/{s}",
+               lambda v: str(len(v))) for s, name in (("cal", "calibration"), ("eval", "evaluation candidates"))],
+        ])]
 
 
 def recommended_table() -> list[str]:
@@ -251,7 +279,8 @@ def render() -> str:
         for title, lines in pilot_tables():
             out += [f"## {title}", "", *lines, ""]
             if title.startswith("Run-to-run") and p["shared_misses"]:
-                out += ["## Mistakes that the arms share", "", *misses_table(), ""]
+                out += ["## Mistakes that the arms share", "", *misses_table(), "",
+                        "## Tasks where the benchmark is wrong", "", *disputed_tables(), ""]
             if title.startswith("The bank"):
                 out += [f"- {c}" for c in p["caveats"]] + [""]
             if title == "Latency":
