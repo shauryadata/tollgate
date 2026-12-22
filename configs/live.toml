@@ -123,6 +123,9 @@ tasks_without_code = { mmlu_pro = 2 }
 
 [runs.p1]
 purpose = "Quality, tokens, and cost per arm and family"
+# This is the pilot itself, so it goes as far as the cap allows, cheapest arms first. Any other run starts
+# only if its whole projection fits.
+stops_at_cap = true
 mode = "batch"
 arms = ["haiku-off", "haiku-med", "sonnet-low", "sonnet-med", "opus-xhigh"]
 sample_index = 0

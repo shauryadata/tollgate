@@ -56,6 +56,7 @@ class RunSpec:
     sample_index: int
     tasks: dict[str, int]
     tasks_without_code: dict[str, int]
+    stops_at_cap: bool = False  # goes as far as the cap allows, instead of not starting
 
 
 @dataclass(frozen=True)

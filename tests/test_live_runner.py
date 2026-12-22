@@ -10,6 +10,7 @@ from tollgate.live.build import Projector, request_params, run_specs
 from tollgate.live.config import load_config
 from tollgate.live.ledger import CapExceeded
 from tollgate.live.runner import NeedsAttention
+from tollgate.live.status import plan_lines
 from tollgate.live.store import Busy, Store
 
 
@@ -245,11 +246,41 @@ def test_a_refused_batch_is_void_and_stops(bench):
 # The cap
 
 
-def test_a_run_that_does_not_fit_is_not_started(tmp_path):
-    bench = Bench(tmp_path, cap=5.0)
+@pytest.mark.parametrize("run", ["p2", "p3"])
+def test_a_run_that_does_not_fit_is_not_started(tmp_path, run):
+    bench = Bench(tmp_path, cap=1.0)
     with pytest.raises(CapExceeded, match="not started"):
-        bench.runner().run_batches("p1")
+        bench.runner().run_batches(run)
     assert not bench.server.batches and not bench.runner().ledger.chunks
+
+
+def test_the_main_run_goes_as_far_as_the_cap_allows(tmp_path):
+    """It does not fit on paper, so it answers the cheap groups whole and stops inside the dearest one."""
+    bench = Bench(tmp_path, cap=15.0)
+    bench.server.output_tokens = lambda params: params["max_tokens"] * 3 // 10
+    first = bench.runner()
+    assert "it would stop at the cap" in plan_lines(bench.config, first, "p1")[-1]
+    with pytest.raises(CapExceeded, match="run p1 stopped"):
+        first.run_batches("p1")
+    ledger, answered = bench.runner().ledger, bench.runner()._outcomes()[0]
+    assert 12.0 < bench.server.billed <= 15.0 and ledger.actual_usd == pytest.approx(bench.server.billed)
+    assert not ledger.in_flight and len(bench.server.sent_ids()) == len(set(bench.server.sent_ids()))
+    left = {g.arm: [s.custom_id for s in g.specs] for g in bench.runner().plan("p1") if g.family == "livecodebench"}
+    assert set(left) == {"opus-xhigh"} and len(bench.runner().plan("p1")) == 1
+    wanted = [s.custom_id for s in run_specs(bench.config, "p1", bench.manifest)
+              if s.arm == "opus-xhigh" and s.family == "livecodebench"]
+    assert left["opus-xhigh"] == [c for c in wanted if c not in answered] == wanted[-len(left["opus-xhigh"]):]
+
+
+def test_one_long_first_answer_does_not_call_the_main_run_off(tmp_path):
+    """After the smoke test the dearest group is priced from one answer. Later answers correct a bad price."""
+    bench = Bench(tmp_path, cap=25.0)
+    bench.server.output_tokens = lambda params: params["max_tokens"]
+    bench.runner().run_single("smoke")
+    assert sum(g.projection.usd for g in bench.runner().plan("p1")) > 25.0
+    bench.server.output_tokens = lambda params: params["max_tokens"] // 5
+    assert bench.runner().run_batches("p1")
+    assert not bench.runner().plan("p1") and bench.server.billed <= 25.0
 
 
 def test_spend_never_crosses_the_cap_even_if_every_answer_is_as_long_as_allowed(tmp_path):

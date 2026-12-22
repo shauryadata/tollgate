@@ -105,7 +105,7 @@ def test_dry_run_prints_count_and_cost_and_sends_nothing(bench, monkeypatch, cap
     printed = capsys.readouterr().out
     assert "requests         1080" in printed and "projected bill   $" in printed and "dry run" in printed
     assert not bench.server.calls and not bench.runner().ledger.chunks
-    assert "DOES NOT FIT" in "\n".join(plan_lines(bench.config, Bench(bench.folder, cap=1.0).runner(), "p1"))
+    assert "DOES NOT FIT" in "\n".join(plan_lines(bench.config, Bench(bench.folder, cap=1.0).runner(), "p2"))
 
 
 def test_execute_needs_a_clean_preflight(bench, monkeypatch, capsys):

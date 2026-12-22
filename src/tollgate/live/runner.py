@@ -225,17 +225,18 @@ class Runner:
             settled += 1
         return settled
 
-    def _room(self, projection: Projection) -> tuple[int, str | None]:
+    def _room(self, projection: Projection, stops_at_cap: bool) -> tuple[int, str | None]:
         """How many of these requests may go now, and why not all of them.
 
-        The gate's rule must hold for the whole group. If only the worst case does not fit, a smaller part
-        may go, and the rest waits until the real cost of what is out replaces its worst case.
+        If the worst case of the group does not fit, a smaller part may go, and the rest waits until the real
+        cost of what is out replaces its worst case. The part itself always satisfies both rules. Unless the run
+        may stop at the cap, the projection of the whole group must fit too, so no group is started in vain.
         """
         each_usd, each_worst = projection.usd / projection.requests, projection.worst_usd / projection.requests
         reason = self.ledger.refusal(projection.usd, projection.worst_usd)
         if reason is None:
             return projection.requests, None
-        if self.ledger.refusal(projection.usd, 0.0) is not None:
+        if self.ledger.refusal(projection.usd, 0.0) is not None and not stops_at_cap:
             return 0, reason
         left = self.ledger.cap - self.ledger.actual_usd - self.ledger.in_flight_worst_usd
         part = int(left / each_worst * (1 - 1e-9)) if left > 0 else 0
@@ -252,7 +253,8 @@ class Runner:
                 if not any(s.closed and s.closed.kind == "actual" for s in mine) and any(not s.closed for s in mine):
                     return sent, "waiting for the first chunk to come back clean"
                 specs = group.specs[start:start + limit]
-                count, reason = self._room(self._price(group.arm, group.family, specs, run))
+                count, reason = self._room(self._price(group.arm, group.family, specs, run),
+                                           self.config.runs[run].stops_at_cap)
                 if count:
                     self.submit(run, group, specs[:count])
                     sent += 1
@@ -304,6 +306,8 @@ class Runner:
         """A run that would be cut off half way is worth less than no run, so this is checked before starting.
 
         A run that has already started goes on under the per-chunk rules, so that what it paid for is collected.
+        P1 is the exception (`stops_at_cap`). Each of its groups is worth having alone, and right after the smoke
+        test the dearest one is priced from a single answer, which is too little to call the whole run off.
         """
         if self.ledger.started(run):
             return
@@ -311,7 +315,7 @@ class Runner:
         self._record_plan(run, plan)
         rest = sum(g.projection.usd for g in plan)
         total = self.ledger.actual_usd + self.ledger.in_flight_usd + rest
-        if total > self.ledger.cap:
+        if total > self.ledger.cap and not self.config.runs[run].stops_at_cap:
             raise CapExceeded(f"run {run} not started: ${self.ledger.actual_usd:.2f} spent + "
                               f"${self.ledger.in_flight_usd:.2f} in flight + ${rest:.2f} projected for the run "
                               f"= ${total:.2f}, over the ${self.ledger.cap:.2f} cap")

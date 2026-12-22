@@ -52,7 +52,10 @@ def plan_lines(config: Config, runner: Runner, run: str) -> list[str]:
                      f"{p.usd:13.4f}{p.worst_usd:11.2f}  {p.basis}")
     usd, count = sum(g.projection.usd for g in groups), sum(g.projection.requests for g in groups)
     total = ledger.actual_usd + ledger.in_flight_usd + usd
+    verdict = "fits"
+    if total > ledger.cap:
+        verdict = "it would stop at the cap" if config.runs[run].stops_at_cap else "DOES NOT FIT"
     lines += ["", f"requests         {count}", f"projected bill   ${usd:.4f}",
               f"with spent ${ledger.actual_usd:.4f} and in flight ${ledger.in_flight_usd:.4f}: ${total:.4f} "
-              f"of the ${ledger.cap:.2f} cap, {'fits' if total <= ledger.cap else 'DOES NOT FIT'}"]
+              f"of the ${ledger.cap:.2f} cap, {verdict}"]
     return lines
