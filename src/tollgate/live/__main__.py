@@ -122,6 +122,30 @@ def cmd_tables(args) -> int:
     return 0
 
 
+def cmd_grade(args) -> int:
+    from tollgate.live.bank import load_bank
+    from tollgate.live.grade import grade_all, load_evaluations
+    from tollgate.live.store import Store
+
+    config = load_config()
+    grades = grade_all(config, Store(config.caps["gate"]), load_evaluations(load_bank("tasks", "cal")),
+                       say=lambda line: print(line, flush=True))
+    print(grades.groupby(["grader", "outcome"]).size().to_string())
+    return 0
+
+
+def cmd_export(args) -> int:
+    from tollgate.live.bank import load_manifest
+    from tollgate.live.export import export
+    from tollgate.live.store import Store
+    from tollgate.paths import ROOT
+
+    config = load_config()
+    for file in export(config, Store(config.caps["gate"]), load_manifest()):
+        print(f"wrote {file.relative_to(ROOT)}")
+    return 0
+
+
 def cmd_build_grader(args) -> int:
     from tollgate.live.code_grader import IMAGE, build_image
 
@@ -183,6 +207,8 @@ def main(argv: list[str] | None = None) -> int:
     add("build-grader", cmd_build_grader, "build the grading container (needs Docker and the network)")
     bank_code = add("grade-bank-code", cmd_grade_bank_code, "grade the bank's coding answers in containers")
     bank_code.add_argument("--workers", type=int, default=2, help="containers at a time")
+    add("grade", cmd_grade, "grade every finished answer that has no grade yet (coding answers need Docker)")
+    add("export", cmd_export, "write the small tables in results/live that go into git")
     add("tables", cmd_tables, "rebuild the Parquet tables from the saved files")
     add("schema", cmd_schema, "rebuild docs/live/SCHEMA.md")
     add("manifest", cmd_manifest, "rebuild configs/live_manifest.csv")

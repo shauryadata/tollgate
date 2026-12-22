@@ -27,6 +27,7 @@ class Store:
         self.root, self.gate = Path(root), gate
         self.ledger_file = self.root / "ledger.jsonl"
         self.tables = self.root / "tables"
+        self.plans_file = self.root / "plans.jsonl"
 
     def requests_file(self, chunk: str) -> Path:
         return self.root / "requests" / self.gate / f"{chunk}.jsonl.gz"

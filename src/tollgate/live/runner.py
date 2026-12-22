@@ -21,7 +21,7 @@ from tollgate.live.api import Api, NotCreated, OutcomeUnknown, Timed, Unavailabl
 from tollgate.live.build import Projection, Projector, Spec, request_params, request_row, run_specs
 from tollgate.live.config import Config
 from tollgate.live.costs import response_costs
-from tollgate.live.ledger import CapExceeded, Ledger
+from tollgate.live.ledger import CapExceeded, Ledger, append_line
 from tollgate.live.store import Store
 
 SHORT = {"mmlu_pro": "mmlu", "livecodebench": "code"}
@@ -292,6 +292,14 @@ class Runner:
             self.sleep(delay)
             waited += delay
 
+    def _record_plan(self, run: str, plan: list[Group]) -> None:
+        """Keep what the run was expected to cost before it started, to compare with what it did cost."""
+        for g in plan:
+            append_line(self.store.plans_file, json.dumps(
+                {"time": datetime.now(UTC).isoformat(timespec="seconds"), "gate": self.ledger.gate, "run": run,
+                 "arm": g.arm, "family": g.family, "requests": g.projection.requests, "usd": g.projection.usd,
+                 "basis": g.projection.basis}))
+
     def _refuse_if_the_whole_run_does_not_fit(self, run: str) -> None:
         """A run that would be cut off half way is worth less than no run, so this is checked before starting.
 
@@ -299,7 +307,9 @@ class Runner:
         """
         if self.ledger.started(run):
             return
-        rest = sum(g.projection.usd for g in self.plan(run))
+        plan = self.plan(run)
+        self._record_plan(run, plan)
+        rest = sum(g.projection.usd for g in plan)
         total = self.ledger.actual_usd + self.ledger.in_flight_usd + rest
         if total > self.ledger.cap:
             raise CapExceeded(f"run {run} not started: ${self.ledger.actual_usd:.2f} spent + "

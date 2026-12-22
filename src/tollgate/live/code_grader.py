@@ -73,17 +73,20 @@ def run_container(folder: Path, limit_seconds: float) -> None:
 
 
 def grade_task(sample: str, tests: int, answers: list[Answer],
-               container: Callable[[Path, float], None] = run_container) -> list[dict]:
-    """Grade every answer to one task. An answer that takes the whole container down is graded alone."""
+               container: Callable[[Path, float], None] = run_container, seconds: int = TIMEOUT_SECONDS) -> list[dict]:
+    """Grade every answer to one task. An answer that takes the whole container down is graded alone.
+
+    `seconds` is the limit per test. Only the parity check's diagnostic ever passes another value.
+    """
     processes = min(len(answers), PROCESSES if len(sample) < BIG_SAMPLE_BYTES else 2)
     rounds = math.ceil(len(answers) / processes)
     # The evaluator's own global limit per answer, plus time to start and to read the tests.
-    limit = rounds * ((TIMEOUT_SECONDS + 1) * tests + 5) + 20 + len(sample) / 1e6
+    limit = rounds * ((seconds + 1) * tests + 5) + 20 + len(sample) / 1e6
     with tempfile.TemporaryDirectory(prefix="tollgate-job-") as folder:
         job = Path(folder)
         job.chmod(0o777)  # the container's user is not this one. The folder's parent is private to this user.
         (job / "input.json").write_text(json.dumps({
-            "input_output": sample, "timeout_seconds": TIMEOUT_SECONDS, "processes": processes,
+            "input_output": sample, "timeout_seconds": seconds, "processes": processes,
             "answers": [{"answer_id": a.answer_id, "text": a.text} for a in answers]}))
         container(job, limit)
         output = job / "output.json"
@@ -91,7 +94,7 @@ def grade_task(sample: str, tests: int, answers: list[Answer],
     if result and [g["answer_id"] for g in result["graded"]] == [a.answer_id for a in answers]:
         return [{**g, "tests": tests, "container_seconds": result["seconds"]} for g in result["graded"]]
     if len(answers) > 1:
-        return [g for a in answers for g in grade_task(sample, tests, [a], container)]
+        return [g for a in answers for g in grade_task(sample, tests, [a], container, seconds)]
     return [{"answer_id": answers[0].answer_id, "passed": False, "tests_run": 0, "code_chars": None,
              "error_code": None, "error": "the container gave no result", "solution_seconds": None, "tests": tests,
              "container_seconds": None}]
@@ -103,7 +106,7 @@ def load_sample(task_id: str) -> tuple[str, int]:
 
 def grade_many(jobs: Iterable[tuple[str, list[Answer]]], record: Path, workers: int = 2,
                sample_of: Callable[[str], tuple[str, int]] = load_sample,
-               container: Callable[[Path, float], None] = run_container,
+               container: Callable[[Path, float], None] = run_container, seconds: int = TIMEOUT_SECONDS,
                say: Callable[[str], None] = print) -> dict[tuple[str, str], dict]:
     """Grade many tasks. Each result is appended to `record` at once, and answers already there are skipped."""
     done = read_record(record)
@@ -114,7 +117,7 @@ def grade_many(jobs: Iterable[tuple[str, list[Answer]]], record: Path, workers: 
     def one(task: str, answers: list[Answer]) -> list[dict]:
         with decoding:  # one large test file in memory at a time
             sample, tests = sample_of(task)
-        graded = [{"task_id": task, **g} for g in grade_task(sample, tests, answers, container)]
+        graded = [{"task_id": task, **g} for g in grade_task(sample, tests, answers, container, seconds)]
         with writing:
             for g in graded:
                 append_line(record, json.dumps(g))

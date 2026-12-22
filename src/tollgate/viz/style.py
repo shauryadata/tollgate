@@ -59,8 +59,8 @@ def titles(fig) -> tuple[str, list[str]]:
 def save(fig, name: str, table: pd.DataFrame) -> Path:
     """Write the PNG and the CSV of its plotted data. The PNG keeps its titles (PNG keys Title and
     Description), so a test can check that they name the instance in the CSV's key columns."""
-    FIGURES.mkdir(parents=True, exist_ok=True)
     out = FIGURES / f"{name}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
     title, panels = titles(fig)
     fig.savefig(out, metadata={"Software": None, "Title": title, "Description": "\n".join(panels)})
     table.to_csv(FIGURES / f"{name}.csv", index=False)

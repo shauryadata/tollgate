@@ -183,6 +183,12 @@ def read(store: Store, name: str) -> pd.DataFrame:
     return pq.read_table(file).to_pandas() if file.exists() else SCHEMAS[name].empty_table().to_pandas()
 
 
+def read_rows(store: Store, name: str) -> list[dict]:
+    """The table as plain rows. A missing value is None here, where pandas would say NaN."""
+    file = table_file(store, name)
+    return pq.read_table(file).to_pylist() if file.exists() else []
+
+
 def schema_markdown() -> str:
     """docs/live/SCHEMA.md. Generated, so the page and the files cannot disagree."""
     about = {
