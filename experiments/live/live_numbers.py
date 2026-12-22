@@ -84,7 +84,7 @@ def listing(rows: list[tuple]) -> list[str]:
 
 
 PILOT, PLAN, PARITY, BOX = "live/pilot", "live/plan", "live/grader_parity", "live/sandbox_check"
-DISPUTED = "live/disputed_tasks"
+DISPUTED, JUDGE = "live/disputed_tasks", "live/judge_check"
 
 
 SAME_TASKS = "Every arm on only the tasks that `{}` answered"
@@ -194,6 +194,29 @@ def disputed_tables() -> list[str]:
         ])]
 
 
+def judge_confusion() -> list[str]:
+    counts = results.read(JUDGE)["confusion"]
+    out = ["| What the grader found | Judge: it matches | Judge: it does not | No verdict |", "|---|---|---|---|"]
+    return out + [f"| {label} | " + " | ".join(integer(counts[key][v]) for v in ("match", "no_match", "no_verdict"))
+                  + " |" for key, label in (("right", "the right letter"), ("wrong", "a wrong letter"),
+                                            ("no_letter", "no letter"))]
+
+
+def judge_table() -> list[str]:
+    pool = results.read(JUDGE)["pool"]["answers"]
+    return listing([
+        ("Answers judged", JUDGE, "answers", integer),
+        ("Agreement with the grader", JUDGE, "agreement", with_interval),
+        ("Cohen's kappa", JUDGE, "kappa", lambda v: f"{v['value']:.3f} [{v['low']:.3f}, {v['high']:.3f}]"),
+        ("Agreement where the grader gave 1", JUDGE, "agreement_on/scored_1", with_interval),
+        ("Agreement where the grader gave 0", JUDGE, "agreement_on/scored_0", with_interval),
+        (f"Agreement, weighted to all {pool:,} pilot answers", JUDGE, "agreement_weighted_to_the_pool", pct2),
+        ("Answers without a letter", JUDGE, "parse_failures/answers", integer),
+        ("Of those, scored as correct by the judge", JUDGE, "parse_failures/judge_would_score_correct", integer),
+        ("The judge read the same letter as the grader", JUDGE, "same_letter", with_interval),
+        ("Verdicts that contradict the letter the judge read", JUDGE, "contradicts_its_letter", integer)])
+
+
 def recommended_table() -> list[str]:
     at = "recommended"
     return listing([("MMLU-Pro tasks", PLAN, f"{at}/mmlu_pro", integer),
@@ -286,6 +309,9 @@ def render() -> str:
             if title == "Latency":
                 out += [f"First request {p['latency']['first_request_utc']}, last {p['latency']['last_request_utc']}. "
                         + p["latency"]["note"], ""]
+        if (ROOT / "results" / f"{JUDGE}.json").exists():
+            out += ["## The judge check", "", *judge_confusion(), "", f"Source: `{JUDGE}` `confusion`.", "",
+                    *judge_table(), "", "The interval of kappa comes from resampling the questions.", ""]
         out += ["## Spend", "", *spend_table(), "", f"Source: `{PILOT}` `spend`. The cap was "
                 f"{cents(p['spend']['cap_usd'])}.", ""]
     if (ROOT / "results" / f"{PLAN}.json").exists():
@@ -320,6 +346,8 @@ def report_with_tables(report: str) -> str:
     report = fill(report, "spend table", spend_table())
     report = fill(report, "plan table", plan_table())
     report = fill(report, "recommendation", [results.read(PLAN)["recommended"]["reason"]])
+    if (ROOT / "results" / f"{JUDGE}.json").exists():
+        report = fill(report, "judge table", [*judge_confusion(), "", *without_source(judge_table())])
     same = SAME_TASKS.format(results.read(PILOT)["same_tasks_as_extra_arm"]["extra_arm"])
     for name, title in (("mmlu table", "Pilot, MMLU-Pro"), ("code table", "Pilot, LiveCodeBench"),
                         ("same tasks table", same),

@@ -81,6 +81,31 @@ def test_batches_cost_half_and_no_column_holds_text(scores):
     assert longest.max() <= 40, longest
 
 
+def test_the_judge_check_follows_from_the_committed_verdicts_and_scores(scores):
+    found = stored("judge_check")
+    assert json.loads(json.dumps(clean(module("judge_report").build()))) == without(found, "meta")
+    verdicts = pd.read_csv(LIVE_RESULTS / "judge_verdicts.csv")
+    joined = verdicts.merge(scores, on=["task_id", "arm", "run"], validate="one_to_one")
+    assert len(joined) == found["answers"] == load_config().judge["answers"]
+    label = joined["quality"].map({1: "right", 0: "wrong"}).where(joined["parse_ok"], "no_letter")
+    assert label.tolist() == joined["grader"].tolist()
+    unread = scores[(scores["family"] == "mmlu_pro") & ~scores["parse_ok"]]
+    assert found["parse_failures"]["answers"] == len(unread)  # every parse failure was judged
+
+    from sklearn.metrics import cohen_kappa_score
+
+    given = verdicts[verdicts["judge"] != "no_verdict"]
+    assert found["kappa"]["value"] == pytest.approx(
+        cohen_kappa_score(given["grader"] == "right", given["judge"] == "match"))
+
+
+def test_no_verdict_is_among_the_scores(scores):
+    assert set(scores["family"]) == {"mmlu_pro", "livecodebench"} and "judge" not in set(scores["run"])
+    stored("judge_check")
+    text = pd.read_csv(LIVE_RESULTS / "judge_verdicts.csv").select_dtypes(["object", "string"])
+    assert text.apply(lambda c: c.dropna().astype(str).str.len().max()).max() <= 40
+
+
 def test_pages_are_current():
     stored("pilot")
     numbers = module("live_numbers")

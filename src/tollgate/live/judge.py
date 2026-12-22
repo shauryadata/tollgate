@@ -17,7 +17,7 @@ import pandas as pd
 
 from tollgate.live import tables
 from tollgate.live.config import LIVE_RESULTS, Config, RunSpec
-from tollgate.live.export import graded_answers
+from tollgate.live.export import NotGraded, graded_answers
 from tollgate.live.grade import answer_texts, final_answers
 from tollgate.live.report import share
 from tollgate.live.store import Store
@@ -72,6 +72,8 @@ def draw(config: Config, answers: pd.DataFrame) -> pd.DataFrame:
     """
     j = config.judge
     pool = answers[(answers["family"] == "mmlu_pro") & answers["run"].isin(j["from_runs"])].sort_values("custom_id")
+    if len(pool) < j["answers"]:
+        raise NotGraded(f"the judge needs {j['answers']} graded answers and there are {len(pool)}")
     missed, right = pool[pool["quality"] == 0], pool[pool["quality"] == 1]
     rng = np.random.default_rng(j["seed"])
     picked = right.iloc[rng.choice(len(right), j["answers"] - len(missed), replace=False)]

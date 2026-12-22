@@ -1,6 +1,7 @@
 """The judge check: what it asks, which answers it gets, what counts as a verdict, and that no verdict is a score."""
 
 import json
+from functools import partial
 
 import numpy as np
 import pandas as pd
@@ -10,7 +11,7 @@ from live_fakes import Bench
 from tollgate.live import __main__ as cli
 from tollgate.live import tables
 from tollgate.live.build import request_params
-from tollgate.live.export import graded_answers, scores_table
+from tollgate.live.export import NotGraded, graded_answers, scores_table
 from tollgate.live.grade import grade_all
 from tollgate.live.judge import (
     FAMILY,
@@ -26,6 +27,7 @@ from tollgate.live.judge import (
     verdict_table,
 )
 from tollgate.live.ledger import CapExceeded
+from tollgate.live.preflight import preflight, tokens_per_char, why_not_ready
 from tollgate.live.store import Store
 
 
@@ -118,6 +120,36 @@ def test_the_cap_holds_for_the_judge_too(bench):
     with pytest.raises(CapExceeded):
         bench.judge().run_batches("judge")
     assert len(bench.server.batches) == sent
+
+
+def test_nothing_is_sent_before_the_judges_own_prompts_are_measured(bench, tmp_path):
+    """The JSON format adds tokens that no measurement of the bank's prompts can show."""
+    judge, plain = bench.judge(), Bench(tmp_path / "plain")
+    pilot = (plain.config, plain.api(), plain.manifest, plain.prompts, tmp_path / "preflight.json")
+    assert "does not cover" in why_not_ready(judge.config, preflight(*pilot))
+    report = preflight(*pilot, more=[(judge.config, judge.manifest, judge.prompts)])
+    assert why_not_ready(judge.config, report) is None and why_not_ready(plain.config, report) is None
+    assert ("haiku-off", FAMILY) in tokens_per_char(report) and not plain.server.batches
+
+
+def test_too_few_answers_are_nothing_to_judge(bench):
+    answers = graded_answers(bench.config, bench.store)
+    with pytest.raises(NotGraded, match="needs 600 graded answers and there are 599"):
+        draw(bench.config, answers.head(599))
+
+
+def test_the_preflight_goes_on_without_a_judge(tmp_path, monkeypatch, capsys):
+    bench = Bench(tmp_path)
+    monkeypatch.setattr(cli, "_runner", lambda config, api=None: bench.runner())
+    monkeypatch.setattr(cli, "refuse_shared_key", lambda: None)
+    monkeypatch.setattr(cli, "load_key", lambda: None)
+    monkeypatch.setattr("tollgate.live.api.Api", lambda key, config: bench.api())
+    monkeypatch.setattr("tollgate.live.preflight.preflight", partial(preflight, file=tmp_path / "preflight.json"))
+    for why in ("needs 600 graded answers and there are 0", "60 answers have no grade yet"):
+        assert cli.main(["preflight"]) == 0
+        printed = capsys.readouterr().out
+        assert why in printed and "no problems found" in printed
+        bench.runner().run_batches("p3")  # finished answers, not graded
 
 
 def test_a_judge_that_always_says_yes_has_no_kappa(bench):

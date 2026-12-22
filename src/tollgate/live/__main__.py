@@ -73,11 +73,19 @@ def cmd_status(args) -> int:
 
 def cmd_preflight(args) -> int:
     from tollgate.live.api import Api
+    from tollgate.live.export import NotGraded
+    from tollgate.live.judge import judge_config
     from tollgate.live.preflight import preflight, tokens_per_char
 
     config = load_config()
     runner = _runner(config)
-    report = preflight(config, Api(load_key(), config), runner.manifest, runner.prompts)
+    more = []
+    try:
+        judge = _judge_runner(judge_config(config))
+        more.append((judge.config, judge.manifest, judge.prompts))
+    except NotGraded as err:
+        print(f"the judge's prompts were not measured: {err}")
+    report = preflight(config, Api(load_key(), config), runner.manifest, runner.prompts, more=more)
     for model, fact in report["models"].items():
         on = {k: [name for name, ok in fact[k].items() if ok] for k in ("thinking", "effort")}
         print(f"{model}: output up to {fact['max_tokens']}, thinking {on['thinking']}, effort {on['effort']}")

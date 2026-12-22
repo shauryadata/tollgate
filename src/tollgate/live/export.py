@@ -26,6 +26,10 @@ PLANS = ["run", "arm", "family", "requests", "usd", "basis", "time"]
 BANK = ["task_id", "family", "model_id", "quality", "cost_usd", "input_tokens", "output_tokens"]
 
 
+class NotGraded(ValueError):
+    """Something needs grades that do not exist yet."""
+
+
 def graded_answers(config: Config, store: Store) -> pd.DataFrame:
     """The last attempt of every wanted answer, with its grade."""
     built = tables.build(config, store)
@@ -34,7 +38,7 @@ def graded_answers(config: Config, store: Store) -> pd.DataFrame:
     merged = finals.merge(grades, on="request_id", how="left", validate="one_to_one")
     ungraded = int(merged["quality"].isna().sum())
     if ungraded:
-        raise ValueError(f"{ungraded} answers have no grade yet, run `python -m tollgate.live grade` first")
+        raise NotGraded(f"{ungraded} answers have no grade yet, run `python -m tollgate.live grade` first")
     return merged
 
 

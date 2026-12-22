@@ -27,5 +27,6 @@ live-status:
 # Rebuilds the pilot's results, figures, and numbers page from the small tables in git. Sends nothing.
 live-report:
 	$(PY) experiments/live/pilot_report.py
+	$(PY) experiments/live/judge_report.py
 	$(PY) experiments/live/pilot_figures.py
 	$(PY) experiments/live/live_numbers.py

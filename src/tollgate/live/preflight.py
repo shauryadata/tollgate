@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -42,24 +43,31 @@ def check_models(config: Config, api: Api) -> tuple[dict, list[str]]:
     return facts, problems
 
 
-def count_prompts(config: Config, api: Api, manifest: pd.DataFrame, prompts: dict[str, str]) -> list[dict]:
-    """Input tokens of the first few calibration prompts of each family, per arm. An estimate, says the API."""
+def in_use(config: Config) -> list[tuple[str, str]]:
+    """Every (arm, family) that some run sends."""
+    return sorted({(arm, family) for run in config.runs.values() for arm in run.arms
+                   for family in config.run_tasks(run.id)})
+
+
+def count_prompts(config: Config, api: Api, manifest: pd.DataFrame, prompts: Mapping[str, str]) -> list[dict]:
+    """Input tokens of the first few prompts of each family in use, per arm. An estimate, says the API."""
     rows = []
     cal = manifest[manifest["split"] == "cal"]
-    for family in config.families:
+    for arm, family in in_use(config):
         tasks = cal[cal["family"] == family].sort_values("order")["task_id"]
-        for arm in config.arms.values():
-            for task_id in tasks.head(config.input_tokens["sample_prompts_per_family"]):
-                tokens = api.count_tokens(request_params(config, arm, family, prompts[task_id]))
-                rows.append({"arm": arm.id, "family": family, "task_id": task_id, "tokens": tokens,
-                             "chars": len(prompts[task_id])})
+        for task_id in tasks.head(config.input_tokens["sample_prompts_per_family"]):
+            tokens = api.count_tokens(request_params(config, config.arms[arm], family, prompts[task_id]))
+            rows.append({"arm": arm, "family": family, "task_id": task_id, "tokens": tokens,
+                         "chars": len(prompts[task_id])})
     return rows
 
 
-def preflight(config: Config, api: Api, manifest: pd.DataFrame, prompts: dict[str, str],
-              file: Path = PREFLIGHT_FILE) -> dict:
+def preflight(config: Config, api: Api, manifest: pd.DataFrame, prompts: Mapping[str, str],
+              file: Path = PREFLIGHT_FILE, more: Iterable[tuple] = ()) -> dict:
+    """`more` holds the (config, manifest, prompts) of runs that do not send the bank's prompts."""
     models, problems = check_models(config, api)
-    counts = count_prompts(config, api, manifest, prompts) if not problems else []
+    counts = [] if problems else [row for sends in ((config, manifest, prompts), *more)
+                                  for row in count_prompts(sends[0], api, *sends[1:])]
     report = {"checked_at": datetime.now(UTC).isoformat(), "api_version": config.api["version"], "models": models,
               "problems": problems, "token_counts": counts}
     file.parent.mkdir(parents=True, exist_ok=True)
@@ -87,7 +95,7 @@ def why_not_ready(config: Config, report: dict | None) -> str | None:
         return "run `python -m tollgate.live preflight` first (it is free)"
     if report["problems"]:
         return "the last preflight found problems: " + "; ".join(report["problems"])
-    missing = {(a, f) for a in config.arms for f in config.families} - set(tokens_per_char(report))
+    missing = set(in_use(config)) - set(tokens_per_char(report))
     if missing or report["api_version"] != config.api["version"]:
-        return "live.toml changed since the last preflight, run it again"
+        return "the last preflight does not cover everything that this would send, run it again"
     return None
