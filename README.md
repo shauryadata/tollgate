@@ -14,18 +14,31 @@ make ee608        # every experiment: results/, figures/ and docs/ee608/NUMBERS.
 make submission   # the course archive EE608_FinalProject_ssingh88_code.zip
 ```
 
+## Live runs with Claude
+
+Gate 2 collects answers from current Claude models on the bank's own tasks and prompts. An arm is a model at one effort level. `configs/live.toml` holds the arms, the runs, the prices, and the spending cap.
+
+```
+make live-status  # key, Docker, spend, and progress. Sends nothing.
+make live-report  # pilot results, figures, and docs/live/NUMBERS.md, rebuilt from the tables in git
+```
+
+Commands that can spend are not Makefile targets. `uv run python -m tollgate.live run <name>` prints the projected cost and stops. It sends requests only with `--execute`, and it refuses anything that could cross the cap. Code written by a model is graded only inside a container with no network.
+
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `src/tollgate/` | The package: `optim` (problem, solvers, KKT check), `data`, `predict`, `evaluate`, `viz`, `results`. |
-| `experiments/` | Numbered scripts that run in order, plus `run_all.py`. |
+| `src/tollgate/` | The package: `optim` (problem, solvers, KKT check), `data`, `predict`, `evaluate`, `live`, `viz`, `results`. |
+| `experiments/` | Numbered scripts that run in order, plus `run_all.py`. The live runs have their own scripts in `live/`. |
+| `configs/` | Settings of the live runs, and the fixed list of their tasks. |
+| `infra/` | The container that grades model-written code. |
 | `results/` | One JSON file per experiment. These files are the only source of reported numbers. |
 | `figures/` | One PNG and one CSV of plotted data per figure. |
-| `docs/` | `DATA.md`, `ee608/NUMBERS.md`, the brief, gate prompts and reports, and walkthroughs. |
+| `docs/` | `DATA.md`, `ee608/NUMBERS.md`, `live/NUMBERS.md`, the brief, gate prompts and reports, and walkthroughs. |
 
 ## Rules
 
-- Datasets never go into git. RouterBench states no license, so it is never redistributed.
+- Datasets, prompts, and model answers never go into git. RouterBench states no license, so it is never redistributed.
 - Every reported number names the results file and key it comes from.
 - The repository is private.

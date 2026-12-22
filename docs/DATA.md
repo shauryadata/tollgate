@@ -1,6 +1,6 @@
 # Data
 
-Two public datasets. Neither is stored in git. `make data` downloads them, checks every file against its published hash, and writes Parquet files to `data/processed/`. Everything after that reads Parquet only.
+Two public datasets, and answers collected from Claude models on tasks of the second one. None of it is stored in git. `make data` downloads the two datasets, checks every file against its published hash, and writes Parquet files to `data/processed/`. Everything after that reads Parquet only. The Claude answers are described in the last section.
 
 ## RouterBench (0-shot)
 
@@ -67,3 +67,45 @@ Full hashes are in `src/tollgate/data/response_bank.py`. Streamed files are hash
 | `bank_tasks_{cal,eval}.parquet` | 256 / 13,059 | `task_id`, `family`, `subset`, `category`, `prompt_chars`, `prompt_head` (first 1,500 characters), `prompt_sha256` |
 
 `family` is the source field `dataset`. `response_bank.load(split)` joins scores to costs and returns task-by-model matrices with tasks sorted by id and models sorted by name. Six evaluation cells have a score but no billing record. They are refusals scored 0. Their cost is filled with that model's mean cost within the family, as in the feasibility run. GPQA tasks have an empty prompt (166 evaluation, 32 calibration).
+
+## Live Claude runs
+
+Claude models answer tasks of the response bank with the bank's own prompts, so every result joins to the bank's five models by task. The files below hold prompts, answers, and test cases, so all of `data/live/` is git-ignored. Small tables without any text are committed under `results/live/`.
+
+### Tasks
+
+`configs/live_manifest.csv` fixes the tasks. It holds ids, an order, and prompt hashes. It was committed before any Claude answer existed, so tasks cannot be picked after seeing results.
+
+| Family | Calibration tasks | Evaluation candidates |
+|---|---|---|
+| `mmlu_pro` | 128 | 4,000 |
+| `livecodebench` | 88 | 300 |
+
+The order is stratified by subset with seed 608, so any prefix is a near-proportional sample. Gate 2A sends calibration tasks only.
+
+### What is kept from the bank
+
+`python -m tollgate.live fetch-bank` streams the four task and response files again, checks the same hashes, and keeps the manifest tasks only.
+
+| File in `data/live/bank/` | Content |
+|---|---|
+| `tasks_{cal,eval}.parquet` | The full prompt and the reference answer. A coding task points to its tests file. |
+| `responses_{cal,eval}.parquet` | The five bank models' answers. They are used to check the graders against the bank's scores. |
+| `code_tests/<task>.json.gz` | LiveCodeBench tests, still encoded as they arrived. |
+
+`code_tests` holds most of the bytes (`results/live/disk_use.json`), so it may be a link to a folder on another disk. That disk has to be connected when coding answers are graded.
+
+LiveCodeBench stores its private tests as a compressed pickle inside a text field. `src/tollgate/live/testcases.py` decodes them with an unpickler that allows no imports at all. The tests check that a field that calls `os.system` is refused and never runs. LiveCodeBench's code is under the MIT license. Its problems remain the copyright of their platforms, so neither problems nor tests are committed.
+
+### What the runs write
+
+| Path | Content |
+|---|---|
+| `data/live/ledger.jsonl` | The spend ledger. Lines are only ever added. |
+| `data/live/requests/`, `data/live/raw/` | What was sent, and the API's results exactly as they came back. |
+| `data/live/tables/` | `requests`, `responses`, and `grades`. Columns are in `docs/live/SCHEMA.md`. |
+| `results/live/pilot_scores.csv` | Committed. One row per answer: score, stop reason, token counts, both costs, times. |
+| `results/live/pilot_spend.csv`, `pilot_plans.csv` | Committed. Projected and billed cost per chunk, and the projection made before each run. |
+| `results/live/pilot_bank.csv` | Committed. Score, cost, and token counts of the bank's five models on the calibration tasks, under the bank's ODC-BY-4.0 terms. |
+
+Two costs are stored and never mixed. List cost is token counts times the standard price. Billed cost is what was paid, which is half of that in a batch.

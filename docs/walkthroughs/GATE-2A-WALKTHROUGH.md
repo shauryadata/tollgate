@@ -1,0 +1,170 @@
+# Gate 2A walkthrough
+
+This is for you, Shaurya. It explains what Gate 2A built and why, in plain words, and ends with questions an interviewer is likely to ask, with short answers. Every result comes from a file in `results/live/`. The source is given as `file: key`, and the same numbers appear in `docs/live/NUMBERS.md`.
+
+## 1. What this gate did
+
+Gate 1 routed queries between models that other people had measured. The question now is whether routing gains more with current Claude models, measured first-hand. That needs three things before any large run: a way to send thousands of paid requests without losing or repeating one, graders that can be trusted, and a price for the full run. Gate 2A built those three and tried them on calibration tasks. It makes no claim about routing gains. That is Part B.
+
+The tasks and prompts are the response bank's own. So every Claude answer joins, task by task, to the bank's five models.
+
+## 2. The arms
+
+An arm is a model at one effort level. These are the six arms, with your correction to the two Opus levels.
+
+| Arm | Model | Thinking | Effort |
+|---|---|---|---|
+| `haiku-off` | Claude Haiku 5.5 | off | `medium` |
+| `haiku-med` | Claude Haiku 5.5 | adaptive | `medium` |
+| `sonnet-low` | Claude Sonnet 5.6 | adaptive | `low` |
+| `sonnet-med` | Claude Sonnet 5.6 | adaptive | `medium` |
+| `opus-med` | Claude Opus 5.6 | adaptive | `medium` |
+| `opus-xhigh` | Claude Opus 5.6 | adaptive | `xhigh` |
+
+**Why is effort part of the arm?** Because the router can choose it, and it changes everything the router cares about. The same model at another effort level has another quality, another cost, and another speed on the same task. In the linear program an arm is a column `j` with its own `q_ij` and `c_ij`. The program does not know or care that two columns share the same weights.
+
+Adding a column can never lower the true optimum, because the old plan is still allowed and simply gives the new arm no traffic. With predicted values there is a price for it: more columns give the optimizer more chances to pick one whose quality was overestimated. That is the optimizer's curse from Gate 1.
+
+Effort is a hint and not a token budget. The model still decides how long to think on each task. So the cost of an arm has to be measured. It cannot be worked out from the settings.
+
+## 3. The Batch API, and why it fits evaluation
+
+A batch is one call that hands over up to 100,000 ordinary requests. The API works through them in the background. Most batches finish within an hour, and after 24 hours whatever is left expires unbilled. The results come back as one file, in any order, so each request carries a `custom_id` to match it with its answer. Every token costs half the standard price.
+
+Evaluation suits it well. Nobody is waiting for an answer, the requests do not depend on each other, and half the price buys twice the tasks. It does not suit a product with a user on the other side. It also cannot measure speed, because the time in the queue says nothing about the model. So the latency probe sent its requests one at a time, streaming, at full price.
+
+One habit follows from how batches work. The API checks the contents of a batch only when the batch ends, so one wrong field could waste an hour. The harness therefore tests every arm with single requests first, and sends the first chunk of each run alone.
+
+## 4. The spend guard
+
+**The ledger.** `data/live/ledger.jsonl` gets one line per event, and lines are only ever added. Before anything is sent, an *estimate* line is written and forced to disk. Then comes the call, then a *submitted* line with the batch id, then the raw results, then an *actual* line with the cost worked out from the token counts the API returned.
+
+**The cap.** A chunk is sent only if both sums stay within the cap:
+
+1. spent so far + projected cost in flight + projected cost of the next chunk
+2. spent so far + worst case in flight + worst case of the next chunk, where the worst case is every answer running to `max_tokens`
+
+The first is the gate's rule. A projection can be too low, so the second asks the same question of the worst case. With both, nothing that has been sent can cross the cap, however the answers turn out. When only the worst case fails, a smaller part goes first, and its real cost then makes room for the rest.
+
+**The crash window.** The dangerous moment is after the API has accepted a batch and before its id is on disk. Crash there, and the money is committed while the program does not know it. The API has no idempotency key, which is a label that would make a repeated call harmless, and a batch has no name field. So the estimate line is the trace. On the next start, an estimate without a batch id makes the harness list the batches in the workspace and look for one that it does not know, made since the estimate, with the same number of requests. One match is adopted. No match means it was never created, and the estimate is closed at zero. Two matches stop the run and ask you. The workspace belongs to this project alone, which is what makes that search safe.
+
+A single request leaves no list to search. If one is interrupted, the ledger books the most it could have cost and sends it again. That can overstate the spend, and never understate it.
+
+The tests stop the harness at every step of this sequence, start it again, and check that each request was answered and paid for exactly once.
+
+**Why not rely on the limit in the Console?** It is a good second guard, and the owner setup asks for one. But the documentation says batches may go slightly over it. It is also monthly, so it knows nothing about a gate's own cap.
+
+## 5. Two costs that never mix
+
+**Billed cost** is what was paid. The cap uses it. **List cost** is token counts times the standard price. The optimizer uses it as `c_ij`.
+
+The optimizer has to know what it costs to serve a query with a model. The batch discount is a fact about how I collected the data, not about the model. A live router serves one query at a time at the standard price. If `c_ij` were the billed cost, an arm would look half as expensive when its answers came from a batch as when they came from the latency probe, and every comparison with another provider's model would be off by a factor of two.
+
+A constant factor on every cost would not change which plan is best at a budget given as a share of a reference model's cost. But it would double the shadow price, since that is quality per dollar, and it would make every dollar figure wrong.
+
+## 6. How a grader is validated
+
+A grader is a measuring instrument, so it is checked against known values before use. The bank publishes both the answers of its five models and their scores. So my graders scored the bank's answers, and the two sets of scores were compared one by one. The targets were set before looking: at least 99.5% for multiple choice and 98% for code.
+
+**Multiple choice: 99.918% of 20,640 answers agree** (`grader_parity: mmlu_pro/agreement`, `mmlu_pro/cells`). The 17 that differ all score 1 here and 0 in the bank. In 16 the model wrote "the correct answer is (B)" where the bank wants "the answer is (B)". One gave the correct letter, kept writing, and was cut off. The bank gives a cut-off answer 0.
+
+**Code: 99.69% of 1,940 answers agree** (`grader_parity: livecodebench/agreement`), and all 440 on the calibration tasks (`per_split/cal`). The 6 that differ passed here and failed in the bank. My guess was that the bank's machine was slower, so that programs near the 6-second limit failed there. A guess like that can be tested: I ran the slow answers again with half the time per test. All 6 then failed here too. Of the 1,654 answers that stay under 3 seconds on every test, the bank failed none (`slow_answers`).
+
+Three rules make this honest. The target comes first. Every disagreement is read and explained, not only counted. And nothing is tuned to raise the agreement, because that would hide the difference without removing it. The graders were then frozen in a commit before any Claude answer was graded.
+
+## 7. The container for model-written code
+
+A coding answer is graded by running it. That is code nobody has read. It is very unlikely to be hostile, but it can loop forever, eat all memory, or delete files by mistake. The grading code from LiveCodeBench is also someone else's. So both run only inside a container: a process with its own view of the file system, network, and other processes, and with limits the kernel enforces.
+
+| Flag | What it does |
+|---|---|
+| `--network none` | There is no network. Code cannot send anything out or fetch anything. |
+| `--read-only` | The container's own files cannot be changed. |
+| `--tmpfs /tmp:...,noexec,size=128m` | One scratch folder in memory, 128 MB at most, gone afterwards. Programs put there cannot be started. |
+| `--mount ...target=/job,readonly` | The only shared folder. It holds one task's tests and answers. The repo and the home folder are never shared. |
+| `--mount .../output.json` | The one file on the Mac that the container may write. |
+| `--ulimit fsize=67108864` | No file may grow past 64 MB, which also limits that one output file. |
+| `--memory 4g --memory-swap 4g` | 4 GB of memory. The two numbers are equal, so there is no swap on top. Beyond that the kernel stops the code, not the Mac. |
+| `--cpus 6` | At most six processor cores. |
+| `--pids-limit 128` | At most 128 processes, so code that keeps copying itself runs into a wall. |
+| `--cap-drop ALL` | Removes the special powers that root normally has, such as changing owners or mounting disks. |
+| `--security-opt no-new-privileges` | No program can gain rights that its parent did not have. |
+| `--user 10001:10001` | Runs as a user with no rights, not as root. |
+| `--ulimit core=0`, `--log-driver none` | No crash dumps and no logs, so endless printing cannot fill the disk. |
+| `--pull never` | Uses only the image built here and never downloads another one. |
+| `--rm`, `--init`, `--name` | Deletes the container afterwards, cleans up dead processes inside it, and gives it a name so that a stuck one can be stopped. |
+
+A list of flags is a claim, so `experiments/live/sandbox_check.py` attacks the container and records what happens. It tries a loop that never ends, a memory hog, a fork bomb, a program that kills every process, a call to the internet, a look at the Mac's files, and endless printing. Every attack fails, and honest answers graded beside them still pass (`sandbox_check: checks`).
+
+Writing this table is what found two real gaps. The job folder could be written, so code could have filled the Mac's disk with many 64 MB files. Code could also write an output file that said it had passed, and then stop the grader. Both were first shown to work, then closed, and both are now part of the check. The output counts only if the grader itself comes to a normal end.
+
+One limit remains, and it is worth saying aloud. The container protects the Mac. It does not make the score proof against an answer written to cheat this exact grader, because the tests have to be in memory next to the code that they test.
+
+## 8. Why a pickle inside a dataset field is dangerous
+
+A pickle looks like data and is a small program. Loading it runs its instructions, and one of them can import any function and call it. So `pickle.loads` on a file from the internet lets whoever wrote the file run commands as you.
+
+LiveCodeBench keeps its private tests as text inside an ordinary JSON file. Decode the text, unzip it, and there is a pickle. JSON is safe to load, so nothing warns you, and the benchmark's own loader calls `pickle.loads` on it. Anyone who could change that one field could run code on every machine that uses the benchmark.
+
+What the pickle holds is a single string. A string needs no imports. So the decoder in `src/tollgate/live/testcases.py` allows none, not even harmless ones. A test builds a pickle that calls `os.system`, shows that an ordinary load really runs it, and checks that this decoder refuses it.
+
+## 9. Run-to-run noise, and what it does to an oracle
+
+Ask the same model the same question twice and the answers can differ. The second pass over the multiple-choice tasks measured how often.
+
+TBD-NOISE
+
+This matters for the "oracle", the plan that knows which arm answers each task correctly. With one sample per task and arm, the oracle does not pick the arm that is best at the task. It picks an arm that happened to be right this time.
+
+Take a task on which each of two arms is right half the time. No router can score more than 50% on it. But the chance that at least one of two single samples is right is 75%, so the oracle reports 75%. The extra 25 points are luck, and no predictor can ever reach them. With five such arms it would report 97%. On tasks where every arm is certain to be right or certain to be wrong, nothing is added. So the size of the error depends on how many tasks are close to a coin flip, and that is what a repeat run measures. If two runs of an arm disagree on a share `f` of the tasks, then the average of `p(1 - p)` is `f / 2`.
+
+The remedy is to choose with one sample and score with another. The luck of the first sample does not carry over to the second. Part B repeats a tenth of its tasks for this reason, and this gate reports no oracle at all.
+
+## 10. What the pilot says
+
+TBD-PILOT
+
+## 11. What Part B would cost
+
+TBD-PLAN
+
+## 12. The two figures
+
+Each PNG in `figures/live/` has a CSV beside it with the numbers it draws.
+
+| Figure | What it shows |
+|---|---|
+| `quality_cost` | Quality against list cost per task for every arm, in both families, with 95% intervals and the bank's five models on the same axes. |
+| `token_breakdown` | Where each arm's tokens go: the prompt, the visible answer, and thinking. |
+
+## 13. Likely questions and short answers
+
+**What is an arm?** A model at one effort level. The router chooses both at once, because both change quality and cost.
+
+**Why the Batch API?** Nobody waits for an evaluation, the requests are independent, and every token is half price. Speed was measured separately with single streaming requests.
+
+**How do you make sure you never overspend?** Every chunk is written to a ledger with its projected and worst-case cost before it is sent. It goes out only if spent plus in flight plus next stays under the cap for both numbers. Paid commands are dry runs unless `--execute` is given.
+
+**What if the program crashes right after submitting?** The estimate line without a batch id marks that moment. The next start searches the workspace for the unknown batch and adopts it instead of sending it again.
+
+**Why does the optimizer get list prices when you paid half?** The discount belongs to how the data was collected. A live router pays the standard price for each query.
+
+**How do you know your graders are right?** They scored answers whose scores were already known, against targets set in advance, and every disagreement was explained. 99.92% of the multiple-choice scores and 99.69% of the coding scores agree.
+
+**Why not adjust the grader until it agrees completely?** That would hide a real difference. The point is to know its size and its cause.
+
+**Is a container enough for untrusted code?** For this purpose, yes, with these flags and after attacking it. A container shares the kernel of its host. On a Mac that host is Docker's own small virtual machine, which adds a second wall. For code from real attackers I would use a virtual machine per job.
+
+**What is wrong with `pickle.loads` on a dataset?** Loading a pickle can run any command. The field needs only a string, so the decoder allows no imports.
+
+**Can you say that routing helps with Claude models?** Not yet. The calibration tasks are too few to support it, and one sample per task would flatter the answer. Part B is designed to settle it.
+
+**Is the comparison with the bank's models fair?** Only roughly. They ran in September 2026 at high reasoning effort, and their cost is a provider's bill with cache discounts. Mine is the list price from token counts in December 2026, with no caching. The tasks, prompts, and grading rules are the same.
+
+## 14. Run it yourself
+
+```
+make test         # lint and every test
+make live-status  # key, Docker, spend, and progress. Sends nothing.
+make live-report  # rebuild the pilot results, figures, and docs/live/NUMBERS.md from the tables in git
+```
