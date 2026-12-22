@@ -94,7 +94,8 @@ SCHEMAS = {
         _column("parse_ok", pa.bool_(), "Whether an answer letter, or a code block, could be read from the text."),
         _column("parsed_answer", pa.string(), "The letter that was read.",
                 null="a coding task, or nothing could be read"),
-        _column("outcome", pa.string(), "`correct`, `wrong`, `unparsed`, `truncated`, `refused`, or `failed`."),
+        _column("outcome", pa.string(), "`correct`, `wrong`, `unparsed`, `truncated`, `refused`, or `failed` (no "
+                "answer after every attempt). Code can also be `time_limit`, `runtime_error`, or `grader_error`."),
         _column("graded_at", UTC_TIME, "When it was graded."),
     ]),
 }

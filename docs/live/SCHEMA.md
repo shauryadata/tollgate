@@ -75,5 +75,5 @@ One row per graded answer. `quality` is the score `q_ij` the optimizer uses.
 | `quality` | int32 | never | 1 if correct, else 0. A cut-off, refused, or failed answer is 0. |
 | `parse_ok` | bool | never | Whether an answer letter, or a code block, could be read from the text. |
 | `parsed_answer` | string | a coding task, or nothing could be read | The letter that was read. |
-| `outcome` | string | never | `correct`, `wrong`, `unparsed`, `truncated`, `refused`, or `failed`. |
+| `outcome` | string | never | `correct`, `wrong`, `unparsed`, `truncated`, `refused`, or `failed` (no answer after every attempt). Code can also be `time_limit`, `runtime_error`, or `grader_error`. |
 | `graded_at` | timestamp[us, tz=UTC] | never | When it was graded. |

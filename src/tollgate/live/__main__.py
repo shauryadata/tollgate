@@ -122,6 +122,38 @@ def cmd_tables(args) -> int:
     return 0
 
 
+def cmd_build_grader(args) -> int:
+    from tollgate.live.code_grader import IMAGE, build_image
+
+    print(f"{IMAGE}: {int(build_image()) / 1e6:.0f} MB")
+    return 0
+
+
+def cmd_grade_bank_code(args) -> int:
+    """Grade the bank's own coding answers, for results/live/grader_parity.json."""
+    import json
+    import time
+
+    from tollgate.live.bank import load_bank, load_manifest
+    from tollgate.live.code_grader import CODE_VERSION, Answer, grade_many
+    from tollgate.live.config import LIVE_DATA
+    from tollgate.live.ledger import append_line
+
+    folder = LIVE_DATA / "parity"
+    manifest = load_manifest()
+    order = manifest[manifest["family"] == "livecodebench"]["task_id"]
+    texts = load_bank("responses").query("family == 'livecodebench'").groupby("task_id")
+    jobs = [(task, [Answer(r.model_id, r.text or "") for r in texts.get_group(task).itertuples()]) for task in order]
+    start = time.time()
+    done = grade_many(jobs, folder / f"code_cells_{CODE_VERSION}.jsonl", workers=args.workers,
+                      say=lambda line: print(line, flush=True))
+    seconds = time.time() - start
+    append_line(folder / "code_timing.jsonl", json.dumps(
+        {"version": CODE_VERSION, "workers": args.workers, "seconds": round(seconds, 1), "cells": len(done)}))
+    print(f"{len(done)} answers graded, {seconds:.0f} s for this call")
+    return 0
+
+
 def cmd_schema(args) -> int:
     from tollgate.live.tables import schema_markdown
     from tollgate.paths import ROOT
@@ -148,6 +180,9 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("name")
     run.add_argument("--execute", action="store_true", help="spend money")
     run.add_argument("--max-minutes", type=float, default=float("inf"), help="stop waiting for batches after this long")
+    add("build-grader", cmd_build_grader, "build the grading container (needs Docker and the network)")
+    bank_code = add("grade-bank-code", cmd_grade_bank_code, "grade the bank's coding answers in containers")
+    bank_code.add_argument("--workers", type=int, default=2, help="containers at a time")
     add("tables", cmd_tables, "rebuild the Parquet tables from the saved files")
     add("schema", cmd_schema, "rebuild docs/live/SCHEMA.md")
     add("manifest", cmd_manifest, "rebuild configs/live_manifest.csv")

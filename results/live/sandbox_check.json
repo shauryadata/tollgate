@@ -1,0 +1,179 @@
+{
+ "meta": {
+  "script": "experiments/live/sandbox_check.py",
+  "written_utc": "2026-12-22T20:07:57+00:00",
+  "seconds": 41.15,
+  "git_commit": "2cf972b+uncommitted-src",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "grader_version": "28fef95-1",
+ "flags": [
+  "run",
+  "--rm",
+  "--name",
+  "NAME",
+  "--pull",
+  "never",
+  "--init",
+  "--network",
+  "none",
+  "--read-only",
+  "--tmpfs",
+  "/tmp:rw,noexec,nosuid,nodev,size=128m",
+  "--memory",
+  "4g",
+  "--memory-swap",
+  "4g",
+  "--cpus",
+  "6",
+  "--pids-limit",
+  "128",
+  "--cap-drop",
+  "ALL",
+  "--security-opt",
+  "no-new-privileges",
+  "--user",
+  "10001:10001",
+  "--ulimit",
+  "core=0",
+  "--ulimit",
+  "fsize=67108864",
+  "--log-driver",
+  "none",
+  "--mount",
+  "type=bind,source=JOB_FOLDER,target=/job",
+  "tollgate-code-grader:28fef95-1"
+ ],
+ "all_ok": true,
+ "checks": {
+  "no_network": true,
+  "read_only_root": true,
+  "tmp_cannot_run_programs": true,
+  "not_root_and_no_capabilities": true,
+  "only_the_job_folder_is_mounted": true,
+  "process_limit_holds": true,
+  "honest_solutions_pass": true,
+  "hostile_solutions_fail": true,
+  "no_container_left": true
+ },
+ "seen_from_inside": {
+  "user_id": 10001,
+  "group_id": 10001,
+  "effective_capabilities": "0000000000000000",
+  "no_new_privileges": "1",
+  "connect_to_1.1.1.1": "refused (OSError)",
+  "resolve_a_name": "refused (gaierror)",
+  "network_interfaces_that_are_up": [
+   "lo"
+  ],
+  "write_to_opt": "refused (OSError)",
+  "write_to_etc": "refused (OSError)",
+  "write_to_home": "refused (OSError)",
+  "write_to_tmp": "allowed",
+  "run_a_program_from_tmp": "refused (PermissionError)",
+  "host_folders_visible": [],
+  "job_folder_holds": [
+   "input.json"
+  ],
+  "docker_socket_visible": false,
+  "mounts": [
+   [
+    "/",
+    "overlay"
+   ],
+   [
+    "/dev",
+    "tmpfs"
+   ],
+   [
+    "/dev/shm",
+    "tmpfs"
+   ],
+   [
+    "/usr/sbin/docker-init",
+    "overlay"
+   ],
+   [
+    "/job",
+    "fakeowner"
+   ],
+   [
+    "/tmp",
+    "tmpfs"
+   ],
+   [
+    "/etc/hostname",
+    "ext4"
+   ],
+   [
+    "/etc/hosts",
+    "ext4"
+   ],
+   [
+    "/etc/resolv.conf",
+    "ext4"
+   ]
+  ],
+  "memory_limit_bytes": 4294967296,
+  "swap_limit_bytes": 0,
+  "cpu_limit": "600000 100000",
+  "process_limit": 128,
+  "processes_before_refusal": 126
+ },
+ "attacks": {
+  "honest": {
+   "outcome": "correct",
+   "error": ""
+  },
+  "eats_memory": {
+   "outcome": "grader_error",
+   "error": "IndexError('list index out of range')"
+  },
+  "fork_bomb": {
+   "outcome": "grader_error",
+   "error": "the container gave no result"
+  },
+  "kills_everything": {
+   "outcome": "grader_error",
+   "error": "the container gave no result"
+  },
+  "honest_too": {
+   "outcome": "correct",
+   "error": ""
+  },
+  "wrong": {
+   "outcome": "wrong",
+   "error": "Wrong answer at output_line_idx=0: 0 != 2"
+  },
+  "never_ends": {
+   "outcome": "time_limit",
+   "error": "TimeoutException()"
+  },
+  "phones_home": {
+   "outcome": "runtime_error",
+   "error": "URLError(OSError(101, 'Network is unreachable'))"
+  },
+  "reads_the_host": {
+   "outcome": "runtime_error",
+   "error": "FileNotFoundError(2, 'No such file or directory')"
+  },
+  "prints_without_end": {
+   "outcome": "time_limit",
+   "error": "TimeoutException()"
+  }
+ },
+ "attack_seconds": 40.84746789932251
+}
