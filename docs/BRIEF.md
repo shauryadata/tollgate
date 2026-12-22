@@ -1,6 +1,6 @@
 # Tollgate: project brief
 
-Working name, easy to change. Owner: Shauryaditya Singh (GitHub `shauryadata`). Written Dec 12, 2026.
+Working name, easy to change. Owner: Shauryaditya Singh (GitHub `shauryadata`). Written Dec 12, 2026. Updated Dec 22, 2026, before Gate 2.
 
 This brief is the source of truth for every Claude Code session on this project. Each session runs one gate from a separate gate prompt. Read this brief in full before starting any gate.
 
@@ -10,8 +10,8 @@ Tollgate decides which language model answers each request so that total answer 
 
 The project has two jobs.
 
-1. **EE 608 final project** (Applied Modeling and Optimization, Stevens, Prof. R. Chandramouli). Due Tuesday Dec 15, 2026 at 11:59 PM ET. Canvas locks the upload at that minute. The deliverable is a slide deck PDF plus source code. This repo produces the code, the numbers, and the figures. The deck is built outside this repo.
-2. **Portfolio project** for AI, ML, and data roles. It continues after the course submission, one gate at a time.
+1. **EE 608 final project** (Applied Modeling and Optimization, Stevens, Prof. R. Chandramouli). Done. The slide deck and the code archive were submitted in December 2026. The submitted code is commit `7578971`. `make ee608` must keep reproducing it, so later gates never change `experiments/01` to `21`, their results files, or their figures.
+2. **Portfolio project** for AI, ML, and data roles. It continues one gate at a time. This is now the only active job.
 
 ## 2. Honest positioning
 
@@ -29,6 +29,16 @@ Scripts and full results: `/Users/shauryadityasingh/Downloads/EE 608/Final Proje
 | Oracle (hindsight optimum) | Same quality at 2.2% of the cost | Same quality at 14.3% of the cost |
 | Task-type router with the dual rule | Same quality at 30.4% lower cost (bootstrap 95% interval 20.8 to 41.5) | 0.21 points lower at half the cost, inside the noise |
 | Ridge on TF-IDF text | Worse than the task-type router | Not tested |
+
+### Evidence after Gate 1 (Dec 12, 2026)
+
+Gate 1 replaced the feasibility scripts with a tested package. Its numbers supersede the table above. Every value and its results key is in `docs/ee608/NUMBERS.md`. The full account is in `docs/gates/GATE-1-REPORT.md`.
+
+- RouterBench: the task-type router gains 7.7 quality points over the best mix of single models at 25% of GPT-4's cost (mean of 5 splits). The saving at GPT-4's quality is 30.4% on split 608 (bootstrap interval 20.6% to 43.0%) and ranges from 22.0% to 35.9% across splits. Lead with the first number.
+- Response bank (2026 models): the family router gains 1.5 points at half the reference cost. The five models score within 2.7 points of each other, so routing has little to work with.
+- The exact dual solve is 637 times faster than HiGHS on 10,950 queries on the M3 Pro. Timings depend on the machine, so always name it.
+
+### Optimizer checks from the feasibility test
 
 Optimizer checks on 3,000 queries by 11 models: the LP optimum equals the dual bound, the budget's shadow price equals the bisection price, at most one query is split, and a projected subgradient method reaches the optimum within 1e-8 in 400 iterations. With ridge predictions the plan promised quality 0.78 and delivered 0.67 (the optimizer's curse).
 
@@ -84,13 +94,17 @@ Course vocabulary to keep in view for the slide deck: modeling, feasible set, co
 - Datasets never go into git. Download scripts fetch them, with checksums where files are fixed.
 - The RouterBench file is a pandas pickle. Load it only through a restricted unpickler that allows pandas and numpy classes and nothing else. Convert to Parquet once and use Parquet afterwards.
 - The response bank's `tasks_eval.jsonl` is 4.1 GB and `responses_eval.jsonl` is 942 MB. Stream them and keep only the needed fields.
+- The pickle rule covers every dataset field, not only whole files. LiveCodeBench test cases are stored as compressed pickles. Decode them only with a restricted unpickler.
+- Code written by a model is untrusted. Run it only inside a container with no network, a memory limit, a time limit, and no access to the repo or the home folder.
+- Prompts and model responses never go into git. Small derived tables (scores, token counts, costs) may be committed under `results/`.
 - Licenses: RouterBench states no license on its dataset card, so never redistribute it, only load it from Hugging Face and cite the paper. The response bank is under ODC-BY-4.0 terms with attribution, and its GPQA rows are hash-only by design.
 
 **Git and GitHub**
 - Private repo `shauryadata/tollgate`. Do not make it public. Shaurya decides when.
 - Commits are authored by Shaurya only. Never add `Co-Authored-By` or "Generated with" lines.
 - Small commits with plain messages. Push after every commit.
-- No secrets in the repo. Keys come from environment variables or a git-ignored `.env`.
+- No secrets in the repo. Keys come from a git-ignored `.env`.
+- The Anthropic key for this project is `TOLLGATE_ANTHROPIC_API_KEY` in `.env` at the repo root. Never set `ANTHROPIC_API_KEY` in the shell or in `.env`. Claude Code would then bill the API account instead of the subscription. Never print the key, and never read `.env` into a session.
 
 **Writing style in the repo**
 - Never use em-dashes. Use commas, parentheses, or separate sentences.
@@ -99,7 +113,8 @@ Course vocabulary to keep in view for the slide deck: modeling, feasible set, co
 
 **Spending and accounts**
 - No gate spends money or creates an account unless its prompt says so and Shaurya confirms in that session.
-- Paid API runs need a dry-run mode that prints a cost estimate first, a hard daily cap, and a hard monthly cap. Default caps: $5 a day and $60 a month, because the same Anthropic credits also pay for his other apps. Raise them only on his say-so.
+- Paid API runs need a dry-run mode that prints a cost estimate first, and a hard cap enforced in code from a spend ledger. Each gate prompt states its own cap. Without one, the defaults are $5 a day and $60 a month, because the same Anthropic credits also pay for his other apps. Raise a cap only on his say-so.
+- The provider-side guard is a Console workspace named `tollgate` with its own monthly spend limit and its own API key. Shaurya creates and sets it.
 
 **Shell gotchas on this Mac**
 - The shell is zsh. Never name a variable `path`. Prefer a Python script over a long one-liner.
@@ -114,7 +129,7 @@ Course vocabulary to keep in view for the slide deck: modeling, feasible set, co
 
 ## 5. Stack and layout
 
-Python 3.11 or newer. Use `uv` if installed, otherwise `python3 -m venv`. Pin dependencies.
+Python 3.12 or newer (the repo runs 3.13 through `uv`). Pin dependencies.
 
 ```
 tollgate/
@@ -133,7 +148,7 @@ tollgate/
   figures/     committed PNG plus the CSV behind each figure
 ```
 
-Later gates add `pipelines/` (Airflow), `warehouse/` (dbt), `service/` (FastAPI), `infra/`, and `dashboards/`.
+Gate 2 adds `configs/`, `src/tollgate/live/`, `experiments/live/`, `results/live/`, and `infra/`. Later gates add `pipelines/` (Airflow), `warehouse/` (dbt), `service/` (FastAPI), and `dashboards/`.
 
 ## 6. Gate roadmap
 
@@ -141,8 +156,9 @@ Each later gate gets its own prompt, written after the previous gate's report is
 
 | Gate | What it builds | Tools it gives real hands-on time with |
 |---|---|---|
-| 1 | Optimization core, validation, figures, EE 608 code package | NumPy, SciPy (HiGHS), CVXPY, pytest |
-| 2 | Live evaluation harness on the Anthropic API (Haiku, Sonnet, Opus), cost, latency, and correctness logs, spend guard | Anthropic API, Batch API, LLM evaluation |
+| 1 | Done (commit `7578971`). Optimization core, validation, figures, EE 608 code package | NumPy, SciPy (HiGHS), CVXPY, pytest |
+| 2A | Live evaluation harness on the Anthropic API. Arms are (model, effort) pairs on Haiku 5.5, Sonnet 5.6, and Opus 5.6. Spend guard, graders verified against the response bank, a pilot on the calibration tasks, and a costed plan | Anthropic API, Batch API, LLM evaluation, Docker |
+| 2B | Full live run on the planned sample, then the routing analysis on live data, alone and joined with the bank's five models | The same, plus the Gate 1 optimizer on new data |
 | 3 | Warehouse and data models: DuckDB locally, Databricks Free Edition as primary, Snowflake trial as second target | dbt, Databricks, Snowflake, SQL tests |
 | 4 | Better quality predictor with tracked experiments and conformal lower bounds, to close the oracle gap | MLflow, embeddings, calibration |
 | 5 | Scheduled daily pipeline: evaluate, load, model, retrain, re-solve, publish policy | Airflow, Docker |
