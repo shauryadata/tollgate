@@ -5,7 +5,7 @@ import subprocess
 import pandas as pd
 import pyarrow.parquet as pq
 import pytest
-from live_fakes import KEY, Bench
+from live_fakes import Bench
 
 from tollgate.live import __main__ as cli
 from tollgate.live import tables
