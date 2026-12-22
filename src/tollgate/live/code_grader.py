@@ -10,6 +10,8 @@ from __future__ import annotations
 import gzip
 import json
 import math
+import os
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -27,7 +29,7 @@ from tollgate.live.testcases import evaluation_sample
 from tollgate.paths import ROOT
 
 LCB_COMMIT = "28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24"
-CODE_GRADER, CODE_VERSION = "livecodebench", f"{LCB_COMMIT[:7]}-1"
+CODE_GRADER, CODE_VERSION = "livecodebench", f"{LCB_COMMIT[:7]}-2"  # -2 added sortedcontainers to the image
 IMAGE = f"tollgate-code-grader:{CODE_VERSION}"
 IMAGE_SOURCE = ROOT / "infra" / "code-grader"
 TIMEOUT_SECONDS = 6  # per test, as in the bank. Never changed to chase agreement.
@@ -35,6 +37,7 @@ MEMORY_GB = 4
 PROCESSES = 5
 BIG_SAMPLE_BYTES = 50_000_000  # every process holds its own copy of the tests, so big ones run fewer at a time
 OUTCOMES = {-2: "wrong", -3: "time_limit", -4: "runtime_error"}
+JOB_PREFIX = "tollgate-job-"
 
 
 @dataclass(frozen=True)
@@ -82,7 +85,7 @@ def grade_task(sample: str, tests: int, answers: list[Answer],
     rounds = math.ceil(len(answers) / processes)
     # The evaluator's own global limit per answer, plus time to start and to read the tests.
     limit = rounds * ((seconds + 1) * tests + 5) + 20 + len(sample) / 1e6
-    with tempfile.TemporaryDirectory(prefix="tollgate-job-") as folder:
+    with tempfile.TemporaryDirectory(prefix=f"{JOB_PREFIX}{os.getpid()}-") as folder:
         job = Path(folder)
         job.chmod(0o777)  # the container's user is not this one. The folder's parent is private to this user.
         (job / "input.json").write_text(json.dumps({
@@ -100,6 +103,18 @@ def grade_task(sample: str, tests: int, answers: list[Answer],
              "container_seconds": None}]
 
 
+def remove_leftovers() -> None:
+    """A run that was killed leaves its job folder behind, with decoded tests in it. The next run removes it."""
+    for folder in Path(tempfile.gettempdir()).glob(f"{JOB_PREFIX}*"):
+        owner = folder.name.removeprefix(JOB_PREFIX).split("-")[0]
+        try:
+            os.kill(int(owner), 0)
+        except ProcessLookupError:
+            shutil.rmtree(folder, ignore_errors=True)
+        except (ValueError, PermissionError):
+            continue
+
+
 def load_sample(task_id: str) -> tuple[str, int]:
     return evaluation_sample(json.loads(gzip.decompress(tests_file(task_id).read_bytes())))
 
@@ -109,6 +124,7 @@ def grade_many(jobs: Iterable[tuple[str, list[Answer]]], record: Path, workers: 
                container: Callable[[Path, float], None] = run_container, seconds: int = TIMEOUT_SECONDS,
                say: Callable[[str], None] = print) -> dict[tuple[str, str], dict]:
     """Grade many tasks. Each result is appended to `record` at once, and answers already there are skipped."""
+    remove_leftovers()
     done = read_record(record)
     todo = [(task, [a for a in answers if (task, a.answer_id) not in done]) for task, answers in jobs]
     todo = [(task, answers) for task, answers in todo if answers]

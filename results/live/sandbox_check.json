@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/sandbox_check.py",
-  "written_utc": "2026-12-22T20:07:57+00:00",
-  "seconds": 41.15,
-  "git_commit": "2cf972b+uncommitted-src",
+  "written_utc": "2026-12-22T20:20:18+00:00",
+  "seconds": 41.0,
+  "git_commit": "2e9d795+uncommitted-src",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -19,7 +19,7 @@
    "cpu": "Apple M3 Pro"
   }
  },
- "grader_version": "28fef95-1",
+ "grader_version": "28fef95-2",
  "flags": [
   "run",
   "--rm",
@@ -55,7 +55,7 @@
   "none",
   "--mount",
   "type=bind,source=JOB_FOLDER,target=/job",
-  "tollgate-code-grader:28fef95-1"
+  "tollgate-code-grader:28fef95-2"
  ],
  "all_ok": true,
  "checks": {
@@ -175,5 +175,5 @@
    "error": "TimeoutException()"
   }
  },
- "attack_seconds": 40.84746789932251
+ "attack_seconds": 40.804622650146484
 }

@@ -141,6 +141,17 @@ def test_results_are_recorded_at_once_and_never_graded_twice(tmp_path):
     assert len(seen) == 3 and [a["answer_id"] for a in seen[2][3]["answers"]] == ["new"] and len(again) == 4
 
 
+def test_a_killed_run_leaves_no_decoded_tests_behind(tmp_path, monkeypatch):
+    monkeypatch.setattr(code_grader.tempfile, "gettempdir", lambda: str(tmp_path))
+    dead, alive = tmp_path / "tollgate-job-999999-abc", tmp_path / f"tollgate-job-{os.getpid()}-abc"
+    other = tmp_path / "tollgate-job-notes"
+    for folder in (dead, alive, other):
+        folder.mkdir()
+        (folder / "input.json").write_text("{}")
+    code_grader.remove_leftovers()
+    assert not dead.exists() and alive.exists() and other.exists()
+
+
 @pytest.mark.parametrize("result, outcome, quality, parse_ok", [
     ({"passed": True, "code_chars": 9, "error_code": None}, "correct", 1, True),
     ({"passed": False, "code_chars": 9, "error_code": -2}, "wrong", 0, True),

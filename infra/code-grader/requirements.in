@@ -1,2 +1,5 @@
+# numpy and tqdm are what the evaluator imports. The solutions may use numpy as well. sortedcontainers is here
+# because the bank gives full marks to an answer that imports it (task 3527), so the bank's grader had it.
 numpy==2.2.6
+sortedcontainers==2.4.0
 tqdm==4.67.1
