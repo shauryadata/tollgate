@@ -179,6 +179,31 @@ First request 2026-12-22T21:35:07Z, last 2026-12-22T21:42:37Z. One laptop on one
 - Both sets of models saw the same prompts and are graded by the same rules.
 - At most 128 multiple-choice and 88 coding tasks. The intervals are wide. No routing gain is computed from them.
 
+## The judge check
+
+| What the grader found | Judge: it matches | Judge: it does not | No verdict |
+|---|---|---|---|
+| the right letter | 490 | 1 | 0 |
+| a wrong letter | 0 | 107 | 0 |
+| no letter | 0 | 2 | 0 |
+
+Source: `live/judge_check` `confusion`.
+
+| Number | Value | Source |
+|---|---|---|
+| Answers judged | 600 | `live/judge_check` `answers` |
+| Agreement with the grader | 99.8% [99.1%, 100.0%] | `live/judge_check` `agreement` |
+| Cohen's kappa | 0.994 [0.979, 1.000] | `live/judge_check` `kappa` |
+| Agreement where the grader gave 1 | 99.8% [98.9%, 100.0%] | `live/judge_check` `agreement_on/scored_1` |
+| Agreement where the grader gave 0 | 100.0% [96.6%, 100.0%] | `live/judge_check` `agreement_on/scored_0` |
+| Agreement, weighted to all 1,410 pilot answers | 99.81% | `live/judge_check` `agreement_weighted_to_the_pool` |
+| Answers without a letter | 2 | `live/judge_check` `parse_failures/answers` |
+| Of those, scored as correct by the judge | 0 | `live/judge_check` `parse_failures/judge_would_score_correct` |
+| The judge read the same letter as the grader | 99.8% [99.1%, 100.0%] | `live/judge_check` `same_letter` |
+| Verdicts that contradict the letter the judge read | 0 | `live/judge_check` `contradicts_its_letter` |
+
+The interval of kappa comes from resampling the questions.
+
 ## Spend
 
 | Run | Requests | Projected before the run | Billed |
@@ -188,7 +213,8 @@ First request 2026-12-22T21:35:07Z, last 2026-12-22T21:42:37Z. One laptop on one
 | p2 | 640 | $2.8219 | $2.1729 |
 | p3 | 60 | $0.6576 | $0.4293 |
 | p4 | 150 | $1.3862 | $0.8889 |
-| total | 1,948 | $9.9470 | $7.4559 |
+| judge | 600 | $0.0167 | $0.0243 |
+| total | 2,548 | $9.9637 | $7.4801 |
 
 Source: `live/pilot` `spend`. The cap was $30.00.
 

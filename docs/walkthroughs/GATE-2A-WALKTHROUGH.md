@@ -50,6 +50,8 @@ One habit follows from how batches work. The API checks the contents of a batch 
 
 The first is the gate's rule. A projection can be too low, so the second asks the same question of the worst case. With both, nothing that has been sent can cross the cap, however the answers turn out. When only the worst case fails, a smaller part goes first, and its real cost then makes room for the rest.
 
+**Measured before paid.** Both sums are only as good as the token counts in them. So a free preflight counts the tokens of a few prompts of every kind, for every arm that gets them, and nothing goes out that it has not covered. The judge check in section 11 first slipped past this rule. Its sums rested on a guess and were too low, so it cost $0.0243 instead of the projected $0.0167 (`pilot: spend/runs`). The gap is closed, and a test covers it.
+
 **The crash window.** The dangerous moment is after the API has accepted a batch and before its id is on disk. Crash there, and the money is committed while the program does not know it. The API has no idempotency key, which is a label that would make a repeated call harmless, and a batch has no name field. So the estimate line is the trace. On the next start, an estimate without a batch id makes the harness list the batches in the workspace and look for one that it does not know, made since the estimate, with the same number of requests. One match is adopted. No match means it was never created, and the estimate is closed at zero. Two matches stop the run and ask you. The workspace belongs to this project alone, which is what makes that search safe.
 
 A single request leaves no list to search. If one is interrupted, the ledger books the most it could have cost and sends it again. That can overstate the spend, and never understate it.
@@ -134,7 +136,7 @@ The remedy is to choose with one sample and score with another. The luck of the 
 
 ## 10. What the pilot says
 
-The pilot ran 1,948 requests for $7.46 (`pilot: spend/total`). Its tasks are for calibration, so it says what each arm costs and how it behaves. It does not say whether routing helps.
+The pilot and its smoke test took 1,948 requests and $7.46 (`pilot: spend/runs`, all but the judge's). Its tasks are for calibration, so it says what each arm costs and how it behaves. It does not say whether routing helps.
 
 | Arm | MMLU-Pro, 128 tasks | Cost per task | Coding, 88 tasks | Cost per task |
 |---|---|---|---|---|
@@ -156,7 +158,27 @@ Costs are list prices (`pilot: results`). The 95% intervals are 7 to 17 points w
 
 **A lesson from that check.** Opus and both Sonnet arms had chosen the same "wrong" letter on all five tasks. That looked like proof that the keys were wrong. Then I counted how often several arms agree on a letter against the key: on 8 of 128 tasks, and on 3 of those Opus sided with the key. Models share mistakes, so agreement is a hint. The formula is the proof.
 
-## 11. What Part B would cost
+## 11. Can a model do the grading?
+
+Many tasks have no fixed answer to compare with. Then a second model is often asked to grade, an "LLM judge". A judge makes mistakes too, so it has to be tested first on cases where the right verdict is known. This small experiment is practice in that.
+
+`haiku-off` read 600 finished MMLU-Pro answers. For each one it got the answer and the reference letter. It had to say which letter the answer ends on, and whether the two are the same. It did not see the question, so that it would compare letters and not start solving. Its reply is JSON in a fixed form that the API enforces, which is called structured outputs. The deterministic grader's scores are the truth here.
+
+| What the grader found | Judge: it matches | Judge: it does not |
+|---|---|---|
+| the right letter | 490 | 1 |
+| a wrong letter | 0 | 107 |
+| no letter | 0 | 2 |
+
+This is a confusion table (`judge_check: confusion`). The judge agrees with the grader on 599 of 600.
+
+**Why agreement alone is not enough.** In the pilot 92% of the multiple-choice answers are right (`judge_check: pool`). A lazy judge that says "it matches" every time, without reading, would agree with the grader on 92% of them. Cohen's kappa corrects for this. It compares the agreement with what the totals alone would give. The lazy judge gets 0, a perfect one gets 1, and this one gets 0.994.
+
+**Test both kinds of mistake.** A judge can turn down a right answer or let a wrong one pass. A plain random sample would hold only about 46 wrong answers, too few to test the second kind. So the judge got all 109 answers that the grader had scored 0, and the rest was drawn at random from the right ones. It let none of the 109 pass. Its one mistake was of the first kind: an answer ends on the letter I, and the judge reported no letter.
+
+**What this shows, and what it does not.** A cheap model can do this job. But the job is easy, because nearly every answer ends on a stated letter, and here a fixed rule does it for free. The method is what carries over: known labels, both kinds of mistake, kappa next to agreement, and reading every disagreement.
+
+## 12. What Part B would cost
 
 The plan takes the pilot's mean cost per task for each arm, adds 25% for safety, and adds a repeat run on 10% of the tasks and a new latency probe. 24 combinations are priced in `plan: plans`. 8 of them fit $60, 17 fit $100, and all fit $150.
 
@@ -166,7 +188,7 @@ The plan takes the pilot's mean cost per task for each arm, adds 25% for safety,
 
 **It can grow.** The tasks have a fixed order and Part B takes the first ones. Going from 2,000 to 4,000 later costs only the new tasks.
 
-## 12. The two figures
+## 13. The two figures
 
 Each PNG in `figures/live/` has a CSV beside it with the numbers it draws.
 
@@ -175,7 +197,7 @@ Each PNG in `figures/live/` has a CSV beside it with the numbers it draws.
 | `quality_cost` | Quality against list cost per task for every arm, in both families, with 95% intervals and the bank's five models on the same axes. |
 | `token_breakdown` | Where each arm's tokens go: the prompt, the visible answer, and thinking. |
 
-## 13. Likely questions and short answers
+## 14. Likely questions and short answers
 
 **What is an arm?** A model at one effort level. The router chooses both at once, because both change quality and cost.
 
@@ -193,6 +215,10 @@ Each PNG in `figures/live/` has a CSV beside it with the numbers it draws.
 
 **Why not adjust the grader until it agrees completely?** That would hide a real difference. The point is to know its size and its cause.
 
+**Would you let a model grade the answers?** Only where no fixed rule works, and only after testing it on cases with known verdicts. Where a rule works, it is free and gives the same result every time. My judge agreed with the rule on 599 of 600 answers, and the one difference was the judge's mistake.
+
+**Your judge agrees 99.8% of the time. Why report kappa as well?** Because most answers are right, a judge that always says yes would also agree most of the time. Kappa gives that judge a 0.
+
 **Is a container enough for untrusted code?** For this purpose, yes, with these flags and after attacking it. A container shares the kernel of its host. On a Mac that host is Docker's own small virtual machine, which adds a second wall. For code from real attackers I would use a virtual machine per job.
 
 **What is wrong with `pickle.loads` on a dataset?** Loading a pickle can run any command. The field needs only a string, so the decoder allows no imports.
@@ -207,10 +233,10 @@ Each PNG in `figures/live/` has a CSV beside it with the numbers it draws.
 
 **Is the comparison with the bank's models fair?** Only roughly. They ran in September 2026 at high reasoning effort, and their cost is a provider's bill with cache discounts. Mine is the list price from token counts in December 2026, with no caching. The tasks, prompts, and grading rules are the same.
 
-## 14. Run it yourself
+## 15. Run it yourself
 
 ```
 make test         # lint and every test
 make live-status  # key, Docker, spend, and progress. Sends nothing.
-make live-report  # rebuild the pilot results, figures, and docs/live/NUMBERS.md from the tables in git
+make live-report  # rebuild the results, figures, and docs/live/NUMBERS.md from the tables in git
 ```

@@ -1,6 +1,6 @@
 # Gate 2A report: live evaluation harness, grader parity, and pilot
 
-Gate 2A is finished. The harness sent 1,948 requests to Claude, and they cost $7.46 of the $30 cap (`live/pilot`, `spend/total`). No run was cut and no request failed. Both graders had passed their targets on the bank's own answers before they graded a Claude answer.
+Gate 2A is finished, including the optional judge check. The harness sent 2,548 requests to Claude, and they cost $7.48 of the $30 cap (`live/pilot`, `spend/total`). The smoke test and the pilot took 1,948 of them. The judge check took 600, for 2 cents. No run was cut and no request failed. Both graders had passed their targets on the bank's own answers before they graded a Claude answer.
 
 What to know first:
 
@@ -26,6 +26,7 @@ Every number below names its results file (in `results/`, add `.json`) and the k
 | 6. Checks and smoke test | Models, prices, and accounting compared with the live API. | `src/tollgate/live/preflight.py`, `experiments/live/api_check.py` |
 | 7. Pilot | P1 to P4 ran in full. That is 1,930 requests, all graded. None had to be sent twice. | `results/live/pilot_scores.csv` |
 | 8. Results and plan | Pilot results, a costed plan for Part B, two figures, and the numbers page. All of it rebuilds from git with `make live-report`. | `experiments/live/pilot_report.py`, `pilot_figures.py`, `live_numbers.py`, `disputed_tasks.py` |
+| Stretch. Judge check | The cheapest arm judges 600 finished answers, and the deterministic grader shows how well it did. | `src/tollgate/live/judge.py`, `experiments/live/judge_report.py` |
 
 ## Spend
 
@@ -37,10 +38,11 @@ Every number below names its results file (in `results/`, add `.json`) and the k
 | p2 | 640 | $2.8219 | $2.1729 |
 | p3 | 60 | $0.6576 | $0.4293 |
 | p4 | 150 | $1.3862 | $0.8889 |
-| total | 1,948 | $9.9470 | $7.4559 |
+| judge | 600 | $0.0167 | $0.0243 |
+| total | 2,548 | $9.9637 | $7.4801 |
 <!-- spend table end -->
 
-Source: `live/pilot`, key `spend`. The bill is about a quarter of the cap, and 25% below the projection. Every run cost less than projected. That is by design. The harness starts from cautious guesses and then uses the measured mean times a safety factor (`configs/live.toml`, `measured_multiplier`).
+Source: `live/pilot`, key `spend`. The bill is about a quarter of the cap, and 25% below the projection. Every run of the pilot cost less than projected. That is by design. The harness starts from cautious guesses and then uses the measured mean times a safety factor (`configs/live.toml`, `measured_multiplier`). The judge check is the exception. It cost $0.0243 against a projection of $0.0167, and "Problems hit" says why.
 
 This is the ledger's own count, worked out from the token numbers that the API returned. I cannot see the Console. Please compare it once with the usage page of the `tollgate` workspace, which should show the same total.
 
@@ -266,6 +268,42 @@ Both Sonnet arms chose the same letter as Opus on all five (`live/pilot`, `share
 
 This matters for Part B. A task that nobody passes lowers every arm alike. A wrong key is worse, because it takes a point from the arm that is right and can give it to one that makes the expected mistake.
 
+## The judge check
+
+This is the optional part of the prompt. `haiku-off` read 600 finished MMLU-Pro answers and decided for each one whether its final letter is the reference letter. The deterministic grader already knows that, so this tests the judge and not the answers. The judge sees the answer and the reference letter. It does not see the question. It replies in JSON with the letter it read and its verdict. The verdicts are in a file of their own (`judge_verdicts.csv`) and never become scores.
+
+<!-- judge table start -->
+| What the grader found | Judge: it matches | Judge: it does not | No verdict |
+|---|---|---|---|
+| the right letter | 490 | 1 | 0 |
+| a wrong letter | 0 | 107 | 0 |
+| no letter | 0 | 2 | 0 |
+
+| Number | Value |
+|---|---|
+| Answers judged | 600 |
+| Agreement with the grader | 99.8% [99.1%, 100.0%] |
+| Cohen's kappa | 0.994 [0.979, 1.000] |
+| Agreement where the grader gave 1 | 99.8% [98.9%, 100.0%] |
+| Agreement where the grader gave 0 | 100.0% [96.6%, 100.0%] |
+| Agreement, weighted to all 1,410 pilot answers | 99.81% |
+| Answers without a letter | 2 |
+| Of those, scored as correct by the judge | 0 |
+| The judge read the same letter as the grader | 99.8% [99.1%, 100.0%] |
+| Verdicts that contradict the letter the judge read | 0 |
+<!-- judge table end -->
+
+Source: `live/judge_check`.
+
+- **It agrees on 599 of 600.** Kappa is 0.994. Kappa is agreement beyond what the totals alone would give, and 1 is perfect.
+- **It let no wrong answer pass.** It turned down all 109 answers that the grader had scored 0. With 109 answers, a true rate of up to 3.4% can still show up as zero.
+- **It would have scored neither of the two parse failures as correct.** Those are the two refused answers of `haiku-off`. Both stop in the middle of the work, and the judge found no final letter in them.
+- **The one disagreement is the judge's mistake** (`disagreements`). The answer ends with the standard phrase and the letter I. The judge reported no letter.
+
+**How the 600 were chosen.** They are all 109 answers of P1 to P4 that the grader scored 0, which includes both parse failures, and 491 of the 1,301 that it scored 1, drawn with a fixed seed. A plain random draw would hold about 46 wrong answers. That is too few to say whether a judge lets them pass. Weighted back to all 1,410 answers, the agreement is 99.81%.
+
+**What it does not show.** This is an easy job for a judge, because every answer except the two refused ones ends on a stated letter. It says nothing about judging free text. For this job no judge is needed either: the deterministic grader costs nothing, and it was right in the one case where the two differ.
+
 ## Plan for Part B
 
 <!-- plan table start -->
@@ -309,7 +347,7 @@ What else matters for the decision:
 
 - **It can grow later.** The evaluation tasks are in a fixed order, and Part B takes the first ones. Going from 2,000 to 4,000 later costs only the new tasks.
 - **Half of the bill is one arm.** `opus-xhigh` takes $28.20 of the $55.83. The two Haiku arms together take $1.44 (`recommended/usd_by_arm`).
-- **The month matters.** The $60 is a monthly limit, and this gate used $7.46 of December. If Part B also ran in December, the total could reach $63.29. In January it fits.
+- **The month matters.** The $60 is a monthly limit, and this gate used $7.48 of December. If Part B also ran in December, the total could reach $63.31. In January it fits.
 - **There is a margin in it.** Without the factor of 1.25 the projection is $44.67.
 
 ## Deviations from the prompt
@@ -325,6 +363,7 @@ What else matters for the decision:
 9. **Plans with the sixth arm pay for its missing calibration tasks.** P3 covers part of the calibration set. A Part B with that arm needs the rest too, so those plans include them.
 10. **No server-side fallback for refusals.** Anthropic's guidance suggests it by default, but batches reject it, and it would mix two models in one arm. A refusal scores 0 and is counted.
 11. **The figure style module makes missing folders.** `save()` in `src/tollgate/viz/style.py` now creates `figures/live/`. The course figures are unchanged.
+12. **More measures than the prompt lists.** I added five, all computed from the same answers: how often an arm thinks at all, every arm on only the tasks of the sixth arm, the mistakes that arms share, how precisely each sample size separates two arms, and the check of tasks where the benchmark is wrong. None of them changes a score.
 
 ## Problems hit
 
@@ -333,9 +372,10 @@ What else matters for the decision:
 3. **Free disk space moved by gigabytes during the session.** It fell from about 13 GB to 3.3 GB at the lowest point I saw. The parts I could identify were macOS swap files and another session's temporary files, not this project. I then moved this project's largest folder, the coding tests, to your SSD (see "Disk use").
 4. **A missing letter came back from Parquet as NaN.** Grading a second time then failed. The tables are now read as plain rows, with a test.
 5. **One commit went out with a lint error** (ef8119b). The next commit fixed it. Since then every commit follows a full `make test`.
-
 6. **The first version of the quality figure was misleading.** A line joined the two Opus arms and made more effort look worse. The two had answered different tasks. Now a line joins two arms only if they answered the same ones, and the legend gives the score of `opus-xhigh` on the smaller set.
 7. **Broken benchmark tasks.** See "Tasks where the benchmark is wrong".
+8. **`make submission` no longer builds the archive you handed in.** On `main` it would also pack the files of this gate, and without `configs/`, which their tests need. Your submitted archive is not affected. If you need it again, build it from the tag `ee608-submission`.
+9. **The judge check first went around one of my own safety rules.** The harness is meant to send only prompts whose tokens it has measured with the free counter. The new `judge` command was not covered by that rule, so its projection and its worst case both rested on a guess. Both were too low, because the JSON format adds an instruction of its own to every request. The bill was $0.0243. That is above the projection and below the worst case of $0.0434 (`pilot_spend.csv`), but only because the replies were short. Replies of full length would have passed it. These are cents, but the rule is there for the large runs. Now the preflight measures the judge's prompts too, and nothing goes out before that. A test covers it. The pilot's prompts had all been measured.
 
 ## Disk use
 
@@ -351,7 +391,7 @@ The SDK in `.venv` is not counted. While space was short, the coding tests were 
 
 ## Tests
 
-`make test` runs ruff and 345 tests, and all pass. No test sends a request or needs the key. The API client in the tests is a fake that can fail, time out, and stop at any point. The new tests cover the ledger and its cap, a crash at every step of a submission, both graders, the test decoder with a pickle that tries to run a command, the results rebuilt from the committed tables, and whether the generated pages are current.
+`make test` runs ruff and 364 tests, and all pass. No test sends a request or needs the key. The API client in the tests is a fake that can fail, time out, and stop at any point. The new tests cover the ledger and its cap, a crash at every step of a submission, both graders, the test decoder with a pickle that tries to run a command, the judge check, the results rebuilt from the committed tables, and whether the generated pages are current.
 
 ## Open questions for you
 
@@ -368,4 +408,4 @@ make live-status
 make live-report
 ```
 
-`make test` runs ruff and every test. `make live-status` shows the key, Docker, the spend, and the progress of each run, and sends nothing. `make live-report` rebuilds the pilot results, the figures, and `docs/live/NUMBERS.md` from the tables in git.
+`make test` runs ruff and every test. `make live-status` shows the key, Docker, the spend, and the progress of each run, and sends nothing. `make live-report` rebuilds the pilot results, the judge check, the figures, and `docs/live/NUMBERS.md` from the tables in git.

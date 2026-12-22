@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/pilot_report.py",
-  "written_utc": "2026-12-22T22:01:04+00:00",
-  "seconds": 0.12,
-  "git_commit": "13b1fc8",
+  "written_utc": "2026-12-22T22:20:28+00:00",
+  "seconds": 0.11,
+  "git_commit": "5854ab4",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -4998,13 +4998,20 @@
     "projected_before_usd": 1.386210272662,
     "projected_when_sent_usd": 1.3746391413253,
     "billed_usd": 0.8889099
+   },
+   {
+    "run": "judge",
+    "requests": 600,
+    "projected_before_usd": 0.0166922,
+    "projected_when_sent_usd": 0.016226525000000002,
+    "billed_usd": 0.02425945
    }
   ],
   "total": {
-   "requests": 1948,
-   "projected_before_usd": 9.947020844007001,
-   "projected_when_sent_usd": 9.8501482549915,
-   "billed_usd": 7.455864099999999
+   "requests": 2548,
+   "projected_before_usd": 9.963713044007001,
+   "projected_when_sent_usd": 9.866374779991501,
+   "billed_usd": 7.48012355
   },
   "chunks_not_settled": 0
  }

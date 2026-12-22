@@ -186,3 +186,6 @@ p4,p4-haiku-med-000137-s0-00,haiku-med,livecodebench,stream,1,0.001740161792,0.0
 p4,p4-sonnet-low-000137-s0-00,sonnet-low,livecodebench,stream,1,0.009191960324,0.2009248655,0.007964,measured mean of 98 x 1.5,2026-12-22T21:42:27Z
 p4,p4-sonnet-med-000137-s0-00,sonnet-med,livecodebench,stream,1,0.009915327671,0.2009248655,0.009254,measured mean of 98 x 1.5,2026-12-22T21:42:32Z
 p4,p4-opus-xhigh-000137-s0-00,opus-xhigh,livecodebench,stream,1,0.0271977982,0.4018497311,0.021908,measured mean of 98 x 1.5,2026-12-22T21:42:37Z
+judge,judge-haiku-off-verdict-00,haiku-off,verdict,batch,250,0.006939983333,0.01807148167,0.01008985,guess,2026-12-22T22:10:56Z
+judge,judge-haiku-off-verdict-01,haiku-off,verdict,batch,250,0.006625391667,0.01809131833,0.01010055,measured mean of 250 x 1.5,2026-12-22T22:13:00Z
+judge,judge-haiku-off-verdict-02,haiku-off,verdict,batch,100,0.00266115,0.00724862,0.00406905,measured mean of 250 x 1.5,2026-12-22T22:13:01Z

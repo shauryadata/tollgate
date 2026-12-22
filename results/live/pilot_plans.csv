@@ -38,3 +38,4 @@ p4,sonnet-med,livecodebench,10,0.1064563613,measured mean of 89 x 1.5,2026-12-22
 p4,sonnet-med,mmlu_pro,20,0.2154998743,measured mean of 258 x 1.5,2026-12-22T21:35:07+00:00
 p4,opus-xhigh,mmlu_pro,20,0.4336671905,measured mean of 258 x 1.5,2026-12-22T21:35:07+00:00
 p4,opus-xhigh,livecodebench,10,0.2881048574,measured mean of 89 x 1.5,2026-12-22T21:35:07+00:00
+judge,haiku-off,verdict,600,0.0166922,guess,2026-12-22T22:10:56+00:00
