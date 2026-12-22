@@ -177,6 +177,7 @@ def plan_table() -> list[str]:
 def parity_table() -> list[str]:
     models = list(results.read(PARITY)["mmlu_pro"]["per_model"])
     rows = [("Answers graded", "cells", integer), ("Same score as the bank", "agreement", pct2),
+            ("Same, on the calibration tasks alone", "per_split/cal/agreement", pct2),
             *[(m, f"per_model/{m}/agreement", pct2) for m in models],
             *[(d, f"per_difficulty/{d}/agreement", pct2) for d in ("easy", "medium", "hard")]]
     out = ["| | MMLU-Pro | LiveCodeBench |", "|---|---|---|"]
@@ -196,7 +197,8 @@ GRADERS = [
     ("Coding: ours 1, bank 0", PARITY, "livecodebench/counts/ours_1_bank_0", integer),
     ("Coding: ours 0, bank 1", PARITY, "livecodebench/counts/ours_0_bank_1", integer),
     ("Coding: answers stopped by the 6-second limit", PARITY, "livecodebench/time_limit/answers", integer),
-    ("Coding: time to grade them all", PARITY, "livecodebench/grading_seconds", lambda v: f"{v / 60:.0f} minutes"),
+    ("Coding: time in the evaluator for all of them, one container at a time", PARITY,
+     "livecodebench/evaluator_seconds", lambda v: f"{v / 60:.0f} minutes"),
     ("Grading image", PARITY, "livecodebench/image_bytes", lambda v: f"{v / 1e6:.0f} MB"),
     ("Every sandbox check passed", BOX, "all_ok", yes),
     ("Processes a grading container could start before it was refused", BOX,

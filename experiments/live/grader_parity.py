@@ -42,9 +42,11 @@ def agreement(cells: pd.DataFrame, mine: str = "mine") -> dict:
 
 def summary(cells: pd.DataFrame) -> dict:
     mine, bank = cells["mine"], cells["quality"]
+    split = cells["task_id"].map(load_manifest().set_index("task_id")["split"])
     return {
         **agreement(cells),
         "per_model": {m: agreement(g) for m, g in cells.groupby("model_id", observed=True)},
+        "per_split": {s: agreement(g) for s, g in cells.groupby(split)},
         "counts": {f"ours_{a}_bank_{b}": int(((mine == a) & (bank == b)).sum()) for a in (0, 1) for b in (0, 1)},
     }
 
@@ -110,7 +112,8 @@ def code_cells() -> pd.DataFrame:
     record = read_record(OUT / f"code_cells_{CODE_VERSION}.jsonl").values()
     cells = pd.DataFrame([{"task_id": r["task_id"], "model_id": r["answer_id"], "mine": to_grade(r).quality,
                            "outcome": to_grade(r).outcome, "seconds": r["solution_seconds"], "tests": r["tests"],
-                           "tests_run": r["tests_run"], "error": r["error"]} for r in record])
+                           "tests_run": r["tests_run"], "error": r["error"],
+                           "container_seconds": r["container_seconds"]} for r in record])
     cells = cells.merge(bank_scores(), on=["task_id", "model_id"], validate="one_to_one")
     cells["difficulty"] = cells["task_id"].map(load_manifest().set_index("task_id")["subset"])
     answers = load_bank("responses").query("family == 'livecodebench'")
@@ -142,8 +145,8 @@ def coding() -> dict:
     cells = code_cells()
     wrong = cells[cells["mine"] != cells["quality"]]
     by_outcome = cells.groupby("outcome")["quality"].agg(["size", "sum"])
-    timing = [json.loads(line) for line in (OUT / "code_timing.jsonl").read_text().splitlines()]
-    timing = [t for t in timing if t["version"] == CODE_VERSION]
+    # Answers to one task share a container, and so its time.
+    containers = cells.drop_duplicates(["task_id", "container_seconds"])["container_seconds"].dropna()
     limit = cells[cells["outcome"] == "time_limit"]
     return {
         "grader": CODE_GRADER, "grader_version": CODE_VERSION, "target": CODE_TARGET,
@@ -156,7 +159,8 @@ def coding() -> dict:
         "slow_answers": slow_answers(cells),
         "disagreements": wrong[["task_id", "model_id", "difficulty", "mine", "quality", "outcome", "seconds",
                                 "tests"]].rename(columns={"quality": "bank"}).to_dict("records"),
-        "grading_seconds": sum(t["seconds"] for t in timing), "containers_at_a_time": timing[-1]["workers"],
+        "evaluator_seconds": float(containers.sum()), "longest_task_seconds": float(containers.max()),
+        "containers_at_a_time": 1,
         "image": IMAGE, "image_bytes": int(docker("image", "inspect", IMAGE, "--format", "{{.Size}}").stdout),
     }
 

@@ -5,7 +5,10 @@ figures/live/quality_cost.png and figures/live/token_breakdown.png, each with a 
 
 import pandas as pd
 from matplotlib.lines import Line2D
+from matplotlib.patheffects import withStroke
+from matplotlib.text import Text
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
+from matplotlib.transforms import Bbox
 
 from tollgate import results
 from tollgate.viz import style as S
@@ -31,7 +34,7 @@ def quality_cost(p: dict) -> None:
     """Quality against mean cost per task. Two efforts of one model are joined by a line."""
     families = [f for f in FAMILY if whole_family(p["results"], f)]
     fig, axes = S.figure(len(families), size=(6.3 * len(families), 5.2), squeeze=False)
-    arms, rows = {a["arm"]: a for a in p["arms"]}, []
+    arms, rows, panels = {a["arm"]: a for a in p["arms"]}, [], []
     for ax, family in zip(axes[0], families, strict=True):
         bank = whole_family(p["bank"], family)
         points = [("bank", BANK[r["model_id"]], r, r["cost_usd"]["mean"]) for r in bank]
@@ -51,10 +54,10 @@ def quality_cost(p: dict) -> None:
         for model, ends in by_model.items():
             ends.sort()
             ax.plot(*zip(*ends, strict=True), color=S.SERIES[MODEL[model][1]], lw=1.6, zorder=3)
-        label(ax, points)
+        panels.append((points, [ends for ends in by_model.values() if len(ends) == 2]))
         ax.set_xscale("log")
         costs = [c for *_, c in points]
-        ax.set_xlim(min(costs) / 1.8, max(costs) * 2.4)
+        ax.set_xlim(min(costs) / 1.6, max(costs) * 1.8)
         ax.xaxis.set_major_locator(FixedLocator([1e-4, 3e-4, 1e-3, 3e-3, 0.01, 0.03, 0.1, 0.3]))
         ax.xaxis.set_major_formatter(FuncFormatter(dollars))
         ax.xaxis.set_minor_formatter(NullFormatter())
@@ -66,15 +69,63 @@ def quality_cost(p: dict) -> None:
     handles = [Line2D([], [], color=S.SERIES[i], marker=S.MARKERS[i], markeredgecolor="white", label=f"Claude {name}")
                for name, i in MODEL.values()]
     handles.append(Line2D([], [], ls="", color=S.CONTEXT, marker="o", markeredgecolor="white", label="Bank's models"))
-    fig.legend(handles=handles, loc="outside lower center", ncols=4)
+    few = {r["tasks"] for r in p["results"] if r["run"] != "p1" and r["difficulty"] == "all"}
+    if few:
+        first = " or ".join(map(str, sorted(few)))
+        handles.append(Line2D([], [], ls="", marker="^", markerfacecolor="white", markeredgecolor=S.INK_2,
+                              markeredgewidth=1.4, label=f"Hollow: first {first} tasks only"))
+    fig.legend(handles=handles, loc="outside lower center", ncols=len(handles))
+    fig.canvas.draw()  # settles the layout, so that label positions can be compared in pixels
+    for ax, (points, lines) in zip(axes[0], panels, strict=True):
+        place_labels(fig, ax, points, lines)
     S.save(fig, "live/quality_cost", pd.DataFrame(rows))
 
 
-def label(ax, points) -> None:
-    """Name each point beside it. Points in one family are spread over a log axis, so a fixed side works."""
-    for kind, name, r, cost in points:
-        S.note(ax, cost, r["quality"]["share"], name, xytext=(8, 0), textcoords="offset points",
-               fontsize=9.5 if kind == "bank" else 10.5, color=S.INK_2 if kind == "bank" else S.INK)
+# Where a label may sit, best first: offset in points, then horizontal and vertical alignment.
+NEAR = [(8, 0, "left", "center"), (-8, 0, "right", "center"), (6, 7, "left", "bottom"), (6, -7, "left", "top"),
+        (-6, 7, "right", "bottom"), (-6, -7, "right", "top")]
+FAR = [(dx, dy, "left" if dx > 0 else "right", "bottom" if dy > 0 else "top")
+       for size in (16, 28, 40) for dy in (size, -size) for dx in (12, -12)]
+
+
+def place_labels(fig, ax, points, lines) -> None:
+    """Name each point beside it, where the name covers the least. A name that has to move away gets a thin line."""
+    renderer, frame, scale = fig.canvas.get_renderer(), ax.get_window_extent(), fig.dpi / 72
+    solid, thin = [], []  # covering a marker or a name is worse than crossing a line
+    for *_, r, cost in points:
+        (x, y), (_, low), (_, high) = ax.transData.transform(
+            [(cost, r["quality"][k]) for k in ("share", "low", "high")])
+        solid.append(Bbox.from_extents(x - 5 * scale, y - 5 * scale, x + 5 * scale, y + 5 * scale))
+        thin.append(Bbox.from_extents(x - scale, low, x + scale, high))
+    for ends in lines:
+        a, b = ax.transData.transform(ends)
+        steps = [a + (b - a) * i / 40 for i in range(41)]
+        thin += [Bbox.from_extents(x - scale, y - scale, x + scale, y + scale) for x, y in steps]
+
+    def shared(box: Bbox, others: list[Bbox]) -> float:
+        return sum(s.width * s.height for s in (Bbox.intersection(box, o) for o in others) if s)
+
+    def badness(box: Bbox, dy: float) -> float:
+        outside = box.width * box.height - shared(box, [frame])
+        return 10 * outside + 4 * shared(box, solid) + shared(box, thin) + 6 * scale**2 * max(abs(dy) - 7, 0)
+
+    for kind, name, r, cost in sorted(points, key=lambda p: p[0] == "bank"):  # the arms choose first
+        options = []
+        for dx, dy, ha, va in NEAR + FAR:
+            text = ax.annotate(
+                name, (cost, r["quality"]["share"]), xytext=(dx, dy), textcoords="offset points", ha=ha, va=va,
+                fontsize=9.5 if kind == "bank" else 10.5, color=S.INK_2 if kind == "bank" else S.INK, zorder=6,
+                path_effects=[withStroke(linewidth=2.2, foreground="white")],
+                arrowprops={"arrowstyle": "-", "color": S.CONTEXT, "lw": 0.7, "shrinkA": 0, "shrinkB": 5}
+                if abs(dy) > 7 else None)
+            text.update_positions(renderer)
+            box = Text.get_window_extent(text, renderer)  # of the name alone, without its line
+            options.append((badness(box, dy), len(options), text, box))
+        _, _, kept, box = min(options, key=lambda o: o[:2])
+        for *_, text, _ in options:
+            if text is not kept:
+                text.remove()
+        solid.append(box)
 
 
 def token_breakdown(p: dict) -> None:

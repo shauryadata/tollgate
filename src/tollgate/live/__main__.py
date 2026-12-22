@@ -155,13 +155,11 @@ def cmd_build_grader(args) -> int:
 
 def cmd_grade_bank_code(args) -> int:
     """Grade the bank's own coding answers, for results/live/grader_parity.json."""
-    import json
     import time
 
     from tollgate.live.bank import load_bank, load_manifest
     from tollgate.live.code_grader import CODE_VERSION, Answer, grade_many
     from tollgate.live.config import LIVE_DATA
-    from tollgate.live.ledger import append_line
 
     folder = LIVE_DATA / "parity"
     manifest = load_manifest()
@@ -171,10 +169,7 @@ def cmd_grade_bank_code(args) -> int:
     start = time.time()
     done = grade_many(jobs, folder / f"code_cells_{CODE_VERSION}.jsonl", workers=args.workers,
                       say=lambda line: print(line, flush=True))
-    seconds = time.time() - start
-    append_line(folder / "code_timing.jsonl", json.dumps(
-        {"version": CODE_VERSION, "workers": args.workers, "seconds": round(seconds, 1), "cells": len(done)}))
-    print(f"{len(done)} answers graded, {seconds:.0f} s for this call")
+    print(f"{len(done)} answers graded, {time.time() - start:.0f} s for this call")
     return 0
 
 
