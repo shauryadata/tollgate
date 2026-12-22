@@ -1,6 +1,7 @@
 """Command line for the live runs: `python -m tollgate.live <command>`.
 
-Commands that can spend money are dry runs unless `--execute` is given.
+Only `run --execute` can spend money. Without `--execute` it prints the request count and the projected
+bill, and stops.
 """
 
 from __future__ import annotations
@@ -10,6 +11,22 @@ import sys
 
 from tollgate.data.response_bank import SPLITS
 from tollgate.live.config import MANIFEST_FILE, load_config
+from tollgate.live.keys import KeyProblem, load_key, refuse_shared_key
+
+
+def _runner(config, api=None):
+    from tollgate.live.bank import load_bank, load_manifest
+    from tollgate.live.ledger import Ledger
+    from tollgate.live.preflight import load_report, tokens_per_char
+    from tollgate.live.runner import Runner
+    from tollgate.live.store import Store
+
+    tasks = load_bank("tasks", "cal")
+    store = Store(config.caps["gate"])
+    ledger = Ledger(store.ledger_file, config.caps["gate"], config.caps["usd"])
+    prompts = dict(zip(tasks["task_id"], tasks["prompt"], strict=True))
+    return Runner(config, api, ledger, store, load_manifest(), prompts, tokens_per_char(load_report()),
+                  say=lambda line: print(line, flush=True))
 
 
 def cmd_manifest(args) -> int:
@@ -32,16 +49,118 @@ def cmd_fetch_bank(args) -> int:
     return 0
 
 
+def cmd_status(args) -> int:
+    from tollgate.live.status import status_lines
+
+    config = load_config()
+    print("\n".join(status_lines(config, _runner(config))))
+    return 0
+
+
+def cmd_preflight(args) -> int:
+    from tollgate.live.api import Api
+    from tollgate.live.preflight import preflight, tokens_per_char
+
+    config = load_config()
+    runner = _runner(config)
+    report = preflight(config, Api(load_key(), config), runner.manifest, runner.prompts)
+    for model, fact in report["models"].items():
+        on = {k: [name for name, ok in fact[k].items() if ok] for k in ("thinking", "effort")}
+        print(f"{model}: output up to {fact['max_tokens']}, thinking {on['thinking']}, effort {on['effort']}")
+    for (arm, family), ratio in sorted(tokens_per_char(report).items()):
+        print(f"{arm:12s}{family:15s}{1 / ratio:6.2f} characters per input token")
+    print("\n".join(report["problems"]) or "no problems found")
+    return 1 if report["problems"] else 0
+
+
+def cmd_run(args) -> int:
+    from tollgate.live import tables
+    from tollgate.live.api import Api
+    from tollgate.live.ledger import CapExceeded
+    from tollgate.live.preflight import load_report, why_not_ready
+    from tollgate.live.runner import NeedsAttention
+    from tollgate.live.status import plan_lines
+    from tollgate.live.store import Busy, Store
+
+    config = load_config()
+    if args.name not in config.runs:
+        print(f"no run named {args.name}. live.toml has: {', '.join(config.runs)}")
+        return 2
+    print("\n".join(plan_lines(config, _runner(config), args.name)), flush=True)
+    if not args.execute:
+        print("\ndry run, nothing was sent. Add --execute to spend.")
+        return 0
+    problem = why_not_ready(config, load_report())
+    if problem:
+        print(f"\nnot sent: {problem}")
+        return 1
+    try:
+        with Store(config.caps["gate"]).lock():
+            runner = _runner(config, Api(load_key(), config))  # read the ledger again, now that nobody else can write
+            print()
+            finished = True
+            if config.runs[args.name].mode == "batch":
+                finished = runner.run_batches(args.name, max_seconds=args.max_minutes * 60)
+            else:
+                runner.run_single(args.name)
+            tables.build(config, runner.store)
+    except (CapExceeded, NeedsAttention, Busy) as err:
+        print(f"\nstopped: {err}")
+        return 1
+    state = "done" if finished else "still processing, run the same command to go on"
+    print(f"\n{state}. Spent so far: ${runner.ledger.actual_usd:.4f} of ${runner.ledger.cap:.2f}")
+    return 0
+
+
+def cmd_tables(args) -> int:
+    from tollgate.live import tables
+    from tollgate.live.store import Store
+
+    config = load_config()
+    for name, table in tables.build(config, Store(config.caps["gate"])).items():
+        print(f"{name}: {len(table)} rows")
+    return 0
+
+
+def cmd_schema(args) -> int:
+    from tollgate.live.tables import schema_markdown
+    from tollgate.paths import ROOT
+
+    out = ROOT / "docs" / "live" / "SCHEMA.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(schema_markdown())
+    print(f"wrote {out.relative_to(ROOT)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m tollgate.live", description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("manifest", help="rebuild configs/live_manifest.csv").set_defaults(run=cmd_manifest)
-    fetch = commands.add_parser("fetch-bank", help="stream the bank's files and keep the manifest tasks")
+
+    def add(name, run, about):
+        command = commands.add_parser(name, help=about)
+        command.set_defaults(run=run)
+        return command
+
+    add("status", cmd_status, "key, Docker, disk, spend, and progress")
+    add("preflight", cmd_preflight, "free checks against the live API")
+    run = add("run", cmd_run, "send a run from live.toml (a dry run unless --execute is given)")
+    run.add_argument("name")
+    run.add_argument("--execute", action="store_true", help="spend money")
+    run.add_argument("--max-minutes", type=float, default=float("inf"), help="stop waiting for batches after this long")
+    add("tables", cmd_tables, "rebuild the Parquet tables from the saved files")
+    add("schema", cmd_schema, "rebuild docs/live/SCHEMA.md")
+    add("manifest", cmd_manifest, "rebuild configs/live_manifest.csv")
+    fetch = add("fetch-bank", cmd_fetch_bank, "stream the bank's files and keep the manifest tasks")
     fetch.add_argument("--kind", choices=("tasks", "responses"))
     fetch.add_argument("--split", choices=SPLITS)
-    fetch.set_defaults(run=cmd_fetch_bank)
     args = parser.parse_args(argv)
-    return args.run(args)
+    try:
+        refuse_shared_key()
+        return args.run(args)
+    except KeyProblem as err:
+        print(f"refused: {err}")
+        return 1
 
 
 if __name__ == "__main__":

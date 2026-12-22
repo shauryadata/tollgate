@@ -130,8 +130,16 @@ def extract_responses(split: str, manifest: pd.DataFrame, directory: Path = BANK
             for r in stream(BASE_URL + name, FILES[name]["sha256"], FILES[name]["size"]) if r["task_id"] in wanted]
     pairs = {(r["task_id"], r["model_id"]) for r in rows}
     models = {m for _, m in pairs}
-    if len(pairs) != len(rows) or len(pairs) != len(wanted) * len(models) or len(models) != 5:
-        raise BankError(f"{name}: {len(rows)} responses from {len(models)} models for {len(wanted)} tasks")
+    absent = sorted({(t, m) for t in wanted for m in models} - pairs)
+    # The bank has no response record for six of its scored cells. It scores them 0, so they stay as rows
+    # without text. More than that would mean a broken file.
+    if len(pairs) != len(rows) or len(models) != 5 or len(absent) > 6:
+        raise BankError(f"{name}: {len(rows)} responses from {len(models)} models for {len(wanted)} tasks, "
+                        f"{len(absent)} missing")
+    if absent:
+        print(f"  no response record for {absent}")
+    family = dict(zip(manifest["task_id"], manifest["family"], strict=True))
+    rows += [{"task_id": t, "family": family[t], "model_id": m, "text": None, "finish_reason": None} for t, m in absent]
     _write_parquet(rows, directory / name.replace(".jsonl", ".parquet"))
     return directory / name.replace(".jsonl", ".parquet")
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, fields
 from datetime import UTC, datetime
@@ -64,11 +65,19 @@ def append_line(file: Path, line: str) -> None:
         os.close(fd)
 
 
+def gates_in(file: Path) -> list[str]:
+    """Every gate that has written to a ledger file, in order of first appearance."""
+    lines = file.read_text().splitlines() if file.exists() else []
+    seen = [match.group(1) for line in lines if (match := re.search(r'"gate": "([^"]+)"', line))]
+    return list(dict.fromkeys(seen))
+
+
 class Ledger:
     def __init__(self, file: Path, gate: str, cap: float, now: Callable[[], datetime] = lambda: datetime.now(UTC)):
         self.file, self.gate, self.cap, self._now = Path(file), gate, cap, now
         self.torn_lines = 0
         self.chunks: dict[str, ChunkState] = {}
+        self.known_batches: set[str] = set()  # from every gate, so no batch is ever adopted twice
         for line in self.file.read_text().splitlines() if self.file.exists() else []:
             try:
                 raw = json.loads(line)
@@ -79,6 +88,8 @@ class Ledger:
                 self.torn_lines += bool(line.strip())
                 continue
             entry = Entry(**{f.name: raw[f.name] for f in fields(Entry)})
+            if entry.batch_id:
+                self.known_batches.add(entry.batch_id)
             if entry.gate == gate:
                 self._apply(entry)
 
@@ -95,6 +106,7 @@ class Ledger:
             if state.batch_id is not None:
                 raise ValueError(f"{entry.chunk} already has batch {state.batch_id}")
             state.batch_id = entry.batch_id
+            self.known_batches.add(entry.batch_id)
         elif entry.kind in ("actual", "void"):
             state.closed = entry
         else:
@@ -132,6 +144,10 @@ class Ledger:
     @property
     def in_flight(self) -> dict[str, ChunkState]:
         return {name: s for name, s in self.chunks.items() if s.closed is None}
+
+    def started(self, run: str) -> bool:
+        """True once anything of this run was sent and not found to have never existed."""
+        return any(s.estimate.run == run and not (s.closed and s.closed.kind == "void") for s in self.chunks.values())
 
     @property
     def in_flight_usd(self) -> float:

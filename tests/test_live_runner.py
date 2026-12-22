@@ -1,0 +1,323 @@
+"""Request building, batches, resuming after a crash, and the synchronous runs, against a fake API."""
+
+import json
+import re
+
+import pytest
+from live_fakes import KEY, Bench
+
+from tollgate.live.build import Projector, request_params, run_specs
+from tollgate.live.config import load_config
+from tollgate.live.ledger import CapExceeded
+from tollgate.live.runner import NeedsAttention
+from tollgate.live.store import Busy, Store
+
+
+@pytest.fixture
+def bench(tmp_path):
+    return Bench(tmp_path)
+
+
+# Requests
+
+
+def test_request_is_the_prompt_and_the_arm_and_nothing_else():
+    config = load_config()
+    for arm in config.arms.values():
+        for family in ("mmlu_pro", "livecodebench"):
+            params = request_params(config, arm, family, "The prompt.\n")
+            thinking = params.pop("thinking", None)
+            assert params == {"model": arm.model, "max_tokens": {"mmlu_pro": 8000, "livecodebench": 20000}[family],
+                              "messages": [{"role": "user", "content": "The prompt.\n"}],
+                              "output_config": {"effort": arm.effort}}
+            assert thinking == ({"type": "disabled"} if arm.id == "haiku-off" else None)
+
+
+def test_custom_ids_are_valid_unique_and_map_back(bench):
+    specs = [s for run in bench.config.runs for s in run_specs(bench.config, run, bench.manifest)]
+    ids = [s.custom_id for s in specs]
+    assert len(ids) == len(set(ids)) and all(re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", i) for i in ids)
+    first = run_specs(bench.config, "p1", bench.manifest)[0]
+    assert first.custom_id == "p1-haiku-off-000000-s0"
+
+
+def test_run_sizes(bench):
+    sizes = {run: len(run_specs(bench.config, run, bench.manifest)) for run in bench.config.runs}
+    assert sizes == {"smoke": 6 * 3, "p1": 5 * 216, "p2": 5 * 128, "p3": 60, "p4": 5 * 30}
+
+
+def test_projection_uses_guesses_then_measured_means():
+    config = load_config()
+    guess = Projector(config).project("sonnet-med", "mmlu_pro", [3000, 3000], batch=True)
+    assert guess.basis == "guess"
+    assert guess.usd == pytest.approx(2 * (1000 * 2 + 1000 * 10) / 1e6 / 2)
+    assert guess.worst_usd == pytest.approx(2 * (1100 * 2 + 8000 * 10) / 1e6 / 2)
+    seen = Projector(config, {("sonnet-med", "mmlu_pro"): 0.4}, {("sonnet-med", "mmlu_pro"): [200, 400]})
+    measured = seen.project("sonnet-med", "mmlu_pro", [3000], batch=False)
+    assert measured.output_tokens == 450 and measured.usd == pytest.approx((1200 * 2 + 450 * 10) / 1e6)
+
+
+# A whole batch run
+
+
+def test_batch_run_answers_everything_once_and_the_ledger_matches_the_bill(bench):
+    bench.runner().run_batches("p1")
+    runner = bench.runner()
+    wanted = {s.custom_id for s in run_specs(bench.config, "p1", bench.manifest)}
+    assert sorted(bench.server.sent_ids()) == sorted(wanted)
+    assert runner.ledger.actual_usd == pytest.approx(bench.server.billed, rel=1e-12)
+    assert not runner.ledger.in_flight and runner.plan("p1") == [] and runner.gave_up("p1") == []
+    assert max(len(b["requests"]) for b in bench.server.batches.values()) <= 250
+    sizes = len(bench.server.batches)
+    bench.runner().run_batches("p1")
+    assert len(bench.server.batches) == sizes  # running it again sends nothing
+
+
+def test_cheapest_arms_go_first_and_the_first_chunk_goes_alone(bench):
+    bench.server.polls_needed = 3
+    bench.runner().run_batches("p1")
+    first = next(iter(bench.server.batches.values()))
+    assert {r["params"]["model"] for r in first["requests"]} == {"claude-haiku-5-5"}
+    creates = [i for i, c in enumerate(bench.server.calls) if c == ("POST", "/v1/messages/batches")]
+    results = [i for i, c in enumerate(bench.server.calls) if c[1].endswith("/results")]
+    assert creates[0] < results[0] < creates[1]
+    models = [b["requests"][0]["params"]["model"] for b in bench.server.batches.values()]
+    assert models.index("claude-opus-5-6") > max(i for i, m in enumerate(models) if m == "claude-haiku-5-5")
+
+
+def test_raw_results_are_kept_exactly_as_returned(bench):
+    import gzip
+
+    bench.runner().run_batches("p3")
+    runner = bench.runner()
+    for chunk, state in runner.ledger.chunks.items():
+        stored = gzip.decompress(runner.store.raw_file(chunk).read_bytes())
+        assert stored == bench.server.batches[state.batch_id]["results"]
+
+
+def test_only_failed_requests_are_retried_and_only_so_often(bench):
+    tries = {}
+
+    def outcome(custom_id, params):
+        tries[custom_id] = tries.get(custom_id, 0) + 1
+        number = int(custom_id.split("-")[-2])
+        if number == 3:
+            return "errored:api_error"
+        return ("expired", "canceled")[number % 2] if number in (4, 5) and tries[custom_id] == 1 else "succeeded"
+
+    bench.server.outcome = outcome
+    bench.runner().run_batches("p3")
+    assert {n for i, n in tries.items() if int(i.split("-")[-2]) not in (3, 4, 5)} == {1}
+    assert tries["p3-opus-med-000003-s0"] == 3 and tries["p3-opus-med-000004-s0"] == 2
+    runner = bench.runner()
+    assert runner.gave_up("p3") == ["p3-opus-med-000003-s0"]
+    assert runner.ledger.actual_usd == pytest.approx(bench.server.billed)
+    attempts = [r["attempt"] for c in runner.ledger.chunks for r in runner.store.requests(c)
+                if r["custom_id"] == "p3-opus-med-000003-s0"]
+    assert attempts == [1, 2, 3]
+
+
+def test_an_invalid_request_stops_the_run_instead_of_being_retried(bench):
+    bench.server.outcome = lambda custom_id, params: "errored:invalid_request_error"
+    with pytest.raises(NeedsAttention, match="rejected a request"):
+        bench.runner().run_batches("p1")
+    assert len(bench.server.batches) == 1 and bench.server.billed == 0
+
+
+# Crashes
+
+STEPS = [("store", "save_requests"), ("ledger", "estimate"), ("api", "create_batch"), ("ledger", "submitted"),
+         ("api", "get_batch"), ("store", "save_raw"), ("ledger", "actual")]
+
+
+class Crash(BaseException):
+    """Not an Exception, so nothing in the harness can catch it. Like pulling the plug."""
+
+
+@pytest.mark.parametrize("when", ["before", "after"])
+@pytest.mark.parametrize("part, method", STEPS)
+@pytest.mark.parametrize("nth", [1, 3])
+def test_resume_after_a_crash_at_every_step(bench, part, method, when, nth):
+    runner = bench.runner()
+    target, count = getattr(runner, part), [0]
+    real = getattr(target, method)
+
+    def crashing(*args, **kwargs):
+        count[0] += 1
+        if count[0] == nth and when == "before":
+            raise Crash
+        value = real(*args, **kwargs)
+        if count[0] == nth:
+            raise Crash
+        return value
+
+    setattr(target, method, crashing)
+    with pytest.raises(Crash):
+        runner.run_batches("p1")
+    bench.runner().run_batches("p1")
+    wanted = {s.custom_id for s in run_specs(bench.config, "p1", bench.manifest)}
+    assert sorted(bench.server.sent_ids()) == sorted(wanted), "a request was sent twice or not at all"
+    after = bench.runner()
+    assert after.ledger.actual_usd == pytest.approx(bench.server.billed, rel=1e-12) and not after.ledger.in_flight
+
+
+def test_crash_window_adopts_the_orphan_batch(bench):
+    runner = bench.runner()
+    runner.ledger.submitted = lambda *a, **k: (_ for _ in ()).throw(Crash())
+    with pytest.raises(Crash):
+        runner.run_batches("p3")
+    assert len(bench.server.batches) == 1
+    again = bench.runner()
+    assert [s.batch_id for s in again.ledger.in_flight.values()] == [None]
+    again.reconcile()
+    assert [s.batch_id for s in again.ledger.in_flight.values()] == ["msgbatch_0000"]
+    assert any("not sending it again" in line for line in bench.said)
+
+
+@pytest.mark.parametrize("lose", ["before", "after"])
+def test_a_lost_answer_never_leads_to_a_second_batch(bench, lose):
+    bench.server.lose_next_create = lose
+    bench.runner().run_batches("p3")
+    wanted = {s.custom_id for s in run_specs(bench.config, "p3", bench.manifest)}
+    assert sorted(bench.server.sent_ids()) == sorted(wanted)
+    kinds = [s.closed.kind for s in bench.runner().ledger.chunks.values()]
+    assert kinds.count("void") == (1 if lose == "before" else 0)
+    if lose == "before":
+        assert sum(bench.slept) >= bench.config.batch["settle_seconds"]  # it looked for a while before giving up
+
+
+def test_two_candidate_batches_stop_the_run(bench):
+    runner = bench.runner()
+    runner.ledger.submitted = lambda *a, **k: (_ for _ in ()).throw(Crash())
+    with pytest.raises(Crash):
+        runner.run_batches("p3")
+    only = bench.server.batches["msgbatch_0000"]
+    bench.server.batches["msgbatch_9999"] = {**only, "public": {**only["public"], "id": "msgbatch_9999"}}
+    with pytest.raises(NeedsAttention, match="2 unclaimed batches"):
+        bench.runner().run_batches("p3")
+
+
+def test_a_batch_with_other_ids_is_never_charged_as_ours(bench):
+    runner = bench.runner()
+    runner.ledger.submitted = lambda *a, **k: (_ for _ in ()).throw(Crash())
+    with pytest.raises(Crash):
+        runner.run_batches("p3")
+    for r in bench.server.batches["msgbatch_0000"]["requests"]:
+        r["custom_id"] = "someone-else-" + r["custom_id"]
+    with pytest.raises(NeedsAttention, match="do not match"):
+        bench.runner().run_batches("p3")
+    assert bench.runner().ledger.actual_usd == 0
+
+
+@pytest.fixture
+def no_sdk_waiting(monkeypatch):
+    monkeypatch.setattr("anthropic._base_client.time.sleep", lambda seconds: None)
+
+
+def test_create_is_sent_once_and_free_calls_are_patient(bench, no_sdk_waiting):
+    bench.server.lose_next_create = "after"
+    bench.server.offline = 7
+    bench.runner().run_batches("p3")
+    assert bench.server.calls.count(("POST", "/v1/messages/batches")) == len(bench.server.batches)
+
+
+def test_an_api_that_never_answers_ends_the_run_with_a_message(bench, no_sdk_waiting):
+    bench.server.polls_needed = 10**6
+    assert bench.runner().run_batches("p3", max_seconds=600) is False  # out of time, nothing wrong
+    bench.server.offline = 10**6
+    with pytest.raises(NeedsAttention, match="Nothing is lost"):
+        bench.runner().run_batches("p3")
+    bench.server.offline, bench.server.polls_needed = 0, 1
+    assert bench.runner().run_batches("p3") is True
+    assert len(bench.server.sent_ids()) == len(set(bench.server.sent_ids())) == 60
+
+
+def test_a_refused_batch_is_void_and_stops(bench):
+    bench.server.create_status = 400
+    with pytest.raises(NeedsAttention, match="was refused. 400"):
+        bench.runner().run_batches("p3")
+    assert [s.closed.kind for s in bench.runner().ledger.chunks.values()] == ["void"]
+    bench.server.create_status = 429
+    bench.runner().run_batches("p3")
+    assert not bench.runner().plan("p3")
+
+
+# The cap
+
+
+def test_a_run_that_does_not_fit_is_not_started(tmp_path):
+    bench = Bench(tmp_path, cap=5.0)
+    with pytest.raises(CapExceeded, match="not started"):
+        bench.runner().run_batches("p1")
+    assert not bench.server.batches and not bench.runner().ledger.chunks
+
+
+def test_spend_never_crosses_the_cap_even_if_every_answer_is_as_long_as_allowed(tmp_path):
+    bench = Bench(tmp_path, cap=25.0)
+    bench.server.output_tokens = lambda params: params["max_tokens"]
+    with pytest.raises(CapExceeded, match="stopped"):
+        bench.runner().run_batches("p1")
+    assert 10 < bench.server.billed <= 25.0
+    assert bench.runner().ledger.actual_usd == pytest.approx(bench.server.billed)
+
+
+def test_two_runs_cannot_spend_at_the_same_time(tmp_path):
+    with Store("2A", tmp_path).lock(), pytest.raises(Busy), Store("2A", tmp_path).lock():
+        pass
+
+
+def test_nothing_is_sent_when_the_disk_is_nearly_full(bench, monkeypatch):
+    monkeypatch.setattr("tollgate.live.store.MIN_FREE_BYTES", 1e18)
+    with pytest.raises(NeedsAttention, match="GB is free"):
+        bench.runner().run_batches("p3")
+    assert not bench.server.batches
+
+
+# One request at a time
+
+
+def test_smoke_run_charges_each_request_to_the_cent(bench):
+    bench.runner().run_single("smoke")
+    runner = bench.runner()
+    assert len(bench.server.bodies) == 18 and runner.ledger.actual_usd == pytest.approx(bench.server.billed, rel=1e-12)
+    assert not runner.plan("smoke") and all(s.closed.kind == "actual" for s in runner.ledger.chunks.values())
+    assert bench.server.bodies[0]["model"] == "claude-haiku-5-5"
+
+
+def test_latency_run_streams_and_times_and_alternates_arms(bench):
+    bench.runner().run_single("p4")
+    assert len(bench.server.bodies) == 150 and all(b["stream"] for b in bench.server.bodies)
+    assert len({(b["model"], b["output_config"]["effort"], str(b.get("thinking")))
+                for b in bench.server.bodies[:5]}) == 5
+    runner = bench.runner()
+    chunk = next(iter(runner.ledger.chunks))
+    line = next(runner.store.results(chunk))
+    assert 0 < line["client"]["first_text_seconds"] <= line["client"]["total_seconds"]
+    assert line["result"]["message"]["usage"]["output_tokens"] == 100
+
+
+def test_an_interrupted_single_request_is_booked_at_its_worst_case_then_redone(bench):
+    runner = bench.runner()
+    runner.store.save_raw = lambda *a: (_ for _ in ()).throw(Crash())
+    with pytest.raises(Crash):
+        runner.run_single("smoke")
+    bench.runner().run_single("smoke")
+    after = bench.runner()
+    lost = [s for s in after.ledger.chunks.values() if s.closed.note.startswith("answer lost")]
+    assert len(lost) == 1 and lost[0].closed.usd == lost[0].estimate.worst_usd
+    assert after.ledger.actual_usd > bench.server.billed and not after.plan("smoke")
+
+
+# The key and the address
+
+
+def test_the_key_goes_only_to_anthropic_and_into_no_file(bench, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://example.com")
+    monkeypatch.setenv("ANTHROPIC_CUSTOM_HEADERS", "X-Extra: 1")
+    bench.runner().run_batches("p3")   # the fake API asserts the host
+    assert all(h["authorization"] == f"Bearer {KEY}" and h["anthropic-version"] == "2026-10-21"
+               and "x-extra" not in h for h in bench.server.headers)
+    files = [f for f in bench.folder.rglob("*") if f.is_file()]
+    assert files and not any(KEY.encode() in f.read_bytes() for f in files)
+    assert not any(KEY in line for line in bench.said)
+    assert "cache_control" not in json.dumps([b["requests"] for b in bench.server.batches.values()])

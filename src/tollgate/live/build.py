@@ -1,0 +1,116 @@
+"""Turn (run, arm, task, sample) into a request, and price a group of requests before sending it."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from statistics import mean
+
+import pandas as pd
+
+from tollgate.live.config import Arm, Config
+from tollgate.live.costs import billed_usd
+
+
+@dataclass(frozen=True)
+class Spec:
+    """One wanted answer. `custom_id` names it everywhere: in the batch, the raw files, and the tables."""
+
+    run: str
+    arm: str
+    family: str
+    task_id: str
+    task_index: int
+    sample_index: int
+
+    @property
+    def custom_id(self) -> str:
+        return f"{self.run}-{self.arm}-{self.task_index:06d}-s{self.sample_index}"
+
+
+def run_specs(config: Config, run: str, manifest: pd.DataFrame) -> list[Spec]:
+    """Every answer a run wants: its first N calibration tasks of each family, on each of its arms."""
+    spec = config.runs[run]
+    cal = manifest[manifest["split"] == "cal"]
+    out = []
+    for family, count in config.run_tasks(run).items():
+        rows = cal[cal["family"] == family].sort_values("order").head(count)
+        if len(rows) != count:
+            raise ValueError(f"run {run} wants {count} {family} tasks, the manifest has {len(rows)}")
+        out += [Spec(run, arm, family, t.task_id, int(t.task_index), spec.sample_index)
+                for arm in spec.arms for t in rows.itertuples()]
+    return out
+
+
+def request_params(config: Config, arm: Arm, family: str, prompt: str) -> dict:
+    """The bank's prompt, unchanged, as one user message. Nothing else, so arms differ only in model and effort."""
+    params = {
+        "model": arm.model,
+        "max_tokens": config.max_tokens[family],
+        "messages": [{"role": "user", "content": prompt}],
+        "output_config": {"effort": arm.effort},
+    }
+    if arm.thinking == "disabled":
+        params["thinking"] = {"type": "disabled"}
+    return params
+
+
+def request_row(config: Config, spec: Spec, prompt: str, attempt: int) -> dict:
+    """What is stored about a request. The prompt itself stays in data/live/bank, matched by its hash."""
+    arm = config.arms[spec.arm]
+    params = request_params(config, arm, spec.family, prompt)
+    return {
+        "custom_id": spec.custom_id, "attempt": attempt, "run": spec.run, "arm": spec.arm, "family": spec.family,
+        "task_id": spec.task_id, "task_index": spec.task_index, "sample_index": spec.sample_index,
+        "model": arm.model, "thinking": arm.thinking, "effort": arm.effort, "max_tokens": params["max_tokens"],
+        "prompt_chars": len(prompt), "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+        "request_sha256": hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest(),
+        "api_version": config.api["version"],
+    }
+
+
+@dataclass(frozen=True)
+class Projection:
+    """What a group of requests should cost, and the most it could cost."""
+
+    requests: int
+    usd: float
+    worst_usd: float
+    input_tokens: float
+    output_tokens: float
+    basis: str
+
+
+class Projector:
+    """Projects billed cost from measured data where there is any, and from the config's guesses where not.
+
+    `tokens_per_char` maps (arm, family) to input tokens per prompt character, from `count_tokens`.
+    `measured_output` maps (arm, family) to the output token counts of its responses so far.
+    """
+
+    def __init__(self, config: Config, tokens_per_char: dict | None = None, measured_output: dict | None = None):
+        self.config = config
+        self.tokens_per_char = tokens_per_char or {}
+        self.measured_output = measured_output or {}
+
+    def output_tokens(self, arm: str, family: str) -> tuple[float, str]:
+        seen = self.measured_output.get((arm, family))
+        if seen:
+            multiplier = self.config.caps["measured_multiplier"]
+            expected = min(mean(seen) * multiplier, self.config.max_tokens[family])
+            return expected, f"measured mean of {len(seen)} x {multiplier}"
+        return float(self.config.arms[arm].guess_output_tokens[family]), "guess"
+
+    def project(self, arm: str, family: str, prompt_chars: list[int], *, batch: bool) -> Projection:
+        model = self.config.arms[arm].model
+        per_char = self.tokens_per_char.get((arm, family), 1 / self.config.input_tokens["chars_per_token_guess"])
+        expected, basis = self.output_tokens(arm, family)
+        margin, ceiling = self.config.input_tokens["worst_case_margin"], self.config.max_tokens[family]
+        inputs = [chars * per_char for chars in prompt_chars]
+        return Projection(
+            requests=len(inputs), basis=basis, output_tokens=expected,
+            input_tokens=sum(inputs) / len(inputs) if inputs else 0.0,
+            usd=sum(billed_usd(self.config, model, i, expected, batch=batch) for i in inputs),
+            worst_usd=sum(billed_usd(self.config, model, i * margin, ceiling, batch=batch) for i in inputs),
+        )

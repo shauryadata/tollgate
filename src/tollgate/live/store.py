@@ -1,0 +1,84 @@
+"""Files under data/live. Every write is atomic: a file is either complete or absent."""
+
+from __future__ import annotations
+
+import fcntl
+import gzip
+import json
+import os
+import shutil
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+from tollgate.live.config import LIVE_DATA
+
+MIN_FREE_BYTES = 2e9
+
+
+class Busy(RuntimeError):
+    """Another live run holds the lock."""
+
+
+class Store:
+    """Request and result files are kept per gate, so a later gate can never overwrite an earlier one's."""
+
+    def __init__(self, gate: str, root: Path = LIVE_DATA):
+        self.root, self.gate = Path(root), gate
+        self.ledger_file = self.root / "ledger.jsonl"
+        self.tables = self.root / "tables"
+
+    def requests_file(self, chunk: str) -> Path:
+        return self.root / "requests" / self.gate / f"{chunk}.jsonl.gz"
+
+    def raw_file(self, chunk: str) -> Path:
+        return self.root / "raw" / self.gate / f"{chunk}.jsonl.gz"
+
+    def _write(self, file: Path, blocks: Iterable[bytes]) -> None:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        part = file.with_name(file.name + ".part")
+        with open(part, "wb") as raw:
+            with gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as f:
+                for block in blocks:
+                    f.write(block)
+            raw.flush()
+            os.fsync(raw.fileno())
+        os.replace(part, file)
+
+    def save_requests(self, chunk: str, rows: list[dict]) -> None:
+        self._write(self.requests_file(chunk), (json.dumps(r).encode() + b"\n" for r in rows))
+
+    def save_raw(self, chunk: str, blocks: Iterable[bytes]) -> None:
+        self._write(self.raw_file(chunk), blocks)
+
+    def requests(self, chunk: str) -> list[dict]:
+        with gzip.open(self.requests_file(chunk)) as f:
+            return [json.loads(line) for line in f]
+
+    def results(self, chunk: str) -> Iterator[dict]:
+        with gzip.open(self.raw_file(chunk)) as f:
+            for line in f:
+                if line.strip():
+                    yield json.loads(line)
+
+    def has_raw(self, chunk: str) -> bool:
+        return self.raw_file(chunk).exists()
+
+    def disk_problem(self) -> str | None:
+        """A full disk could lose the record of a paid batch, so nothing is sent when space is short."""
+        self.root.mkdir(parents=True, exist_ok=True)
+        free = shutil.disk_usage(self.root).free
+        if free >= MIN_FREE_BYTES:
+            return None
+        return f"only {free / 1e9:.1f} GB is free and {MIN_FREE_BYTES / 1e9:.0f} GB is needed"
+
+    @contextmanager
+    def lock(self):
+        """One paid run at a time, so two processes cannot both pass the same cap check."""
+        self.root.mkdir(parents=True, exist_ok=True)
+        with open(self.root / ".lock", "w") as f:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as err:
+                raise Busy("another live run is in progress") from err
+            yield

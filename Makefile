@@ -2,7 +2,7 @@
 # Python runs in isolated mode (-I) because it reads downloaded files.
 PY := uv run --frozen python -I
 
-.PHONY: setup data test ee608 submission
+.PHONY: setup data test ee608 submission live-status
 
 setup:
 	uv sync --frozen
@@ -19,3 +19,7 @@ ee608:
 
 submission:
 	$(PY) tools/make_submission.py
+
+# Commands that can spend money are not Makefile targets on purpose.
+live-status:
+	$(PY) -m tollgate.live status

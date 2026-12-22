@@ -101,11 +101,22 @@ def test_a_bad_source_hash_leaves_nothing_final(tmp_path):
     assert not bank.tests_file("livecodebench:9_A", tmp_path).exists()
 
 
-def test_responses_need_all_five_models(tmp_path):
+def test_responses_cover_all_five_models(tmp_path):
     manifest, _ = fake_source()
     rows = [{"task_id": t, "dataset": "x", "model_id": f"m{i}", "text": None if i == 0 else "The answer is (B).",
              "finish_reason": "stop"} for t in [*manifest["task_id"], "aime:1"] for i in range(5)]
     out = pd.read_parquet(bank.extract_responses("cal", manifest, tmp_path, lambda *_: iter(rows)))
     assert len(out) == 10 and out["text"].isna().sum() == 2 and "aime:1" not in set(out["task_id"])
     with pytest.raises(bank.BankError):
-        bank.extract_responses("cal", manifest, tmp_path, lambda *_: iter(rows[1:]))
+        bank.extract_responses("cal", manifest, tmp_path, lambda *_: iter([r for r in rows if r["model_id"] != "m1"]))
+    with pytest.raises(bank.BankError):
+        bank.extract_responses("cal", manifest, tmp_path, lambda *_: iter([*rows, rows[1]]))
+
+
+def test_a_cell_the_bank_scored_without_a_response_becomes_a_row_without_text(tmp_path):
+    manifest, _ = fake_source()
+    rows = [{"task_id": t, "dataset": "x", "model_id": f"m{i}", "text": "The answer is (B).", "finish_reason": "stop"}
+            for t in manifest["task_id"] for i in range(5)]
+    out = pd.read_parquet(bank.extract_responses("cal", manifest, tmp_path, lambda *_: iter(rows[1:])))
+    empty = out[out["text"].isna()]
+    assert len(out) == 10 and list(empty["task_id"]) == ["mmlu_pro:1"] and list(empty["model_id"]) == ["m0"]

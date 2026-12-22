@@ -1,0 +1,182 @@
+"""An in-memory stand-in for the Anthropic API, placed under the real SDK.
+
+The SDK builds real HTTP requests and this answers them, so tests see the exact bodies and headers that
+would go out. It keeps its own bill, which the tests compare with the ledger.
+"""
+
+import json
+import random
+from datetime import UTC, datetime, timedelta
+
+import httpx2
+import pandas as pd
+
+from tollgate.live.api import Api
+from tollgate.live.config import load_config
+from tollgate.live.keys import Secret
+from tollgate.live.ledger import Ledger
+from tollgate.live.runner import Runner
+from tollgate.live.store import Store
+
+KEY = "key-used-only-in-tests"
+PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-6": (2.0, 10.0), "claude-opus-5-6": (4.0, 20.0)}
+
+
+class FakeAnthropic:
+    def __init__(self):
+        self.batches: dict[str, dict] = {}
+        self.calls: list[tuple[str, str]] = []
+        self.headers: list[httpx2.Headers] = []
+        self.bodies: list[dict] = []
+        self.billed = 0.0
+        self.polls_needed = 1
+        self.clock = datetime(2026, 12, 22, 20, 0, tzinfo=UTC)
+        self.outcome = lambda custom_id, params: "succeeded"
+        self.output_tokens = lambda params: 100
+        self.lose_next_create = None  # "after" makes the batch and drops the answer, "before" drops the request
+        self.create_status = None
+        self.offline = 0
+        self.unsupported = set()  # (model, thinking type or effort level)
+
+    def __call__(self, request: httpx2.Request) -> httpx2.Response:
+        path, method = request.url.path, request.method
+        self.calls.append((method, path))
+        self.headers.append(request.headers)
+        assert request.url.host == "api.anthropic.com", f"a request went to {request.url.host}"
+        body = json.loads(request.content) if request.content else None
+        if self.offline and method == "GET":
+            self.offline -= 1
+            raise httpx2.ConnectError("offline", request=request)
+        if path == "/v1/messages/batches" and method == "POST":
+            return self._create_batch(body, request)
+        if path == "/v1/messages/batches":
+            newest = sorted(self.batches.values(), key=lambda b: b["public"]["created_at"], reverse=True)
+            return httpx2.Response(200, json={"data": [b["public"] for b in newest], "has_more": False,
+                                              "first_id": None, "last_id": None})
+        if path.startswith("/v1/messages/batches/") and path.endswith("/results"):
+            return httpx2.Response(200, content=self.batches[path.split("/")[-2]]["results"])
+        if path.startswith("/v1/messages/batches/"):
+            return httpx2.Response(200, json=self._poll(path.split("/")[-1]))
+        if path == "/v1/messages/count_tokens":
+            assert "max_tokens" not in body
+            return httpx2.Response(200, json={"input_tokens": len(body["messages"][0]["content"]) // 3})
+        if path.startswith("/v1/models/"):
+            return httpx2.Response(200, json=self._model(path.split("/")[-1]))
+        if path == "/v1/messages":
+            self.bodies.append(body)
+            message = self.message(body, tier="standard")
+            return self._sse(message) if body.get("stream") else httpx2.Response(200, json=message)
+        raise AssertionError(f"unexpected call {method} {path}")
+
+    def _model(self, model):
+        def supported(*names):
+            return {n: {"supported": (model, n) not in self.unsupported} for n in names}
+
+        return {"id": model, "type": "model", "display_name": model, "created_at": "2026-12-01T00:00:00Z",
+                "max_tokens": 128000, "max_input_tokens": 1000000, "capabilities": {
+                    "batch": {"supported": True},
+                    "thinking": {"supported": True, "types": supported("adaptive", "disabled")},
+                    "effort": {"supported": True, **supported("low", "medium", "high", "xhigh", "max")}}}
+
+    def message(self, params, tier):
+        tokens_in, tokens_out = len(params["messages"][0]["content"]) // 3, self.output_tokens(params)
+        price = PRICES[params["model"]]
+        self.billed += (tokens_in * price[0] + tokens_out * price[1]) / 1e6 * (0.5 if tier == "batch" else 1)
+        thinking = 0 if params.get("thinking") == {"type": "disabled"} else tokens_out // 2
+        content = [{"type": "text", "text": "So the answer is (B)."}]
+        if thinking:
+            content.insert(0, {"type": "thinking", "thinking": "", "signature": "x"})
+        return {"id": f"msg_{len(self.calls)}_{tokens_in}", "type": "message", "role": "assistant",
+                "model": params["model"], "content": content, "stop_reason": "end_turn", "stop_sequence": None,
+                "usage": {"input_tokens": tokens_in, "output_tokens": tokens_out, "cache_creation_input_tokens": 0,
+                          "cache_read_input_tokens": 0, "service_tier": tier, "inference_geo": "global",
+                          "output_tokens_details": {"thinking_tokens": thinking}}}
+
+    def _create_batch(self, body, request):
+        if self.create_status:
+            status, self.create_status = self.create_status, None
+            return httpx2.Response(status, json={"type": "error", "error": {"type": "invalid_request_error",
+                                                                            "message": "made to fail"}})
+        lose, self.lose_next_create = self.lose_next_create, None
+        if lose == "before":
+            raise httpx2.ReadTimeout("lost before arriving", request=request)
+        self.clock += timedelta(seconds=30)
+        batch_id = f"msgbatch_{len(self.batches):04d}"
+        self.batches[batch_id] = {"requests": body["requests"], "polls": 0, "public": {
+            "id": batch_id, "type": "message_batch", "processing_status": "in_progress", "archived_at": None,
+            "cancel_initiated_at": None, "created_at": self.clock.isoformat(), "ended_at": None, "results_url": None,
+            "expires_at": (self.clock + timedelta(hours=24)).isoformat(),
+            "request_counts": {"processing": len(body["requests"]), "succeeded": 0, "errored": 0, "canceled": 0,
+                               "expired": 0}}}
+        if lose == "after":
+            raise httpx2.ReadTimeout("made, but the answer was lost", request=request)
+        return httpx2.Response(200, json=self.batches[batch_id]["public"])
+
+    def _poll(self, batch_id):
+        batch = self.batches[batch_id]
+        batch["polls"] += 1
+        public = batch["public"]
+        if batch["polls"] >= self.polls_needed and public["processing_status"] != "ended":
+            lines, counts = [], dict.fromkeys(public["request_counts"], 0)
+            for r in batch["requests"]:
+                kind = self.outcome(r["custom_id"], r["params"])
+                result = {"type": kind.split(":")[0]}
+                if kind == "succeeded":
+                    result["message"] = self.message(r["params"], tier="batch")
+                elif result["type"] == "errored":
+                    detail = {"type": kind.split(":")[1], "message": "made to fail"}
+                    result["error"] = {"type": "error", "error": detail}
+                counts[result["type"]] += 1
+                lines.append(json.dumps({"custom_id": r["custom_id"], "result": result}))
+            random.Random(0).shuffle(lines)
+            batch["results"] = "\n".join(lines).encode() + b"\n"
+            public.update(processing_status="ended", request_counts=counts, ended_at=self.clock.isoformat(),
+                          results_url=f"https://api.anthropic.com/v1/messages/batches/{batch_id}/results")
+        return public
+
+    def _sse(self, message):
+        start = {**message, "content": [], "stop_reason": None, "usage": {**message["usage"], "output_tokens": 1}}
+        events = [{"type": "message_start", "message": start}]
+        for i, block in enumerate(message["content"]):
+            empty = {**block, "text": ""} if block["type"] == "text" else {**block, "signature": ""}
+            events.append({"type": "content_block_start", "index": i, "content_block": empty})
+            delta = ({"type": "text_delta", "text": block["text"]} if block["type"] == "text"
+                     else {"type": "signature_delta", "signature": "x"})
+            events.append({"type": "content_block_delta", "index": i, "delta": delta})
+            events.append({"type": "content_block_stop", "index": i})
+        events.append({"type": "message_delta", "delta": {"stop_reason": message["stop_reason"], "stop_sequence": None},
+                       "usage": message["usage"]})
+        events.append({"type": "message_stop"})
+        text = "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events)
+        return httpx2.Response(200, headers={"content-type": "text/event-stream"}, content=text.encode())
+
+    def sent_ids(self):
+        return [r["custom_id"] for b in self.batches.values() for r in b["requests"]]
+
+
+def manifest(mmlu=128, code=88):
+    rows = [{"task_id": f"{family}:{i}", "family": family, "subset": "s", "split": "cal", "order": i,
+             "prompt_sha256": "0" * 64}
+            for family, n in (("mmlu_pro", mmlu), ("livecodebench", code)) for i in range(n)]
+    return pd.DataFrame(rows).assign(task_index=range(len(rows)))
+
+
+class Bench:
+    """A runner on a temporary folder, with the fake API and a clock that does not wait."""
+
+    def __init__(self, folder, cap=25.0):
+        self.folder, self.cap, self.server, self.said, self.slept = folder, cap, FakeAnthropic(), [], []
+        self.config = load_config()
+        self.manifest = manifest()
+        self.prompts = {t: f"Question about {t}? " + "x" * 300 for t in self.manifest["task_id"]}
+
+    def api(self):
+        client = httpx2.Client(transport=httpx2.MockTransport(self.server))
+        return Api(Secret(KEY), self.config, http_client=client)
+
+    def runner(self):
+        """A fresh process: everything it knows comes from the files."""
+        store = Store("2A", self.folder)
+        ledger = Ledger(store.ledger_file, "2A", self.cap, now=lambda: self.server.clock)
+        return Runner(self.config, self.api(), ledger, store, self.manifest, self.prompts,
+                      sleep=self.slept.append, say=self.said.append)
