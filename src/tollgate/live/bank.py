@@ -145,6 +145,7 @@ def extract_responses(split: str, manifest: pd.DataFrame, directory: Path = BANK
 
 
 def load_bank(kind: str, split: str | None = None, directory: Path = BANK_DIR) -> pd.DataFrame:
-    """`kind` is tasks or responses. Both splits unless one is named."""
-    return pd.concat([pd.read_parquet(directory / f"{kind}_{s}.parquet").assign(split=s)
-                      for s in ([split] if split else SPLITS)], ignore_index=True)
+    """`kind` is tasks or responses. Both splits unless one is named. A missing text is None, not NaN."""
+    table = pd.concat([pd.read_parquet(directory / f"{kind}_{s}.parquet").assign(split=s)
+                       for s in ([split] if split else SPLITS)], ignore_index=True)
+    return table.astype(object).where(table.notna(), None)

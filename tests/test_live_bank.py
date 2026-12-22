@@ -119,4 +119,5 @@ def test_a_cell_the_bank_scored_without_a_response_becomes_a_row_without_text(tm
             for t in manifest["task_id"] for i in range(5)]
     out = pd.read_parquet(bank.extract_responses("cal", manifest, tmp_path, lambda *_: iter(rows[1:])))
     empty = out[out["text"].isna()]
+    assert None in list(bank.load_bank("responses", "cal", tmp_path)["text"])  # not NaN, which is a float
     assert len(out) == 10 and list(empty["task_id"]) == ["mmlu_pro:1"] and list(empty["model_id"]) == ["m0"]
