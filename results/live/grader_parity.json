@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/grader_parity.py",
-  "written_utc": "2026-12-22T19:56:26+00:00",
-  "seconds": 0.49,
-  "git_commit": "0c479e5",
+  "written_utc": "2026-12-22T20:57:01+00:00",
+  "seconds": 0.87,
+  "git_commit": "2019caf",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -55,6 +55,18 @@
     "agreement": 0.999515503875969
    }
   },
+  "per_split": {
+   "cal": {
+    "cells": 640,
+    "agree": 639,
+    "agreement": 0.9984375
+   },
+   "eval": {
+    "cells": 20000,
+    "agree": 19984,
+    "agreement": 0.9992
+   }
+  },
   "counts": {
    "ours_0_bank_0": 2836,
    "ours_0_bank_1": 0,
@@ -90,5 +102,181 @@
    "cells": 45,
    "bank_scores_1": 0
   }
+ },
+ "livecodebench": {
+  "grader": "livecodebench",
+  "grader_version": "28fef95-3",
+  "target": 0.98,
+  "rule": "LiveCodeBench's own extractor and metric, every public and private test must pass",
+  "seconds_per_test": 6,
+  "tasks": 388,
+  "cells": 1940,
+  "agree": 1934,
+  "agreement": 0.9969072164948454,
+  "per_model": {
+   "deepseek-v4-flash": {
+    "cells": 388,
+    "agree": 385,
+    "agreement": 0.9922680412371134
+   },
+   "deepseek-v4-pro": {
+    "cells": 388,
+    "agree": 386,
+    "agreement": 0.9948453608247423
+   },
+   "glm-5-3-flash": {
+    "cells": 388,
+    "agree": 387,
+    "agreement": 0.9974226804123711
+   },
+   "glm-5.3": {
+    "cells": 388,
+    "agree": 388,
+    "agreement": 1.0
+   },
+   "kimi-k2.7-code": {
+    "cells": 388,
+    "agree": 388,
+    "agreement": 1.0
+   }
+  },
+  "per_split": {
+   "cal": {
+    "cells": 440,
+    "agree": 440,
+    "agreement": 1.0
+   },
+   "eval": {
+    "cells": 1500,
+    "agree": 1494,
+    "agreement": 0.996
+   }
+  },
+  "counts": {
+   "ours_0_bank_0": 272,
+   "ours_0_bank_1": 0,
+   "ours_1_bank_0": 6,
+   "ours_1_bank_1": 1662
+  },
+  "per_difficulty": {
+   "easy": {
+    "cells": 595,
+    "agree": 595,
+    "agreement": 1.0
+   },
+   "hard": {
+    "cells": 665,
+    "agree": 660,
+    "agreement": 0.9924812030075187
+   },
+   "medium": {
+    "cells": 680,
+    "agree": 679,
+    "agreement": 0.9985294117647059
+   }
+  },
+  "outcomes": {
+   "correct": {
+    "answers": 1668,
+    "bank_scores_1": 1662
+   },
+   "runtime_error": {
+    "answers": 53,
+    "bank_scores_1": 0
+   },
+   "time_limit": {
+    "answers": 6,
+    "bank_scores_1": 0
+   },
+   "unparsed": {
+    "answers": 100,
+    "bank_scores_1": 0
+   },
+   "wrong": {
+    "answers": 113,
+    "bank_scores_1": 0
+   }
+  },
+  "time_limit": {
+   "answers": 6,
+   "bank_scores_1": 0
+  },
+  "every_pass_ran_every_test": true,
+  "slow_answers": {
+   "short_limit_seconds": 3,
+   "passed_here": 1668,
+   "run_again": 102,
+   "over_the_short_limit_bank_0": 6,
+   "over_the_short_limit_bank_1": 8,
+   "within_the_short_limit_bank_0": 0,
+   "within_the_short_limit_bank_1": 1654
+  },
+  "disagreements": [
+   {
+    "task_id": "livecodebench:abc392_g",
+    "model_id": "deepseek-v4-flash",
+    "difficulty": "hard",
+    "mine": 1,
+    "bank": 0,
+    "outcome": "correct",
+    "seconds": 36.04891538619995,
+    "tests": 43
+   },
+   {
+    "task_id": "livecodebench:abc338_f",
+    "model_id": "deepseek-v4-pro",
+    "difficulty": "hard",
+    "mine": 1,
+    "bank": 0,
+    "outcome": "correct",
+    "seconds": 41.77320122718811,
+    "tests": 15
+   },
+   {
+    "task_id": "livecodebench:abc371_f",
+    "model_id": "deepseek-v4-pro",
+    "difficulty": "hard",
+    "mine": 1,
+    "bank": 0,
+    "outcome": "correct",
+    "seconds": 71.32960534095764,
+    "tests": 28
+   },
+   {
+    "task_id": "livecodebench:abc371_f",
+    "model_id": "deepseek-v4-flash",
+    "difficulty": "hard",
+    "mine": 1,
+    "bank": 0,
+    "outcome": "correct",
+    "seconds": 63.11719584465027,
+    "tests": 28
+   },
+   {
+    "task_id": "livecodebench:abc367_g",
+    "model_id": "deepseek-v4-flash",
+    "difficulty": "hard",
+    "mine": 1,
+    "bank": 0,
+    "outcome": "correct",
+    "seconds": 58.70890998840332,
+    "tests": 21
+   },
+   {
+    "task_id": "livecodebench:abc363_c",
+    "model_id": "glm-5-3-flash",
+    "difficulty": "medium",
+    "mine": 1,
+    "bank": 0,
+    "outcome": "correct",
+    "seconds": 8.56950330734253,
+    "tests": 31
+   }
+  ],
+  "evaluator_seconds": 805.6563877859976,
+  "longest_task_seconds": 71.64411694800037,
+  "containers_at_a_time": 1,
+  "image": "tollgate-code-grader:28fef95-3",
+  "image_bytes": 325876124
  }
 }

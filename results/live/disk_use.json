@@ -1,0 +1,33 @@
+{
+ "meta": {
+  "script": "experiments/live/disk_use.py",
+  "written_utc": "2026-12-22T20:57:02+00:00",
+  "seconds": 0.06,
+  "git_commit": "2019caf",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "bytes": {
+  "coding_tests": 1221894144,
+  "other_live_data": 6770688,
+  "docker_data_folder": 1460154368,
+  "total": 2688819200
+ },
+ "limit_gb": 4,
+ "within_the_limit": true,
+ "grading_image_bytes": 325876124,
+ "coding_tests_moved_to_another_disk": true,
+ "not_counted": "the anthropic package and its dependencies inside .venv"
+}
