@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -110,6 +111,24 @@ def noise(scores: pd.DataFrame, arms: list[str]) -> list[dict]:
     return out
 
 
+def shared_misses(scores: pd.DataFrame, bank: pd.DataFrame) -> dict:
+    """The multiple-choice tasks the best arm misses, and how many other arms pick the very same wrong letter.
+
+    Different models rarely make the same mistake. When they do, the answer key is the first suspect.
+    """
+    first = scores[(scores["run"] == "p1") & (scores["family"] == "mmlu_pro")]
+    if first.empty:
+        return {}
+    best = first.groupby("arm")["quality"].mean().idxmax()
+    letters = first.pivot(index="task_id", columns="arm", values="parsed_answer")
+    missed = first.loc[(first["arm"] == best) & (first["quality"] == 0) & first["parsed_answer"].notna(), "task_id"]
+    mine = letters.loc[missed, best]
+    right = bank[bank["quality"] == 1].groupby("task_id").size()
+    return {"arm": best, "missed": len(missed),
+            "same_letter": {arm: int((letters.loc[missed, arm] == mine).sum()) for arm in letters if arm != best},
+            "tasks": [{"task_id": t, "bank_models_right": int(right.get(t, 0))} for t in missed]}
+
+
 def latency(scores: pd.DataFrame, arms: list[str]) -> list[dict]:
     rows = scores[(scores["run"] == "p4") & (scores["status"] == "succeeded")]
     out = []
@@ -161,7 +180,7 @@ def pilot(tables: dict[str, pd.DataFrame], config: Config, manifest: pd.DataFram
         "results": [{"arm": arm, "family": family, "difficulty": level, "run": g["run"].iloc[0], **arm_row(g)}
                     for arm in arms for family, level, g in groups(rows[rows["arm"] == arm], difficulty)],
         "same_tasks_as_extra_arm": {"extra_arm": extra_arm, "results": on_the_same_tasks(rows, arms, extra_arm)},
-        "noise": noise(scores, arms),
+        "noise": noise(scores, arms), "shared_misses": shared_misses(scores, tables["pilot_bank"]),
         "latency": {
             "results": latency(scores, arms), "first_request_utc": probe["sent_at"].min() if len(probe) else None,
             "last_request_utc": probe["sent_at"].max() if len(probe) else None,
@@ -195,6 +214,25 @@ def missing_calibration(scores: pd.DataFrame, config: Config) -> dict[tuple[str,
     return {(a, f): n - int(have.get((a, f), 0)) for a in config.arms for f, n in wanted.items()}
 
 
+def precision(scores: pd.DataFrame, extra_arm: str) -> list[dict]:
+    """How finely each sample size could tell two arms apart: the 95% half-width of their difference in quality.
+
+    Both arms answer the same tasks, so only tasks where one is right and the other wrong add to the variance.
+    The pair with the widest interval is reported, among the arms that answered every calibration task.
+    """
+    rows, out = quality_rows(scores), []
+    for family, sizes in (("mmlu_pro", MMLU_SIZES), ("livecodebench", [n for n in CODE_SIZES if n])):
+        mine = rows[(rows["family"] == family) & (rows["arm"] != extra_arm)]
+        right = mine.pivot(index="task_id", columns="arm", values="quality").dropna()
+        pairs = {(a, b): right[a] - right[b] for a, b in combinations(right.columns, 2)}
+        if not pairs or len(right) < 2:
+            continue
+        pair, gap = max(pairs.items(), key=lambda item: item[1].std(ddof=0))
+        out.append({"family": family, "pair": list(pair), "disagree": share(int((gap != 0).sum()), len(gap)),
+                    "half_width": {str(n): 1.959963984540054 * gap.std(ddof=0) / math.sqrt(n) for n in sizes}})
+    return out
+
+
 def plan_grid(scores: pd.DataFrame, config: Config, extra_arm: str) -> dict:
     """The projected bill of Part B for every combination of sizes, with and without the arm p1 left out.
 
@@ -208,19 +246,46 @@ def plan_grid(scores: pd.DataFrame, config: Config, extra_arm: str) -> dict:
         arms = [a for a in config.arms if a in unit.index.get_level_values("arm") and (with_extra or a != extra_arm)]
         for mmlu in MMLU_SIZES:
             for code in CODE_SIZES:
-                sizes = {"mmlu_pro": mmlu, "livecodebench": code}
-                cost = {"main": sum(n * unit.at[(a, f), "batch_usd"] for a in arms for f, n in sizes.items() if n)}
-                cost["repeat"] = sum(math.ceil(n * REPEAT_SHARE) * unit.at[(a, f), "batch_usd"]
-                                     for a in arms for f, n in sizes.items() if n)
-                cost["latency"] = sum(n * unit.at[(a, f), "live_usd"] for a in arms for f, n in probe.items())
-                cost["calibration"] = sum(missing[a, f] * unit.at[(a, f), "batch_usd"]
-                                          for a in arms for f, n in sizes.items() if n)
-                cost = {k: v * SAFETY for k, v in cost.items()}
-                total = sum(cost.values())
+                sizes = {f: n for f, n in (("mmlu_pro", mmlu), ("livecodebench", code)) if n}
+                parts = pd.DataFrame({a: {
+                    "main": sum(n * unit.at[(a, f), "batch_usd"] for f, n in sizes.items()),
+                    "repeat": sum(math.ceil(n * REPEAT_SHARE) * unit.at[(a, f), "batch_usd"] for f, n in sizes.items()),
+                    "latency": sum(n * unit.at[(a, f), "live_usd"] for f, n in probe.items()),
+                    "calibration": sum(missing[a, f] * unit.at[(a, f), "batch_usd"] for f in sizes),
+                } for a in arms}) * SAFETY
+                total = float(parts.to_numpy().sum())
                 plans.append({"mmlu_pro": mmlu, "livecodebench": code, "with_extra_arm": with_extra, "arms": len(arms),
-                              **{f"{k}_usd": v for k, v in cost.items()}, "total_usd": total,
-                              "fits": {str(b): total <= b for b in BUDGETS}})
+                              **{f"{k}_usd": v for k, v in parts.sum(axis=1).items()}, "total_usd": total,
+                              "usd_by_arm": parts.sum().to_dict(), "fits": {str(b): total <= b for b in BUDGETS}})
     rows = [{"arm": a, "family": f, "calibration_tasks_missing": missing[a, f], **r}
             for (a, f), r in unit.to_dict("index").items()]
     return {"safety_factor": SAFETY, "repeat_share": REPEAT_SHARE, "extra_arm": extra_arm, "budgets_usd": list(BUDGETS),
-            "unit_costs": rows, "plans": plans}
+            "unit_costs": rows, "plans": plans, "precision": precision(scores, extra_arm)}
+
+
+def recommend(plan: dict, pilot: dict, mmlu: int, code: int, limit: int) -> dict:
+    """The chosen plan, without the extra arm. Its reason quotes the results, so the two cannot drift apart."""
+    chosen, larger = (next(p for p in plan["plans"] if (p["mmlu_pro"], p["livecodebench"], p["with_extra_arm"])
+                           == (n, code, False)) for n in (mmlu, max(MMLU_SIZES)))
+    bigger = [p for p in plan["plans"] if p["mmlu_pro"] >= mmlu and p["livecodebench"] >= code
+              and not p["with_extra_arm"] and p["fits"][str(limit)]]
+    if bigger != [chosen]:
+        raise ValueError(f"{mmlu} and {code} tasks are not the largest plan within ${limit}")
+    points = {n: 100 * next(p for p in plan["precision"] if p["family"] == "mmlu_pro")["half_width"][str(n)]
+              for n in (mmlu, max(MMLU_SIZES))}
+    extra, model = plan["extra_arm"], {a["arm"]: a["model"] for a in pilot["arms"]}
+    sibling = next(a for a in model if a != extra and model[a] == model[extra])
+    same = {(r["arm"], r["family"]): r for r in pilot["same_tasks_as_extra_arm"]["results"]}
+    families = [f for a, f in same if a == extra]
+    if any(same[extra, f]["quality"]["count"] != same[sibling, f]["quality"]["count"] for f in families):
+        raise ValueError(f"{extra} and {sibling} no longer score the same, so the reason has to be written again")
+    saved = sorted(1 - same[extra, f]["list_cost_usd"]["mean"] / same[sibling, f]["list_cost_usd"]["mean"]
+                   for f in families)
+    tasks = sum(same[extra, f]["tasks"] for f in families)
+    most, dearer = max(MMLU_SIZES), larger["total_usd"] - chosen["total_usd"]
+    reason = (f"It is the largest plan that fits the standing limit of ${limit} a month, and it measures the gap "
+              f"between any two arms to about {points[mmlu]:.1f} points on multiple choice, while {most:,} tasks "
+              f"would cost ${dearer:.0f} more to reach {points[most]:.1f}. "
+              f"`{extra}` stays out, because on the {tasks} tasks that both Opus arms answered it scored the same as "
+              f"`{sibling}` and cost only {100 * saved[0]:.0f}% to {100 * saved[-1]:.0f}% less.")
+    return {**chosen, "limit_usd": limit, "reason": reason}

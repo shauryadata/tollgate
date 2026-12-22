@@ -8,7 +8,7 @@ import pytest
 
 from tollgate.live.bank import load_manifest
 from tollgate.live.config import LIVE_RESULTS, load_config
-from tollgate.live.report import load_tables, pilot, plan_grid
+from tollgate.live.report import load_tables
 from tollgate.paths import FIGURES, ROOT
 from tollgate.results import clean
 
@@ -36,8 +36,8 @@ def scores():
     return load_tables()["pilot_scores"]
 
 
-def without(payload, *names):
-    return {k: v for k, v in payload.items() if k not in names}
+def without(payload, name):
+    return {k: v for k, v in payload.items() if k != name}
 
 
 def test_graders_agree_with_the_bank():
@@ -59,11 +59,8 @@ def test_the_api_did_what_the_docs_say():
 
 
 def test_pilot_and_plan_rebuild_from_the_committed_tables(scores):
-    config, tables, extra = load_config(), load_tables(), module("pilot_report").EXTRA_ARM
-    again = clean(pilot(tables, config, load_manifest(), extra))
-    assert json.loads(json.dumps(again)) == without(stored("pilot"), "meta")
-    again = clean(plan_grid(scores, config, extra))
-    assert json.loads(json.dumps(again)) == without(stored("plan"), "meta", "recommended")
+    for again, name in zip(module("pilot_report").build(), ("pilot", "plan"), strict=True):
+        assert json.loads(json.dumps(clean(again))) == without(stored(name), "meta")
 
 
 def test_only_calibration_tasks_were_sent_and_the_cap_held(scores):

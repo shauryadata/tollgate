@@ -9,7 +9,17 @@ from live_fakes import Bench
 
 from tollgate.live import export, report
 from tollgate.live.grade import grade_all
-from tollgate.live.report import noise, pilot, plan_grid, share, spread, wilson
+from tollgate.live.report import (
+    noise,
+    pilot,
+    plan_grid,
+    precision,
+    recommend,
+    share,
+    shared_misses,
+    spread,
+    wilson,
+)
 from tollgate.live.store import Store
 
 
@@ -98,6 +108,8 @@ def test_the_whole_path_from_requests_to_numbers(bench, tmp_path, monkeypatch):
     by_hand = sum(1650 * unit[a, "mmlu_pro"]["batch_usd"] + 165 * unit[a, "livecodebench"]["batch_usd"]
                   + 20 * unit[a, "mmlu_pro"]["live_usd"] + 10 * unit[a, "livecodebench"]["live_usd"] for a in five)
     assert plan["total_usd"] == pytest.approx(1.25 * by_hand)
+    assert sum(plan["usd_by_arm"].values()) == pytest.approx(plan["total_usd"])
+    assert set(plan["usd_by_arm"]) == set(five)
     more = plans[1500, 0, True]
     # The sixth arm answered 30 of the 128 calibration tasks, so Part B would have to buy the other 98.
     assert more["calibration_usd"] == pytest.approx(1.25 * 98 * unit["opus-med", "mmlu_pro"]["batch_usd"])
@@ -119,6 +131,54 @@ def test_export_refuses_answers_without_a_grade(bench, tmp_path, monkeypatch):
     bench.runner().run_batches("p3")
     with pytest.raises(ValueError, match="60 answers have no grade"):
         exported(bench, tmp_path, monkeypatch)
+
+
+def test_precision_uses_the_pair_of_arms_that_disagrees_most():
+    right = {"a": [1, 1, 1, 1, 0], "b": [1, 1, 1, 0, 0], "c": [0, 0, 1, 1, 1], "left out": [0, 0, 0, 0, 1]}
+    rows = pd.DataFrame([{"run": "p1", "arm": arm, "family": "mmlu_pro", "task_id": f"t{i}", "quality": q}
+                         for arm, values in right.items() for i, q in enumerate(values)])
+    result, = precision(rows, "left out")
+    # b against c: right on 1, 1, 0, -1, -1 more tasks, so the mean gap is 0 and its variance 4/5.
+    assert result["pair"] == ["b", "c"] and result["disagree"]["count"] == 4
+    assert result["half_width"]["2000"] == pytest.approx(1.95996 * math.sqrt(0.8 / 2000), rel=1e-5)
+
+
+def test_the_recommended_plan_is_the_largest_within_the_limit():
+    def entry(n, usd, extra=False):
+        return {"mmlu_pro": n, "livecodebench": 300, "with_extra_arm": extra, "total_usd": usd,
+                "fits": {"60": usd <= 60}}
+
+    def on_same(arm, right, usd):
+        return {"arm": arm, "family": "mmlu_pro", "tasks": 30, "quality": {"count": right},
+                "list_cost_usd": {"mean": usd}}
+
+    plan = {"plans": [entry(1500, 44), entry(2000, 56), entry(3000, 79), entry(4000, 103), entry(2000, 80, True)],
+            "precision": [{"family": "mmlu_pro", "half_width": {"2000": 0.015, "4000": 0.0104}}], "extra_arm": "b"}
+    pilot_numbers = {"arms": [{"arm": "a", "model": "m"}, {"arm": "b", "model": "m"}],
+                     "same_tasks_as_extra_arm": {"results": [on_same("a", 30, 0.02), on_same("b", 30, 0.018)]}}
+    best = recommend(plan, pilot_numbers, 2000, 300, 60)
+    assert best["total_usd"] == 56 and best["reason"].count(". ") == 1  # two sentences
+    for part in ("$60 a month", "about 1.5 points", "$47 more to reach 1.0", "the 30 tasks", "10% to 10% less"):
+        assert part in best["reason"]
+    with pytest.raises(ValueError, match="not the largest"):
+        recommend(plan, pilot_numbers, 1500, 300, 60)
+    pilot_numbers["same_tasks_as_extra_arm"]["results"][1]["quality"]["count"] = 29
+    with pytest.raises(ValueError, match="no longer score the same"):
+        recommend(plan, pilot_numbers, 2000, 300, 60)
+
+
+def test_shared_misses_compare_letters_on_the_best_arms_mistakes():
+    letters = {"best": ["A", "B", "C", None], "other": ["A", "B", "D", "E"], "third": ["B", "B", "C", "A"]}
+    right = {"best": [1, 0, 0, 0], "other": [1, 0, 0, 0], "third": [0, 0, 0, 0]}
+    rows = pd.DataFrame([{"run": "p1", "family": "mmlu_pro", "arm": arm, "task_id": f"t{i}", "quality": right[arm][i],
+                          "parsed_answer": letters[arm][i]} for arm in letters for i in range(4)])
+    rows.loc[(rows["arm"] == "best") & (rows["task_id"] == "t0"), "quality"] = 1
+    rows = pd.concat([rows, rows[rows["arm"] == "best"].assign(task_id=lambda r: "u" + r["task_id"], quality=1)])
+    bank = pd.DataFrame({"task_id": ["t1", "t1", "t2"], "quality": [1, 1, 0]})
+    result = shared_misses(rows, bank)
+    assert result["arm"] == "best" and result["missed"] == 2  # an answer without a letter shows nothing
+    assert result["same_letter"] == {"other": 1, "third": 2}
+    assert result["tasks"] == [{"task_id": "t1", "bank_models_right": 2}, {"task_id": "t2", "bank_models_right": 0}]
 
 
 def test_noise_counts_changed_letters_and_changed_correctness():

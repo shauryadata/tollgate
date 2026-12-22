@@ -158,6 +158,30 @@ def pilot_tables() -> list[tuple[str, list[str]]]:
     return out
 
 
+def misses_table() -> list[str]:
+    """On the tasks the best arm got wrong: who picked the very same wrong letter?"""
+    found = results.read(PILOT)["shared_misses"]
+    return listing([(f"Multiple-choice tasks that `{found['arm']}` missed", PILOT, "shared_misses/missed", integer),
+                    *[(f"`{arm}` chose the same wrong letter", PILOT, f"shared_misses/same_letter/{arm}", integer)
+                      for arm in found["same_letter"]]])
+
+
+def recommended_table() -> list[str]:
+    at = "recommended"
+    return listing([("MMLU-Pro tasks", PLAN, f"{at}/mmlu_pro", integer),
+                    ("LiveCodeBench tasks", PLAN, f"{at}/livecodebench", integer),
+                    ("Arms", PLAN, f"{at}/arms", integer), ("Projected bill", PLAN, f"{at}/total_usd", cents),
+                    *[(f"Of that, `{a}`", PLAN, f"{at}/usd_by_arm/{a}", cents)
+                      for a in results.read(PLAN)["recommended"]["usd_by_arm"]]])
+
+
+def precision_table() -> list[str]:
+    title = {"mmlu_pro": "MMLU-Pro", "livecodebench": "LiveCodeBench"}
+    return listing([(f"{title[p['family']]}, {int(n):,} tasks", PLAN,
+                     f"precision[family={p['family']}]/half_width/{n}", lambda v: f"{100 * v:.1f} points")
+                    for p in results.read(PLAN)["precision"] for n in p["half_width"]])
+
+
 def spend_table() -> list[str]:
     spend = results.read(PILOT)["spend"]
     out = ["| Run | Requests | Projected before the run | Billed |", "|---|---|---|---|"]
@@ -226,6 +250,8 @@ def render() -> str:
         p = results.read(PILOT)
         for title, lines in pilot_tables():
             out += [f"## {title}", "", *lines, ""]
+            if title.startswith("Run-to-run") and p["shared_misses"]:
+                out += ["## Mistakes that the arms share", "", *misses_table(), ""]
             if title.startswith("The bank"):
                 out += [f"- {c}" for c in p["caveats"]] + [""]
             if title == "Latency":
@@ -238,7 +264,11 @@ def render() -> str:
         out += ["## Projected bill of Part B", "", *plan_table(), "",
                 f"Source: `{PLAN}` `plans`. Every figure is the pilot's mean billed cost per request times "
                 f"{plan['safety_factor']}, with a repeat on {pct(plan['repeat_share'], 0)} of the tasks and a latency "
-                "probe the size of P4.", ""]
+                "probe the size of P4.", "",
+                "## How precisely each sample size separates two arms", "", *precision_table(), "",
+                "Half the width of a 95% interval for the difference in quality between the two arms that disagreed "
+                "most in the pilot.", "",
+                "## Recommended plan for Part B", "", *recommended_table(), "", plan["recommended"]["reason"], ""]
     return "\n".join(out)
 
 

@@ -30,8 +30,18 @@ def dollars(v, _=None):
     return f"${v:.4f}".rstrip("0").rstrip(".") if v < 0.01 else f"${v:g}"
 
 
+def on_those(p: dict) -> str:
+    """What the extra arm's sibling scores on the same few tasks. Without it, the gap between the two misleads."""
+    model, extra = {a["arm"]: a["model"] for a in p["arms"]}, p["same_tasks_as_extra_arm"]
+    scores: dict[str, list[str]] = {}
+    for r in extra["results"]:
+        if r["arm"] != extra["extra_arm"] and model[r["arm"]] == model[extra["extra_arm"]]:
+            scores.setdefault(r["arm"], []).append(f"{100 * r['quality']['share']:.0f}%")
+    return "".join(f" ({arm} scores {' and '.join(dict.fromkeys(s))} on them)" for arm, s in scores.items())
+
+
 def quality_cost(p: dict) -> None:
-    """Quality against mean cost per task. Two efforts of one model are joined by a line."""
+    """Quality against mean cost per task. Two efforts of one model are joined if they answered the same tasks."""
     families = [f for f in FAMILY if whole_family(p["results"], f)]
     fig, axes = S.figure(len(families), size=(6.3 * len(families), 5.2), squeeze=False)
     arms, rows, panels = {a["arm"]: a for a in p["arms"]}, [], []
@@ -47,7 +57,7 @@ def quality_cost(p: dict) -> None:
             ax.plot([cost, cost], [q["low"], q["high"]], color=color, lw=1.1, alpha=0.75, zorder=2)
             S.dot(ax, cost, q["share"], color, "o" if index is None else S.MARKERS[index],
                   size=40 if index is None else 70, filled=kind == "bank" or r["run"] == "p1")
-            if index is not None:
+            if index is not None and r["run"] == "p1":
                 by_model.setdefault(arms[name]["model"], []).append((cost, q["share"]))
             rows.append({"family": family, "kind": kind, "name": name, "tasks": r["tasks"], "mean_cost_usd": cost,
                          "quality": q["share"], "quality_low": q["low"], "quality_high": q["high"]})
@@ -57,7 +67,7 @@ def quality_cost(p: dict) -> None:
         panels.append((points, [ends for ends in by_model.values() if len(ends) == 2]))
         ax.set_xscale("log")
         costs = [c for *_, c in points]
-        ax.set_xlim(min(costs) / 1.6, max(costs) * 1.8)
+        ax.set_xlim(min(costs) / 2.4, max(costs) * 2.4)
         ax.xaxis.set_major_locator(FixedLocator([1e-4, 3e-4, 1e-3, 3e-3, 0.01, 0.03, 0.1, 0.3]))
         ax.xaxis.set_major_formatter(FuncFormatter(dollars))
         ax.xaxis.set_minor_formatter(NullFormatter())
@@ -66,14 +76,15 @@ def quality_cost(p: dict) -> None:
         ax.set_title(f"{FAMILY[family]}: {n} calibration tasks")
         ax.set_xlabel("Mean cost per task, log scale")
     axes[0][0].set_ylabel("Quality (share correct), 95% interval")
-    handles = [Line2D([], [], color=S.SERIES[i], marker=S.MARKERS[i], markeredgecolor="white", label=f"Claude {name}")
-               for name, i in MODEL.values()]
+    joined = {arms[a]["model"] for a in arms} - {arms[p["same_tasks_as_extra_arm"]["extra_arm"]]["model"]}
+    handles = [Line2D([], [], color=S.SERIES[i], marker=S.MARKERS[i], markeredgecolor="white", label=f"Claude {name}",
+                      ls="-" if model in joined else "") for model, (name, i) in MODEL.items()]
     handles.append(Line2D([], [], ls="", color=S.CONTEXT, marker="o", markeredgecolor="white", label="Bank's models"))
     few = {r["tasks"] for r in p["results"] if r["run"] != "p1" and r["difficulty"] == "all"}
     if few:
         first = " or ".join(map(str, sorted(few)))
         handles.append(Line2D([], [], ls="", marker="^", markerfacecolor="white", markeredgecolor=S.INK_2,
-                              markeredgewidth=1.4, label=f"Hollow: first {first} tasks only"))
+                              markeredgewidth=1.4, label=f"Hollow: first {first} tasks only{on_those(p)}"))
     fig.legend(handles=handles, loc="outside lower center", ncols=len(handles))
     fig.canvas.draw()  # settles the layout, so that label positions can be compared in pixels
     for ax, (points, lines) in zip(axes[0], panels, strict=True):
@@ -143,7 +154,9 @@ def token_breakdown(p: dict) -> None:
                 rows.append({"family": family, "arm": r["arm"], "tasks": r["tasks"], "part": name,
                              "mean_tokens": mean})
             S.note(ax, left, y, f"{left:,.0f}", xytext=(5, 0), textcoords="offset points")
-        ax.set_yticks(range(len(cells)), [r["arm"] for r in cells])
+        most = max(r["tasks"] for r in cells)
+        ax.set_yticks(range(len(cells)), [r["arm"] if r["tasks"] == most else f"{r['arm']}\n(first {r['tasks']} tasks)"
+                                          for r in cells])
         ax.margins(x=0.14)
         ax.grid(axis="y", visible=False)
         ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
