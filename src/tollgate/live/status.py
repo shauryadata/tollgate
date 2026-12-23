@@ -10,6 +10,7 @@ from tollgate.live.docker import docker_version
 from tollgate.live.keys import KEY_NAME, key_present
 from tollgate.live.runner import Group, Runner
 from tollgate.live.stop_rule import rest_of_gate
+from tollgate.live.store import MIN_FREE_BYTES
 
 
 def status_lines(config: Config, runners: list[Runner], *, key: bool | None = None, docker: str | None = "ask",
@@ -74,6 +75,8 @@ def plan_lines(config: Config, runner: Runner, run: str, hold: dict[str, int] | 
                          f"${sum(p.usd for p in mine):.4f}, at most ${sum(p.worst_usd for p in mine):.2f}")
     worst = sum(g.projection.worst_usd for g in groups)
     lines += ["", f"requests         {count}", f"projected bill   ${usd:.4f}", f"worst case       ${worst:.2f}",
+              f"free disk        {runner.store.free_bytes() / 1e9:.1f} GB, and nothing is sent below "
+              f"{MIN_FREE_BYTES / 1e9:.0f} GB",
               f"with spent ${ledger.actual_usd:.4f} and in flight ${ledger.in_flight_usd:.4f}: ${total:.4f} "
               f"of the ${ledger.cap:.2f} cap, {verdict}"]
     return lines

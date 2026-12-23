@@ -346,6 +346,31 @@ def test_the_probe_takes_the_first_task_of_each_named_subset(bench):
     assert all(b["messages"][0]["content"].startswith("Short question") for b in bodies if b not in long)
 
 
+# Disk
+
+
+@pytest.mark.parametrize("batches_before_it_is_full", [3, 5])
+def test_a_full_disk_stops_the_run_cleanly_and_the_same_command_goes_on(bench, monkeypatch, batches_before_it_is_full):
+    """In the middle of block 1, and between block 1 and block 2. What is out is collected and charged first."""
+    bench.server.polls_needed = 3
+    with monkeypatch.context() as m:
+        m.setattr(Store, "free_bytes", lambda self: 9e9 if len(bench.server.batches) < batches_before_it_is_full
+                  else 2.9e9)
+        with pytest.raises(NeedsAttention, match="only 2.9 GB is free and 3 GB is needed"):
+            bench.runner().run_batches("c1")
+    assert len(bench.server.batches) == batches_before_it_is_full
+    after = bench.runner()
+    assert not after.ledger.in_flight and after.ledger.actual_usd == pytest.approx(bench.server.billed, rel=1e-12)
+    assert {s.block for s in specs(bench) if s.custom_id in sent(bench)} == {1}
+    assert bench.runner().run_batches("c1")
+    assert Counter(sent(bench)) == Counter(s.custom_id for s in specs(bench))
+
+
+def test_a_dry_run_says_how_much_disk_is_free(bench, monkeypatch):
+    monkeypatch.setattr(Store, "free_bytes", lambda self: 5.44e9)
+    assert "free disk        5.4 GB, and nothing is sent below 3 GB" in plan_lines(bench.config, bench.runner(), "c1")
+
+
 # What is never sent
 
 
@@ -519,7 +544,7 @@ def test_cut_off_answers_are_expected_as_often_as_so_far(tmp_path):
 def test_the_stop_rule_keeps_the_largest_multiple_of_250_that_fits(tmp_path, monkeypatch):
     from tollgate.live import stop_rule as module
 
-    monkeypatch.setattr(module, "STEP", 5)  # the rule itself, on 30 tasks and not on 1,500
+    monkeypatch.setattr(module, "STEP", 5)  # the rule itself, on 30 tasks and not on 4,000
     bench = Bench(tmp_path, cap=70.0, gate="2B")
     bench.server.output_tokens = lambda params: 1000
     bench.runner().run_batches("c1", last_block=1)

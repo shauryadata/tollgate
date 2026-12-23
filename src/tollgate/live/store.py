@@ -13,7 +13,7 @@ from pathlib import Path
 
 from tollgate.live.config import LIVE_DATA
 
-MIN_FREE_BYTES = 2e9
+MIN_FREE_BYTES = 3e9  # Shaurya's limit of Dec 23. It was 2 GB before
 THINKING = ("thinking", "redacted_thinking")
 
 
@@ -89,10 +89,13 @@ class Store:
     def has_raw(self, chunk: str) -> bool:
         return self.raw_file(chunk).exists()
 
+    def free_bytes(self) -> int:
+        self.root.mkdir(parents=True, exist_ok=True)
+        return shutil.disk_usage(self.root).free
+
     def disk_problem(self) -> str | None:
         """A full disk could lose the record of a paid batch, so nothing is sent when space is short."""
-        self.root.mkdir(parents=True, exist_ok=True)
-        free = shutil.disk_usage(self.root).free
+        free = self.free_bytes()
         if free >= MIN_FREE_BYTES:
             return None
         return f"only {free / 1e9:.1f} GB is free and {MIN_FREE_BYTES / 1e9:.0f} GB is needed"

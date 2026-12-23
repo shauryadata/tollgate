@@ -324,9 +324,6 @@ class Runner:
 
     def submit(self, run: str, group: Group, specs: list[Spec]) -> None:
         self._refuse_what_is_never_sent(specs)
-        problem = self.store.disk_problem()
-        if problem:
-            raise NeedsAttention(problem)
         stem = f"{run}-{group.arm}-{SHORT.get(group.family, group.family)}"
         chunk = f"{stem}-{sum(c.rsplit('-', 1)[0] == stem for c in self.ledger.chunks):02d}"
         price = self._price(group.arm, group.family, specs, run)
@@ -387,7 +384,7 @@ class Runner:
         unfinished = {g.block for g in groups} | {s.block for s in self.specs(run) if s.custom_id in out}
         if not unfinished or min(unfinished) > last_block:
             return []
-        problem = self.refused_too_often(run)
+        problem = self.refused_too_often(run) or self.store.disk_problem()
         if problem and self.ledger.in_flight:
             return []  # what is out will be paid for, so it is collected before the run stops
         if problem:
@@ -430,6 +427,8 @@ class Runner:
             chunks = [group.specs[:first]] if state == "not sent" else [
                 group.specs[i:i + most] for i in range(0, len(group.specs), most)]
             for specs in chunks:
+                if self.store.disk_problem():
+                    return sent, None  # `_open_groups` stops the run, once what is out has been collected
                 count, reason = self._room(self._price(group.arm, group.family, specs, run),
                                            self.config.runs[run].stops_at_cap)
                 if count:
