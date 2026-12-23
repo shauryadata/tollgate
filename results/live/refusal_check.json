@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/refusal_check.py",
-  "written_utc": "2026-12-23T16:42:26+00:00",
-  "seconds": 0.52,
-  "git_commit": "edbd8db",
+  "written_utc": "2026-12-23T18:34:13+00:00",
+  "seconds": 0.53,
+  "git_commit": "df842e8",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -876,6 +876,164 @@
    "sent": "2026-12-23T16:33:45.633296+00:00",
    "refused": 34,
    "of": 125
+  }
+ ],
+ "mmlu_pro_batches_in_order": [
+  {
+   "chunk": "p1-haiku-off-mmlu-00",
+   "sent_utc": "2026-12-22T21:15:30",
+   "refused": 1,
+   "of": 128
+  },
+  {
+   "chunk": "p1-haiku-med-mmlu-00",
+   "sent_utc": "2026-12-22T21:17:34",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "chunk": "p1-sonnet-low-mmlu-00",
+   "sent_utc": "2026-12-22T21:17:35",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "chunk": "p1-sonnet-med-mmlu-00",
+   "sent_utc": "2026-12-22T21:17:36",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "chunk": "p1-opus-xhigh-mmlu-00",
+   "sent_utc": "2026-12-22T21:18:55",
+   "refused": 0,
+   "of": 20
+  },
+  {
+   "chunk": "p1-opus-xhigh-mmlu-01",
+   "sent_utc": "2026-12-22T21:23:49",
+   "refused": 0,
+   "of": 108
+  },
+  {
+   "chunk": "p2-haiku-off-mmlu-00",
+   "sent_utc": "2026-12-22T21:27:14",
+   "refused": 1,
+   "of": 128
+  },
+  {
+   "chunk": "p2-haiku-med-mmlu-00",
+   "sent_utc": "2026-12-22T21:29:18",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "chunk": "p2-sonnet-low-mmlu-00",
+   "sent_utc": "2026-12-22T21:29:18",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "chunk": "p2-sonnet-med-mmlu-00",
+   "sent_utc": "2026-12-22T21:29:19",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "chunk": "p2-opus-xhigh-mmlu-00",
+   "sent_utc": "2026-12-22T21:29:19",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "chunk": "b0-haiku-high-mmlu-00",
+   "sent_utc": "2026-12-23T16:18:29",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "chunk": "b0-haiku-high-mmlu-01",
+   "sent_utc": "2026-12-23T16:25:11",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "chunk": "b1-haiku-off-mmlu-00",
+   "sent_utc": "2026-12-23T16:30:24",
+   "refused": 1,
+   "of": 250
+  },
+  {
+   "chunk": "b1-haiku-off-mmlu-01",
+   "sent_utc": "2026-12-23T16:33:45",
+   "refused": 34,
+   "of": 125
+  },
+  {
+   "chunk": "b1-haiku-med-mmlu-00",
+   "sent_utc": "2026-12-23T16:33:46",
+   "refused": 3,
+   "of": 250
+  },
+  {
+   "chunk": "b1-haiku-med-mmlu-01",
+   "sent_utc": "2026-12-23T16:33:47",
+   "refused": 2,
+   "of": 125
+  },
+  {
+   "chunk": "b1-haiku-high-mmlu-00",
+   "sent_utc": "2026-12-23T16:33:48",
+   "refused": 4,
+   "of": 250
+  },
+  {
+   "chunk": "b1-haiku-high-mmlu-01",
+   "sent_utc": "2026-12-23T16:33:49",
+   "refused": 2,
+   "of": 125
+  },
+  {
+   "chunk": "b1-sonnet-low-mmlu-00",
+   "sent_utc": "2026-12-23T16:33:51",
+   "refused": 111,
+   "of": 250
+  },
+  {
+   "chunk": "b1-sonnet-low-mmlu-01",
+   "sent_utc": "2026-12-23T16:33:52",
+   "refused": 55,
+   "of": 125
+  },
+  {
+   "chunk": "b1-sonnet-med-mmlu-00",
+   "sent_utc": "2026-12-23T16:36:08",
+   "refused": 177,
+   "of": 250
+  },
+  {
+   "chunk": "b1-sonnet-med-mmlu-01",
+   "sent_utc": "2026-12-23T16:36:09",
+   "refused": 85,
+   "of": 125
+  },
+  {
+   "chunk": "b1-opus-xhigh-mmlu-00",
+   "sent_utc": "2026-12-23T16:36:09",
+   "refused": 191,
+   "of": 250
+  },
+  {
+   "chunk": "b1-opus-xhigh-mmlu-01",
+   "sent_utc": "2026-12-23T16:36:10",
+   "refused": 14,
+   "of": 19
+  },
+  {
+   "chunk": "b1-opus-xhigh-mmlu-02",
+   "sent_utc": "2026-12-23T16:36:33",
+   "refused": 80,
+   "of": 106
   }
  ],
  "refusal_categories": {

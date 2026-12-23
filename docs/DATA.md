@@ -70,7 +70,18 @@ Full hashes are in `src/tollgate/data/response_bank.py`. Streamed files are hash
 
 ## Live Claude runs
 
-Claude models answer tasks of the response bank with the bank's own prompts, so every result joins to the bank's five models by task. The files below hold prompts, answers, and test cases, so all of `data/live/` is git-ignored. Small tables without any text are committed under `results/live/`.
+Claude models answer tasks of the response bank, so every result joins to the bank's five models by task. The files below hold prompts, answers, and test cases, so all of `data/live/` is git-ignored. Small tables without any text are committed under `results/live/`.
+
+### Prompts
+
+Every request names its wording, in the column `prompt` of the tables.
+
+| Wording | Used for | Text |
+|---|---|---|
+| `bank` | LiveCodeBench, and MMLU-Pro until Dec 23, 2026 | The bank's own prompt, word for word. Its hash is in the manifest. |
+| `answer_only` | MMLU-Pro since Dec 23, 2026 | One line about the subject, the question and its options exactly as in the bank's prompt, and a request for one line with the letter. The template is in `configs/live.toml`, and `configs/live_prompts.csv` holds the hash of all 1,628 built prompts. |
+
+The bank's MMLU-Pro prompt shows five worked examples and asks for step-by-step reasoning. Anthropic's safeguards began to refuse it on Dec 23 (`results/live/refusal_check.json`), so it is never sent again. Answers to the two wordings are different experiments. No table of arms, router, mix, or oracle pools them. The bank's five models answered the bank's prompt, so they are compared with Claude on LiveCodeBench only.
 
 ### Tasks
 
@@ -120,13 +131,14 @@ Rules cover all 1,055 coding tasks and the 1,628 MMLU-Pro tasks in use. `experim
 | Path | Content |
 |---|---|
 | `data/live/ledger.jsonl` | The spend ledger. Lines are only ever added. |
-| `data/live/requests/`, `data/live/raw/` | What was sent, and the API's results exactly as they came back. |
+| `data/live/requests/`, `data/live/raw/` | What was sent, and the API's results as they came back. Thinking blocks are dropped before anything is saved (since Dec 23, 18:00 UTC). |
 | `data/live/tables/` | `requests`, `responses`, and `grades`. Columns are in `docs/live/SCHEMA.md`. |
 | `results/live/pilot_scores.csv` | Committed. One row per answer: score, stop reason, token counts, both costs, times. |
 | `results/live/pilot_spend.csv`, `pilot_plans.csv` | Committed. Projected and billed cost per chunk, and the projection made before each run. |
 | `results/live/pilot_bank.csv` | Committed. Score, cost, and token counts of the bank's five models on the calibration tasks, under the bank's ODC-BY-4.0 terms. |
 | `results/live/eval_scores.csv`, `eval_spend.csv`, `eval_plans.csv` | Committed. The same three tables for Gate 2B. |
 | `results/live/eval_token_limit.csv` | Committed. The answers that were cut off and asked again with more room. They are in no other table. |
+| `results/live/refusal_check.json`, `probe_check.json`, `calibration_check.json`, `stop_rule.json` | Committed. The checks that decided whether the run went on: refusals, readable answers, and cost. |
 | `results/live/bank_scores.csv` | Committed. The bank's five models on every task in use, under our graders and with the bank's own score beside it. ODC-BY-4.0 terms. |
 
 Our graders also score the bank's answers wherever the two share an analysis. One rule is stricter than the bank's: an answer that was cut off at its token limit is 0, as it is for Claude. The agreement is in `results/live/grader_parity.json`, key `gate_2b`.

@@ -73,6 +73,8 @@ def main() -> None:
         "the_same_categories_on_both_days": days,
         "batches_of_haiku_off": [{"chunk": c, "sent": g["sent"].iloc[0], **count(g)} for c, g in choice[
             choice["arm"] == "haiku-off"].groupby("chunk")],
+        "mmlu_pro_batches_in_order": [{"chunk": c, "sent_utc": g["sent"].iloc[0][:19], **count(g)} for c, g in sorted(
+            t[t["family"] == "mmlu_pro"].groupby("chunk"), key=lambda pair: pair[1]["sent"].iloc[0])],
         "refusal_categories": dict(Counter(refused["category"])), "what_the_api_says": sorted(set(refused["says"])),
         "before_any_output": int((main_run["refused"] & (main_run["output_tokens"] == 0)).sum()),
         "billed_usd": {"refused": float(main_run.loc[main_run["refused"], "billed"].sum()),
