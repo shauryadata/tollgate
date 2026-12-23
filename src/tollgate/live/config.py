@@ -11,11 +11,13 @@ from tollgate.paths import DATA, FIGURES, RESULTS, ROOT
 
 CONFIG_FILE = ROOT / "configs" / "live.toml"
 MANIFEST_FILE = ROOT / "configs" / "live_manifest.csv"
+FLAGS_FILE = ROOT / "configs" / "live_flags.csv"
 LIVE_DATA = DATA / "live"
 LIVE_RESULTS = RESULTS / "live"
 LIVE_FIGURES = FIGURES / "live"
 
 FAMILIES = ("mmlu_pro", "livecodebench")
+MMLU_IN_USE = 1500  # evaluation tasks of MMLU-Pro that Gate 2B uses, the first ones of the manifest
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 MODES = ("sync", "stream", "batch")
 # The Python SDK refuses a longer request that is not streamed.

@@ -23,6 +23,7 @@ from scipy.constants import hbar
 
 from tollgate.live.bank import load_bank, load_manifest
 from tollgate.live.code_grader import CODE_VERSION, load_sample
+from tollgate.live.flags import SEVERAL, odd_tests
 from tollgate.live.report import load_tables
 from tollgate.paths import DATA
 from tollgate.results import Run
@@ -36,7 +37,6 @@ FORMULAS = {
 }
 UNITS = {"nm": 1e-9, "mm": 1e-3, "cm": 1e-2, "m": 1.0, "J T-1": 1.0}
 OPTION = re.compile(r"^([A-J])\. ([\d.,]+)(?: x 10\^(-?\d+))? (.+)$", re.M)
-SEVERAL = re.compile(r"\bmultiple\b[^.\n]*\bany (?:one )?of them\b", re.I)
 REFUSED = re.compile(r"output_line_idx=(\d+): (.*) != ")
 
 
@@ -59,28 +59,6 @@ def answer_keys(scores: pd.DataFrame) -> list[dict]:
                     "key_over_formula": options[key] / value if key in options else None,
                     "arms_that_chose_the_formula": sorted(chose)})
     return out
-
-
-def shape(value):
-    """What a JSON value is made of. An empty list can stand for a list of anything."""
-    if isinstance(value, list):
-        inside = {json.dumps(shape(v)) for v in value} - {json.dumps([])}
-        return [json.loads(s) for s in sorted(inside)]
-    return "number" if isinstance(value, (int, float)) and not isinstance(value, bool) else type(value).__name__
-
-
-def fits(a, b) -> bool:
-    if isinstance(a, list) and isinstance(b, list):
-        return not a or not b or all(any(fits(x, y) for y in b) for x in a)
-    return a == b
-
-
-def odd_tests(sample: dict) -> list[int]:
-    """The tests, counted from 1, whose arguments are not built like those of most tests of the task."""
-    shapes = [[shape(json.loads(line)) for line in text.split("\n")] for text in sample["inputs"]]
-    usual = json.loads(Counter(map(json.dumps, shapes)).most_common(1)[0][0])
-    return [i for i, mine in enumerate(shapes, 1)
-            if len(mine) != len(usual) or not all(map(fits, mine, usual))]
 
 
 def malformed(task: str) -> dict | None:
@@ -159,7 +137,8 @@ def passed_by_no_model(tables: dict) -> dict:
 def main() -> None:
     run = Run(__file__)
     tables, manifest = load_tables(), load_manifest()
-    code = manifest[manifest["family"] == "livecodebench"]
+    # The coding tasks that Gate 2A had. Gate 2B looks at all of them in flag_tasks.py.
+    code = manifest[(manifest["family"] == "livecodebench") & (manifest["order"] < 300)]
     split = code.set_index("task_id")["split"]
     with ProcessPoolExecutor(4) as pool:
         checked = [r for r in pool.map(malformed, code["task_id"], chunksize=4) if r]
