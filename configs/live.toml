@@ -30,8 +30,11 @@ poll_seconds = 15
 poll_seconds_max = 120
 # After a crash, a missing batch counts as "never created" only once the attempt is this old.
 settle_seconds = 120
-# If an arm is refused on more than this share of a block, nothing more is sent until a person has looked.
+# If an arm is refused on more than this share of a block or of a chunk, nothing more is sent until a person has
+# looked. One refusal alone is never too many, however small the chunk is.
 max_refused_share = 0.02
+# In every block, each arm and family first sends at most this many requests. The rest waits until they are back.
+first_chunk = 50
 
 [max_tokens]
 mmlu_pro = 8000
@@ -63,15 +66,43 @@ output = 10.00
 input = 4.00
 output = 20.00
 
-# `guess_output_tokens` are guesses, used only until the arm has a measured response in that family.
+# What a task is asked with. `bank` is the bank's own prompt, word for word. A wording of our own is a template here,
+# and configs/live_prompts.csv holds the hash of every prompt that is built from it. {question} is the question with
+# its options, exactly as in the bank's prompt, without the worked examples before it and the last line.
+[prompts.answer_only]
+family = "mmlu_pro"
+template = '''
+The following is a multiple choice question about {category}.
 
+{question}
+
+Reply with one line and nothing else: the answer is (X), where X is the letter of the correct option.'''
+
+# The bank's MMLU-Pro prompt asks the model to think step by step. On Dec 23 a third of the requests with it were
+# refused as attempts to collect a model's reasoning. No run may send it again (docs/BRIEF.md, "Requests to a model").
+[never_again]
+mmlu_pro = "bank"
+
+# `guess_output_tokens` are guesses, used only until the arm has a measured response in that family and wording.
+
+# Without thinking it writes its reasoning into the answer. It was refused on 9% of MMLU-Pro and 5% of coding.
 [[arms]]
 id = "haiku-off"
 model = "claude-haiku-5-5"
 thinking = "disabled"
 effort = "medium"
 full_coverage = true
+retired = 2026-12-23
 guess_output_tokens = { mmlu_pro = 400, livecodebench = 1500 }
+
+# Took the place of haiku-off on Dec 23. Its guesses are mine, because no prompt gives any.
+[[arms]]
+id = "haiku-low"
+model = "claude-haiku-5-5"
+thinking = "adaptive"
+effort = "low"
+full_coverage = true
+guess_output_tokens = { mmlu_pro = 600, livecodebench = 2000 }
 
 [[arms]]
 id = "haiku-med"
@@ -188,11 +219,13 @@ sample_index = 0
 tasks = { mmlu_pro = 20, livecodebench = 10 }
 tasks_without_code = { mmlu_pro = 20 }
 
-# Gate 2B.
+# Gate 2B. The runs whose names start with b sent the bank's MMLU-Pro prompt. They are closed: their answers stay,
+# and nothing more is sent for them. The runs that start with c came after the refusals of Dec 23.
 
 [runs.bsmoke]
 gate = "2B"
 purpose = "Check that the new arm is accepted and that the accounting is right"
+closed = 2026-12-23
 mode = "sync"
 arms = ["haiku-high"]
 sample_index = 0
@@ -201,41 +234,97 @@ tasks = { mmlu_pro = 2, livecodebench = 1 }
 [runs.b0]
 gate = "2B"
 purpose = "The new arm on the calibration tasks, then its run-to-run noise"
+closed = 2026-12-23
 mode = "batch"
 arms = ["haiku-high"]
 sample_index = 0
 tasks = { mmlu_pro = 128, livecodebench = 88 }
 repeat = { mmlu_pro = 128 }
 
+# It was planned for 1,500 and 967 tasks in four blocks. The refusal rule stopped it after the first one.
 [runs.b1]
+gate = "2B"
+purpose = "The main run with the bank's prompts, stopped after its first block"
+closed = 2026-12-23
+mode = "batch"
+split = "eval"
+arms = ["haiku-off", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
+sample_index = 0
+tasks = { mmlu_pro = 375, livecodebench = 242 }
+
+[runs.cprobe]
+gate = "2B"
+purpose = "A small probe: is the new prompt refused, and can the frozen grader read the answers?"
+mode = "sync"
+prompt = { mmlu_pro = "answer_only" }
+arms = ["haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
+only = { livecodebench = ["haiku-low"] }
+sample_index = 0
+tasks = { mmlu_pro = 10, livecodebench = 10 }
+
+[runs.cprobe.pick.mmlu_pro]  # the first tasks of each of these subsets, in manifest order
+biology = 1
+chemistry = 1
+"computer science" = 1
+economics = 1
+health = 1
+law = 1
+math = 1
+philosophy = 1
+physics = 1
+psychology = 1
+
+[runs.cprobe.pick.livecodebench]
+hard = 5
+medium = 3
+easy = 2
+
+[runs.c0]
+gate = "2B"
+purpose = "The calibration again: MMLU-Pro with the new prompt, twice, and haiku-low on coding"
+mode = "batch"
+prompt = { mmlu_pro = "answer_only" }
+arms = ["haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
+only = { livecodebench = ["haiku-low"] }
+sample_index = 0
+tasks = { mmlu_pro = 128, livecodebench = 88 }
+repeat = { mmlu_pro = 128 }
+first_chunks_alone = true
+
+[runs.c1]
 gate = "2B"
 purpose = "The main run: every arm on the evaluation tasks"
 mode = "batch"
 split = "eval"
-arms = ["haiku-off", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
+prompt = { mmlu_pro = "answer_only" }
+arms = ["haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
 sample_index = 0
 tasks = { mmlu_pro = 1500, livecodebench = 967 }
 # A block ends before the next one starts, so the answers always form a complete matrix on a prefix of the tasks.
 block = { mmlu_pro = 375, livecodebench = 242 }
+# What b1 answered to the very same prompt is not bought again: the first 242 coding tasks on five arms.
+answered_in = "b1"
 
-[runs.b2]
+[runs.c2]
 gate = "2B"
 purpose = "Run-to-run noise on evaluation tasks, and the oracle on a second sample"
 mode = "batch"
 split = "eval"
-arms = ["haiku-off", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
+prompt = { mmlu_pro = "answer_only" }
+arms = ["haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
 sample_index = 1
 tasks = { mmlu_pro = 200, livecodebench = 100 }
 
 # No prompt gives a guess for these answers. All of them passed 8,000 or 20,000 tokens, so twice the larger limit.
-[runs.b4]
+[runs.c4]
 gate = "2B"
-purpose = "What the token limit takes: every b1 answer that was cut off, asked again with more room"
+purpose = "What the token limit takes: every answer of the main run that was cut off, asked again with more room"
 mode = "batch"
 split = "eval"
-arms = ["haiku-off", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
+prompt = { mmlu_pro = "answer_only" }
+arms = ["haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
 sample_index = 0
 tasks = {}
-cut_off_in = "b1"
+cut_off_in = ["b1", "c1"]
 max_tokens = 64000
 guess_output_tokens = 40000

@@ -9,6 +9,7 @@ import pytest
 from tollgate.live import config as cfg
 from tollgate.live import keys
 from tollgate.live.costs import billed_usd, list_usd
+from tollgate.live.evaluation import CLAUDE6
 from tollgate.live.ledger import CapExceeded, Ledger
 
 CONFIG = cfg.load_config()
@@ -21,6 +22,7 @@ def test_arms_are_the_corrected_table():
     table = {a.id: (a.model, a.thinking, a.effort, a.full_coverage) for a in CONFIG.arms.values()}
     assert table == {
         "haiku-off": ("claude-haiku-5-5", "disabled", "medium", True),
+        "haiku-low": ("claude-haiku-5-5", "adaptive", "low", True),
         "haiku-med": ("claude-haiku-5-5", "adaptive", "medium", True),
         "haiku-high": ("claude-haiku-5-5", "adaptive", "high", True),
         "sonnet-low": ("claude-sonnet-5-6", "adaptive", "low", True),
@@ -28,6 +30,7 @@ def test_arms_are_the_corrected_table():
         "opus-xhigh": ("claude-opus-5-6", "adaptive", "xhigh", True),
         "opus-med": ("claude-opus-5-6", "adaptive", "medium", False),
     }
+    assert [a.id for a in CONFIG.arms.values() if a.retired] == ["haiku-off"]
 
 
 def test_the_config_states_where_prices_come_from_and_the_cap():
@@ -39,33 +42,54 @@ def test_the_config_states_where_prices_come_from_and_the_cap():
 
 def test_full_coverage_runs_use_exactly_the_full_coverage_arms():
     full = {a.id for a in CONFIG.arms.values() if a.full_coverage}
-    new = {"haiku-high"}  # it came with Gate 2B, whose first run asks it what the others answered in Gate 2A
+    new = {"haiku-high", "haiku-low"}  # the first came with Gate 2B, the second with its amendment of Dec 23
     assert all(set(CONFIG.runs[r].arms) == full - new for r in ("p1", "p2", "p4"))
     assert set(CONFIG.runs["p3"].arms) == set(CONFIG.arms) - full
     assert set(CONFIG.runs["smoke"].arms) == set(CONFIG.arms) - new
-    assert all(set(CONFIG.runs[r].arms) == full for r in ("b1", "b2", "b4")) and set(CONFIG.runs["b0"].arms) == new
+    assert set(CONFIG.runs["b1"].arms) == full - {"haiku-low"} and set(CONFIG.runs["b0"].arms) == {"haiku-high"}
+    assert all(set(r.arms) == full - {"haiku-off"} == set(CLAUDE6) for r in CONFIG.open_runs)
 
 
-def test_the_runs_of_gate_2b_are_the_table_in_its_prompt():
-    b1, b2, b4 = (CONFIG.runs[r] for r in ("b1", "b2", "b4"))
-    assert {r.gate for r in (b1, b2, b4, CONFIG.runs["b0"])} == {"2B"} and {b1.split, b2.split} == {"eval"}
-    assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("b1")] == [
+def test_the_runs_of_gate_2b_are_the_table_in_its_resume_prompt():
+    """docs/gates/GATE-2B-RESUME-PROMPT.md, steps B, C, and E."""
+    assert [r.id for r in CONFIG.runs.values() if r.gate == "2B" and r.closed] == ["bsmoke", "b0", "b1"]
+    assert [r.id for r in CONFIG.open_runs] == ["cprobe", "c0", "c1", "c2", "c4"]
+    probe, c0, c1, c2, c4 = CONFIG.open_runs
+    assert probe.mode == "sync" and set(probe.pick["mmlu_pro"]) == {
+        "biology", "economics", "law", "math", "health", "chemistry", "philosophy", "computer science", "psychology",
+        "physics"} and set(probe.pick["mmlu_pro"].values()) == {1}
+    assert probe.pick["livecodebench"]["hard"] >= 5 and probe.tasks == {"mmlu_pro": 10, "livecodebench": 10}
+    assert probe.only == c0.only == {"livecodebench": ["haiku-low"]} and c0.first_chunks_alone
+    assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("c0")] == [
+        (0, {"mmlu_pro": (0, 128), "livecodebench": (0, 88)}), (1, {"mmlu_pro": (0, 128)})]
+    assert (probe.split, c0.split, c1.split, c2.split) == ("cal", "cal", "eval", "eval")
+    assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("c1")] == [
         (0, {"mmlu_pro": (0, 375), "livecodebench": (0, 242)}),
         (0, {"mmlu_pro": (375, 750), "livecodebench": (242, 484)}),
         (0, {"mmlu_pro": (750, 1125), "livecodebench": (484, 726)}),
         (0, {"mmlu_pro": (1125, 1500), "livecodebench": (726, 967)})]
-    assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("b0")] == [
-        (0, {"mmlu_pro": (0, 128), "livecodebench": (0, 88)}), (1, {"mmlu_pro": (0, 128)})]
-    assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("b2")] == [
+    assert CONFIG.blocks("b1")[0] == CONFIG.blocks("c1")[0] and c1.answered_in == "b1"
+    assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("c2")] == [
         (1, {"mmlu_pro": (0, 200), "livecodebench": (0, 100)})]
-    assert b4.cut_off_in == "b1" and set(CONFIG.for_run("b4").max_tokens.values()) == {64_000}
-    assert CONFIG.for_run("b1") is CONFIG and CONFIG.max_tokens == {"mmlu_pro": 8000, "livecodebench": 20_000}
+    assert c4.cut_off_in == ("b1", "c1") and set(CONFIG.for_run("c4").max_tokens.values()) == {64_000}
+    assert CONFIG.for_run("c1") is CONFIG and CONFIG.max_tokens == {"mmlu_pro": 8000, "livecodebench": 20_000}
+    assert (CONFIG.batch["first_chunk"], CONFIG.batch["max_refused_share"]) == (50, 0.02)
+
+
+def test_no_open_run_sends_the_banks_mmlu_pro_prompt():
+    for run in CONFIG.open_runs:
+        assert CONFIG.prompt_of(run.id, "mmlu_pro") == "answer_only"
+        assert CONFIG.prompt_of(run.id, "livecodebench") == "bank"
+    assert {CONFIG.prompt_of(r, "mmlu_pro") for r in ("p1", "p2", "b0", "b1")} == {"bank"}
+    assert "never sent again" in CONFIG.forbidden("sonnet-low", "mmlu_pro", "bank")
+    assert CONFIG.forbidden("sonnet-low", "livecodebench", "bank") is None
+    assert "retired" in CONFIG.forbidden("haiku-off", "livecodebench", "bank")
 
 
 def test_a_smaller_target_keeps_the_blocks_and_shortens_the_last():
     """What the stop rule does: only the number of MMLU-Pro tasks changes."""
-    runs = {"b1": replace(CONFIG.runs["b1"], tasks={"mmlu_pro": 1250, "livecodebench": 967})}
-    ranges = [b.ranges for b in replace(CONFIG, runs=runs).blocks("b1")]
+    runs = {"c1": replace(CONFIG.runs["c1"], tasks={"mmlu_pro": 1250, "livecodebench": 967})}
+    ranges = [b.ranges for b in replace(CONFIG, runs=runs).blocks("c1")]
     assert [r["mmlu_pro"] for r in ranges] == [(0, 375), (375, 750), (750, 1125), (1125, 1250)]
     assert ranges[3]["livecodebench"] == (726, 967)
 
@@ -96,14 +120,30 @@ def test_config_rejects_settings_the_api_would_reject(tmp_path):
     bad.write_text(text.replace("livecodebench = 20000", "livecodebench = 30000"))
     with pytest.raises(cfg.ConfigError, match="not streamed"):
         cfg.load_config(bad)
-    for old, new, why in (('gate = "2B"\npurpose = "The main', 'gate = "2C"\npurpose = "The main', "unknown gate"),
+    main = text.index("[runs.c1]")
+    for old, new, why in (('gate = "2B"\npurpose = "The main run: ', 'gate = "2C"\npurpose = "The main run: ',
+                           "unknown gate"),
                           ("block = { mmlu_pro = 375, ", "block = { ", "a size for each family"),
-                          ("max_tokens = 64000\n", "", "a known run, a limit"),
-                          ("2A = 30.00", "2B = 30.00", "cannot be a finished one|unknown gate")):
-        assert text.count(old) == 1
+                          ("max_tokens = 64000\n", "", "known runs, a limit"),
+                          ('cut_off_in = ["b1", "c1"]', 'cut_off_in = ["b1", "b9"]', "known runs, a limit"),
+                          ("2A = 30.00", "2B = 30.00", "cannot be a finished one|unknown gate"),
+                          ("hard = 5\n", "hard = 4\n", "do not add up"),
+                          ('answered_in = "b1"', 'answered_in = "b9"', "unknown run"),
+                          ("first_chunk = 50", "first_chunk = 251", "the first one is not the largest")):
+        assert text.count(old) == 1, old
         bad.write_text(text.replace(old, new))
         with pytest.raises(cfg.ConfigError, match=why):
             cfg.load_config(bad)
+    # An open run can neither send the bank's MMLU-Pro prompt nor ask the retired arm.
+    for old, new, why in (('prompt = { mmlu_pro = "answer_only" }\n', "", "run c1: the bank prompt of mmlu_pro is"),
+                          ('"haiku-low", ', '"haiku-off", ', "run c1: haiku-off is retired"),
+                          ('"answer_only"', '"other"', "no wording other for mmlu_pro")):
+        bad.write_text(text[:main] + text[main:].replace(old, new, 1))
+        with pytest.raises(cfg.ConfigError, match=why):
+            cfg.load_config(bad)
+    bad.write_text(text.replace("closed = 2026-12-23\n", ""))
+    with pytest.raises(cfg.ConfigError, match="run bsmoke: the bank prompt of mmlu_pro is never sent again"):
+        cfg.load_config(bad)
 
 
 # The key

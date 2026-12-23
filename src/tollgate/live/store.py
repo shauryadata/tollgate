@@ -14,10 +14,34 @@ from pathlib import Path
 from tollgate.live.config import LIVE_DATA
 
 MIN_FREE_BYTES = 2e9
+THINKING = ("thinking", "redacted_thinking")
 
 
 class Busy(RuntimeError):
     """Another live run holds the lock."""
+
+
+def without_thinking(blocks: Iterable[bytes]) -> Iterator[bytes]:
+    """The lines of a results file without the thinking blocks. This project never stores a model's reasoning.
+
+    How many tokens the thinking took is in the usage fields, which stay.
+    """
+    rest = b""
+    for block in blocks:
+        *lines, rest = (rest + block).split(b"\n")
+        yield from map(_strip, lines)
+    if rest:
+        yield _strip(rest)
+
+
+def _strip(line: bytes) -> bytes:
+    if not line.strip():
+        return b""
+    row = json.loads(line)
+    message = row["result"].get("message")
+    if message:
+        message["content"] = [b for b in message["content"] if b["type"] not in THINKING]
+    return json.dumps(row).encode() + b"\n"
 
 
 class Store:
@@ -50,7 +74,7 @@ class Store:
         self._write(self.requests_file(chunk), (json.dumps(r).encode() + b"\n" for r in rows))
 
     def save_raw(self, chunk: str, blocks: Iterable[bytes]) -> None:
-        self._write(self.raw_file(chunk), blocks)
+        self._write(self.raw_file(chunk), without_thinking(blocks))
 
     def requests(self, chunk: str) -> list[dict]:
         with gzip.open(self.requests_file(chunk)) as f:

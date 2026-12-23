@@ -9,7 +9,7 @@ from statistics import mean
 
 import pandas as pd
 
-from tollgate.live.config import Arm, Config
+from tollgate.live.config import BANK, Arm, Config
 from tollgate.live.costs import billed_usd
 
 
@@ -24,10 +24,21 @@ class Spec:
     task_index: int
     sample_index: int
     block: int = 1
+    prompt: str = BANK  # the wording
 
     @property
     def custom_id(self) -> str:
         return f"{self.run}-{self.arm}-{self.task_index:06d}-s{self.sample_index}"
+
+    @property
+    def question(self) -> tuple:
+        """What is asked, whatever the run. Two runs that ask the same thing would pay for it twice."""
+        return self.arm, self.task_id, self.sample_index, self.prompt
+
+
+def first_of_each_subset(tasks: pd.DataFrame, counts: dict[str, int]) -> pd.DataFrame:
+    rows = [tasks[tasks["subset"] == subset].head(n) for subset, n in counts.items()]
+    return pd.concat(rows).sort_values("order")
 
 
 def run_specs(config: Config, run: str, manifest: pd.DataFrame) -> list[Spec]:
@@ -35,16 +46,20 @@ def run_specs(config: Config, run: str, manifest: pd.DataFrame) -> list[Spec]:
     spec = config.runs[run]
     tasks = manifest[manifest["split"] == spec.split].sort_values("order")
     of_family = {family: rows for family, rows in tasks.groupby("family")}
+    if spec.pick:
+        of_family = {f: first_of_each_subset(of_family[f], counts) for f, counts in spec.pick.items()}
+    bought = {s.question for s in run_specs(config, spec.answered_in, manifest)} if spec.answered_in else set()
     out = []
     for number, block in enumerate(config.blocks(run), 1):
         for family, (start, stop) in block.ranges.items():
             have = len(of_family.get(family, ()))
             if have < stop:
                 raise ValueError(f"run {run} wants {stop} {family} tasks, the manifest has {have}")
-            rows = of_family[family].iloc[start:stop]
-            out += [Spec(run, arm, family, task, int(index), block.sample_index, number)
-                    for arm in spec.arms for task, index in zip(rows["task_id"], rows["task_index"], strict=True)]
-    return out
+            rows, prompt = of_family[family].iloc[start:stop], config.prompt_of(run, family)
+            out += [Spec(run, arm, family, task, int(index), block.sample_index, number, prompt)
+                    for arm in spec.only.get(family, spec.arms)
+                    for task, index in zip(rows["task_id"], rows["task_index"], strict=True)]
+    return [s for s in out if s.question not in bought]
 
 
 def request_params(config: Config, arm: Arm, family: str, prompt: str) -> dict:
@@ -63,13 +78,14 @@ def request_params(config: Config, arm: Arm, family: str, prompt: str) -> dict:
 
 
 def request_row(config: Config, spec: Spec, prompt: str, attempt: int) -> dict:
-    """What is stored about a request. The prompt itself stays in data/live/bank, matched by its hash."""
+    """What is stored about a request. The prompt itself is never copied, only named and matched by its hash."""
     arm = config.arms[spec.arm]
     params = request_params(config, arm, spec.family, prompt)
     return {
         "custom_id": spec.custom_id, "attempt": attempt, "run": spec.run, "arm": spec.arm, "family": spec.family,
         "task_id": spec.task_id, "task_index": spec.task_index, "sample_index": spec.sample_index,
-        "model": arm.model, "thinking": arm.thinking, "effort": arm.effort, "max_tokens": params["max_tokens"],
+        "prompt": spec.prompt, "model": arm.model, "thinking": arm.thinking, "effort": arm.effort,
+        "max_tokens": params["max_tokens"],
         "prompt_chars": len(prompt), "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
         "request_sha256": hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest(),
         "api_version": config.api["version"],

@@ -56,24 +56,27 @@ class Ended:
     stop_reason: str | None
 
 
-def measured_elsewhere(config: Config, store: Store) -> dict[tuple[str, str], list[int]]:
-    """Output tokens per (arm, family) from answers that other gates paid for, so that no gate starts from guesses."""
+def measured_elsewhere(config: Config, store: Store) -> dict[tuple[str, str, str], list[int]]:
+    """Output tokens per (arm, family, wording) from answers that other gates paid for, so that no gate starts from
+    guesses."""
     pooled = defaultdict(list)
     for gate in gates_in(store.ledger_file):
         if gate != store.gate:
-            ledger = Ledger(store.ledger_file, gate, math.inf)
-            for key, tokens in Runner(config, None, ledger, Store(gate, store.root), pd.DataFrame(),
-                                      {}).measured_output().items():
-                pooled[key] += tokens
+            runner = Runner(config, None, Ledger(store.ledger_file, gate, math.inf), Store(gate, store.root),
+                            pd.DataFrame(), {})
+            for (run, arm, family), tokens in runner._outcomes()[3].items():
+                if run in config.runs and config.runs[run].max_tokens is None:
+                    pooled[arm, family, config.prompt_of(run, family)] += tokens
     return dict(pooled)
 
 
 class Runner:
     def __init__(self, config: Config, api: Api | None, ledger: Ledger, store: Store, manifest: pd.DataFrame,
-                 prompts: Mapping[str, str], tokens_per_char: dict | None = None, *,
-                 measured_before: Mapping[tuple[str, str], list[int]] | None = None,
+                 prompts: Mapping[str, Mapping[str, str]], tokens_per_char: dict | None = None, *,
+                 measured_before: Mapping[tuple[str, str, str], list[int]] | None = None,
                  sleep: Callable[[float], None] = time.sleep, say: Callable[[str], None] = print):
-        """`measured_before` holds the output tokens that earlier gates saw per (arm, family)."""
+        """`prompts` holds the text of each task per wording. `measured_before` holds the output tokens that earlier
+        gates saw per (arm, family, wording)."""
         self.config, self.api, self.ledger, self.store = config, api, ledger, store
         self.manifest, self.prompts, self.tokens_per_char = manifest, prompts, tokens_per_char or {}
         self.measured_before = measured_before or {}
@@ -100,27 +103,30 @@ class Runner:
                         failed[r.custom_id] += 1
         return done, out, failed, dict(measured)
 
-    def measured_output(self, run: str | None = None) -> dict[tuple[str, str], list[int]]:
-        """Output tokens per (arm, family) of every answer given under the run's token limit, in any gate."""
-        def limit(name: str | None) -> int | None:
-            return self.config.runs[name].max_tokens if name in self.config.runs else None
-
-        pooled = defaultdict(list)
-        if limit(run) is None:
-            for key, tokens in self.measured_before.items():
-                pooled[key] += tokens
+    def measured_output(self, run: str) -> dict[tuple[str, str], list[int]]:
+        """Output tokens per (arm, family) of every answer given to the run's wording under its limit, in any gate."""
+        limit, pooled = self.config.runs[run].max_tokens, defaultdict(list)
+        if limit is None:
+            for (arm, family, prompt), tokens in self.measured_before.items():
+                if prompt == self.config.prompt_of(run, family):
+                    pooled[arm, family] += tokens
         for (name, arm, family), tokens in self._outcomes()[3].items():
-            if limit(name) == limit(run):
+            if name in self.config.runs and self.config.runs[name].max_tokens == limit and self.config.prompt_of(
+                    name, family) == self.config.prompt_of(run, family):
                 pooled[arm, family] += tokens
         return dict(pooled)
 
+    def text(self, spec: Spec) -> str:
+        return self.prompts[spec.prompt][spec.task_id]
+
     def specs(self, run: str) -> list[Spec]:
-        """Every answer the run wants. A run that asks again wants the answers that the other run left cut off."""
-        again = self.config.runs[run].cut_off_in
-        if again is not None:
-            cut = {r.custom_id for r in self._ended(again) if r.stop_reason == "max_tokens"}
-            return [replace(s, run=run, block=1) for s in self.specs(again)
-                    if s.custom_id in cut and s.arm in self.config.runs[run].arms]
+        """Every answer the run wants. A run that asks again wants what the other runs left cut off, in its wording."""
+        mine = self.config.runs[run]
+        if mine.cut_off_in:
+            cut = {r.custom_id for other in mine.cut_off_in for r in self._ended(other)
+                   if r.stop_reason == "max_tokens"}
+            return [replace(s, run=run, block=1) for other in mine.cut_off_in for s in self.specs(other)
+                    if s.custom_id in cut and s.arm in mine.arms and s.prompt == self.config.prompt_of(run, s.family)]
         if run not in self._specs:
             self._specs[run] = run_specs(self.config, run, self.manifest)
         return self._specs[run]
@@ -173,7 +179,7 @@ class Runner:
     def _price(self, arm: str, family: str, specs: list[Spec], run: str,
                projector: Projector | None = None) -> Projection:
         return (projector or self.projector(run)).project(
-            arm, family, [len(self.prompts[s.task_id]) for s in specs], batch=self.config.runs[run].mode == "batch")
+            arm, family, [len(self.text(s)) for s in specs], batch=self.config.runs[run].mode == "batch")
 
     def gave_up(self, run: str) -> list[str]:
         """Requests that failed on every allowed attempt."""
@@ -208,27 +214,52 @@ class Runner:
         return [{"run": run, "block": b, "arm": a, **{n: counts[b, a][n] for n in names}}
                 for b, a in sorted(counts, key=lambda k: (k[0], order[k[1]]))]
 
+    def _chunks_of(self, run: str) -> list[tuple[str, Spec, bool, list[Ended]]]:
+        """The run's chunks that still count: name, one of its requests, whether it is out, and what came back."""
+        wanted, found = {s.custom_id: s for s in self.specs(run)}, []
+        for chunk, state in self.ledger.chunks.items():
+            if state.estimate.run != run or (state.closed and state.closed.kind == "void"):
+                continue
+            first = wanted.get(self._sent_ids(chunk)[0])
+            if first is not None:  # an arm that was dropped from the run no longer counts
+                found.append((chunk, first, state.closed is None, self._closed_results(chunk) if state.closed else []))
+        return found
+
     def refused_too_often(self, run: str) -> str | None:
         """A model that suddenly refuses an ordinary exam prompt is a change that a person has to look at.
 
-        An arm's refusals are compared with all of its requests in the block, whether they are back or not. So the
-        run stops as soon as the block is sure to break the limit, and not only after the rest of it is paid for.
+        Two limits hold. No chunk may come back with more refusals than the limit allows, and no arm may collect more
+        in a whole block. An arm's refusals are compared with all of its requests in the block, whether they are back
+        or not, so the run stops as soon as the block is sure to break the limit. One refusal alone is never too
+        many. A run of single requests tries something new, so it stops at the first refusal.
         """
-        limit, size = self.config.batch["max_refused_share"], Counter((s.block, s.arm) for s in self.specs(run))
-        over = [c for c in self.block_counts(run) if c["refused"] > limit * size[c["block"], c["arm"]]]
+        limit, over = self.config.batch["max_refused_share"], []
+        if self.config.runs[run].mode != "batch":
+            refused = [r.custom_id for r in self._ended(run) if r.stop_reason == "refusal"]
+            return f"{', '.join(refused)} was refused in {run}. Nothing more is sent" if refused else None
+        for chunk, _, _, results in self._chunks_of(run):
+            refused = sum(r.stop_reason == "refusal" for r in results)
+            if refused > max(1, limit * len(results)):
+                over.append(f"{refused} of {len(results)} in {chunk}")
+        size = Counter((s.block, s.arm) for s in self.specs(run))
+        over += [f"{c['arm']} on {c['refused']} of {c['answers']} in block {c['block']}" for c in self.block_counts(run)
+                 if c["refused"] > max(1, limit * size[c["block"], c["arm"]])]
         if not over:
             return None
-        found = ", ".join(f"{c['arm']} on {c['refused']} of {c['answers']} in block {c['block']}" for c in over)
-        return f"refused more often than on {limit:.0%} of a block of {run}: {found}. Nothing more is sent"
+        return f"refused more often than on {limit:.0%} in {run}: {', '.join(over)}. Nothing more is sent"
+
+    def _refuse_what_is_never_sent(self, specs: list[Spec]) -> None:
+        """The last look before anything leaves. The config already refuses such a run when it is loaded."""
+        for why in {self.config.forbidden(s.arm, s.family, s.prompt) for s in specs} - {None}:
+            raise NeedsAttention(f"not sent: {why}")
 
     def _rows(self, specs: list[Spec]) -> list[dict]:
         failed = self._outcomes()[2]
-        return [request_row(self.config.for_run(s.run), s, self.prompts[s.task_id], failed[s.custom_id] + 1)
-                for s in specs]
+        return [request_row(self.config.for_run(s.run), s, self.text(s), failed[s.custom_id] + 1) for s in specs]
 
     def _params(self, spec: Spec) -> dict:
         config = self.config.for_run(spec.run)
-        return request_params(config, config.arms[spec.arm], spec.family, self.prompts[spec.task_id])
+        return request_params(config, config.arms[spec.arm], spec.family, self.text(spec))
 
     # Money: from saved results to one ledger line.
 
@@ -292,6 +323,7 @@ class Runner:
         return found
 
     def submit(self, run: str, group: Group, specs: list[Spec]) -> None:
+        self._refuse_what_is_never_sent(specs)
         problem = self.store.disk_problem()
         if problem:
             raise NeedsAttention(problem)
@@ -362,15 +394,42 @@ class Runner:
             raise NeedsAttention(problem)
         return [g for g in groups if g.block == min(unfinished)]
 
+    def _tested(self, run: str, group: Group) -> str:
+        """Where the first requests of an arm and family stand in this block: "back", "out", or "not sent".
+
+        Refusals are not looked at here. If there are too many, `refused_too_often` has already stopped the run.
+        """
+        mine = [(out, results) for _, s, out, results in self._chunks_of(run)
+                if (s.block, s.arm, s.family) == (group.block, group.arm, group.family)]
+        if any(r.kind == "succeeded" for _, results in mine for r in results):
+            return "back"
+        return "out" if any(out for out, _ in mine) else "not sent"
+
+    def _goes_alone(self, run: str, group: Group) -> bool:
+        """The run's very first chunk goes alone, as a cheap test. In some runs so does the first one of each arm and
+        family."""
+        back = {(s.arm, s.family) for _, s, _, results in self._chunks_of(run) if results}
+        return not back or (self.config.runs[run].first_chunks_alone and (group.arm, group.family) not in back)
+
     def _send_what_fits(self, run: str, hold: Mapping[str, int] | None, last_block: float) -> tuple[int, str | None]:
-        """Send waiting chunks, cheapest first. The run's very first chunk goes alone, as a cheap test."""
-        sent, limit = 0, self.config.batch["max_requests_per_chunk"]
-        for group in self._open_groups(run, hold, last_block):
-            for start in range(0, len(group.specs), limit):
-                mine = [s for s in self.ledger.chunks.values() if s.estimate.run == run]
-                if not any(s.closed and s.closed.kind == "actual" for s in mine) and any(not s.closed for s in mine):
-                    return sent, "waiting for the first chunk to come back clean"
-                specs = group.specs[start:start + limit]
+        """Send waiting chunks, cheapest first.
+
+        In every block an arm and family sends a small first chunk, and the rest only after that one is back.
+        """
+        sent, first, most = 0, self.config.batch["first_chunk"], self.config.batch["max_requests_per_chunk"]
+        groups = self._open_groups(run, hold, last_block)
+        tested = [self._tested(run, g) for g in groups]
+        if "not sent" in tested and self._goes_alone(run, groups[tested.index("not sent")]):
+            # Nothing else may be out beside it, so the groups that could send more wait too.
+            groups, tested = [groups[tested.index("not sent")]], ["not sent"]
+            if self.ledger.in_flight:
+                return 0, "waiting to send a first chunk alone"
+        for group, state in zip(groups, tested, strict=True):
+            if state == "out":
+                continue
+            chunks = [group.specs[:first]] if state == "not sent" else [
+                group.specs[i:i + most] for i in range(0, len(group.specs), most)]
+            for specs in chunks:
                 count, reason = self._room(self._price(group.arm, group.family, specs, run),
                                            self.config.runs[run].stops_at_cap)
                 if count:
@@ -436,10 +495,12 @@ class Runner:
         spec = self.config.runs[run]
         if spec.gate != self.ledger.gate:
             raise NeedsAttention(f"run {run} belongs to gate {spec.gate}, and this ledger pays for {self.ledger.gate}")
-        if spec.cut_off_in:
-            other = self.progress(spec.cut_off_in)
+        if spec.closed:
+            raise NeedsAttention(f"run {run} is closed since {spec.closed}. Its answers stay, and nothing more is sent")
+        for name in spec.cut_off_in:
+            other = self.progress(name)
             if other["left"] or other["in_flight"]:
-                raise NeedsAttention(f"run {run} asks again what {spec.cut_off_in} left cut off, which has not ended")
+                raise NeedsAttention(f"run {run} asks again what {name} left cut off, which has not ended")
 
     def _refuse_if_the_whole_run_does_not_fit(self, run: str) -> None:
         """A run that would be cut off half way is worth less than no run, so this is checked before starting.
@@ -465,6 +526,8 @@ class Runner:
         """The smoke test and the latency probe. Every request has its own ledger lines."""
         self._refuse_what_does_not_belong_here(run)
         self._close_interrupted_requests()
+        if problem := self.refused_too_often(run):
+            raise NeedsAttention(problem)  # a restart does not get around it
         self._refuse_if_the_whole_run_does_not_fit(run)
         mode = self.config.runs[run].mode
         call = self.api.stream if mode == "stream" else self.api.create
@@ -477,8 +540,11 @@ class Runner:
                 left.sort(key=lambda pair: (pair[1].family != "mmlu_pro", pair[1].task_index))
             for group, spec in left:
                 self._one(run, group, spec, mode, call)
+                if problem := self.refused_too_often(run):
+                    raise NeedsAttention(problem)
 
     def _one(self, run: str, group: Group, spec: Spec, mode: str, call: Callable[[dict], Timed]) -> None:
+        self._refuse_what_is_never_sent([spec])
         problem = self.store.disk_problem()
         if problem:
             raise NeedsAttention(problem)

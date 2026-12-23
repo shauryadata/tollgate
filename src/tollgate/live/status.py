@@ -42,8 +42,9 @@ def gate_lines(config: Config, runner: Runner) -> list[str]:
         lines.append(f"ledger           {ledger.torn_lines} incomplete lines were skipped")
     lines.append(f"{'run':8s}{'wanted':>8s}{'answered':>10s}{'in flight':>11s}{'gave up':>9s}{'left':>7s}")
     for run in (r.id for r in config.runs.values() if r.gate == ledger.gate):
-        p = runner.progress(run)
-        lines.append(f"{run:8s}{p['wanted']:8d}{p['answered']:10d}{p['in_flight']:11d}{p['gave_up']:9d}{p['left']:7d}")
+        p, closed = runner.progress(run), "  closed" if config.runs[run].closed else ""
+        lines.append(f"{run:8s}{p['wanted']:8d}{p['answered']:10d}{p['in_flight']:11d}{p['gave_up']:9d}{p['left']:7d}"
+                     f"{closed}")
     return lines
 
 

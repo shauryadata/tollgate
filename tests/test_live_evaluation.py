@@ -17,7 +17,8 @@ def world(monkeypatch):
                       "subset": ["law", "math", "law", "easy", "hard", "law"], "split": "eval",
                       "order": [0, 1, 2, 0, 1, 1500], "task_index": range(6)})
     monkeypatch.setattr(E, "load_manifest", lambda: m)
-    rows = [{"task_id": t, "family": f, "arm": arm, "run": "b1", "sample_index": 0, "quality": (i + j) % 2,
+    rows = [{"task_id": t, "family": f, "arm": arm, "run": "c1", "sample_index": 0, "quality": (i + j) % 2,
+             "prompt": "answer_only" if f == "mmlu_pro" else "bank",
              "outcome": "correct" if (i + j) % 2 else "wrong", "status": "succeeded", "thinking_tokens": 10 * (j % 3),
              "list_cost_usd": 0.001 * (j + 1), "output_tokens": 100}
             for i, (t, f) in enumerate(zip(m["task_id"][:5], m["family"], strict=False))
@@ -61,6 +62,18 @@ def test_two_answers_for_one_sample_are_an_error(world, tmp_path, monkeypatch):
         answers_from(tmp_path, monkeypatch, pd.concat([rows, rows.head(1)]))
 
 
+def test_answers_to_the_old_wording_and_from_the_retired_arm_never_mix_in(world, tmp_path, monkeypatch):
+    rows, _ = world
+    choice = rows[rows["family"] == "mmlu_pro"]
+    old = choice.assign(run="b1", prompt="bank", quality=1 - choice["quality"])  # the same tasks, the same sample
+    retired = rows.head(1).assign(run="b1", arm="haiku-off", prompt="bank")
+    probe = choice.head(1).assign(run="cprobe")
+    found = answers_from(tmp_path, monkeypatch, pd.concat([old, retired, probe, rows]))
+    assert len(found) == len(rows) and set(found["run"]) == {"c1"} and set(found["arm"]) == set(E.CLAUDE6)
+    assert found["quality"].tolist() == rows["quality"].tolist()
+    assert len(E.load_scores(tmp_path)) == len(rows) + len(old) + 2  # the side tables can still see all of it
+
+
 def test_a_weighted_share_with_equal_weights_is_the_plain_one():
     hits = np.array([1, 1, 1, 0, 1.0])
     found = E.weighted_share(hits, np.ones(5))
@@ -76,7 +89,7 @@ def test_single_arms_weigh_the_families_like_the_bank(world, tmp_path, monkeypat
     t, kept, _ = E.table(answers, bank, "eval")
     found = {(r["workload"], r["option"]): r for r in E.single_arms(t, kept, answers)}
     assert len(found) == 3 * 11
-    quality = [found[w, "haiku-off"]["quality"]["share"] for w in ("mmlu_pro", "livecodebench", "pooled")]
+    quality = [found[w, "haiku-low"]["quality"]["share"] for w in ("mmlu_pro", "livecodebench", "pooled")]
     assert quality[2] == pytest.approx((11904 * quality[0] + 967 * quality[1]) / 12871)
     assert found["livecodebench", "haiku-med"]["cut_off"]["share"] == 0.5
     assert found["pooled", "haiku-med"]["cut_off"]["share"] == pytest.approx(0.5 * 967 / 12871)
@@ -89,7 +102,7 @@ def test_effort_is_compared_on_the_same_tasks(world, tmp_path, monkeypatch):
     t, kept, _ = E.table(answers, bank, "eval")
     steps = {(r["family"], r["from"], r["to"]): r for r in E.effort_steps(t, kept, answers)}
     assert len(steps) == 2 * 4
-    step = steps["mmlu_pro", "haiku-off", "haiku-med"]
+    step = steps["mmlu_pro", "haiku-low", "haiku-med"]
     # Right on tasks 1, 0, 1 against 0, 1, 0: one better, two worse.
     assert (step["quality"]["better"], step["quality"]["worse"]) == (1, 2) or (
         step["quality"]["better"], step["quality"]["worse"]) == (2, 1)
@@ -109,18 +122,18 @@ def test_a_paired_interval_uses_only_tasks_that_changed():
 
 def test_noise_counts_answers_that_changed_sides(world, tmp_path, monkeypatch):
     rows, _ = world
-    again = rows[rows["family"] == "mmlu_pro"].assign(run="b2", sample_index=1)
+    again = rows[rows["family"] == "mmlu_pro"].assign(run="c2", sample_index=1)
     again.loc[again["task_id"] == "m:1", "quality"] = 1 - again["quality"]
     found = {(r["arm"], r["family"]): r for r in E.noise(answers_from(tmp_path, monkeypatch, pd.concat([rows, again])))}
     assert set(found) == {(arm, "mmlu_pro") for arm in E.CLAUDE6}  # nobody answered a coding task twice
-    row = found["haiku-off", "mmlu_pro"]
+    row = found["haiku-low", "mmlu_pro"]
     assert row["changed"]["count"] == 1 and row["tasks"] == 3
     assert (row["quality_first"], row["quality_second"]) == pytest.approx((1 / 3, 0))
 
 
 def test_two_answers_pair_the_same_tasks_in_the_same_order(world, tmp_path, monkeypatch):
     rows, bank = world
-    again = rows[rows["task_id"].isin(["m:3", "m:2", "c:2"])].assign(run="b2", sample_index=1)
+    again = rows[rows["task_id"].isin(["m:3", "m:2", "c:2"])].assign(run="c2", sample_index=1)
     again["quality"] = 1 - again["quality"]
     again.loc[(again["task_id"] == "c:2") & (again["arm"] == "opus-xhigh"), "status"] = "errored"
     first, second, counts = E.two_answers(answers_from(tmp_path, monkeypatch, pd.concat([rows, again])), bank)

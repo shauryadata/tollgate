@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections import Counter
 from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -15,8 +16,8 @@ from pathlib import Path
 import pandas as pd
 
 from tollgate.live.api import Api
-from tollgate.live.build import request_params
-from tollgate.live.config import LIVE_DATA, Config
+from tollgate.live.build import request_params, run_specs
+from tollgate.live.config import BANK, LIVE_DATA, Config
 
 PREFLIGHT_FILE = LIVE_DATA / "preflight.json"
 
@@ -44,25 +45,34 @@ def check_models(config: Config, api: Api) -> tuple[dict, list[str]]:
     return facts, problems
 
 
-def in_use(config: Config) -> list[tuple[str, str, str]]:
-    """Every (arm, family, split) that some run of the active gate sends."""
-    return sorted({(arm, family, run.split) for run in config.runs.values() if run.gate == config.caps["gate"]
-                   for arm in run.arms for family in config.run_tasks(run.id)})
+def in_use(config: Config) -> list[tuple[str, str, str, str]]:
+    """Every (arm, family, split, wording) that an open run sends."""
+    return sorted({(arm, family, run.split, config.prompt_of(run.id, family)) for run in config.open_runs
+                   for family in config.run_tasks(run.id) for arm in run.only.get(family, run.arms)})
 
 
-def count_prompts(config: Config, api: Api, manifest: pd.DataFrame, prompts: Mapping[str, str]) -> list[dict]:
-    """Input tokens of the first few prompts of each family and split in use, per arm. An estimate, says the API."""
-    rows = []
-    for arm, family, split in in_use(config):
-        tasks = manifest[(manifest["split"] == split) & (manifest["family"] == family)].sort_values("order")["task_id"]
-        for task_id in tasks.head(config.input_tokens["sample_prompts_per_family"]):
-            tokens = api.count_tokens(request_params(config, config.arms[arm], family, prompts[task_id]))
-            rows.append({"arm": arm, "family": family, "split": split, "task_id": task_id, "tokens": tokens,
-                         "chars": len(prompts[task_id])})
-    return rows
+def count_prompts(config: Config, api: Api, manifest: pd.DataFrame,
+                  prompts: Mapping[str, Mapping[str, str]]) -> list[dict]:
+    """Input tokens of the first few prompts that each open run sends per arm and family. An estimate, says the API.
+
+    Runs of single requests check the accounting, so every prompt of theirs is counted.
+    """
+    sample, rows = config.input_tokens["sample_prompts_per_family"], {}
+    for run in config.open_runs:
+        seen = Counter()
+        for s in run_specs(config, run.id, manifest):
+            seen[s.arm, s.family] += 1
+            key = s.arm, s.task_id, s.prompt
+            if key in rows or (run.mode == "batch" and seen[s.arm, s.family] > sample):
+                continue
+            text = prompts[s.prompt][s.task_id]
+            rows[key] = {"arm": s.arm, "family": s.family, "split": run.split, "prompt": s.prompt,
+                         "task_id": s.task_id, "chars": len(text),
+                         "tokens": api.count_tokens(request_params(config, config.arms[s.arm], s.family, text))}
+    return list(rows.values())
 
 
-def preflight(config: Config, api: Api, manifest: pd.DataFrame, prompts: Mapping[str, str],
+def preflight(config: Config, api: Api, manifest: pd.DataFrame, prompts: Mapping[str, Mapping[str, str]],
               file: Path = PREFLIGHT_FILE, more: Iterable[tuple] = ()) -> dict:
     """`more` holds the (config, manifest, prompts) of runs that do not send the bank's prompts."""
     models, problems = check_models(config, api)
@@ -90,12 +100,13 @@ def load_report(file: Path = PREFLIGHT_FILE) -> dict | None:
 
 
 def why_not_ready(config: Config, report: dict | None) -> str | None:
-    """Money may be spent only after a clean preflight that covers every arm, family, and split in use."""
+    """Money may be spent only after a clean preflight that covers every arm, family, split, and wording in use."""
     if report is None:
         return "run `python -m tollgate.live preflight` first (it is free)"
     if report["problems"]:
         return "the last preflight found problems: " + "; ".join(report["problems"])
-    missing = set(in_use(config)) - {(c["arm"], c["family"], c.get("split", "cal")) for c in report["token_counts"]}
+    missing = set(in_use(config)) - {(c["arm"], c["family"], c.get("split", "cal"), c.get("prompt", BANK))
+                                     for c in report["token_counts"]}
     if missing or report["api_version"] != config.api["version"]:
         return "the last preflight does not cover everything that this would send, run it again"
     return None

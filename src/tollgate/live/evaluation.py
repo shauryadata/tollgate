@@ -16,22 +16,34 @@ from tollgate.live.flags import FROM_ANSWERS
 from tollgate.live.report import share, wilson
 from tollgate.live.routing import FAMILY_SIZE, WORKLOADS, Table, of_workload, stack, weights
 
-CLAUDE6 = ("haiku-off", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh")
+CLAUDE6 = ("haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh")
 CLAUDE3 = ("haiku-med", "sonnet-med", "opus-xhigh")  # one arm per model, chosen before the evaluation answers
 BANK5 = ("deepseek-v4-flash", "deepseek-v4-pro", "glm-5-3-flash", "glm-5.3", "kimi-k2.7-code")
 MENUS = {"claude6": (CLAUDE6, "opus-xhigh"), "claude3": (CLAUDE3, "opus-xhigh"), "bank5": (BANK5, "deepseek-v4-pro"),
          "all11": (CLAUDE6 + BANK5, "opus-xhigh")}
-STEPS = (("haiku-off", "haiku-med"), ("haiku-med", "haiku-high"), ("haiku-off", "haiku-high"),
+STEPS = (("haiku-low", "haiku-med"), ("haiku-med", "haiku-high"), ("haiku-low", "haiku-high"),
          ("sonnet-low", "sonnet-med"))  # one model, less effort and more
-RUNS = ("p1", "p2", "b0", "b1", "b2")  # p3 and p4 and the smoke tests ask some of the same tasks a third time
+RUNS = ("p1", "p2", "b0", "b1", "c0", "c1", "c2")  # the others ask some of the same tasks a third time
+WORDING = {"mmlu_pro": "answer_only", "livecodebench": "bank"}  # the prompt whose answers count in each family
 Z = 1.959963984540054
 
 
+def load_scores(folder: Path = LIVE_RESULTS) -> pd.DataFrame:
+    """Every answer of both gates, to either wording and from every arm."""
+    return pd.concat([pd.read_csv(folder / f"{name}.csv") for name in ("pilot_scores", "eval_scores")],
+                     ignore_index=True)
+
+
 def load_answers(folder: Path = LIVE_RESULTS) -> pd.DataFrame:
-    """One row per arm, task, and sample, with the task's place in the manifest."""
-    scores = pd.concat([pd.read_csv(folder / f"{name}.csv") for name in ("pilot_scores", "eval_scores")])
-    m = load_manifest()[["task_id", "split", "subset", "task_index"]]
-    a = scores[scores["run"].isin(RUNS) & scores["arm"].isin(CLAUDE6)].merge(m, on="task_id", validate="many_to_one")
+    """One row per arm of the menu, task, and sample, with the task's place in the manifest.
+
+    An answer to another wording is another experiment, so it is left out here. The side tables read `load_scores`.
+    """
+    scores = load_scores(folder)
+    scores = scores[scores["run"].isin(RUNS) & scores["arm"].isin(CLAUDE6)
+                    & (scores["prompt"] == scores["family"].map(WORDING))]
+    a = scores.merge(load_manifest()[["task_id", "split", "subset", "task_index"]], on="task_id",
+                     validate="many_to_one")
     if a.duplicated(["task_id", "arm", "sample_index"]).any():
         raise ValueError("an arm has two answers for one sample of a task")
     return a.assign(category=a["family"] + ":" + a["subset"], answered=a["status"] == "succeeded")

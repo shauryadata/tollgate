@@ -1,5 +1,6 @@
 """Request building, batches, resuming after a crash, and the synchronous runs, against a fake API."""
 
+import gzip
 import json
 import re
 
@@ -11,7 +12,7 @@ from tollgate.live.config import load_config
 from tollgate.live.ledger import CapExceeded
 from tollgate.live.runner import NeedsAttention
 from tollgate.live.status import plan_lines
-from tollgate.live.store import Busy, Store
+from tollgate.live.store import Busy, Store, without_thinking
 
 
 @pytest.fixture
@@ -43,10 +44,12 @@ def test_custom_ids_are_valid_unique_and_map_back(bench, tmp_path):
     assert first.custom_id == "p1-haiku-off-000000-s0"
 
 
-def test_run_sizes(bench):
+def test_run_sizes(tmp_path):
+    bench = Bench(tmp_path, gate="2B")
     sizes = {r.id: len(run_specs(bench.config, r.id, bench.manifest)) for r in bench.config.runs.values()
              if r.split == "cal"}
-    assert sizes == {"smoke": 6 * 3, "p1": 5 * 216, "p2": 5 * 128, "p3": 60, "p4": 5 * 30, "bsmoke": 3, "b0": 344}
+    assert sizes == {"smoke": 6 * 3, "p1": 5 * 216, "p2": 5 * 128, "p3": 60, "p4": 5 * 30, "bsmoke": 3, "b0": 344,
+                     "cprobe": 70, "c0": 6 * 256 + 88}
 
 
 def test_projection_uses_guesses_then_measured_means():
@@ -85,17 +88,51 @@ def test_cheapest_arms_go_first_and_the_first_chunk_goes_alone(bench):
     results = [i for i, c in enumerate(bench.server.calls) if c[1].endswith("/results")]
     assert creates[0] < results[0] < creates[1]
     models = [b["requests"][0]["params"]["model"] for b in bench.server.batches.values()]
-    assert models.index("claude-opus-5-6") > max(i for i, m in enumerate(models) if m == "claude-haiku-5-5")
+    assert list(dict.fromkeys(models)) == ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"]
 
 
-def test_raw_results_are_kept_exactly_as_returned(bench):
-    import gzip
+def test_raw_results_are_kept_as_returned_but_without_thinking(bench):
+    """Whatever a thinking block holds, it never reaches the disk. Everything else does."""
+    real = bench.server.message
 
+    def with_reasoning(params, tier):
+        message = real(params, tier)
+        for block in message["content"]:
+            if block["type"] == "thinking":
+                block["thinking"] = "first I would"
+        message["content"].insert(0, {"type": "redacted_thinking", "data": "sealed"})
+        return message
+
+    bench.server.message = with_reasoning
     bench.runner().run_batches("p3")
-    runner = bench.runner()
+    bench.runner().run_single("smoke")
+    runner, compared = bench.runner(), 0
     for chunk, state in runner.ledger.chunks.items():
-        stored = gzip.decompress(runner.store.raw_file(chunk).read_bytes())
-        assert stored == bench.server.batches[state.batch_id]["results"]
+        stored = list(runner.store.results(chunk))
+        assert not any("thinking" in b["type"] for x in stored for b in x["result"]["message"]["content"])
+        assert all(x["result"]["message"]["content"][-1]["text"] for x in stored)
+        if state.batch_id:
+            sent = [json.loads(x) for x in bench.server.batches[state.batch_id]["results"].splitlines()]
+            for message in (x["result"]["message"] for x in sent):
+                message["content"] = [b for b in message["content"] if b["type"] == "text"]
+            assert stored == sent
+            compared += len(stored)
+    assert compared == 60
+    files = b"".join(gzip.decompress(f.read_bytes()) for f in bench.folder.rglob("*.gz"))
+    assert b"first I would" not in files and b"sealed" not in files and b"thinking_tokens" in files
+
+
+def test_results_are_split_into_lines_wherever_the_download_is_cut():
+    lines = [json.dumps({"custom_id": str(i), "result": {"type": "succeeded", "message": {"content": [
+        {"type": "thinking", "thinking": "", "signature": "x"}, {"type": "text", "text": "é" * i}]}}}).encode()
+        for i in range(4)]
+    whole = b"\n".join(lines) + b"\n"
+    for size in (1, 7, 64, len(whole)):
+        found = b"".join(without_thinking(whole[i:i + size] for i in range(0, len(whole), size)))
+        rows = [json.loads(x) for x in found.splitlines()]
+        assert [r["custom_id"] for r in rows] == ["0", "1", "2", "3"]
+        assert [r["result"]["message"]["content"] for r in rows] == [[{"type": "text", "text": "é" * i}]
+                                                                     for i in range(4)]
 
 
 def test_only_failed_requests_are_retried_and_only_so_often(bench):

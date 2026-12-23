@@ -34,6 +34,7 @@ class FakeAnthropic:
         self.calls: list[tuple[str, str]] = []
         self.headers: list[httpx2.Headers] = []
         self.bodies: list[dict] = []
+        self.counted: list[dict] = []
         self.billed = 0.0
         self.polls_needed = 1
         self.clock = datetime(2026, 12, 22, 20, 0, tzinfo=UTC)
@@ -67,6 +68,7 @@ class FakeAnthropic:
             return httpx2.Response(200, json=self._poll(path.split("/")[-1]))
         if path == "/v1/messages/count_tokens":
             assert "max_tokens" not in body
+            self.counted.append(body)
             return httpx2.Response(200, json={"input_tokens": len(body["messages"][0]["content"]) // 3})
         if path.startswith("/v1/models/"):
             return httpx2.Response(200, json=self._model(path.split("/")[-1]))
@@ -166,35 +168,53 @@ class FakeAnthropic:
         return [r["custom_id"] for b in self.batches.values() for r in b["requests"]]
 
 
-def manifest(mmlu=128, code=88, split="cal", name=""):
-    rows = [{"task_id": f"{family}:{name}{i}", "family": family, "subset": "s", "split": split, "order": i,
-             "prompt_sha256": "0" * 64}
+SUBSETS = {"mmlu_pro": ("biology", "chemistry", "computer science", "economics", "health", "law", "math", "philosophy",
+                        "physics", "psychology", "history"), "livecodebench": ("easy", "medium", "hard")}
+
+
+def manifest(mmlu=128, code=88, split="cal", name="", subsets=None):
+    rows = [{"task_id": f"{family}:{name}{i}", "family": family, "split": split, "order": i, "prompt_sha256": "0" * 64,
+             "subset": subsets[family][i % len(subsets[family])] if subsets else "s"}
             for family, n in (("mmlu_pro", mmlu), ("livecodebench", code)) for i in range(n)]
     return pd.DataFrame(rows).assign(task_index=range(len(rows)))
 
 
+def before_dec_23(config):
+    """The settings under which the old runs were sent: no run closed, no arm retired, and no forbidden wording."""
+    return replace(config, never_again={}, arms={k: replace(a, retired=None) for k, a in config.arms.items()},
+                   runs={k: replace(r, closed=None) for k, r in config.runs.items()})
+
+
 def small_gate_2b(config, tasks=(30, 21), block=(8, 6), again=(5, 3)):
-    """Gate 2B with its real arms and rules, on few tasks. The last block of coding takes the three that are left."""
+    """Gate 2B with its real arms and rules, on few tasks. The last block of coding takes the three that are left.
+
+    As in the real gate, b1 holds the first block, and c1 does not buy its coding answers again.
+    """
     names = ("mmlu_pro", "livecodebench")
-    runs = {**config.runs,
-            "b1": replace(config.runs["b1"], tasks=dict(zip(names, tasks, strict=True)),
+    runs = {**config.runs, "b1": replace(config.runs["b1"], tasks=dict(zip(names, block, strict=True))),
+            "c1": replace(config.runs["c1"], tasks=dict(zip(names, tasks, strict=True)),
                           block=dict(zip(names, block, strict=True))),
-            "b2": replace(config.runs["b2"], tasks=dict(zip(names, again, strict=True)))}
+            "c2": replace(config.runs["c2"], tasks=dict(zip(names, again, strict=True)))}
     return replace(config, runs=runs)
 
 
 class Bench:
     """A runner on a temporary folder, with the fake API and a clock that does not wait."""
 
-    def __init__(self, folder, cap=25.0, gate="2A"):
+    def __init__(self, folder, cap=25.0, gate="2A", old=None):
+        """`old` sends the closed runs too, as they were sent before Dec 23. All of Gate 2A is old."""
         self.folder, self.cap, self.server, self.said, self.slept = folder, cap, FakeAnthropic(), [], []
         self.gate, self.config = gate, load_config()
         self.manifest = manifest()
         if gate == "2B":
             self.config = small_gate_2b(self.config)
-            both = pd.concat([self.manifest, manifest(40, 30, "eval", "e")], ignore_index=True)
+            both = pd.concat([manifest(subsets=SUBSETS), manifest(40, 30, "eval", "e", SUBSETS)], ignore_index=True)
             self.manifest = both.assign(task_index=range(len(both)))
-        self.prompts = {t: f"Question about {t}? " + "x" * 300 for t in self.manifest["task_id"]}
+        if gate == "2A" if old is None else old:
+            self.config = before_dec_23(self.config)
+        tasks = self.manifest["task_id"]
+        self.prompts = {"bank": {t: f"Question about {t}? " + "x" * 300 for t in tasks},
+                        "answer_only": {t: f"Short question about {t}? " + "y" * 90 for t in tasks if "mmlu" in t}}
 
     def api(self):
         client = httpx2.Client(transport=httpx2.MockTransport(self.server))

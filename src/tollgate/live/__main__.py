@@ -10,7 +10,7 @@ import argparse
 import sys
 
 from tollgate.data.response_bank import SPLITS
-from tollgate.live.config import MANIFEST_FILE, load_config
+from tollgate.live.config import MANIFEST_FILE, PROMPTS_FILE, load_config
 from tollgate.live.keys import KeyProblem, load_key, refuse_shared_key
 
 
@@ -19,13 +19,14 @@ def _runner(config, api=None, gate=None):
     from tollgate.live.bank import load_bank, load_manifest
     from tollgate.live.ledger import Ledger
     from tollgate.live.preflight import load_report, tokens_per_char
+    from tollgate.live.prompts import build, committed
     from tollgate.live.runner import Runner, measured_elsewhere
     from tollgate.live.store import Store
 
     gate = gate or config.caps["gate"]
-    tasks, store = load_bank("tasks"), Store(gate)
-    prompts = dict(zip(tasks["task_id"], tasks["prompt"], strict=True))
-    return Runner(config, api, Ledger(store.ledger_file, gate, config.cap(gate)), store, load_manifest(), prompts,
+    tasks, store, manifest = load_bank("tasks"), Store(gate), load_manifest()
+    prompts = committed(build(config, manifest, dict(zip(tasks["task_id"], tasks["prompt"], strict=True))))
+    return Runner(config, api, Ledger(store.ledger_file, gate, config.cap(gate)), store, manifest, prompts,
                   tokens_per_char(load_report()), measured_before=measured_elsewhere(config, store),
                   say=lambda line: print(line, flush=True))
 
@@ -35,12 +36,12 @@ def _judge_runner(config, api=None, gate=None):
     from tollgate.live.bank import load_bank
     from tollgate.live.export import graded_answers
     from tollgate.live.grade import load_evaluations
-    from tollgate.live.judge import draw, judge_prompts, task_list
+    from tollgate.live.judge import RUN, draw, judge_prompts, task_list
 
     runner = _runner(config, api, gate)
     answers = draw(config, graded_answers(config, runner.store))
     runner.manifest = task_list(answers)
-    runner.prompts = judge_prompts(answers, runner.store, load_evaluations(load_bank("tasks", "cal")))
+    runner.prompts = {RUN: judge_prompts(answers, runner.store, load_evaluations(load_bank("tasks", "cal")))}
     return runner
 
 
@@ -50,6 +51,17 @@ def cmd_manifest(args) -> int:
     manifest = build_manifest(load_config())
     manifest.to_csv(MANIFEST_FILE, index=False)
     print(manifest.groupby(["split", "family"]).size().to_string())
+    return 0
+
+
+def cmd_prompts(args) -> int:
+    from tollgate.live.bank import load_bank, load_manifest
+    from tollgate.live.prompts import build, hashes
+
+    tasks = load_bank("tasks")
+    table = hashes(build(load_config(), load_manifest(), dict(zip(tasks["task_id"], tasks["prompt"], strict=True))))
+    table.to_csv(PROMPTS_FILE, index=False, lineterminator="\n")
+    print(table.groupby("prompt").size().to_string())
     return 0
 
 
@@ -282,6 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     add("tables", cmd_tables, "rebuild the Parquet tables from the saved files")
     add("schema", cmd_schema, "rebuild docs/live/SCHEMA.md")
     add("manifest", cmd_manifest, "rebuild configs/live_manifest.csv")
+    add("prompts", cmd_prompts, "rebuild configs/live_prompts.csv, the hashes of the prompts this project words itself")
     fetch = add("fetch-bank", cmd_fetch_bank, "stream the bank's files and keep the manifest tasks")
     fetch.add_argument("--kind", choices=("tasks", "responses"))
     fetch.add_argument("--split", choices=SPLITS)

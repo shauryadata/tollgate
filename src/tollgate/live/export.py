@@ -17,9 +17,9 @@ from tollgate.live.grade import final_answers
 from tollgate.live.ledger import Ledger
 from tollgate.live.store import Store
 
-SCORES = ["task_id", "family", "arm", "run", "sample_index", "quality", "parse_ok", "parsed_answer", "outcome",
-          "status", "stop_reason", "attempts", "input_tokens", "output_tokens", "thinking_tokens", "list_cost_usd",
-          "billed_cost_usd", "first_text_seconds", "total_seconds", "sent_at"]
+SCORES = ["task_id", "family", "arm", "run", "sample_index", "prompt", "quality", "parse_ok", "parsed_answer",
+          "outcome", "status", "stop_reason", "attempts", "input_tokens", "output_tokens", "thinking_tokens",
+          "list_cost_usd", "billed_cost_usd", "first_text_seconds", "total_seconds", "sent_at"]
 SPEND = ["run", "chunk_id", "arm", "family", "mode", "requests", "projected_usd", "worst_case_usd", "billed_usd",
          "basis", "sent_at"]
 PLANS = ["run", "arm", "family", "requests", "usd", "basis", "time"]

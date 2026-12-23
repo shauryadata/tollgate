@@ -1,7 +1,7 @@
-"""Why the main run stopped after block 1: which requests were refused, and whether anything changed on our side.
+"""Why the first main run stopped after block 1: which requests were refused, and whether anything changed on our side.
 
 Writes results/live/refusal_check.json. Reads the saved answers of both gates and sends nothing. The refusal rule of
-Gate 2B stopped the run, because an arm was refused on more than 2% of a block.
+Gate 2B stopped the run, because an arm was refused on more than 2% of a block. All of this is about the bank's prompt.
 """
 
 from collections import Counter
@@ -12,7 +12,6 @@ from tollgate.live.__main__ import _runner
 from tollgate.live.build import request_row
 from tollgate.live.config import load_config
 from tollgate.live.costs import response_costs
-from tollgate.live.evaluation import CLAUDE6
 from tollgate.results import Run
 
 DAYS = {"p1": "2026-12-22", "p2": "2026-12-22", "b0": "2026-12-23", "b1": "2026-12-23"}
@@ -43,7 +42,7 @@ def same_requests(runner, run: str = "p1") -> dict:
     """Build yesterday's requests again with today's code and compare the hash of every body."""
     before = {r["custom_id"]: r["request_sha256"] for c, s in runner.ledger.chunks.items()
               if s.estimate.run == run and not (s.closed and s.closed.kind == "void") for r in runner.store.requests(c)}
-    now = {s.custom_id: request_row(runner.config.for_run(run), s, runner.prompts[s.task_id], 1)["request_sha256"]
+    now = {s.custom_id: request_row(runner.config.for_run(run), s, runner.text(s), 1)["request_sha256"]
            for s in runner.specs(run)}
     return {"run": run, "requests": len(before), "identical": sum(now[c] == h for c, h in before.items())}
 
@@ -63,7 +62,7 @@ def main() -> None:
     always = sorted(s for s, mine in strong.groupby("subset") if mine["refused"].all())
     days = [{"arm": arm, "categories": always, **{day: count(t[(t["arm"] == arm) & t["subset"].isin(always) & t[
         "run"].isin(runs)]) for day, runs in (("2026-12-22", ("p1", "p2")), ("2026-12-23", ("b1",)))}}
-            for arm in CLAUDE6]
+            for arm in config.runs["b1"].arms]
     refused = t[t["refused"]]
     run.write("live/refusal_check", {
         "limit": config.batch["max_refused_share"],

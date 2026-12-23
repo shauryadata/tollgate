@@ -1,6 +1,7 @@
 """The Parquet tables, their schema page, the status screen, and the command line."""
 
 import subprocess
+from collections import Counter
 from dataclasses import replace
 
 import pandas as pd
@@ -124,9 +125,9 @@ def test_execute_needs_a_clean_preflight_and_the_active_gate(tmp_path, monkeypat
     monkeypatch.setattr(cli, "load_config", lambda: benches["2B"].config)
     monkeypatch.setattr(cli, "refuse_shared_key", lambda: None)
     monkeypatch.setattr("tollgate.live.preflight.load_report", lambda: None)
-    assert cli.main(["run", "b1", "--execute"]) == 1 and "preflight` first" in capsys.readouterr().out
+    assert cli.main(["run", "c1", "--execute"]) == 1 and "preflight` first" in capsys.readouterr().out
     assert cli.main(["run", "p1", "--execute"]) == 1 and "gate 2A is finished" in capsys.readouterr().out
-    assert cli.main(["run", "b1", "--blocks", "5"]) == 2 and "has 4" in capsys.readouterr().out
+    assert cli.main(["run", "c1", "--blocks", "5"]) == 2 and "has 4" in capsys.readouterr().out
     assert not any(b.server.calls for b in benches.values())
 
 
@@ -142,19 +143,27 @@ def test_preflight_reads_capabilities_and_measures_prompts(tmp_path):
     bench = Bench(tmp_path, gate="2B")
     report = preflight(bench.config, bench.api(), bench.manifest, bench.prompts, tmp_path / "preflight.json")
     assert report["problems"] == [] and why_not_ready(bench.config, report) is None
-    arms = [a for a in bench.config.arms if a != "opus-med"]
+    arms, wording = bench.config.runs["c1"].arms, {"mmlu_pro": "answer_only", "livecodebench": "bank"}
     assert set(tokens_per_char(report)) == {(a, f) for a in arms for f in bench.config.families}
-    measured = {(c["arm"], c["family"], c["split"]) for c in report["token_counts"]}
-    assert {(a, f, "eval") for a in arms for f in bench.config.families} <= measured
-    assert ("haiku-high", "mmlu_pro", "cal") in measured
-    calibration_only = {**report, "token_counts": [c for c in report["token_counts"] if c["split"] == "cal"]}
-    assert "does not cover" in why_not_ready(bench.config, calibration_only)
+    measured = Counter((c["arm"], c["family"], c["split"]) for c in report["token_counts"])
+    assert set(measured) == {*((a, f, "eval") for a in arms for f in bench.config.families),
+                             *((a, "mmlu_pro", "cal") for a in arms), ("haiku-low", "livecodebench", "cal")}
+    assert set(measured.values()) == {8, 10, 11}  # the first 8 of each batch run, and all ten of the probe
+    assert {(c["family"], c["prompt"]) for c in report["token_counts"]} == set(wording.items())
+    counted = [b["messages"][0]["content"] for b in bench.server.counted]
+    assert not any(t.startswith("Question about mmlu") for t in counted)  # not even the free counter gets the old one
+    for part in ({"split": "eval"}, {"prompt": "bank"}):
+        (key, value), = part.items()
+        less = {**report, "token_counts": [c for c in report["token_counts"] if c[key] != value]}
+        assert "does not cover" in why_not_ready(bench.config, less)
+    other = {**report, "token_counts": [{**c, "prompt": "bank"} for c in report["token_counts"]]}
+    assert "does not cover" in why_not_ready(bench.config, other)  # the old prompt says nothing about the new one
     bench.server.unsupported = {("claude-opus-5-6", "xhigh"), ("claude-haiku-5-5", "disabled")}
     problems = preflight(bench.config, bench.api(), bench.manifest, bench.prompts, tmp_path / "p.json")["problems"]
     assert problems == ["haiku-off: claude-haiku-5-5 does not support disabled thinking",
                         "opus-xhigh: claude-opus-5-6 does not support effort xhigh"]
-    bench.config = replace(bench.config, runs={**bench.config.runs, "b4": replace(
-        bench.config.runs["b4"], max_tokens=128_001)})
+    bench.config = replace(bench.config, runs={**bench.config.runs, "c4": replace(
+        bench.config.runs["c4"], max_tokens=128_001)})
     problems = preflight(bench.config, bench.api(), bench.manifest, bench.prompts, tmp_path / "p.json")["problems"]
     assert "opus-xhigh: claude-opus-5-6 does not support this output limit" in problems
     assert "does not support" in why_not_ready(bench.config, {"problems": problems})

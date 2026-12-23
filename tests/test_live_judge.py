@@ -12,7 +12,6 @@ from live_fakes import Bench
 from tollgate.live import __main__ as cli
 from tollgate.live import tables
 from tollgate.live.build import request_params
-from tollgate.live.config import load_config
 from tollgate.live.export import NotGraded, graded_answers, scores_table
 from tollgate.live.grade import grade_all
 from tollgate.live.judge import (
@@ -55,7 +54,7 @@ class JudgeBench(Bench):
         config, runner = judge_config(self.config), self.runner()
         answers = draw(config, graded_answers(config, self.store))
         runner.config, runner.manifest = config, task_list(answers)
-        runner.prompts = judge_prompts(answers, self.store, self.evaluations)
+        runner.prompts = {"judge": judge_prompts(answers, self.store, self.evaluations)}
         return runner
 
     def verdicts(self):
@@ -99,7 +98,7 @@ def test_a_judge_run_pays_through_the_ledger_and_changes_no_score(bench):
     assert bench.judge().run_batches("judge")
     ledger = bench.runner().ledger
     assert ledger.actual_usd == pytest.approx(bench.server.billed, rel=1e-12)
-    assert [s.estimate.requests for c, s in ledger.chunks.items() if c.startswith("judge-")] == [250, 250, 100]
+    assert [s.estimate.requests for c, s in ledger.chunks.items() if c.startswith("judge-")] == [50, 250, 250, 50]
 
     pd.testing.assert_frame_equal(scores_table(bench.config, bench.store), before)
     assert len(bench.grade()) == len(before) == 640  # nothing new to grade
@@ -141,19 +140,19 @@ def test_too_few_answers_are_nothing_to_judge(bench):
 
 
 def test_the_preflight_goes_on_without_a_judge(tmp_path, monkeypatch, capsys):
-    bench = Bench(tmp_path)
+    bench = Bench(tmp_path, gate="2B", old=True)
     monkeypatch.setattr(cli, "_runner", lambda config, api=None, gate=None: bench.runner())
-    real = load_config()
-    monkeypatch.setattr(cli, "load_config", lambda: replace(real, judge={**real.judge, "gate": real.caps["gate"]}))
+    judged = replace(bench.config, judge={**bench.config.judge, "gate": "2B"})
+    monkeypatch.setattr(cli, "load_config", lambda: judged)
     monkeypatch.setattr(cli, "refuse_shared_key", lambda: None)
     monkeypatch.setattr(cli, "load_key", lambda: None)
     monkeypatch.setattr("tollgate.live.api.Api", lambda key, config: bench.api())
     monkeypatch.setattr("tollgate.live.preflight.preflight", partial(preflight, file=tmp_path / "preflight.json"))
-    for why in ("needs 600 graded answers and there are 0", "60 answers have no grade yet"):
+    for why in ("needs 600 graded answers and there are 0", "3 answers have no grade yet"):
         assert cli.main(["preflight"]) == 0
         printed = capsys.readouterr().out
         assert why in printed and "no problems found" in printed
-        bench.runner().run_batches("p3")  # finished answers, not graded
+        bench.runner().run_single("bsmoke")  # finished answers, not graded
 
 
 def test_a_judge_that_always_says_yes_has_no_kappa(bench):

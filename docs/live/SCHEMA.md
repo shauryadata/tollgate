@@ -23,6 +23,7 @@ One row per request that was sent, retries included. Requests the API refused ar
 | `family` | string | never | `mmlu_pro`, `livecodebench`, or `verdict` for a judge's verdict on an answer. |
 | `task_id` | string | never | The bank's task id. Joins to `configs/live_manifest.csv` and to the bank. For a verdict, the `custom_id` of the answer that was judged. |
 | `sample_index` | int32 | never | 0 for the first sample of a task on an arm, 1 for the repeat. |
+| `prompt` | string | never | The wording. `bank` is the bank's own prompt, word for word. `answer_only` is this project's prompt for MMLU-Pro since Dec 23, 2026, whose template is in `configs/live.toml`. A verdict has `judge`. Answers to different wordings are never pooled. |
 | `chunk_id` | string | never | The ledger chunk that carried the request. |
 | `mode` | string | never | `batch`, `sync`, or `stream`. |
 | `batch_id` | string | the request was not in a batch | The Batch API's id. |
@@ -31,7 +32,7 @@ One row per request that was sent, retries included. Requests the API refused ar
 | `effort` | string | never | The effort level that was sent. |
 | `max_tokens` | int32 | never | The output limit that was sent. Thinking counts toward it. |
 | `prompt_chars` | int32 | never | Length of the prompt in characters. |
-| `prompt_sha256` | string | never | SHA-256 of the prompt. For a task, the bank's published hash. |
+| `prompt_sha256` | string | never | SHA-256 of the prompt. For `bank`, the hash that the bank published. For `answer_only`, the hash in `configs/live_prompts.csv`. |
 | `request_sha256` | string | never | SHA-256 of the whole request body, keys sorted. |
 | `api_version` | string | never | The `anthropic-version` header. |
 | `sent_at` | timestamp[us, tz=UTC] | never | When the ledger recorded the intent to send, just before the call. |
@@ -84,7 +85,7 @@ Small enough to commit, and without any text. The analysis is rebuilt from them 
 
 ### `results/live/pilot_scores.csv`, `results/live/eval_scores.csv`, `results/live/eval_token_limit.csv`
 
-One row per answer that a run wanted, from its last attempt. `pilot` is Gate 2A and `eval` is Gate 2B. The third file holds the cut-off answers that were asked again with more room (run `b4`). They enter no other table.
+One row per answer that a run wanted, from its last attempt. `pilot` is Gate 2A and `eval` is Gate 2B. The third file holds the cut-off answers that were asked again with more room (run `c4`). They enter no other table.
 
 | Column | Meaning |
 |---|---|
@@ -153,3 +154,10 @@ One row per task and fault, fixed before the first evaluation request.
 |---|---|
 | `flag` | The kind of fault. |
 | `rule` | The rule that found it. |
+
+### `configs/live_prompts.csv`
+
+One row per prompt that this project worded itself: the 1,628 MMLU-Pro tasks in use. Fixed before the first request with it.
+
+| Column | Meaning |
+|---|---|

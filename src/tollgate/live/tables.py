@@ -16,7 +16,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from tollgate.live.config import Config
+from tollgate.live.config import BANK, Config
 from tollgate.live.costs import read_usage, response_costs
 from tollgate.live.ledger import ChunkState, Ledger, gates_in
 from tollgate.live.store import Store
@@ -43,6 +43,9 @@ SCHEMAS = {
         _column("task_id", pa.string(), "The bank's task id. Joins to `configs/live_manifest.csv` and to the bank. "
                 "For a verdict, the `custom_id` of the answer that was judged."),
         _column("sample_index", pa.int32(), "0 for the first sample of a task on an arm, 1 for the repeat."),
+        _column("prompt", pa.string(), "The wording. `bank` is the bank's own prompt, word for word. `answer_only` is "
+                "this project's prompt for MMLU-Pro since Dec 23, 2026, whose template is in `configs/live.toml`. A "
+                "verdict has `judge`. Answers to different wordings are never pooled."),
         _column("chunk_id", pa.string(), "The ledger chunk that carried the request."),
         _column("mode", pa.string(), "`batch`, `sync`, or `stream`."),
         _column("batch_id", pa.string(), "The Batch API's id.", null="the request was not in a batch"),
@@ -51,7 +54,8 @@ SCHEMAS = {
         _column("effort", pa.string(), "The effort level that was sent."),
         _column("max_tokens", pa.int32(), "The output limit that was sent. Thinking counts toward it."),
         _column("prompt_chars", pa.int32(), "Length of the prompt in characters."),
-        _column("prompt_sha256", pa.string(), "SHA-256 of the prompt. For a task, the bank's published hash."),
+        _column("prompt_sha256", pa.string(), "SHA-256 of the prompt. For `bank`, the hash that the bank published. "
+                "For `answer_only`, the hash in `configs/live_prompts.csv`."),
         _column("request_sha256", pa.string(), "SHA-256 of the whole request body, keys sorted."),
         _column("api_version", pa.string(), "The `anthropic-version` header."),
         _column("sent_at", UTC_TIME, "When the ledger recorded the intent to send, just before the call."),
@@ -106,7 +110,7 @@ SCHEMAS = {
 IN_GIT = [
     (("results/live/pilot_scores.csv", "results/live/eval_scores.csv", "results/live/eval_token_limit.csv"),
      "One row per answer that a run wanted, from its last attempt. `pilot` is Gate 2A and `eval` is Gate 2B. The third "
-     "file holds the cut-off answers that were asked again with more room (run `b4`). They enter no other table.",
+     "file holds the cut-off answers that were asked again with more room (run `c4`). They enter no other table.",
      {"attempts": "How many requests the answer took. Failed ones are not billed."}),
     (("results/live/pilot_spend.csv", "results/live/eval_spend.csv"),
      "One row per chunk that was sent. A chunk is one batch, or one single request.",
@@ -132,6 +136,8 @@ IN_GIT = [
       "order": "The task's place in its family and split. A run takes the first ones."}),
     (("configs/live_flags.csv",), "One row per task and fault, fixed before the first evaluation request.",
      {"flag": "The kind of fault.", "rule": "The rule that found it."}),
+    (("configs/live_prompts.csv",), "One row per prompt that this project worded itself: the 1,628 MMLU-Pro tasks in "
+     "use. Fixed before the first request with it.", {}),
 ]
 
 
@@ -147,8 +153,10 @@ def request_id(custom_id: str, attempt: int) -> str:
 def _request_record(row: dict, gate: str, chunk: str, state: ChunkState) -> dict:
     names = ("custom_id", "attempt", "run", "arm", "family", "task_id", "sample_index", "model", "thinking", "effort",
              "max_tokens", "prompt_chars", "prompt_sha256", "request_sha256", "api_version")
+    # Request lists from before Dec 23 do not name the wording, because there was only one per family.
+    prompt = row.get("prompt") or ("judge" if row["family"] == "verdict" else BANK)
     return {**{n: row[n] for n in names}, "request_id": request_id(row["custom_id"], row["attempt"]), "gate": gate,
-            "chunk_id": chunk, "mode": state.estimate.mode, "batch_id": state.batch_id,
+            "prompt": prompt, "chunk_id": chunk, "mode": state.estimate.mode, "batch_id": state.batch_id,
             "sent_at": datetime.fromisoformat(state.estimate.time)}
 
 

@@ -2,9 +2,10 @@
 
 The rule was fixed before the first evaluation request. It looks at cost alone and never at quality:
 
-  After block 1 of the main run is charged, project the rest of the gate from the measured means. If spent plus
-  that projection is over the cap, lower the MMLU-Pro target to the largest multiple of 250 that fits. All coding
-  tasks stay.
+  Project the rest of the gate from the measured means. If spent plus that projection is over the cap, lower the
+  MMLU-Pro target of the main run to the largest multiple of 250 that fits. All coding tasks stay.
+
+It is applied when the calibration has given the new prompt a price, and once more after block 1 of the main run.
 """
 
 from __future__ import annotations
@@ -14,36 +15,36 @@ from collections import Counter
 from tollgate.live.runner import Runner
 
 STEP = 250
-MAIN = "b1"
+MAIN = "c1"
 
 
 def rest_of_gate(runner: Runner, target: int | None = None, multiplier: float = 1.0) -> dict[str, float]:
-    """The projected bill of everything the gate's batch runs still have to send.
+    """The projected bill of everything the gate's open batch runs still have to send.
 
     `target` counts only the first so many MMLU-Pro tasks of the main run. The default multiplier takes the measured
     means as they are, without the safety factor that the harness uses before it sends a chunk.
     """
-    config, out = runner.config, {}
-    for run, spec in config.runs.items():
-        if spec.gate != runner.ledger.gate or spec.mode != "batch":
+    out = {}
+    for run in runner.config.open_runs:
+        if run.mode != "batch":
             continue
-        if spec.cut_off_in:
-            out[run] = _asked_again(runner, run, target, multiplier)
+        if run.cut_off_in:
+            out[run.id] = _asked_again(runner, run.id, target, multiplier)
             continue
-        dropped = _beyond(runner, run, target)
-        projector = runner.projector(run, multiplier)
-        out[run] = sum(projector.project(g.arm, g.family, [len(runner.prompts[s.task_id]) for s in g.specs
-                                                           if s.custom_id not in dropped], batch=True).usd
-                       for g in runner.plan(run))
+        dropped = _beyond(runner, target) if run.id == MAIN else set()
+        projector = runner.projector(run.id, multiplier)
+        out[run.id] = sum(projector.project(g.arm, g.family, [len(runner.text(s)) for s in g.specs
+                                                              if s.custom_id not in dropped], batch=True).usd
+                          for g in runner.plan(run.id))
     return out
 
 
-def _beyond(runner: Runner, run: str, target: int | None) -> set[str]:
+def _beyond(runner: Runner, target: int | None) -> set[str]:
     """The requests of the main run for MMLU-Pro tasks after the target."""
-    if run != MAIN or target is None:
+    if target is None:
         return set()
     seen, out = Counter(), set()
-    for s in runner.specs(run):
+    for s in runner.specs(MAIN):
         if s.family == "mmlu_pro":
             seen[s.arm] += 1
             if seen[s.arm] > target:
@@ -52,23 +53,35 @@ def _beyond(runner: Runner, run: str, target: int | None) -> set[str]:
 
 
 def _asked_again(runner: Runner, run: str, target: int | None, multiplier: float) -> float:
-    """The main run has not ended, so this scales up how often each arm was cut off so far."""
-    again = runner.config.runs[run]
-    dropped = _beyond(runner, again.cut_off_in, target)
-    specs = {s.custom_id: s for s in runner.specs(again.cut_off_in) if s.custom_id not in dropped}
-    done, _, _, _ = runner._outcomes()
-    answered = Counter((s.arm, s.family) for c, s in specs.items() if c in done)
-    wanted = Counter((s.arm, s.family) for s in specs.values())
-    chars = Counter()
-    for s in specs.values():
-        chars[s.arm, s.family] += len(runner.prompts[s.task_id])
-    cut = Counter((s.arm, s.family) for s in runner.specs(run))
-    asked = Counter((s.arm, s.family) for s in runner.specs(run) if s.custom_id in done)
+    """What it should cost to ask again for every answer that is cut off.
+
+    For the answers that are in, their number is known. For the others it follows from how often the arm was cut off
+    so far, in every answer of this gate to the same wording.
+    """
+    config, again, dropped = runner.config, runner.config.runs[run], _beyond(runner, target)
+    done, out, _, _ = runner._outcomes()
+    seen, cut = Counter(), Counter()
+    for name, other in config.runs.items():
+        if other.gate != runner.ledger.gate or other.max_tokens is not None:
+            continue
+        asked = {s.custom_id: s for s in runner.specs(name)}
+        for r in runner._ended(name):
+            s = asked.get(r.custom_id)
+            if s and r.kind == "succeeded" and s.prompt == config.prompt_of(run, s.family):
+                seen[s.arm, s.family] += 1
+                cut[s.arm, s.family] += r.stop_reason == "max_tokens"
+    tasks, unanswered, chars = Counter(), Counter(), Counter()
+    for s in (s for name in again.cut_off_in for s in runner.specs(name)):
+        if s.custom_id in dropped or s.arm not in again.arms or s.prompt != config.prompt_of(run, s.family):
+            continue
+        tasks[s.arm, s.family] += 1
+        unanswered[s.arm, s.family] += s.custom_id not in done
+        chars[s.arm, s.family] += len(runner.text(s))
+    waiting = Counter((s.arm, s.family) for s in runner.specs(run) if s.custom_id not in done | out)
     projector, total = runner.projector(run, multiplier), 0.0
-    for key, n in cut.items():
-        expected = max(n * wanted[key] / max(answered[key], 1) - asked[key], 0.0)
-        one = projector.project(*key, [chars[key] / wanted[key]], batch=True)
-        total += expected * one.usd
+    for key, n in tasks.items():
+        expected = waiting[key] + unanswered[key] * cut[key] / max(seen[key], 1)
+        total += expected * projector.project(*key, [chars[key] / n], batch=True).usd
     return total
 
 
