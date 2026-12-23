@@ -76,12 +76,12 @@ Claude models answer tasks of the response bank with the bank's own prompts, so 
 
 `configs/live_manifest.csv` fixes the tasks. It holds ids, an order, and prompt hashes. It was committed before any Claude answer existed, so tasks cannot be picked after seeing results.
 
-| Family | Calibration tasks | Evaluation candidates |
-|---|---|---|
-| `mmlu_pro` | 128 | 4,000 |
-| `livecodebench` | 88 | 300 |
+| Family | Calibration tasks | Evaluation tasks listed | Used by Gate 2B |
+|---|---|---|---|
+| `mmlu_pro` | 128 | 4,000 | the first 1,500 |
+| `livecodebench` | 88 | 967 | all |
 
-The order is stratified by subset with seed 608, so any prefix is a near-proportional sample. Gate 2A sends calibration tasks only.
+The order is stratified by subset with seed 608, so any prefix is a near-proportional sample. Gate 2A sent calibration tasks only. Gate 2B added coding tasks 301 to 967 in the same order, before any evaluation answer existed. A test rebuilds the whole order and compares it with the file.
 
 ### What is kept from the bank
 
@@ -91,23 +91,29 @@ The order is stratified by subset with seed 608, so any prefix is a near-proport
 |---|---|
 | `tasks_{cal,eval}.parquet` | The full prompt and the reference answer. A coding task points to its tests file. |
 | `responses_{cal,eval}.parquet` | The five bank models' answers. They are used to check the graders against the bank's scores. |
-| `code_tests/<task>.json.gz` | LiveCodeBench tests, still encoded as they arrived. |
+| `code_tests/<task>.json.gz` | LiveCodeBench tests of all 1,055 coding tasks, still encoded as they arrived. |
 
-`code_tests` holds most of the bytes (`results/live/disk_use.json`), so it may be a link to a folder on another disk. That disk has to be connected when coding answers are graded.
+`code_tests` holds most of the bytes (`results/live/disk_use_2b.json`), so it may be a link to a folder on another disk. That disk has to be connected when coding answers are graded. Nothing else needs it: `make live-report` works from the tables in git.
 
 LiveCodeBench stores its private tests as a compressed pickle inside a text field. `src/tollgate/live/testcases.py` decodes them with an unpickler that allows no imports at all. The tests check that a field that calls `os.system` is refused and never runs. LiveCodeBench's code is under the MIT license. Its problems remain the copyright of their platforms, so neither problems nor tests are committed.
 
 ### Known faults in the tasks
 
-`experiments/live/disputed_tasks.py` finds them and writes `results/live/disputed_tasks.json`. No score is changed because of them.
+Some tasks punish right answers. No score is changed because of them, and no task is dropped, so that scores stay comparable with the bank's. Two files list what is known.
 
-| Task | Fault |
-|---|---|
-| `mmlu_pro:3725`, `mmlu_pro:9685` | The key names a wrong or damaged option. A formula gives another one. |
-| `livecodebench:3344` | One test has an input of the wrong shape, so a right program crashes. |
-| `livecodebench:abc315_e`, `arc188_c`, `arc191_c` | Several answers are right, and the grader compares with one of them. |
+**`configs/live_flags.csv`** was fixed before the first evaluation request. Its rules read the task alone, never an answer or a score. The analysis gives its headline once more without these tasks.
 
-This list covers the calibration tasks. It is not complete, because only suspicious tasks were checked. Five more coding tasks among the evaluation candidates say in their text that any valid answer will do (key `says_any_answer_will_do`).
+| Flag | Tasks | Meaning |
+|---|---|---|
+| `any_answer` | 17 | The statement accepts any of several valid answers, and the grader compares with one. |
+| `any_order` | 5 | The same in other words: a result in any order, or any value with a property. |
+| `malformed_test` | 1 | A test has an input of another shape than the rest, so a right program crashes on it. |
+| `damaged_option` | 1 | One option reads as a clock time where the others are numbers. |
+| `found_from_answers` | 2 | `mmlu_pro:3725` and `livecodebench:arc188_c`. Gate 2A found them by looking at answers, and no rule on the text catches them. They are left out only in one extra row that says so. |
+
+Rules cover all 1,055 coding tasks and the 1,628 MMLU-Pro tasks in use. `experiments/live/flag_tasks.py` writes the file.
+
+**`results/live/disputed_tasks.json`** is Gate 2A's check of the calibration tasks, with a proof for each fault: a formula for a wrong key, or an output that the task's own rules allow. It is not complete, because only suspicious tasks were checked.
 
 ### What the runs write
 
@@ -119,5 +125,12 @@ This list covers the calibration tasks. It is not complete, because only suspici
 | `results/live/pilot_scores.csv` | Committed. One row per answer: score, stop reason, token counts, both costs, times. |
 | `results/live/pilot_spend.csv`, `pilot_plans.csv` | Committed. Projected and billed cost per chunk, and the projection made before each run. |
 | `results/live/pilot_bank.csv` | Committed. Score, cost, and token counts of the bank's five models on the calibration tasks, under the bank's ODC-BY-4.0 terms. |
+| `results/live/eval_scores.csv`, `eval_spend.csv`, `eval_plans.csv` | Committed. The same three tables for Gate 2B. |
+| `results/live/eval_token_limit.csv` | Committed. The answers that were cut off and asked again with more room. They are in no other table. |
+| `results/live/bank_scores.csv` | Committed. The bank's five models on every task in use, under our graders and with the bank's own score beside it. ODC-BY-4.0 terms. |
+
+Our graders also score the bank's answers wherever the two share an analysis. One rule is stricter than the bank's: an answer that was cut off at its token limit is 0, as it is for Claude. The agreement is in `results/live/grader_parity.json`, key `gate_2b`.
+
+`docs/live/SCHEMA.md` explains every column.
 
 Two costs are stored and never mixed. List cost is token counts times the standard price. Billed cost is what was paid, which is half of that in a batch.
