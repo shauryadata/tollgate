@@ -9,7 +9,7 @@ import pytest
 from tollgate.live import config as cfg
 from tollgate.live import keys
 from tollgate.live.costs import billed_usd, list_usd
-from tollgate.live.evaluation import CLAUDE6
+from tollgate.live.evaluation import CLAUDE5, RETIRED
 from tollgate.live.ledger import CapExceeded, Ledger
 
 CONFIG = cfg.load_config()
@@ -30,7 +30,7 @@ def test_arms_are_the_corrected_table():
         "opus-xhigh": ("claude-opus-5-6", "adaptive", "xhigh", True),
         "opus-med": ("claude-opus-5-6", "adaptive", "medium", False),
     }
-    assert [a.id for a in CONFIG.arms.values() if a.retired] == ["haiku-off"]
+    assert tuple(a.id for a in CONFIG.arms.values() if a.retired) == RETIRED == ("haiku-off", "haiku-low")
 
 
 def test_the_config_states_where_prices_come_from_and_the_cap():
@@ -47,21 +47,23 @@ def test_full_coverage_runs_use_exactly_the_full_coverage_arms():
     assert set(CONFIG.runs["p3"].arms) == set(CONFIG.arms) - full
     assert set(CONFIG.runs["smoke"].arms) == set(CONFIG.arms) - new
     assert set(CONFIG.runs["b1"].arms) == full - {"haiku-low"} and set(CONFIG.runs["b0"].arms) == {"haiku-high"}
-    assert all(set(r.arms) == full - {"haiku-off"} == set(CLAUDE6) for r in CONFIG.open_runs)
+    assert set(CONFIG.runs["cprobe"].arms) == full - {"haiku-off"}
+    assert all(set(r.arms) == full - set(RETIRED) == set(CLAUDE5) for r in CONFIG.open_runs)
 
 
 def test_the_runs_of_gate_2b_are_the_table_in_its_resume_prompt():
     """docs/gates/GATE-2B-RESUME-PROMPT.md, steps B, C, and E."""
-    assert [r.id for r in CONFIG.runs.values() if r.gate == "2B" and r.closed] == ["bsmoke", "b0", "b1"]
-    assert [r.id for r in CONFIG.open_runs] == ["cprobe", "c0", "c1", "c2", "c4"]
-    probe, c0, c1, c2, c4 = CONFIG.open_runs
+    assert [r.id for r in CONFIG.runs.values() if r.gate == "2B" and r.closed] == ["bsmoke", "b0", "b1", "cprobe"]
+    assert [r.id for r in CONFIG.open_runs] == ["c0", "c1", "c2", "c4"]
+    probe, (c0, c1, c2, c4) = CONFIG.runs["cprobe"], CONFIG.open_runs
     assert probe.mode == "sync" and set(probe.pick["mmlu_pro"]) == {
         "biology", "economics", "law", "math", "health", "chemistry", "philosophy", "computer science", "psychology",
         "physics"} and set(probe.pick["mmlu_pro"].values()) == {1}
     assert probe.pick["livecodebench"]["hard"] >= 5 and probe.tasks == {"mmlu_pro": 10, "livecodebench": 10}
-    assert probe.only == c0.only == {"livecodebench": ["haiku-low"]} and c0.first_chunks_alone
+    assert probe.only == {"livecodebench": ["haiku-low"]} and c0.first_chunks_alone
+    # The coding part of c0 went with haiku-low, the only arm that needed it.
     assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("c0")] == [
-        (0, {"mmlu_pro": (0, 128), "livecodebench": (0, 88)}), (1, {"mmlu_pro": (0, 128)})]
+        (0, {"mmlu_pro": (0, 128)}), (1, {"mmlu_pro": (0, 128)})]
     assert (probe.split, c0.split, c1.split, c2.split) == ("cal", "cal", "eval", "eval")
     assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("c1")] == [
         (0, {"mmlu_pro": (0, 375), "livecodebench": (0, 242)}),
@@ -136,7 +138,7 @@ def test_config_rejects_settings_the_api_would_reject(tmp_path):
             cfg.load_config(bad)
     # An open run can neither send the bank's MMLU-Pro prompt nor ask the retired arm.
     for old, new, why in (('prompt = { mmlu_pro = "answer_only" }\n', "", "run c1: the bank prompt of mmlu_pro is"),
-                          ('"haiku-low", ', '"haiku-off", ', "run c1: haiku-off is retired"),
+                          ('arms = [', 'arms = ["haiku-low", ', "run c1: haiku-low is retired"),
                           ('"answer_only"', '"other"', "no wording other for mmlu_pro")):
         bad.write_text(text[:main] + text[main:].replace(old, new, 1))
         with pytest.raises(cfg.ConfigError, match=why):

@@ -49,7 +49,7 @@ def test_run_sizes(tmp_path):
     sizes = {r.id: len(run_specs(bench.config, r.id, bench.manifest)) for r in bench.config.runs.values()
              if r.split == "cal"}
     assert sizes == {"smoke": 6 * 3, "p1": 5 * 216, "p2": 5 * 128, "p3": 60, "p4": 5 * 30, "bsmoke": 3, "b0": 344,
-                     "cprobe": 70, "c0": 6 * 256 + 88}
+                     "cprobe": 70, "c0": 5 * 256}
 
 
 def test_projection_uses_guesses_then_measured_means():

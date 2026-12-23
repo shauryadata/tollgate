@@ -25,8 +25,8 @@ from tollgate.live.pages import (
 R, E = "live/routing", "live/evaluation"
 FAMILY = {"mmlu_pro": "MMLU-Pro", "livecodebench": "LiveCodeBench"}
 WORKLOAD = {"pooled": "Pooled", **FAMILY}
-MENU = {"claude6": "Six Claude arms", "claude3": "One arm per Claude model", "bank5": "The bank's five models",
-        "all11": "All eleven"}
+MENU = {"claude5": "Five Claude arms", "claude3": "One arm per Claude model", "bank5": "The bank's five models",
+        "all10": "All ten"}
 PROTOCOL = {"60_splits": "60 splits", "cold_start": "Cold start"}
 NOT_FEASIBLE = "not feasible"
 
@@ -131,7 +131,7 @@ def more_arms() -> Table:
     found = [r for r in results.read(R)["more_arms"] if r["protocol"] == "60_splits"]
     rows = [[WORKLOAD[r["workload"]], pct(r["budget"], 0), gain(r, "router_gain", "router_gain_interval"),
              gain(r, "mix_gain", "mix_gain_interval")] for r in found]
-    return ("Six arms against one arm per model, at equal budget, points", rows_table(
+    return ("Five arms against one arm per model, at equal budget, points", rows_table(
         ["Workload", "Budget", "Category router", "Best mix"], rows), f"`{R}` `more_arms[protocol=60_splits,...]`")
 
 
@@ -238,7 +238,7 @@ def sensitivity() -> Table:
 
 def refusals() -> Table:
     found = results.read(E)["refusals"]
-    names = [f"`{a}`" for a in dict.fromkeys(["haiku-off", *arms()])]
+    names = [f"`{a}`" for a in dict.fromkeys(["haiku-off", "haiku-low", *arms()])]
     cell = {(r["group"], f"`{r['arm']}`"): r["refused"] for r in found}
     rows = [[g, *(f"{integer(c['count'])} of {integer(c['of'])}" if (c := cell.get((g, a))) else "" for a in names)]
             for g in dict.fromkeys(r["group"] for r in found)]
@@ -272,16 +272,29 @@ def prompts() -> Table:
         f"`{E}` `prompts`. {integer(found[0]['tasks'])} MMLU-Pro questions, each asked twice under each prompt")
 
 
-RUN_NAME = {"p1": "Calibration, Dec 22", "p2": "Calibration, asked again, Dec 22", "b1": "Block 1, Dec 23"}
+RUN_NAME = {"p1": "Calibration, Dec 22", "p2": "Calibration, asked again, Dec 22", "b1": "Block 1, Dec 23",
+            "c0": "New calibration, Dec 23, until it was dropped"}
 
 
-def retired_arm() -> Table:
-    rows = [[RUN_NAME[r["run"]], FAMILY[r["family"]], integer(r["tasks"]), with_interval(r["quality"]),
+def retired_arms() -> Table:
+    rows = [[f"`{r['arm']}`", RUN_NAME[r["run"]], FAMILY[r["family"]], integer(r["tasks"]), with_interval(r["quality"]),
              with_interval(r["quality_when_answered"]), rate(r["refused"]), usd(r["list_cost_usd"])]
-            for r in results.read(E)["retired_arm"]]
-    return ("The retired arm `haiku-off`, with the bank's prompts", rows_table(
-        ["Answers", "Family", "Tasks", "Quality, a refusal counts as wrong", "Quality where it answered", "Refused",
-         "List cost per task"], rows), f"`{E}` `retired_arm`. It is in no menu")
+            for r in results.read(E)["retired_arms"]]
+    return ("The two arms that left the menu", rows_table(
+        ["Arm", "Answers", "Family", "Tasks", "Quality, a refusal counts as wrong", "Quality where it answered",
+         "Refused", "List cost per task"], rows), f"`{E}` `retired_arms`. The first arm answered the bank's MMLU-Pro "
+        "prompt, the second one ours. Neither is in a menu")
+
+
+def without_thinking() -> Table:
+    def cell(v: dict) -> str:
+        return f"{integer(v['count'])} of {integer(v['of'])}" if v["of"] else "no such answer"
+
+    rows = [[f"`{r['arm']}`", cell(r["without_thinking"]), cell(r["with_thinking"])]
+            for r in results.read(E)["refused_without_thinking"]]
+    return ("Refused coding answers, with and without thinking", rows_table(
+        ["Arm", "Refused of the answers without thinking", "Refused of the answers with thinking"], rows),
+        f"`{E}` `refused_without_thinking`")
 
 
 def token_limit() -> Table:
@@ -358,26 +371,27 @@ def checks() -> Table:
 
 
 def calibration() -> Table:
-    """All six arms on the calibration tasks: MMLU-Pro with the new prompt, coding from three runs."""
+    """All five arms on the calibration tasks: MMLU-Pro with the new prompt, coding from two runs."""
     at = "calibration[arm=<id>,family={}]"
     rows = [(f"{name}: {label}", E, f"{at.format(f)}/{key}", fmt) for f, name in FAMILY.items() for label, key, fmt in
             (("tasks", "tasks", integer), ("quality", "quality", with_interval),
              ("output tokens, mean", "output_tokens/mean", integer), ("answers with any thinking", "thought", rate),
              ("list cost, mean", "list_cost_usd/mean", usd), ("cut off by `max_tokens`", "truncated", rate))]
-    return "Calibration tasks, all six arms", grid(arms(), rows, "Arm"), ""
+    return "Calibration tasks, all five arms", grid(arms(), rows, "Arm"), ""
 
 
 # In the order of the page. The report takes some of them by name.
 TABLES = {
     "headline": headline, "spend": spend, "stop rule": stop_rule, "checks": checks, "parity": parity,
-    "refusals": refusals, "refused by category": refused_by_category, "prompts": prompts, "retired arm": retired_arm,
+    "refusals": refusals, "refused by category": refused_by_category, "prompts": prompts, "retired arms": retired_arms,
+    "without thinking": without_thinking,
     "calibration": calibration, "pooled arms": lambda: single_arms("pooled"),
     "mmlu arms": lambda: single_arms("mmlu_pro"), "code arms": lambda: single_arms("livecodebench"),
-    "bank models": bank_models, "claude6": lambda: frontier("claude6", "60_splits"),
-    "claude6 cold": lambda: frontier("claude6", "cold_start"), "claude3": lambda: frontier("claude3", "60_splits"),
-    "bank5": lambda: frontier("bank5", "60_splits"), "all11": lambda: frontier("all11", "60_splits"),
+    "bank models": bank_models, "claude5": lambda: frontier("claude5", "60_splits"),
+    "claude5 cold": lambda: frontier("claude5", "cold_start"), "claude3": lambda: frontier("claude3", "60_splits"),
+    "bank5": lambda: frontier("bank5", "60_splits"), "all10": lambda: frontier("all10", "60_splits"),
     "claude3 cold": lambda: frontier("claude3", "cold_start"), "bank5 cold": lambda: frontier("bank5", "cold_start"),
-    "all11 cold": lambda: frontier("all11", "cold_start"), "menus": menus, "more arms": more_arms, "effort": effort,
+    "all10 cold": lambda: frontier("all10", "cold_start"), "menus": menus, "more arms": more_arms, "effort": effort,
     "noise": noise, "two samples": two_samples, "two samples mmlu": lambda: two_samples("mmlu_pro"),
     "two samples code": lambda: two_samples("livecodebench"), "learning": learning, "curse": curse,
     "curse mmlu": lambda: curse("mmlu_pro"), "curse code": lambda: curse("livecodebench"), "categories": categories,
@@ -401,7 +415,7 @@ def page() -> list[str]:
            "- Budgets are shares of the mean list cost of `opus-xhigh`. For the bank's models it is `deepseek-v4-pro`.",
            "- On MMLU-Pro Claude answered this project's own prompt, which asks for the letter only. The bank's models",
            "  answered the bank's prompt. So the two are compared on LiveCodeBench alone.",
-           "- Results with all eleven options mix two kinds of cost: list price for Claude, and what the bank's",
+           "- Results with all ten options mix two kinds of cost: list price for Claude, and what the bank's",
            "  provider billed in September 2026.", ""]
     for build in TABLES.values():
         title, lines, source = build()

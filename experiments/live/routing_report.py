@@ -42,15 +42,16 @@ def evaluation(data: dict, cap: float) -> dict:
         "token_limit": None if data["again"] is None else E.token_limit(first, data["again"], planned),
         "calibration": calibration(answers), "spend": spend_summary(data["spend"], data["plans"], cap),
         "refusals": E.refusals(data["scores"]), "prompts": E.prompts_compared(data["scores"]),
-        "retired_arm": E.retired_arm(data["scores"]),
+        "retired_arms": E.retired_arms(data["scores"]),
+        "refused_without_thinking": E.refused_without_thinking(data["scores"]),
     }
 
 
 def calibration(answers: pd.DataFrame) -> list[dict]:
-    """The six arms on the 216 calibration tasks: MMLU-Pro with the new prompt, coding as it always was."""
+    """The five arms on the 216 calibration tasks: MMLU-Pro with the new prompt, coding as it always was."""
     first = answers[(answers["split"] == "cal") & (answers["sample_index"] == 0)]
     return [{"arm": arm, "family": family, **arm_row(first[(first["arm"] == arm) & (first["family"] == family)])}
-            for arm in E.CLAUDE6 for family in ("mmlu_pro", "livecodebench")]
+            for arm in E.CLAUDE5 for family in ("mmlu_pro", "livecodebench")]
 
 
 def sentence(gain: dict, interval: dict) -> str:
@@ -72,7 +73,7 @@ def routing(data: dict, resamples: int = A.RESAMPLES, workers: int = 5) -> dict:
     cal, _, _ = E.table(answers, bank, "cal")
     found = A.frontiers(cal, ev, **options)
     cell = {(r["workload"], r["menu"], r["protocol"], r["router"], r["budget"]): r for r in found["rows"]}
-    top = [cell["pooled", "claude6", "60_splits", "category", b] for b in (A.FIRST, A.SECOND)]
+    top = [cell["pooled", "claude5", "60_splits", "category", b] for b in (A.FIRST, A.SECOND)]
     curse, picks = A.planned_and_delivered(cal, ev)
 
     by_text, from_answers = E.load_flags()
@@ -81,16 +82,16 @@ def routing(data: dict, resamples: int = A.RESAMPLES, workers: int = 5) -> dict:
     sensitivity = []
     for name, dropped in without.items():
         parts = {s: E.table(answers, bank, s, without=dropped)[0] for s in ("cal", "eval")}
-        pooled = {"variant": name, "menu": "claude6", "workload": "pooled"}
+        pooled = {"variant": name, "menu": "claude5", "workload": "pooled"}
         sensitivity += [{**pooled, "protocol": "60_splits", **r} for r in A.headline_of(parts["eval"], **options)]
         sensitivity += [{**pooled, "protocol": "cold_start", **r}
                         for r in A.cold_headline(parts["cal"], parts["eval"], **options)]
     theirs = {s: E.table(answers, bank, s, grade="quality_bank")[0] for s in ("cal", "eval")}
-    for menu in ("bank5", "all11"):
+    for menu in ("bank5", "all10"):
         q = Question(menu, "category", E.workloads(menu)[0])
         sensitivity += [{"variant": "the_banks_own_scores", "menu": menu, "workload": q.workload,
                          "protocol": "60_splits", **r} for r in A.headline_of(theirs["eval"], q, **options)]
-    sensitivity += [{"variant": "shuffled_categories", "menu": "claude6", "workload": "pooled",
+    sensitivity += [{"variant": "shuffled_categories", "menu": "claude5", "workload": "pooled",
                      "protocol": "60_splits", **r} for r in A.shuffled_control(ev)]
 
     first, second, counts = E.two_answers(answers, bank)
@@ -98,7 +99,7 @@ def routing(data: dict, resamples: int = A.RESAMPLES, workers: int = 5) -> dict:
     bank_check = [{"router": r, "budget": BANK_AT, "here": cell["pooled", "bank5", "60_splits", r, BANK_AT],
                    "gate_1": gate_1[r]["gain_over_single_mix_at_50pct"]} for r in ("family", "category")]
     return {
-        "headline": {"menu": "claude6", "router": "category", "workload": "pooled", "protocol": "60_splits",
+        "headline": {"menu": "claude5", "router": "category", "workload": "pooled", "protocol": "60_splits",
                      "at_25pct": top[0], "at_50pct": top[1],
                      "answer": sentence(top[0]["gain_spread"], top[0]["gain_interval"])},
         "resamples": resamples, "splits_per_resample": RESAMPLE_SPLITS,
@@ -115,7 +116,7 @@ def main() -> None:
     data, config = load(), load_config()
     run.write("live/evaluation", evaluation(data, config.cap("2B")))
     found = routing(data)
-    run.write("live/routing", {**found, "arms": {a: config.arms[a].model for a in E.CLAUDE6}})
+    run.write("live/routing", {**found, "arms": {a: config.arms[a].model for a in E.CLAUDE5}})
     print(found["headline"]["answer"])
 
 

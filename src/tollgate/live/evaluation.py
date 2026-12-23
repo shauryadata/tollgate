@@ -16,16 +16,15 @@ from tollgate.live.flags import FROM_ANSWERS
 from tollgate.live.report import share, wilson
 from tollgate.live.routing import FAMILY_SIZE, WORKLOADS, Table, of_workload, stack, weights
 
-CLAUDE6 = ("haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh")
+CLAUDE5 = ("haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh")
 CLAUDE3 = ("haiku-med", "sonnet-med", "opus-xhigh")  # one arm per model, chosen before the evaluation answers
-RETIRED = "haiku-off"  # left the menu on Dec 23, because it was refused too often
+RETIRED = ("haiku-off", "haiku-low")  # left the menu on Dec 23, because they were refused too often
 BANK5 = ("deepseek-v4-flash", "deepseek-v4-pro", "glm-5-3-flash", "glm-5.3", "kimi-k2.7-code")
-MENUS = {"claude6": (CLAUDE6, "opus-xhigh"), "claude3": (CLAUDE3, "opus-xhigh"), "bank5": (BANK5, "deepseek-v4-pro"),
-         "all11": (CLAUDE6 + BANK5, "opus-xhigh")}
+MENUS = {"claude5": (CLAUDE5, "opus-xhigh"), "claude3": (CLAUDE3, "opus-xhigh"), "bank5": (BANK5, "deepseek-v4-pro"),
+         "all10": (CLAUDE5 + BANK5, "opus-xhigh")}
 # The bank's models answered the bank's MMLU-Pro prompt and Claude answers ours, so the two meet on coding only.
-ONLY_ON = {"all11": ("livecodebench",)}
-STEPS = (("haiku-low", "haiku-med"), ("haiku-med", "haiku-high"), ("haiku-low", "haiku-high"),
-         ("sonnet-low", "sonnet-med"))  # one model, less effort and more
+ONLY_ON = {"all10": ("livecodebench",)}
+STEPS = (("haiku-med", "haiku-high"), ("sonnet-low", "sonnet-med"))  # one model, less effort and more
 RUNS = ("p1", "p2", "b0", "b1", "c0", "c1", "c2")  # the others ask some of the same tasks a third time
 WORDING = {"mmlu_pro": "answer_only", "livecodebench": "bank"}  # the prompt whose answers count in each family
 Z = 1.959963984540054
@@ -47,7 +46,7 @@ def load_answers(folder: Path = LIVE_RESULTS) -> pd.DataFrame:
     An answer to another wording is another experiment, so it is left out here. The side tables read `load_scores`.
     """
     scores = load_scores(folder)
-    scores = scores[scores["run"].isin(RUNS) & scores["arm"].isin(CLAUDE6)
+    scores = scores[scores["run"].isin(RUNS) & scores["arm"].isin(CLAUDE5)
                     & (scores["prompt"] == scores["family"].map(WORDING))]
     a = scores.merge(load_manifest()[["task_id", "split", "subset", "task_index"]], on="task_id",
                      validate="many_to_one")
@@ -72,7 +71,7 @@ def tasks_of(split: str) -> pd.DataFrame:
 
 def table(answers: pd.DataFrame, bank: pd.DataFrame, split: str, *, sample: int = 0, grade: str = "quality_ours",
           without: set[str] | None = None) -> tuple[Table, pd.DataFrame, list[str]]:
-    """Eleven options on every task of a split that all six Claude arms have answered.
+    """All ten options on every task of a split that all five Claude arms have answered.
 
     Also returns the tasks in the table and the ones left out. Every menu takes its columns from here, so all menus
     are compared on the same tasks.
@@ -85,24 +84,24 @@ def table(answers: pd.DataFrame, bank: pd.DataFrame, split: str, *, sample: int 
     of_bank = bank[bank["task_id"].isin(order)]
     parts = [(mine.pivot(index="task_id", columns="arm", values=v), of_bank.pivot(
         index="task_id", columns="model_id", values=b)) for v, b in (("quality", grade), ("list_cost_usd", "cost_usd"))]
-    Q, C = (np.hstack([a.reindex(index=order, columns=CLAUDE6).to_numpy(float),
+    Q, C = (np.hstack([a.reindex(index=order, columns=CLAUDE5).to_numpy(float),
                        b.reindex(index=order, columns=BANK5).to_numpy(float)]) for a, b in parts)
     whole = np.isfinite(Q).all(1) & np.isfinite(C).all(1)
     kept = asked[whole]
-    names = CLAUDE6 + BANK5
+    names = CLAUDE5 + BANK5
     return (Table(names, names.index("opus-xhigh"), Q[whole], C[whole], kept["family"].to_numpy(str),
                   kept["category"].to_numpy(str)), kept, order[~whole].tolist())
 
 
 def two_answers(answers: pd.DataFrame, bank: pd.DataFrame) -> tuple[Table, Table, dict[str, int]]:
-    """First and second answers of the Claude arms, on every task of both splits that all six answered twice."""
+    """First and second answers of the Claude arms, on every task of both splits that all five answered twice."""
     parts, counts = [], {}
     for split in ("cal", "eval"):
         (first, a, _), (second, b, _) = (table(answers, bank, split, sample=s) for s in (0, 1))
         twice = set(a["task_id"]) & set(b["task_id"])
         parts.append([t.rows(kept["task_id"].isin(twice).to_numpy()) for t, kept in ((first, a), (second, b))])
         counts[split] = len(twice)
-    first, second = (stack(x, y).menu(CLAUDE6, "opus-xhigh") for x, y in zip(*parts, strict=True))
+    first, second = (stack(x, y).menu(CLAUDE5, "opus-xhigh") for x, y in zip(*parts, strict=True))
     return first, second, counts
 
 
@@ -128,7 +127,7 @@ def single_arms(t: Table, kept: pd.DataFrame, answers: pd.DataFrame) -> list[dic
         for j, name in enumerate(t.names):
             row = {"workload": workload, "option": name, "quality": weighted_share(rows.Q[:, j], w),
                    "cost_usd": float(cost[j]), "cost_share_of_reference": float(cost[j] / cost[t.ref])}
-            if name in CLAUDE6:
+            if name in CLAUDE5:
                 outcome = first.loc[name].loc[ids, "outcome"].to_numpy()
                 row |= {k: weighted_share((outcome == v).astype(float), w) for k, v in (
                     ("cut_off", "truncated"), ("refused", "refused"), ("unreadable", "unparsed"))}
@@ -170,7 +169,7 @@ def noise(answers: pd.DataFrame) -> list[dict]:
                                                 suffixes=("_0", "_1"), validate="one_to_one")
     out = []
     for family in FAMILY_SIZE:
-        for arm in CLAUDE6:
+        for arm in CLAUDE5:
             mine = two[(two["arm"] == arm) & (two["family"] == family)]
             if len(mine):
                 out.append({"arm": arm, "family": family, "tasks": len(mine),
@@ -188,7 +187,7 @@ def by_category(t: Table) -> list[dict]:
         rows = t.rows(t.category == category)
         out += [{"category": category, "tasks": len(rows.Q), "arm": arm, "quality": share(int(q), len(rows.Q)),
                  "cost_usd": float(c)} for arm, q, c in zip(t.names, rows.Q.sum(0), rows.C.mean(0), strict=True)
-                if arm in CLAUDE6]
+                if arm in CLAUDE5]
     return out
 
 
@@ -208,7 +207,21 @@ def refusals(scores: pd.DataFrame) -> list[dict]:
     for group, family, runs in REFUSAL_GROUPS:
         mine = scores[(scores["family"] == family) & scores["run"].isin(runs) & (scores["status"] == "succeeded")]
         out += [{"group": group, "arm": arm, "refused": share(int((g["outcome"] == "refused").sum()), len(g))}
-                for arm in (RETIRED, *CLAUDE6) if len(g := mine[mine["arm"] == arm])]
+                for arm in (*RETIRED, *CLAUDE5) if len(g := mine[mine["arm"] == arm])]
+    return out
+
+
+def refused_without_thinking(scores: pd.DataFrame) -> list[dict]:
+    """Coding answers that were refused, apart for answers with and without thinking.
+
+    An arm that skips thinking works the problem out in its answer, and that is what the safeguard looks for.
+    """
+    mine, out = scores[(scores["family"] == "livecodebench") & (scores["status"] == "succeeded")], []
+    for arm in (*RETIRED, *CLAUDE5):
+        rows = mine[mine["arm"] == arm]
+        thought = rows["thinking_tokens"] > 0
+        out.append({"arm": arm, **{name: share(int((g["outcome"] == "refused").sum()), len(g)) for name, g in (
+            ("without_thinking", rows[~thought]), ("with_thinking", rows[thought]))}})
     return out
 
 
@@ -234,7 +247,7 @@ def prompts_compared(scores: pd.DataFrame) -> list[dict]:
     rows = scores[scores["task_id"].isin(asked) & scores["run"].isin(("p1", "p2", "b0", "c0"))
                   & (scores["status"] == "succeeded")]
     out = []
-    for arm in CLAUDE6:
+    for arm in CLAUDE5:
         parts = [rows[(rows["arm"] == arm) & (rows["prompt"] == p)] for p in ("bank", "answer_only")]
         both = set(parts[0]["task_id"]) & set(parts[1]["task_id"])
         if both:
@@ -246,15 +259,15 @@ def prompts_compared(scores: pd.DataFrame) -> list[dict]:
     return out
 
 
-def retired_arm(scores: pd.DataFrame) -> list[dict]:
-    """What the arm that left the menu scored, and how often it was refused. A refusal counts as wrong."""
+def retired_arms(scores: pd.DataFrame) -> list[dict]:
+    """What the arms that left the menu scored, and how often they were refused. A refusal counts as wrong."""
     out = []
-    for run in ("p1", "p2", "b1"):
+    for arm, run in ((a, r) for a in RETIRED for r in ("p1", "p2", "b1", "c0")):
         for family in FAMILY_SIZE:
-            mine = scores[(scores["arm"] == RETIRED) & (scores["run"] == run) & (scores["family"] == family)]
+            mine = scores[(scores["arm"] == arm) & (scores["run"] == run) & (scores["family"] == family)]
             if len(mine):
                 answered = mine[mine["outcome"] != "refused"]
-                out.append({"run": run, "family": family, "tasks": len(mine),
+                out.append({"arm": arm, "run": run, "family": family, "tasks": len(mine),
                             "quality": share(int(mine["quality"].sum()), len(mine)),
                             "quality_when_answered": share(int(answered["quality"].sum()), len(answered)),
                             "refused": share(len(mine) - len(answered), len(mine)),
@@ -270,7 +283,7 @@ def token_limit(first: pd.DataFrame, again: pd.DataFrame, planned: dict[str, int
     per family. The gain in quality counts a right answer as one task.
     """
     out = []
-    for arm in CLAUDE6:
+    for arm in CLAUDE5:
         for family, tasks in planned.items():
             cut = first[(first["arm"] == arm) & (first["family"] == family) & (first["outcome"] == "truncated")]
             mine = again[(again["arm"] == arm) & again["task_id"].isin(cut["task_id"])]

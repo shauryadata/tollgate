@@ -79,6 +79,8 @@ The question, the headline, the workloads, the budgets, the routers, the splits,
 - **Refusals.** If `haiku-low` is refused on more than 2% of its coding answers, it is dropped everywhere and the other five arms go on. If any other arm is refused on more than 2% in a family, the run stops and Shaurya decides.
 - **Format.** If the grader finds no letter in more than 2% of an arm's complete answers, the run stops and Shaurya decides. The grader stays frozen.
 
+Applied on Dec 23, 18:46 UTC: `haiku-low` was refused on 3 of its first 50 coding answers. That is more than 2% of its 88 tasks whatever the rest would say, so it is dropped everywhere, and the coding calibration that was meant for it is not finished. The menu that this plan calls `claude6` has five arms: `haiku-med`, `haiku-high`, `sonnet-low`, `sonnet-med`, `opus-xhigh`. The result files call it `claude5`, and `all11` is `all10`. This was written before the main run.
+
 The stop rule on cost is applied after the calibration, when the new prompt has a price, and once more after the first block of the new main run.
 
 **One rule for the main run.** In every block, each arm and family first sends at most 50 requests, and the rest only if at most 1 of them was refused. If a chunk comes back with more than 2% refused, what is out is collected and nothing more is sent. A single refusal does not count as more than 2%, however small the chunk is.

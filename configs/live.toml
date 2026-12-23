@@ -95,13 +95,15 @@ full_coverage = true
 retired = 2026-12-23
 guess_output_tokens = { mmlu_pro = 400, livecodebench = 1500 }
 
-# Took the place of haiku-off on Dec 23. Its guesses are mine, because no prompt gives any.
+# Took the place of haiku-off on Dec 23 and was dropped the same day by the rule in the analysis plan. It was refused
+# on 3 of its first 50 coding answers. At low effort it often skips thinking and writes its reasoning into the answer.
 [[arms]]
 id = "haiku-low"
 model = "claude-haiku-5-5"
 thinking = "adaptive"
 effort = "low"
 full_coverage = true
+retired = 2026-12-23
 guess_output_tokens = { mmlu_pro = 600, livecodebench = 2000 }
 
 [[arms]]
@@ -255,6 +257,7 @@ tasks = { mmlu_pro = 375, livecodebench = 242 }
 [runs.cprobe]
 gate = "2B"
 purpose = "A small probe: is the new prompt refused, and can the frozen grader read the answers?"
+closed = 2026-12-23
 mode = "sync"
 prompt = { mmlu_pro = "answer_only" }
 arms = ["haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
@@ -279,15 +282,15 @@ hard = 5
 medium = 3
 easy = 2
 
+# It also asked haiku-low 50 MMLU-Pro and 50 coding tasks, until the refusals of the latter took the arm out.
 [runs.c0]
 gate = "2B"
-purpose = "The calibration again: MMLU-Pro with the new prompt, twice, and haiku-low on coding"
+purpose = "The calibration again: MMLU-Pro with the new prompt, twice"
 mode = "batch"
 prompt = { mmlu_pro = "answer_only" }
-arms = ["haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
-only = { livecodebench = ["haiku-low"] }
+arms = ["haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
 sample_index = 0
-tasks = { mmlu_pro = 128, livecodebench = 88 }
+tasks = { mmlu_pro = 128 }
 repeat = { mmlu_pro = 128 }
 first_chunks_alone = true
 
@@ -297,12 +300,12 @@ purpose = "The main run: every arm on the evaluation tasks"
 mode = "batch"
 split = "eval"
 prompt = { mmlu_pro = "answer_only" }
-arms = ["haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
+arms = ["haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
 sample_index = 0
 tasks = { mmlu_pro = 1500, livecodebench = 967 }
 # A block ends before the next one starts, so the answers always form a complete matrix on a prefix of the tasks.
 block = { mmlu_pro = 375, livecodebench = 242 }
-# What b1 answered to the very same prompt is not bought again: the first 242 coding tasks on five arms.
+# What b1 answered to the very same prompt is not bought again: the first 242 coding tasks.
 answered_in = "b1"
 
 [runs.c2]
@@ -311,7 +314,7 @@ purpose = "Run-to-run noise on evaluation tasks, and the oracle on a second samp
 mode = "batch"
 split = "eval"
 prompt = { mmlu_pro = "answer_only" }
-arms = ["haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
+arms = ["haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
 sample_index = 1
 tasks = { mmlu_pro = 200, livecodebench = 100 }
 
@@ -322,7 +325,7 @@ purpose = "What the token limit takes: every answer of the main run that was cut
 mode = "batch"
 split = "eval"
 prompt = { mmlu_pro = "answer_only" }
-arms = ["haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
+arms = ["haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
 sample_index = 0
 tasks = {}
 cut_off_in = ["b1", "c1"]

@@ -147,8 +147,13 @@ def test_preflight_reads_capabilities_and_measures_prompts(tmp_path):
     assert set(tokens_per_char(report)) == {(a, f) for a in arms for f in bench.config.families}
     measured = Counter((c["arm"], c["family"], c["split"]) for c in report["token_counts"])
     assert set(measured) == {*((a, f, "eval") for a in arms for f in bench.config.families),
-                             *((a, "mmlu_pro", "cal") for a in arms), ("haiku-low", "livecodebench", "cal")}
-    assert set(measured.values()) == {8, 10, 11}  # the first 8 of each batch run, and all ten of the probe
+                             *((a, "mmlu_pro", "cal") for a in arms)}
+    # The first 8 of each batch run. The repeat run starts at the first coding task, the main run after b1's.
+    assert set(measured.values()) == {8, 8 + 3}
+    opened = replace(bench.config, runs={**bench.config.runs, "cprobe": replace(
+        bench.config.runs["cprobe"], closed=None)})
+    more = preflight(opened, bench.api(), bench.manifest, bench.prompts, tmp_path / "p.json")["token_counts"]
+    assert Counter(c["arm"] for c in more)["haiku-low"] == 20  # of single requests every prompt is counted
     assert {(c["family"], c["prompt"]) for c in report["token_counts"]} == set(wording.items())
     counted = [b["messages"][0]["content"] for b in bench.server.counted]
     assert not any(t.startswith("Question about mmlu") for t in counted)  # not even the free counter gets the old one

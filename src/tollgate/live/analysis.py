@@ -22,7 +22,7 @@ SEED = 608
 RESAMPLES = 1000
 GRID = np.geomspace(0.02, 1.2, 60)  # budgets of the figures, as shares of the reference's cost
 SHARES = (0.02, 0.05, 0.10, 0.30, 0.50)  # of the tasks, for the learning curve
-HEADLINE = Question("claude6", "category", "pooled")
+HEADLINE = Question("claude5", "category", "pooled")
 FIRST, SECOND = 0.25, 0.50  # the budgets of the headline and of the number next to it
 POLICIES = (*ROUTERS, "oracle")
 
@@ -51,7 +51,7 @@ class Jobs:
         q, k = job
         keep, fit = R.of_workload(self.table.family, q.workload), self.masks[k]
         t = self.table.menu(*self.menus[q.menu])
-        grid = GRID if q.menu == "claude6" else None
+        grid = GRID if q.menu == "claude5" else None
         return R.score_policy(q.router, t.rows(fit & keep), t.rows(~fit & keep), q.workload, grid)
 
 
@@ -130,7 +130,7 @@ def frontiers(cal: Table, ev: Table, *, menus=MENUS, resamples: int = RESAMPLES,
                     if q in asked:
                         row["gain_interval"] = R.interval(draws[protocol][:, asked.index(q), 2, b], row["gain"])
                 rows.append(row)
-            if q.menu == "claude6":
+            if q.menu == "claude5":
                 found = {k: np.array([r[k] for r in scored[q]], float) for k in ("router_curve", "mix_curve")}
                 curves.append({"workload": q.workload, "protocol": protocol, "router": q.router, "grid": GRID,
                                "mean": found["router_curve"].mean(0), "mix": found["mix_curve"].mean(0),
@@ -139,7 +139,7 @@ def frontiers(cal: Table, ev: Table, *, menus=MENUS, resamples: int = RESAMPLES,
     return {"rows": rows, "curves": curves, "draws": draws, "questions": asked, "largest_path_difference": largest}
 
 
-def menu_gain(found: dict, more: str = "claude6", fewer: str = "claude3") -> list[dict]:
+def menu_gain(found: dict, more: str = "claude5", fewer: str = "claude3") -> list[dict]:
     """What the extra arms of a menu add at equal budget, for the category router and for the best mix."""
     cell = {(r["workload"], r["menu"], r["protocol"], r["router"], r["budget"]): r for r in found["rows"]}
     out = []
@@ -251,7 +251,7 @@ def plan(router: str, fit: Table, score: Table, workload: str, fraction: float) 
             "planned_cost": value(Ch), "delivered_cost": value(score.C), "price_per_dollar": s.lam_raw(problem)}
 
 
-def planned_and_delivered(cal: Table, ev: Table, menu: str = "claude6", menus=MENUS) -> tuple[list[dict], list[dict]]:
+def planned_and_delivered(cal: Table, ev: Table, menu: str = "claude5", menus=MENUS) -> tuple[list[dict], list[dict]]:
     """The optimizer's curse at every budget, and which arm the category router sends each category to."""
     masks, cal, ev = R.split_masks(ev.family), cal.menu(*menus[menu]), ev.menu(*menus[menu])
     rows, sent = [], {}
@@ -289,7 +289,7 @@ def planned_and_delivered(cal: Table, ev: Table, menu: str = "claude6", menus=ME
 def shadow_prices(ev: Table, menus=MENUS) -> list[dict]:
     """What a little more budget buys at each budget: the LP's price for the category router, fitted on every task."""
     out = []
-    for menu, workload in (("claude6", w) for w in WORKLOADS):
+    for menu, workload in (("claude5", w) for w in WORKLOADS):
         t = ev.menu(*menus[menu])
         t = t.rows(R.of_workload(t.family, workload))
         for fraction in FRACTIONS:

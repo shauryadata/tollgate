@@ -13,11 +13,12 @@ It says nothing about quality. The cost of the rest is what Shaurya is told befo
 from tollgate.live import tables
 from tollgate.live.__main__ import _runner
 from tollgate.live.config import load_config
+from tollgate.live.evaluation import RETIRED
 from tollgate.live.report import share
 from tollgate.live.stop_rule import rest_of_gate
 from tollgate.results import Run
 
-CALIBRATION, LIMIT, MAY_BE_DROPPED = "c0", 0.02, ("haiku-low", "livecodebench")
+CALIBRATION, LIMIT, MAY_BE_DROPPED, CODING_TASKS = "c0", 0.02, ("haiku-low", "livecodebench"), 88
 
 
 def main() -> None:
@@ -30,16 +31,17 @@ def main() -> None:
     t = t[t["status"] == "succeeded"].merge(tables.read(runner.store, "grades"), on="request_id", validate="one_to_one")
     rows, drop, stop = [], False, []
     for (family, arm), g in t.groupby(["family", "arm"]):
+        # An arm that was dropped stopped after its first chunks, but the rule counts against all of its tasks.
         complete = g[~g["outcome"].isin(("refused", "truncated"))]
         row = {"arm": arm, "family": family, "answers": len(g),
                "refused": share(int((g["outcome"] == "refused").sum()), len(g)),
                "cut_off": int((g["outcome"] == "truncated").sum()), "complete": len(complete),
                "unreadable": share(int((~complete["parse_ok"]).sum()), len(complete)),
                "billed_usd_mean": float(g["billed_cost_usd"].mean())}
-        if row["refused"]["share"] > LIMIT:
-            if (arm, family) == MAY_BE_DROPPED:
-                drop = True
-            else:
+        if (arm, family) == MAY_BE_DROPPED:
+            drop = row["refused"]["count"] > LIMIT * CODING_TASKS
+        elif row["refused"]["share"] > LIMIT:
+            if arm not in RETIRED:
                 stop.append(f"{arm} was refused on {row['refused']['share']:.1%} of {family}")
         if family == "mmlu_pro" and row["unreadable"]["share"] > LIMIT:
             stop.append(f"{arm}: no letter in {row['unreadable']['share']:.1%} of its complete answers")

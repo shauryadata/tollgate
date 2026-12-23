@@ -19,14 +19,17 @@ import numpy as np
 from scipy.stats import norm
 
 from tollgate.live import routing as R
-from tollgate.live.analysis import FIRST, HEADLINE, SECOND
-from tollgate.live.evaluation import CLAUDE6, tasks_of
+from tollgate.live.analysis import FIRST, SECOND
+from tollgate.live.evaluation import tasks_of
 from tollgate.results import Run
 
 DATASETS, RESAMPLES, WORKERS = 60, 60, 5
 # How much an option's strength differs between categories, on the probit scale, and the seed of the world.
 WORLDS = ((0.0, 7), (0.0, 8), (0.15, 7), (0.15, 8), (0.30, 7), (0.30, 8))
-MENU = {"claude6": (CLAUDE6, "opus-xhigh")}
+# The six arms of that day. The menu lost one on Dec 23, and nothing here depends on their names.
+OPTIONS = ("haiku-off", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh")
+MENU = {"six": (OPTIONS, "opus-xhigh")}
+HEADLINE = R.Question("six", "category", "pooled")
 AT = [R.FRACTIONS.index(FIRST), R.FRACTIONS.index(SECOND)]
 QUALITY = {"mmlu_pro": (.85, .89, .90, .93, .935, .96), "livecodebench": (.80, .875, .89, .94, .935, .945)}
 COST = {"mmlu_pro": (.00033, .00045, .0009, .0080, .0085, .0174),
@@ -40,15 +43,15 @@ class World:
         self.family, self.category = (tasks[c].to_numpy(str) for c in ("family", "category"))
         names, self.code = np.unique(self.category, return_inverse=True)
         family = [n.split(":")[0] for n in names]
-        level, own = rng.normal(size=(len(names), 1)), rng.normal(size=(len(names), len(CLAUDE6)))
+        level, own = rng.normal(size=(len(names), 1)), rng.normal(size=(len(names), len(OPTIONS)))
         self.strength = norm.ppf([QUALITY[f] for f in family]) + 0.35 * level + tau * own
         self.cost = np.array([COST[f] for f in family]) * np.exp(0.25 * rng.normal(size=(len(names), 1)))
 
     def draw(self, seed: int) -> R.Table:
-        rng, n, m = np.random.default_rng(seed), len(self.code), len(CLAUDE6)
+        rng, n, m = np.random.default_rng(seed), len(self.code), len(OPTIONS)
         luck = np.sqrt(SHARED) * rng.normal(size=(n, 1)) + np.sqrt(1 - SHARED) * rng.normal(size=(n, m))
         cost = self.cost[self.code] * np.exp(0.5 * rng.normal(size=(n, 1)) + 0.3 * rng.normal(size=(n, m)))
-        return R.Table(CLAUDE6, CLAUDE6.index("opus-xhigh"), (luck < self.strength[self.code]).astype(float), cost,
+        return R.Table(OPTIONS, OPTIONS.index("opus-xhigh"), (luck < self.strength[self.code]).astype(float), cost,
                        self.family, self.category)
 
 

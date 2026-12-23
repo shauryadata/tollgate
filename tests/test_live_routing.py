@@ -190,8 +190,8 @@ def test_the_cold_start_fits_on_calibration_tasks_alone():
 
 def test_shuffled_categories_give_no_gain():
     t = two_kinds(400)
-    menu = {"claude6": (("cheap", "dear"), "dear")}
-    q = Question("claude6", "category", "mmlu_pro")
+    menu = {"claude5": (("cheap", "dear"), "dear")}
+    q = Question("claude5", "category", "mmlu_pro")
     real = A.headline_of(t, q, menus=menu, resamples=30, workers=1)[1]
     assert real["gain"]["mean"] > 0.15 and real["interval"]["low"] > 0.1 and real["fitted_tasks"] == 120
     control = A.shuffled_control(t, q, menus=menu)[1]["gain"]
@@ -247,15 +247,15 @@ def test_the_best_mix_as_shares_of_traffic():
 
 def test_every_workload_menu_protocol_router_and_budget_has_a_row():
     ev, cal = noisy(seed=3), noisy(40, 30, seed=4)
-    menus = {"claude6": MENU["all"], "claude3": MENU["two"]}
+    menus = {"claude5": MENU["all"], "claude3": MENU["two"]}
     found = A.frontiers(cal, ev, menus=menus, resamples=12, workers=1)
     assert len(found["rows"]) == 3 * 2 * 2 * 3 * 5 and found["largest_path_difference"] < 1e-11
     row = {(r["workload"], r["menu"], r["protocol"], r["router"], r["budget"]): r for r in found["rows"]}
-    a = row["pooled", "claude6", "60_splits", "category", 0.5]
+    a = row["pooled", "claude5", "60_splits", "category", 0.5]
     assert a["gain"] == pytest.approx(a["quality"] - a["mix"]) == pytest.approx(a["gain_spread"]["mean"])
     assert a["gain_interval"]["low"] < a["gain"] < a["gain_interval"]["high"] and a["gain_spread"]["splits"] == 60
-    assert row["pooled", "claude6", "60_splits", "oracle", 0.5]["quality"] >= a["quality"]
-    assert row["pooled", "claude6", "60_splits", "category", 0.05]["feasible"] in (True, False)
+    assert row["pooled", "claude5", "60_splits", "oracle", 0.5]["quality"] >= a["quality"]
+    assert row["pooled", "claude5", "60_splits", "category", 0.05]["feasible"] in (True, False)
     assert {(c["workload"], c["protocol"], c["router"]) for c in found["curves"]} == {
         (w, p, r) for w in R.WORKLOADS for p in ("60_splits", "cold_start") for r in A.POLICIES}
 
@@ -276,8 +276,8 @@ def test_every_workload_menu_protocol_router_and_budget_has_a_row():
 
 
 def test_the_learning_curve_has_every_share_and_both_routers(monkeypatch):
-    monkeypatch.setattr(A, "HEADLINE", Question("claude6", "category", "pooled"))
-    rows = A.learning_curve(noisy(), menus={"claude6": MENU["all"]}, resamples=4, workers=1)
+    monkeypatch.setattr(A, "HEADLINE", Question("claude5", "category", "pooled"))
+    rows = A.learning_curve(noisy(), menus={"claude5": MENU["all"]}, resamples=4, workers=1)
     assert [(r["share"], r["router"], r["budget"]) for r in rows[:4]] == [
         (0.02, "family", 0.25), (0.02, "family", 0.5), (0.02, "category", 0.25), (0.02, "category", 0.5)]
     assert len(rows) == 5 * 2 * 2 and [r["fitted_tasks"] for r in rows[::4]] == [3, 9, 18, 54, 90]

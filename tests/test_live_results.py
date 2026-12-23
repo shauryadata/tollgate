@@ -141,8 +141,11 @@ def built(name):
 def test_every_task_and_arm_of_the_gate_has_exactly_one_row():
     """Run by run, and then the table that the resume prompt asks for, across the runs."""
     rows, config, m = built("eval_scores"), load_config(), load_manifest()
+    dropped = rows[(rows["run"] == "c0") & (rows["arm"] == "haiku-low")]  # its first chunks, until it was refused
+    assert dropped.groupby("family").size().to_dict() == {"livecodebench": 50, "mmlu_pro": 50}
     for name in ("b0", "b1", "c0", "c1", "c2"):
-        mine = rows[rows["run"] == name]
+        mine = rows[(rows["run"] == name) & rows["arm"].isin(config.runs[name].arms)]
+        assert len(mine) == (rows["run"] == name).sum() - (len(dropped) if name == "c0" else 0)
         wanted = [(s.arm, s.task_id, s.sample_index, s.prompt) for s in run_specs(config, name, m)]
         assert sorted(mine[["arm", "task_id", "sample_index", "prompt"]].itertuples(index=False, name=None)) == sorted(
             wanted), name
@@ -150,7 +153,7 @@ def test_every_task_and_arm_of_the_gate_has_exactly_one_row():
         assert (given_up["attempts"] == config.batch["max_attempts"]).all() and (given_up["quality"] == 0).all()
     assert set(rows["run"]) == {"bsmoke", "b0", "b1", "cprobe", "c0", "c1", "c2"}
 
-    from tollgate.live.evaluation import CLAUDE6, load_answers
+    from tollgate.live.evaluation import CLAUDE5, load_answers
 
     answers, kept = load_answers(), config.runs["c1"].tasks["mmlu_pro"]
     for (family, sample), count in {("mmlu_pro", 0): kept, ("livecodebench", 0): 967, ("mmlu_pro", 1): 200,
@@ -158,7 +161,7 @@ def test_every_task_and_arm_of_the_gate_has_exactly_one_row():
         asked = m[(m["split"] == "eval") & (m["family"] == family) & (m["order"] < count)]["task_id"]
         got = answers[(answers["split"] == "eval") & (answers["family"] == family)
                       & (answers["sample_index"] == sample)]
-        assert sorted(zip(got["arm"], got["task_id"], strict=True)) == sorted((a, t) for a in CLAUDE6 for t in asked)
+        assert sorted(zip(got["arm"], got["task_id"], strict=True)) == sorted((a, t) for a in CLAUDE5 for t in asked)
     assert set(answers.loc[answers["family"] == "mmlu_pro", "prompt"]) == {"answer_only"}
 
 
@@ -195,9 +198,9 @@ def test_gate_2b_tables_hold_the_pilots_columns_and_no_text():
 
 def test_the_side_check_asks_every_cut_off_answer_again_and_stays_out_of_the_main_table():
     rows, again = built("eval_scores"), built("eval_token_limit")
-    from tollgate.live.evaluation import CLAUDE6
+    from tollgate.live.evaluation import CLAUDE5
 
-    cut = rows[(rows["outcome"] == "truncated") & rows["arm"].isin(CLAUDE6) & (
+    cut = rows[(rows["outcome"] == "truncated") & rows["arm"].isin(CLAUDE5) & (
         (rows["run"] == "c1") | ((rows["run"] == "b1") & (rows["family"] == "livecodebench")))]
     assert set(again["run"]) == {"c4"} and "c4" not in set(rows["run"])
     assert sorted(zip(cut["arm"], cut["task_id"], strict=True)) == sorted(zip(again["arm"], again["task_id"],
@@ -220,7 +223,7 @@ def test_the_evaluation_and_the_headline_rebuild_from_the_committed_tables():
     top = found["headline"]["at_25pct"]
     assert found["headline"]["answer"] == report.sentence(top["gain_spread"], top["gain_interval"])
     assert (top["workload"], top["menu"], top["router"], top["protocol"], top["budget"]) == (
-        "pooled", "claude6", "category", "60_splits", 0.25)
+        "pooled", "claude5", "category", "60_splits", 0.25)
 
 
 def test_the_new_gate_followed_its_own_rules():
@@ -237,8 +240,11 @@ def test_the_probe_and_the_calibration_passed_before_the_main_run():
     assert probe["passed"] and all(probe["checks"].values()) and check["all_ok"]
     assert sum(r["answers"] for r in probe["arms"]) == 70 and not sum(r["refused"] for r in probe["arms"])
     found = stored("calibration_check")
-    assert not found["stop"] and not found["drop_haiku_low"] and found["total_usd"] < found["cap_usd"]
-    assert sum(r["answers"] for r in found["arms"]) == 6 * 256 + 88
+    assert not found["stop"] and found["total_usd"] < found["cap_usd"]
+    assert sum(r["answers"] for r in found["arms"]) == 5 * 256 + 100
+    # The rule for haiku-low applied, so no open run may ask it anything.
+    assert found["drop_haiku_low"] and load_config().arms["haiku-low"].retired
+    assert not [r.id for r in load_config().open_runs if "haiku-low" in r.arms]
 
 
 def test_the_refusals_of_block_1_are_counted_and_our_requests_had_not_changed():

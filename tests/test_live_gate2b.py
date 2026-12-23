@@ -17,9 +17,9 @@ from tollgate.live.status import block_lines, plan_lines, rest_lines, status_lin
 from tollgate.live.stop_rule import rest_of_gate, stop_rule
 from tollgate.live.store import Store
 
-# 30 and 21 tasks on six arms. b1 has the first 6 coding tasks of five arms already.
-C1_REQUESTS = 6 * (30 + 21) - 5 * 6
-FIRST_BLOCK = 6 * 8 + 6
+# 30 and 21 tasks on five arms. b1 has the first 6 coding tasks of each already.
+C1_REQUESTS = 5 * (30 + 21 - 6)
+FIRST_BLOCK = 5 * 8
 DEAR = ("sonnet-low", "sonnet-med", "opus-xhigh")
 
 
@@ -44,6 +44,25 @@ def with_run(bench, run, **changes):
     bench.config = replace(bench.config, runs={**bench.config.runs, run: replace(bench.config.runs[run], **changes)})
 
 
+def hire(bench, *arms):
+    """Take arms back that the real config has retired."""
+    bench.config = replace(bench.config, arms={k: replace(a, retired=None) if k in arms else a
+                                               for k, a in bench.config.arms.items()})
+
+
+def open_probe(bench):
+    """The probe as it was sent on Dec 23. The config has closed it since, and retired one of its arms."""
+    hire(bench, "haiku-low")
+    with_run(bench, "cprobe", closed=None)
+
+
+def first_calibration(bench, **changes):
+    """c0 as it started, with a sixth arm that is the only one to answer coding tasks."""
+    hire(bench, "haiku-low")
+    with_run(bench, "c0", **{"arms": ("haiku-low", *bench.config.runs["c0"].arms), "tasks": {
+        "mmlu_pro": 128, "livecodebench": 88}, "only": {"livecodebench": ["haiku-low"]}, **changes})
+
+
 def batches(bench):
     """Each batch in the order it was made: what it is about, and how many requests it holds."""
     about = {s.custom_id: s for run in ("cprobe", "c0", "c1", "c2") for s in specs(bench, run)}
@@ -66,11 +85,10 @@ def test_blocks_are_the_next_tasks_of_each_family_on_every_arm(bench):
     sizes = Counter((s.block, s.arm, s.family) for s in wanted)
     for arm in bench.config.runs["c1"].arms:
         assert [sizes[b, arm, "mmlu_pro"] for b in (1, 2, 3, 4)] == [8, 8, 8, 6]
-        first = 6 if arm == "haiku-low" else 0  # b1 has these answers of the other five arms
-        assert [sizes[b, arm, "livecodebench"] for b in (1, 2, 3, 4)] == [first, 6, 6, 3]
+        assert [sizes[b, arm, "livecodebench"] for b in (1, 2, 3, 4)] == [0, 6, 6, 3]  # b1 has the first 6
     tasks = bench.manifest.set_index("task_id")
     assert set(tasks.loc[[s.task_id for s in wanted], "split"]) == {"eval"}
-    for arm in ("haiku-low", "opus-xhigh"):  # block after block walks through the manifest in its own order
+    for arm in ("haiku-med", "opus-xhigh"):  # block after block walks through the manifest in its own order
         order = [tasks.at[s.task_id, "order"] for s in wanted if (s.arm, s.family) == (arm, "mmlu_pro")]
         assert order == list(range(30))
 
@@ -79,7 +97,7 @@ def test_the_old_and_the_new_run_never_ask_the_same_thing_twice(bench):
     old, new = specs(bench, "b1"), specs(bench)
     assert not {s.question for s in old} & {s.question for s in new}
     # The multiple-choice tasks of b1 are asked again, because its answers belong to another wording.
-    again = {(s.arm, s.task_id) for s in old} & {(s.arm, s.task_id) for s in new}
+    again = {(s.arm, s.task_id) for s in old} & {(s.arm, s.task_id) for s in new}  # on the five arms that stayed
     assert len(again) == 5 * 8 and all("mmlu_pro" in task for _, task in again)
     assert {(s.family, s.prompt) for s in new} == {("mmlu_pro", "answer_only"), ("livecodebench", "bank")}
 
@@ -106,7 +124,7 @@ def test_a_block_ends_before_the_next_one_is_sent(bench):
 def test_a_run_can_stop_after_a_block_and_go_on_later(bench):
     assert bench.runner().run_batches("c1", last_block=2)
     block = {s.custom_id: s.block for s in specs(bench)}
-    assert {block[c] for c in sent(bench)} == {1, 2} and len(sent(bench)) == FIRST_BLOCK + 6 * 14
+    assert {block[c] for c in sent(bench)} == {1, 2} and len(sent(bench)) == FIRST_BLOCK + 5 * 14
     before = len(bench.server.batches)
     assert bench.runner().run_batches("c1", last_block=2) and len(bench.server.batches) == before
     assert bench.runner().run_batches("c1")
@@ -145,7 +163,7 @@ def test_requests_that_keep_failing_are_given_up_and_do_not_hold_the_next_block_
     assert bench.runner().run_batches("c1")
     assert Counter(sent(bench))[bad] == 3 and bench.runner().gave_up("c1") == [bad]
     first = bench.runner().block_counts("c1")[0]
-    assert first == {"run": "c1", "block": 1, "arm": "haiku-low", "answers": 13, "refused": 0, "cut_off": 0,
+    assert first == {"run": "c1", "block": 1, "arm": "haiku-med", "answers": 7, "refused": 0, "cut_off": 0,
                      "failed_requests": 3, "gave_up": 1}
 
 
@@ -167,13 +185,13 @@ def test_the_rest_of_a_group_waits_for_its_small_first_chunk(bench):
         elif where.endswith("/results"):
             s, _ = batches(bench)[order.index(where.split("/")[-2])]
             back.add((s.block, s.arm, s.family))
-    assert set(seen.values()) == {2} and len(seen) == 7 + 12  # each group: 3 first, then the other 5 or 3
+    assert set(seen.values()) == {2} and len(seen) == 5 + 10  # each group: 3 first, then the other 5 or 3
 
 
 def test_first_chunks_can_be_told_to_go_alone(bench):
     """The calibration sends them one at a time, with nothing else out."""
     with_batch(bench, first_chunk=5)
-    with_run(bench, "c0", tasks={"mmlu_pro": 12, "livecodebench": 9}, repeat={"mmlu_pro": 12})
+    first_calibration(bench, tasks={"mmlu_pro": 12, "livecodebench": 9}, repeat={"mmlu_pro": 12})
     bench.server.polls_needed = 4
     assert bench.runner().run_batches("c0")
     out, most_out, made = 0, [], batches(bench)
@@ -236,17 +254,17 @@ def test_one_refusal_alone_does_not_stop_a_run_however_small_the_chunk(bench):
     refuse(bench, 1)
     assert bench.runner().run_batches("c1") and len(sent(bench)) == C1_REQUESTS
     table = "\n".join(block_lines(bench.runner(), "c1"))
-    assert "      1  haiku-low          14        1        0" in table
+    assert "      1  haiku-med           8        1        0" in table
 
 
 @pytest.mark.parametrize("refused, stops", [(2, False), (3, True)])
 def test_a_large_chunk_may_hold_two_percent_and_not_more(bench, refused, stops):
-    with_run(bench, "c0", arms=("haiku-low",), tasks={"mmlu_pro": 120}, repeat=None, only={})
+    with_run(bench, "c0", arms=("haiku-med",), tasks={"mmlu_pro": 120}, repeat=None)
     with_batch(bench, first_chunk=20)
     count = iter(range(200))
     bench.server.stop_reason = lambda params: "refusal" if 20 <= next(count) < 20 + refused else "end_turn"
     if stops:
-        with pytest.raises(NeedsAttention, match="3 of 100 in c0-haiku-low-mmlu-01"):
+        with pytest.raises(NeedsAttention, match="3 of 100 in c0-haiku-med-mmlu-01"):
             bench.runner().run_batches("c0")
     else:
         assert bench.runner().run_batches("c0")
@@ -285,18 +303,22 @@ def test_what_is_out_is_collected_before_refusals_stop_the_run(bench):
 
 def test_an_arm_that_is_dropped_from_the_run_no_longer_holds_it_back(bench):
     """The rule for haiku-low in the calibration: too many refusals on coding, and the other five arms go on."""
+    dropped = bench.config
+    first_calibration(bench)
     bench.server.stop_reason = lambda params: "refusal" if (
         params["model"], params["output_config"]["effort"], params["max_tokens"]) == (
         "claude-haiku-5-5", "low", 20_000) else "end_turn"
     with pytest.raises(NeedsAttention, match="50 of 50 in c0-haiku-low-code-00"):
         bench.runner().run_batches("c0")
-    five = tuple(a for a in bench.config.runs["c0"].arms if a != "haiku-low")
-    with_run(bench, "c0", arms=five, only={}, tasks={"mmlu_pro": 128})
-    assert bench.runner().run_batches("c0")
-    assert {s.arm for s in specs(bench, "c0")} == set(five) and not bench.runner().plan("c0")
+    before, bench.config = len(sent(bench, "c0")), dropped
+    assert bench.runner().run_batches("c0") and not bench.runner().plan("c0")
+    ids = sent(bench, "c0")
+    assert len(ids) == len(set(ids)) and not [c for c in ids[before:] if "haiku-low" in c]
+    assert {s.custom_id for s in specs(bench, "c0")} < set(ids)
 
 
 def test_the_probe_stops_at_its_first_refusal(bench):
+    open_probe(bench)
     turns = iter([False] * 12 + [True])
     bench.server.stop_reason = lambda params: "refusal" if next(turns, False) else "end_turn"
     with pytest.raises(NeedsAttention, match=r"c0?probe-haiku-med-\d{6}-s0 was refused in cprobe. Nothing more"):
@@ -308,6 +330,7 @@ def test_the_probe_stops_at_its_first_refusal(bench):
 
 
 def test_the_probe_takes_the_first_task_of_each_named_subset(bench):
+    open_probe(bench)
     bench.runner().run_single("cprobe")
     bodies, tasks = bench.server.bodies, bench.manifest.set_index("task_id")
     assert len(bodies) == 70 and not bench.server.batches
@@ -327,7 +350,8 @@ def test_the_probe_takes_the_first_task_of_each_named_subset(bench):
 
 
 def test_a_closed_run_a_retired_arm_and_the_old_prompt_send_nothing(bench):
-    for call in (lambda r: r.run_batches("b1"), lambda r: r.run_batches("b0"), lambda r: r.run_single("bsmoke")):
+    for call in (lambda r: r.run_batches("b1"), lambda r: r.run_batches("b0"), lambda r: r.run_single("bsmoke"),
+                 lambda r: r.run_single("cprobe")):
         with pytest.raises(NeedsAttention, match="is closed since 2026-12-23"):
             call(bench.runner())
     # Even if somebody opens the run again, the last look before sending says no.
@@ -346,6 +370,7 @@ def test_a_closed_run_a_retired_arm_and_the_old_prompt_send_nothing(bench):
 def test_no_request_of_an_open_run_asks_to_see_thinking_or_reasoning(bench):
     for run in ("c0", "c1", "c2"):
         assert bench.runner().run_batches(run)
+    open_probe(bench)
     bench.runner().run_single("cprobe")
     asked = [r["params"] for b in bench.server.batches.values() for r in b["requests"]] + bench.server.bodies
     assert all(set(p) == {"model", "max_tokens", "messages", "output_config"} for p in asked)  # no `thinking` at all
@@ -384,7 +409,8 @@ def test_a_new_gate_prices_its_runs_from_answers_to_the_same_prompt_only(tmp_pat
     assert groups["opus-xhigh", "livecodebench"].basis == "measured mean of 88 x 1.5"
     # The new wording has no answers yet, however often the old one was answered.
     assert {groups[a, "mmlu_pro"].basis for a in new.config.runs["c1"].arms} == {"guess"}
-    assert groups["haiku-low", "livecodebench"].basis == "guess"  # nobody has asked the new arm yet
+    assert groups["haiku-high", "livecodebench"].basis == "guess"  # this arm was not in Gate 2A
+    open_probe(new)
     new.server.output_tokens = lambda params: 80
     new.runner().run_single("cprobe")
     groups = {(g.arm, g.family): g.projection for g in new.runner().plan("c1") if g.block == 2}
@@ -467,27 +493,27 @@ def test_the_rest_of_the_gate_is_priced_at_the_measured_means(tmp_path):
 def test_cut_off_answers_are_expected_as_often_as_so_far(tmp_path):
     """b1's coding answers count for the rate, the calibration's answers too, and the old wording's do not."""
     old = Bench(tmp_path, cap=70.0, gate="2B", old=True)
-    turns = {8000: iter([True] * 9), 20_000: iter([])}
+    turns = {8000: iter([True] * 9), 20_000: iter([])}  # only answers to the old MMLU-Pro prompt are cut off
     old.server.stop_reason = lambda params: "max_tokens" if next(turns[params["max_tokens"]], False) else "end_turn"
     assert old.runner().run_batches("b1")
     bench = Bench(tmp_path, cap=70.0, gate="2B")
     bench.server.batches, bench.server.clock = dict(old.server.batches), old.server.clock
     assert rest_of_gate(bench.runner())["c4"] == 0
     counts = iter([True, True])
-    bench.server.stop_reason = lambda params: "max_tokens" if params["max_tokens"] == 20_000 and next(
+    bench.server.stop_reason = lambda params: "max_tokens" if params["model"] == "claude-opus-5-6" and next(
         counts, False) else "end_turn"
     assert bench.runner().run_batches("c0")
     runner = bench.runner()
-    chars = [len(bench.prompts["bank"][s.task_id]) for s in specs(bench)
-             if (s.arm, s.family) == ("haiku-low", "livecodebench")]
-    price = runner.projector("c4", 1.0).project("haiku-low", "livecodebench", [sum(chars) / len(chars)], batch=True).usd
-    assert not runner.specs("c4") and rest_of_gate(runner)["c4"] == pytest.approx(21 * 2 / 88 * price)
+    chars = [len(bench.prompts["answer_only"][s.task_id]) for s in specs(bench)
+             if (s.arm, s.family) == ("opus-xhigh", "mmlu_pro")]
+    price = runner.projector("c4", 1.0).project("opus-xhigh", "mmlu_pro", [sum(chars) / len(chars)], batch=True).usd
+    assert not runner.specs("c4") and rest_of_gate(runner)["c4"] == pytest.approx(30 * 2 / 256 * price)
     # Once the main run has answers, those that were cut off are known and wait to be asked again.
     counts = iter([True])
     assert bench.runner().run_batches("c1", last_block=1)
     runner = bench.runner()
     assert len(runner.specs("c4")) == 1
-    assert rest_of_gate(runner)["c4"] == pytest.approx((1 + 15 * 3 / 94) * price)
+    assert rest_of_gate(runner)["c4"] == pytest.approx((1 + 22 * 3 / 264) * price)
 
 
 def test_the_stop_rule_keeps_the_largest_multiple_of_250_that_fits(tmp_path, monkeypatch):
@@ -510,7 +536,7 @@ def test_the_stop_rule_keeps_the_largest_multiple_of_250_that_fits(tmp_path, mon
     dropped = rest_of_gate(runner)["c1"] - rest_of_gate(runner, 25)["c1"]
     projector = runner.projector("c1", 1.0)
     last = [s for s in specs(bench) if s.family == "mmlu_pro" and int(s.task_id.split("e")[-1]) >= 25]
-    assert len(last) == 30 and dropped == pytest.approx(sum(projector.project(
+    assert len(last) == 25 and dropped == pytest.approx(sum(projector.project(
         s.arm, s.family, [len(runner.text(s))], batch=True).usd for s in last))
     runner.ledger.cap = spent
     with pytest.raises(ValueError, match="no multiple of 5"):
@@ -552,7 +578,7 @@ def test_each_gate_exports_its_own_answers_and_the_side_check_stays_apart(tmp_pa
     def column(name, number):
         return Counter(line.split(",")[number] for line in tables[name].splitlines()[1:])
 
-    assert column("eval_scores", 3) == {"b0": 344, "b1": 6 * 14, "c1": C1_REQUESTS, "c2": 6 * 8}
+    assert column("eval_scores", 3) == {"b0": 344, "b1": 6 * 14, "c1": C1_REQUESTS, "c2": 5 * 8}
     assert column("eval_token_limit", 3) == {"c4": 3}
     head = tables["eval_scores"].splitlines()[0]
     assert head == pilot["pilot_scores"].splitlines()[0] and head.split(",")[5] == "prompt"

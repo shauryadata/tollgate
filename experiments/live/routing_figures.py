@@ -23,7 +23,7 @@ FAMILY_ROUTER, ROUTER, ORACLE, MIX = *S.SERIES[:3], S.INK_2
 REFERENCE = "opus-xhigh"
 HALO = {"path_effects": [withStroke(linewidth=2.6, foreground="white")], "zorder": 6}  # a name may cross a line
 # Where the name of an arm sits next to its point: offset in points, then alignment.
-BESIDE = {"haiku-low": (7, -9, "left"), "haiku-med": (8, -7, "left"), "haiku-high": (8, -7, "left"),
+BESIDE = {"haiku-med": (8, -7, "left"), "haiku-high": (8, -7, "left"),
           "sonnet-low": (-7, 9, "right"), "sonnet-med": (8, -9, "left"), "opus-xhigh": (-2, 10, "center")}
 
 
@@ -98,7 +98,7 @@ def frontier_pooled(evaluation: dict, routing: dict) -> None:
     S.note(ax, 0.25, head["mix"], f"at 25%: {100 * gain:+.1f} points\n[{100 * i['low']:.1f}, {100 * i['high']:.1f}]",
            xytext=(6, -20), textcoords="offset points", va="top", color=S.INK, **HALO)
     ax.set_ylabel("Quality (share correct) on held-out tasks")
-    ax.set_title("Pooled workload: router against the best mix, six Claude arms")
+    ax.set_title("Pooled workload: router against the best mix, five Claude arms")
     frontier_legend(fig, ax, routing)
     S.save(fig, "live/frontier_pooled", pd.DataFrame(rows))
 
