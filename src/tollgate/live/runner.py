@@ -81,6 +81,7 @@ class Runner:
         self.manifest, self.prompts, self.tokens_per_char = manifest, prompts, tokens_per_char or {}
         self.measured_before = measured_before or {}
         self.sleep, self.say = sleep, say
+        self._stopped: str | None = None  # the first answer that rules out sending more, such as a spending limit
         self._sent: dict[str, list[str]] = {}
         self._read: dict[str, list[Ended]] = {}
         self._specs: dict[str, list[Spec]] = {}
@@ -285,7 +286,7 @@ class Runner:
         self.say(f"  {chunk}: ${usd:.4f} for {', '.join(f'{n} {k}' for k, n in sorted(kinds.items()))}")
         if invalid:
             # The same request would fail again, and a spending limit set in the Console looks like this too.
-            raise NeedsAttention(f"the API rejected a request in {chunk}. {invalid}")
+            self._stopped = self._stopped or f"the API rejected a request in {chunk}. {invalid}"
 
     # Batches.
 
@@ -335,8 +336,9 @@ class Runner:
         except NotCreated as err:
             self.ledger.void(chunk, f"refused: {err}")
             if not err.retryable:
-                raise NeedsAttention(f"{chunk} was refused. {err}") from err
-            self.say(f"  {chunk}: {err}, trying again later")
+                self._stopped = self._stopped or f"{chunk} was refused. {err}"
+            else:
+                self.say(f"  {chunk}: {err}, trying again later")
             return
         except OutcomeUnknown as err:
             self.say(f"  {chunk}: no answer ({err}), looking for the batch before going on")
@@ -384,7 +386,7 @@ class Runner:
         unfinished = {g.block for g in groups} | {s.block for s in self.specs(run) if s.custom_id in out}
         if not unfinished or min(unfinished) > last_block:
             return []
-        problem = self.refused_too_often(run) or self.store.disk_problem()
+        problem = self._stopped or self.refused_too_often(run) or self.store.disk_problem()
         if problem and self.ledger.in_flight:
             return []  # what is out will be paid for, so it is collected before the run stops
         if problem:
@@ -427,7 +429,7 @@ class Runner:
             chunks = [group.specs[:first]] if state == "not sent" else [
                 group.specs[i:i + most] for i in range(0, len(group.specs), most)]
             for specs in chunks:
-                if self.store.disk_problem():
+                if self._stopped or self.store.disk_problem():
                     return sent, None  # `_open_groups` stops the run, once what is out has been collected
                 count, reason = self._room(self._price(group.arm, group.family, specs, run),
                                            self.config.runs[run].stops_at_cap)
@@ -465,7 +467,7 @@ class Runner:
             else:
                 silent = 0
                 if not self.ledger.in_flight and not [g for g in self.plan(run, hold) if g.block <= last_block]:
-                    problem = self.refused_too_often(run)
+                    problem = self._stopped or self.refused_too_often(run)
                     if problem:
                         raise NeedsAttention(problem)
                     return True
@@ -525,7 +527,7 @@ class Runner:
         """The smoke test and the latency probe. Every request has its own ledger lines."""
         self._refuse_what_does_not_belong_here(run)
         self._close_interrupted_requests()
-        if problem := self.refused_too_often(run):
+        if problem := self._stopped or self.refused_too_often(run):
             raise NeedsAttention(problem)  # a restart does not get around it
         self._refuse_if_the_whole_run_does_not_fit(run)
         mode = self.config.runs[run].mode
@@ -539,7 +541,7 @@ class Runner:
                 left.sort(key=lambda pair: (pair[1].family != "mmlu_pro", pair[1].task_index))
             for group, spec in left:
                 self._one(run, group, spec, mode, call)
-                if problem := self.refused_too_often(run):
+                if problem := self._stopped or self.refused_too_often(run):
                     raise NeedsAttention(problem)
 
     def _one(self, run: str, group: Group, spec: Spec, mode: str, call: Callable[[dict], Timed]) -> None:

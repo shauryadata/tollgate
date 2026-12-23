@@ -5,6 +5,7 @@ import re
 from collections import Counter
 from dataclasses import replace
 
+import httpx2
 import pytest
 from live_fakes import Bench
 from test_live_runner import STEPS, Crash
@@ -364,6 +365,36 @@ def test_a_full_disk_stops_the_run_cleanly_and_the_same_command_goes_on(bench, m
     assert {s.block for s in specs(bench) if s.custom_id in sent(bench)} == {1}
     assert bench.runner().run_batches("c1")
     assert Counter(sent(bench)) == Counter(s.custom_id for s in specs(bench))
+
+
+def test_a_spending_limit_in_the_console_stops_the_run_cleanly_and_the_same_command_goes_on(bench):
+    """It happened on Dec 23. The API makes no more batches, and some that are out come back rejected and unbilled."""
+    with_batch(bench, first_chunk=3)
+    bench.server.polls_needed = 3
+    create, asked = bench.server._create_batch, []
+
+    def limited(body, request):
+        if len(bench.server.batches) < 8:
+            return create(body, request)
+        asked.append(len(body["requests"]))
+        return httpx2.Response(400, json={"type": "error", "error": {
+            "type": "invalid_request_error", "message": "You have reached your specified workspace API usage limits."}})
+
+    bench.server._create_batch = limited
+    bench.server.outcome = lambda custom_id, params: "errored:invalid_request_error" if asked else "succeeded"
+    with pytest.raises(NeedsAttention, match="You have reached your specified workspace API usage limits"):
+        bench.runner().run_batches("c1")
+    after = bench.runner()
+    assert not after.ledger.in_flight and after.ledger.actual_usd == pytest.approx(bench.server.billed, rel=1e-12)
+    assert len(asked) == 1  # one refusal is enough to know
+    rejected = sum(c["failed_requests"] for c in after.block_counts("c1"))
+    assert rejected and after.progress("c1")["answered"] == len(sent(bench)) - rejected
+
+    bench.server._create_batch, bench.server.outcome = create, lambda custom_id, params: "succeeded"
+    assert bench.runner().run_batches("c1")
+    p = bench.runner().progress("c1")
+    assert (p["answered"], p["left"], p["gave_up"]) == (C1_REQUESTS, 0, 0)
+    assert len(sent(bench)) == C1_REQUESTS + rejected  # what was rejected is sent once more, and nothing else is
 
 
 def test_a_dry_run_says_how_much_disk_is_free(bench, monkeypatch):
