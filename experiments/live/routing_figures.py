@@ -23,7 +23,7 @@ FAMILY_ROUTER, ROUTER, ORACLE, MIX = *S.SERIES[:3], S.INK_2
 REFERENCE = "opus-xhigh"
 HALO = {"path_effects": [withStroke(linewidth=2.6, foreground="white")], "zorder": 6}  # a name may cross a line
 # Where the name of an arm sits next to its point: offset in points, then alignment.
-BESIDE = {"haiku-off": (7, -9, "left"), "haiku-med": (8, -7, "left"), "haiku-high": (8, -7, "left"),
+BESIDE = {"haiku-low": (7, -9, "left"), "haiku-med": (8, -7, "left"), "haiku-high": (8, -7, "left"),
           "sonnet-low": (-7, 9, "right"), "sonnet-med": (8, -9, "left"), "opus-xhigh": (-2, 10, "center")}
 
 

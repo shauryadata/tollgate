@@ -18,14 +18,21 @@ from tollgate.live.routing import FAMILY_SIZE, WORKLOADS, Table, of_workload, st
 
 CLAUDE6 = ("haiku-low", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh")
 CLAUDE3 = ("haiku-med", "sonnet-med", "opus-xhigh")  # one arm per model, chosen before the evaluation answers
+RETIRED = "haiku-off"  # left the menu on Dec 23, because it was refused too often
 BANK5 = ("deepseek-v4-flash", "deepseek-v4-pro", "glm-5-3-flash", "glm-5.3", "kimi-k2.7-code")
 MENUS = {"claude6": (CLAUDE6, "opus-xhigh"), "claude3": (CLAUDE3, "opus-xhigh"), "bank5": (BANK5, "deepseek-v4-pro"),
          "all11": (CLAUDE6 + BANK5, "opus-xhigh")}
+# The bank's models answered the bank's MMLU-Pro prompt and Claude answers ours, so the two meet on coding only.
+ONLY_ON = {"all11": ("livecodebench",)}
 STEPS = (("haiku-low", "haiku-med"), ("haiku-med", "haiku-high"), ("haiku-low", "haiku-high"),
          ("sonnet-low", "sonnet-med"))  # one model, less effort and more
 RUNS = ("p1", "p2", "b0", "b1", "c0", "c1", "c2")  # the others ask some of the same tasks a third time
 WORDING = {"mmlu_pro": "answer_only", "livecodebench": "bank"}  # the prompt whose answers count in each family
 Z = 1.959963984540054
+
+
+def workloads(menu: str) -> tuple[str, ...]:
+    return ONLY_ON.get(menu, tuple(WORKLOADS))
 
 
 def load_scores(folder: Path = LIVE_RESULTS) -> pd.DataFrame:
@@ -182,6 +189,77 @@ def by_category(t: Table) -> list[dict]:
         out += [{"category": category, "tasks": len(rows.Q), "arm": arm, "quality": share(int(q), len(rows.Q)),
                  "cost_usd": float(c)} for arm, q, c in zip(t.names, rows.Q.sum(0), rows.C.mean(0), strict=True)
                 if arm in CLAUDE6]
+    return out
+
+
+# What the refusals of Dec 23 changed. None of this enters a router, a mix, or an oracle.
+
+REFUSAL_GROUPS = (("MMLU-Pro, the bank's prompt, Dec 22", "mmlu_pro", ("p1", "p2")),
+                  ("MMLU-Pro, the bank's prompt, Dec 23, calibration", "mmlu_pro", ("b0",)),
+                  ("MMLU-Pro, the bank's prompt, Dec 23, block 1", "mmlu_pro", ("b1",)),
+                  ("MMLU-Pro, the answer-only prompt", "mmlu_pro", ("cprobe", "c0", "c1", "c2")),
+                  ("LiveCodeBench, Dec 22", "livecodebench", ("p1",)),
+                  ("LiveCodeBench, from Dec 23 on", "livecodebench", ("b0", "b1", "cprobe", "c0", "c1", "c2")))
+
+
+def refusals(scores: pd.DataFrame) -> list[dict]:
+    """How often each arm was refused, before and after the change of prompt."""
+    out = []
+    for group, family, runs in REFUSAL_GROUPS:
+        mine = scores[(scores["family"] == family) & scores["run"].isin(runs) & (scores["status"] == "succeeded")]
+        out += [{"group": group, "arm": arm, "refused": share(int((g["outcome"] == "refused").sum()), len(g))}
+                for arm in (RETIRED, *CLAUDE6) if len(g := mine[mine["arm"] == arm])]
+    return out
+
+
+def under(rows: pd.DataFrame) -> dict:
+    """What an arm did under one prompt, as means over its answers."""
+    return {"answers": len(rows), "quality": float(rows["quality"].mean()),
+            "list_cost_usd": float(rows["list_cost_usd"].mean()), "input_tokens": float(rows["input_tokens"].mean()),
+            "thinking_tokens": float(rows["thinking_tokens"].mean()),
+            "visible_tokens": float((rows["output_tokens"] - rows["thinking_tokens"]).mean()),
+            "thought": share(int((rows["thinking_tokens"] > 0).sum()), len(rows)),
+            "refused": int((rows["outcome"] == "refused").sum()),
+            "cut_off": int((rows["outcome"] == "truncated").sum())}
+
+
+def prompts_compared(scores: pd.DataFrame) -> list[dict]:
+    """The same calibration questions under both prompts, for the arms that answered both.
+
+    Every question was asked twice under each prompt. It counts with the mean of its answers, so the pairs are questions
+    and not answers.
+    """
+    asked = tasks_of("cal")
+    asked = asked.loc[asked["family"] == "mmlu_pro", "task_id"]
+    rows = scores[scores["task_id"].isin(asked) & scores["run"].isin(("p1", "p2", "b0", "c0"))
+                  & (scores["status"] == "succeeded")]
+    out = []
+    for arm in CLAUDE6:
+        parts = [rows[(rows["arm"] == arm) & (rows["prompt"] == p)] for p in ("bank", "answer_only")]
+        both = set(parts[0]["task_id"]) & set(parts[1]["task_id"])
+        if both:
+            old, new = (p[p["task_id"].isin(both)] for p in parts)
+            a, b = (p.groupby("task_id")["quality"].mean() for p in (old, new))
+            out.append({"arm": arm, "tasks": len(both), "bank": under(old), "answer_only": under(new),
+                        "quality": paired(a.to_numpy(float), b.loc[a.index].to_numpy(float)),
+                        "cost_ratio": float(new["list_cost_usd"].mean() / old["list_cost_usd"].mean())})
+    return out
+
+
+def retired_arm(scores: pd.DataFrame) -> list[dict]:
+    """What the arm that left the menu scored, and how often it was refused. A refusal counts as wrong."""
+    out = []
+    for run in ("p1", "p2", "b1"):
+        for family in FAMILY_SIZE:
+            mine = scores[(scores["arm"] == RETIRED) & (scores["run"] == run) & (scores["family"] == family)]
+            if len(mine):
+                answered = mine[mine["outcome"] != "refused"]
+                out.append({"run": run, "family": family, "tasks": len(mine),
+                            "quality": share(int(mine["quality"].sum()), len(mine)),
+                            "quality_when_answered": share(int(answered["quality"].sum()), len(answered)),
+                            "refused": share(len(mine) - len(answered), len(mine)),
+                            "cut_off": share(int((mine["outcome"] == "truncated").sum()), len(mine)),
+                            "list_cost_usd": float(mine["list_cost_usd"].mean())})
     return out
 
 

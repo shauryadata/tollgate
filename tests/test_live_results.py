@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from tollgate.live.bank import load_manifest
+from tollgate.live.build import run_specs
 from tollgate.live.config import LIVE_RESULTS, load_config
 from tollgate.live.report import load_tables
 from tollgate.paths import FIGURES, ROOT
@@ -138,19 +139,35 @@ def built(name):
 
 
 def test_every_task_and_arm_of_the_gate_has_exactly_one_row():
+    """Run by run, and then the table that the resume prompt asks for, across the runs."""
     rows, config, m = built("eval_scores"), load_config(), load_manifest()
-    for name in ("b0", "b1", "b2"):
-        run, mine = config.runs[name], rows[rows["run"] == name]
-        for part, tasks in ((run.sample_index, run.tasks), (1, run.repeat)):
-            for family, count in tasks.items():
-                asked = m[(m["split"] == run.split) & (m["family"] == family) & (m["order"] < count)]["task_id"]
-                assert len(asked) == count
-                got = mine[(mine["family"] == family) & (mine["sample_index"] == part)]
-                assert sorted(zip(got["arm"], got["task_id"], strict=True)) == sorted(
-                    (arm, task) for arm in run.arms for task in asked), f"{name}, {family}, sample {part}"
+    for name in ("b0", "b1", "c0", "c1", "c2"):
+        mine = rows[rows["run"] == name]
+        wanted = [(s.arm, s.task_id, s.sample_index, s.prompt) for s in run_specs(config, name, m)]
+        assert sorted(mine[["arm", "task_id", "sample_index", "prompt"]].itertuples(index=False, name=None)) == sorted(
+            wanted), name
         given_up = mine[mine["status"] != "succeeded"]
         assert (given_up["attempts"] == config.batch["max_attempts"]).all() and (given_up["quality"] == 0).all()
-    assert set(rows["run"]) == {"bsmoke", "b0", "b1", "b2"}
+    assert set(rows["run"]) == {"bsmoke", "b0", "b1", "cprobe", "c0", "c1", "c2"}
+
+    from tollgate.live.evaluation import CLAUDE6, load_answers
+
+    answers, kept = load_answers(), config.runs["c1"].tasks["mmlu_pro"]
+    for (family, sample), count in {("mmlu_pro", 0): kept, ("livecodebench", 0): 967, ("mmlu_pro", 1): 200,
+                                    ("livecodebench", 1): 100}.items():
+        asked = m[(m["split"] == "eval") & (m["family"] == family) & (m["order"] < count)]["task_id"]
+        got = answers[(answers["split"] == "eval") & (answers["family"] == family)
+                      & (answers["sample_index"] == sample)]
+        assert sorted(zip(got["arm"], got["task_id"], strict=True)) == sorted((a, t) for a in CLAUDE6 for t in asked)
+    assert set(answers.loc[answers["family"] == "mmlu_pro", "prompt"]) == {"answer_only"}
+
+
+def test_the_banks_mmlu_pro_prompt_was_never_sent_after_the_stop():
+    rows, stopped = built("eval_scores"), "2026-12-23T16:40:00Z"
+    old = rows[(rows["family"] == "mmlu_pro") & (rows["prompt"] == "bank")]
+    assert set(old["run"]) == {"bsmoke", "b0", "b1"} and old["sent_at"].max() < stopped
+    assert rows.loc[rows["arm"] == "haiku-off", "sent_at"].max() < stopped
+    assert (rows.loc[(rows["family"] == "mmlu_pro") & (rows["sent_at"] > stopped), "prompt"] == "answer_only").all()
 
 
 def test_gate_2b_kept_to_its_cap_and_batches_cost_half():
@@ -178,8 +195,11 @@ def test_gate_2b_tables_hold_the_pilots_columns_and_no_text():
 
 def test_the_side_check_asks_every_cut_off_answer_again_and_stays_out_of_the_main_table():
     rows, again = built("eval_scores"), built("eval_token_limit")
-    cut = rows[(rows["run"] == "b1") & (rows["outcome"] == "truncated")]
-    assert set(again["run"]) == {"b4"} and "b4" not in set(rows["run"])
+    from tollgate.live.evaluation import CLAUDE6
+
+    cut = rows[(rows["outcome"] == "truncated") & rows["arm"].isin(CLAUDE6) & (
+        (rows["run"] == "c1") | ((rows["run"] == "b1") & (rows["family"] == "livecodebench")))]
+    assert set(again["run"]) == {"c4"} and "c4" not in set(rows["run"])
     assert sorted(zip(cut["arm"], cut["task_id"], strict=True)) == sorted(zip(again["arm"], again["task_id"],
                                                                               strict=True))
 
@@ -207,8 +227,18 @@ def test_the_new_gate_followed_its_own_rules():
     check, limits = stored("api_check_2b"), stored("grader_parity")["gate_2b"]
     assert check["all_ok"] and all(m["equal"] for m in check["prices"]["models"].values())
     assert all(limits[f]["agreement"] >= limits[f]["target"] for f in ("mmlu_pro", "livecodebench"))
-    rule, run = stored("stop_rule"), load_config().runs["b1"]
-    assert run.tasks == {"mmlu_pro": rule["mmlu_pro_kept"], "livecodebench": 967}
+    rule, run = stored("stop_rule")["applied"], load_config().runs["c1"]
+    assert [a["when"] for a in rule] == ["after the calibration", "after block 1"]
+    assert run.tasks == {"mmlu_pro": rule[-1]["mmlu_pro_kept"], "livecodebench": 967}
+
+
+def test_the_probe_and_the_calibration_passed_before_the_main_run():
+    probe, check = stored("probe_check"), stored("api_check_2b_probe")
+    assert probe["passed"] and all(probe["checks"].values()) and check["all_ok"]
+    assert sum(r["answers"] for r in probe["arms"]) == 70 and not sum(r["refused"] for r in probe["arms"])
+    found = stored("calibration_check")
+    assert not found["stop"] and not found["drop_haiku_low"] and found["total_usd"] < found["cap_usd"]
+    assert sum(r["answers"] for r in found["arms"]) == 6 * 256 + 88
 
 
 def test_the_refusals_of_block_1_are_counted_and_our_requests_had_not_changed():

@@ -35,7 +35,7 @@ def test_arms_are_the_corrected_table():
 
 def test_the_config_states_where_prices_come_from_and_the_cap():
     assert CONFIG.price_source["source"].startswith("https://platform.claude.com/docs/")
-    assert CONFIG.price_source["checked"].isoformat() == "2026-12-22"
+    assert CONFIG.price_source["checked"].isoformat() == "2026-12-23"
     assert CONFIG.caps == {"gate": "2B", "usd": 70.0, "measured_multiplier": 1.5, "finished": {"2A": 30.0}}
     assert (CONFIG.cap("2A"), CONFIG.cap("2B")) == (30.0, 70.0) and CONFIG.gates == ["2A", "2B"]
 

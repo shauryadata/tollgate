@@ -2,7 +2,7 @@
 
 Reads only what is in git: the score tables of both gates, the bank's answers under our graders, the flags, and the
 manifest. docs/live/ANALYSIS-PLAN-2B.md says what is computed and why. It was committed before the first evaluation
-request.
+request, and its amendment of Dec 23 before the first request with the new prompt.
 """
 
 import json
@@ -24,7 +24,8 @@ BANK_AT = 0.5  # Gate 1 gives the bank's gain at half the reference's cost
 def load(folder: Path = LIVE_RESULTS) -> dict:
     answers, bank = E.load_answers(folder), pd.read_csv(folder / "bank_scores.csv")
     limit = folder / "eval_token_limit.csv"
-    return {"answers": answers, "bank": bank, "again": pd.read_csv(limit) if limit.exists() else None,
+    return {"answers": answers, "scores": E.load_scores(folder), "bank": bank,
+            "again": pd.read_csv(limit) if limit.exists() else None,
             "spend": pd.read_csv(folder / "eval_spend.csv"), "plans": pd.read_csv(folder / "eval_plans.csv")}
 
 
@@ -40,11 +41,13 @@ def evaluation(data: dict, cap: float) -> dict:
         "noise": E.noise(answers), "by_category": E.by_category(t),
         "token_limit": None if data["again"] is None else E.token_limit(first, data["again"], planned),
         "calibration": calibration(answers), "spend": spend_summary(data["spend"], data["plans"], cap),
+        "refusals": E.refusals(data["scores"]), "prompts": E.prompts_compared(data["scores"]),
+        "retired_arm": E.retired_arm(data["scores"]),
     }
 
 
 def calibration(answers: pd.DataFrame) -> list[dict]:
-    """The new arm next to the five of Gate 2A, on the same 216 tasks."""
+    """The six arms on the 216 calibration tasks: MMLU-Pro with the new prompt, coding as it always was."""
     first = answers[(answers["split"] == "cal") & (answers["sample_index"] == 0)]
     return [{"arm": arm, "family": family, **arm_row(first[(first["arm"] == arm) & (first["family"] == family)])}
             for arm in E.CLAUDE6 for family in ("mmlu_pro", "livecodebench")]
@@ -78,17 +81,17 @@ def routing(data: dict, resamples: int = A.RESAMPLES, workers: int = 5) -> dict:
     sensitivity = []
     for name, dropped in without.items():
         parts = {s: E.table(answers, bank, s, without=dropped)[0] for s in ("cal", "eval")}
-        sensitivity += [{"variant": name, "menu": "claude6", "protocol": "60_splits", **r}
-                        for r in A.headline_of(parts["eval"], **options)]
-        sensitivity += [{"variant": name, "menu": "claude6", "protocol": "cold_start", **r}
+        pooled = {"variant": name, "menu": "claude6", "workload": "pooled"}
+        sensitivity += [{**pooled, "protocol": "60_splits", **r} for r in A.headline_of(parts["eval"], **options)]
+        sensitivity += [{**pooled, "protocol": "cold_start", **r}
                         for r in A.cold_headline(parts["cal"], parts["eval"], **options)]
     theirs = {s: E.table(answers, bank, s, grade="quality_bank")[0] for s in ("cal", "eval")}
     for menu in ("bank5", "all11"):
-        q = Question(menu, "category", "pooled")
-        sensitivity += [{"variant": "the_banks_own_scores", "menu": menu, "protocol": "60_splits", **r}
-                        for r in A.headline_of(theirs["eval"], q, **options)]
-    sensitivity += [{"variant": "shuffled_categories", "menu": "claude6", "protocol": "60_splits", **r}
-                    for r in A.shuffled_control(ev)]
+        q = Question(menu, "category", E.workloads(menu)[0])
+        sensitivity += [{"variant": "the_banks_own_scores", "menu": menu, "workload": q.workload,
+                         "protocol": "60_splits", **r} for r in A.headline_of(theirs["eval"], q, **options)]
+    sensitivity += [{"variant": "shuffled_categories", "menu": "claude6", "workload": "pooled",
+                     "protocol": "60_splits", **r} for r in A.shuffled_control(ev)]
 
     first, second, counts = E.two_answers(answers, bank)
     gate_1 = json.loads((results.RESULTS / "bank.json").read_text())["sixty_splits"]

@@ -13,7 +13,7 @@ import numpy as np
 from tollgate.data.splits import BANK_SEEDS
 from tollgate.evaluate import frontier
 from tollgate.live import routing as R
-from tollgate.live.evaluation import MENUS
+from tollgate.live.evaluation import MENUS, workloads
 from tollgate.live.routing import FRACTIONS, ROUTERS, WORKLOADS, Pipeline, Question, Table
 from tollgate.optim import dual
 from tollgate.optim.problem import InfeasibleError, RoutingProblem
@@ -25,7 +25,6 @@ SHARES = (0.02, 0.05, 0.10, 0.30, 0.50)  # of the tasks, for the learning curve
 HEADLINE = Question("claude6", "category", "pooled")
 FIRST, SECOND = 0.25, 0.50  # the budgets of the headline and of the number next to it
 POLICIES = (*ROUTERS, "oracle")
-QUESTIONS = tuple(Question(m, r, w) for m in MENUS for r in ROUTERS for w in WORKLOADS)
 
 
 def spread(values: np.ndarray) -> dict | None:
@@ -107,7 +106,7 @@ def cold_table(cal: Table, ev: Table) -> tuple[Table, np.ndarray]:
 
 def frontiers(cal: Table, ev: Table, *, menus=MENUS, resamples: int = RESAMPLES, workers: int = 5) -> dict:
     """Every workload, menu, protocol, router, and budget, with intervals, and the curves for the figures."""
-    questions = [Question(m, r, w) for m in menus for r in POLICIES for w in WORKLOADS]
+    questions = [Question(m, r, w) for m in menus for r in POLICIES for w in workloads(m)]
     asked = tuple(q for q in questions if q.router != "oracle")
     masks = R.split_masks(ev.family)
     both, is_cal = cold_table(cal, ev)

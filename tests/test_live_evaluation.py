@@ -163,6 +163,65 @@ def test_what_the_token_limit_took():
     assert nothing["cut_off"] == 0 and nothing["output_tokens_mean"] is None
 
 
+def test_the_banks_models_meet_claude_on_coding_only():
+    assert E.workloads("all11") == ("livecodebench",) and E.MENUS["all11"][0] == E.CLAUDE6 + E.BANK5
+    assert all(E.workloads(m) == ("pooled", "mmlu_pro", "livecodebench") for m in ("claude6", "claude3", "bank5"))
+
+
+def scored(arm, run, prompt, values, sample=0, family="mmlu_pro", **more):
+    row = {"arm": arm, "run": run, "prompt": prompt, "sample_index": sample, "family": family, "status": "succeeded",
+           "list_cost_usd": 0.004, "input_tokens": 1500, "output_tokens": 300, "thinking_tokens": 100}
+    return [{**row, "task_id": f"{family[0]}:{i}", "quality": int(q == 1), **more, "outcome": {
+        1: "correct", 0: "wrong", "r": "refused", "x": "truncated"}[q]} for i, q in enumerate(values)]
+
+
+def test_the_two_prompts_are_compared_question_by_question(monkeypatch):
+    monkeypatch.setattr(E, "tasks_of", lambda split: pd.DataFrame({"task_id": [f"m:{i}" for i in range(4)] + ["l:0"],
+                                                                  "family": ["mmlu_pro"] * 4 + ["livecodebench"]}))
+    new = {"list_cost_usd": 0.001, "input_tokens": 300, "output_tokens": 420, "thinking_tokens": 400}
+    rows = pd.DataFrame([
+        *scored("haiku-med", "p1", "bank", [1, 1, 0, 0]), *scored("haiku-med", "p2", "bank", [1, 0, 0, 0], 1),
+        *scored("haiku-med", "c0", "answer_only", [1, 1, 1, 0], **new),
+        *scored("haiku-med", "c0", "answer_only", [1, 1, 0, "r"], 1, **new),
+        *scored("haiku-med", "cprobe", "answer_only", [0, 0, 0, 0], **new),   # a probe is not a sample
+        *scored("haiku-low", "c0", "answer_only", [1, 1, 1, 1]),              # never saw the old prompt
+        *scored("haiku-off", "p1", "bank", [1, 1, 1, 1])])
+    row, = E.prompts_compared(rows)
+    assert (row["arm"], row["tasks"], row["bank"]["answers"], row["answer_only"]["answers"]) == ("haiku-med", 4, 8, 8)
+    assert (row["bank"]["quality"], row["answer_only"]["quality"]) == (3 / 8, 5 / 8)
+    # Question by question: 1 to 1, 0.5 to 1, 0 to 0.5, 0 to 0.
+    assert row["quality"]["difference"] == pytest.approx(0.25) and row["quality"]["tasks"] == 4
+    assert (row["quality"]["better"], row["quality"]["worse"]) == (2, 0)
+    d = np.array([0, 0.5, 0.5, 0])
+    assert row["quality"]["high"] - 0.25 == pytest.approx(E.Z * d.std(ddof=1) / 2)
+    assert (row["bank"]["visible_tokens"], row["answer_only"]["visible_tokens"]) == (200, 20)
+    assert row["cost_ratio"] == pytest.approx(0.25) and row["answer_only"]["refused"] == 1
+
+
+def test_the_retired_arm_is_counted_with_and_without_its_refusals():
+    rows = pd.DataFrame([*scored("haiku-off", "b1", "bank", [1, 0, "r", "r"]),
+                         *scored("haiku-off", "b1", "bank", [1, 1, "x"], family="livecodebench"),
+                         *scored("haiku-med", "b1", "bank", [1, 1, 1, 1])])
+    choice, code = E.retired_arm(rows)
+    assert (choice["run"], choice["family"], choice["tasks"]) == ("b1", "mmlu_pro", 4)
+    assert (choice["quality"]["count"], choice["quality"]["of"]) == (1, 4)
+    assert (choice["quality_when_answered"]["of"], choice["refused"]["count"]) == (2, 2)
+    assert code["refused"]["count"] == 0 and code["cut_off"]["count"] == 1 and code["quality"]["share"] == 2 / 3
+
+
+def test_refusals_are_counted_by_prompt():
+    rows = pd.DataFrame([*scored("sonnet-low", "p1", "bank", [1, 1]),
+                         *scored("sonnet-low", "b1", "bank", ["r", "r", 1]),
+                         *scored("sonnet-low", "c0", "answer_only", [1, 1]),
+                         *scored("sonnet-low", "c1", "answer_only", [1, "r"]),
+                         *scored("haiku-off", "b1", "bank", ["r"], family="livecodebench")])
+    found = {(r["group"], r["arm"]): (r["refused"]["count"], r["refused"]["of"]) for r in E.refusals(rows)}
+    assert found == {("MMLU-Pro, the bank's prompt, Dec 22", "sonnet-low"): (0, 2),
+                     ("MMLU-Pro, the bank's prompt, Dec 23, block 1", "sonnet-low"): (2, 3),
+                     ("MMLU-Pro, the answer-only prompt", "sonnet-low"): (1, 4),
+                     ("LiveCodeBench, from Dec 23 on", "haiku-off"): (1, 1)}
+
+
 def test_the_committed_flags_split_into_text_rules_and_gate_2a_findings():
     by_text, from_answers = E.load_flags()
     assert from_answers == {"mmlu_pro:3725", "livecodebench:arc188_c"} and len(by_text) == 24

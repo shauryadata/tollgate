@@ -111,7 +111,7 @@ def frontier(menu: str, protocol: str) -> Table:
     cell = {(r["workload"], r["router"], r["budget"]): r for r in found}
     rows = [[WORKLOAD[w], pct(b, 0), of(cell[w, "category", b], "mix"), of(cell[w, "category", b], "quality"),
              gain(cell[w, "category", b]), gain(cell[w, "family", b]), of(cell[w, "oracle", b], "quality")]
-            for w in WORKLOAD for b in budgets(found)]
+            for w in WORKLOAD for b in budgets(found) if (w, "category", b) in cell]
     return (f"{MENU[menu]}, {PROTOCOL[protocol].lower()}", rows_table(
         ["Workload", "Budget", "Best mix", "Category router", "Its gain, points", "Family router's gain, points",
          "Oracle"], rows), f"`{R}` `frontiers[menu={menu},protocol={protocol},...]`")
@@ -120,7 +120,8 @@ def frontier(menu: str, protocol: str) -> Table:
 def menus() -> Table:
     found = [r for r in results.read(R)["frontiers"] if r["router"] == "category" and r["protocol"] == "60_splits"]
     cell = {(r["menu"], r["workload"], r["budget"]): r for r in found}
-    rows = [[MENU[m], WORKLOAD[w], *(gain(cell[m, w, b]) for b in budgets(found))] for m in MENU for w in WORKLOAD]
+    rows = [[MENU[m], WORKLOAD[w], *(gain(cell[m, w, b]) for b in budgets(found))] for m in MENU for w in WORKLOAD
+            if (m, w, budgets(found)[0]) in cell]
     return ("Gain of the category router on every menu, points, 60 splits", rows_table(
         ["Menu", "Workload", *(pct(b, 0) for b in budgets(found))], rows),
         f"`{R}` `frontiers[router=category,protocol=60_splits,...]/gain`")
@@ -217,19 +218,70 @@ VARIANT = {"without_flagged_tasks": "Without the tasks flagged from their text",
 
 
 def sensitivity() -> Table:
-    full = {(r["menu"], r["protocol"], r["budget"]): r for r in results.read(R)["frontiers"]
-            if (r["workload"], r["router"]) == ("pooled", "category")}
+    full = {(r["menu"], r["workload"], r["protocol"], r["budget"]): r for r in results.read(R)["frontiers"]
+            if r["router"] == "category"}
     groups: dict[tuple, dict] = {}
     for r in results.read(R)["sensitivity"]:
-        groups.setdefault((r["variant"], r["menu"], r["protocol"]), {})[r["budget"]] = r
+        groups.setdefault((r["variant"], r["menu"], r["workload"], r["protocol"]), {})[r["budget"]] = r
     rows = []
-    for (variant, menu, protocol), at in groups.items():
-        rows.append([VARIANT[variant], MENU[menu], PROTOCOL[protocol],
+    for (variant, menu, workload, protocol), at in groups.items():
+        rows.append([VARIANT[variant], f"{MENU[menu]}, {WORKLOAD[workload]}", PROTOCOL[protocol],
                      *(gain(at[b], "gain", "interval") if at[b]["gain"] else NOT_FEASIBLE for b in (0.25, 0.5)),
-                     *(gain(full[menu, protocol, b]) for b in (0.25, 0.5))])
-    return ("Sensitivity of the pooled gain, category router, points", rows_table(
-        ["Variant", "Menu", "Protocol", "At 25%", "At 50%", "As reported, 25%", "As reported, 50%"], rows),
+                     *(gain(full[menu, workload, protocol, b]) for b in (0.25, 0.5))])
+    return ("Sensitivity of the gain, category router, points", rows_table(
+        ["Variant", "Menu and workload", "Protocol", "At 25%", "At 50%", "As reported, 25%", "As reported, 50%"], rows),
         f"`{R}` `sensitivity`")
+
+
+# What the refusals of Dec 23 changed
+
+
+def refusals() -> Table:
+    found = results.read(E)["refusals"]
+    names = [f"`{a}`" for a in dict.fromkeys(["haiku-off", *arms()])]
+    cell = {(r["group"], f"`{r['arm']}`"): r["refused"] for r in found}
+    rows = [[g, *(f"{integer(c['count'])} of {integer(c['of'])}" if (c := cell.get((g, a))) else "" for a in names)]
+            for g in dict.fromkeys(r["group"] for r in found)]
+    return "Refused answers, by prompt", rows_table(["Prompt and time", *names], rows), f"`{E}` `refusals`"
+
+
+def refused_by_category() -> Table:
+    file = "live/refusal_check"
+    found = results.read(file)["block_1_by_category"]
+    cell, names = {(r["category"], r["arm"]): r for r in found}, results.read(file)["runs"]
+    order = [r["arm"] for r in names if (r["run"], r["family"]) == ("b1", "mmlu_pro")]
+    order = sorted(order, key=["haiku-off", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"].index)
+    rows = [[c, integer(cell[c, order[0]]["of"]), *(integer(cell[c, a]["refused"]) for a in order)]
+            for c in dict.fromkeys(r["category"] for r in found)]
+    return ("Refused in block 1 by subject, the bank's MMLU-Pro prompt", rows_table(
+        ["Subject", "Questions", *(f"`{a}`" for a in order)], rows), f"`{file}` `block_1_by_category`")
+
+
+def prompts() -> Table:
+    found = results.read(E)["prompts"]
+
+    def both(r: dict, key: str, fmt) -> str:
+        return f"{fmt(r['bank'][key])} to {fmt(r['answer_only'][key])}"
+
+    rows = [[f"`{r['arm']}`", both(r, "quality", pct), f"{points(r['quality']['difference'])} {bracket(r['quality'])}",
+             both(r, "list_cost_usd", usd), both(r, "input_tokens", integer), both(r, "thinking_tokens", integer),
+             both(r, "visible_tokens", integer), both(r, "thought", lambda v: pct(v["share"], 0))] for r in found]
+    return ("The same calibration questions under both prompts: the bank's to ours", rows_table(
+        ["Arm", "Quality", "Difference, points", "List cost per question", "Input tokens", "Thinking tokens",
+         "Visible tokens", "Answers with any thinking"], rows),
+        f"`{E}` `prompts`. {integer(found[0]['tasks'])} MMLU-Pro questions, each asked twice under each prompt")
+
+
+RUN_NAME = {"p1": "Calibration, Dec 22", "p2": "Calibration, asked again, Dec 22", "b1": "Block 1, Dec 23"}
+
+
+def retired_arm() -> Table:
+    rows = [[RUN_NAME[r["run"]], FAMILY[r["family"]], integer(r["tasks"]), with_interval(r["quality"]),
+             with_interval(r["quality_when_answered"]), rate(r["refused"]), usd(r["list_cost_usd"])]
+            for r in results.read(E)["retired_arm"]]
+    return ("The retired arm `haiku-off`, with the bank's prompts", rows_table(
+        ["Answers", "Family", "Tasks", "Quality, a refusal counts as wrong", "Quality where it answered", "Refused",
+         "List cost per task"], rows), f"`{E}` `retired_arm`. It is in no menu")
 
 
 def token_limit() -> Table:
@@ -277,11 +329,14 @@ def parity() -> Table:
 
 def stop_rule() -> Table:
     file = "live/stop_rule"
-    return "The stop rule after block 1", listing([
-        ("Spent", file, "spent_usd", cents), ("Gate total at the measured means", file, "total_usd", cents),
-        ("Gate total with the safety factor of 1.5", file, "total_with_the_safety_factor_usd", cents),
-        ("Cap", file, "cap_usd", cents), ("MMLU-Pro tasks planned", file, "mmlu_pro_planned", integer),
-        ("MMLU-Pro tasks kept", file, "mmlu_pro_kept", integer)]), ""
+    found = results.read(file)["applied"]
+    rows = [[label, *(fmt(a[key]) for a in found)] for label, key, fmt in (
+        ("Spent", "spent_usd", cents), ("Gate total at the measured means", "total_usd", cents),
+        ("Gate total with the safety factor of 1.5", "total_with_the_safety_factor_usd", cents),
+        ("Cap", "cap_usd", cents), ("MMLU-Pro tasks planned", "mmlu_pro_planned", integer),
+        ("MMLU-Pro tasks kept", "mmlu_pro_kept", integer))]
+    return ("The stop rule on cost", rows_table(["", *(a["when"].capitalize() for a in found)], rows),
+            f"`{file}` `applied`")
 
 
 def checks() -> Table:
@@ -298,11 +353,12 @@ def checks() -> Table:
          "summary/apart/false_claims", lambda v: pct(v[0], 0)),
         ("False claims of a gain on made-up data, as used here", "live/interval_check",
          "summary/centered/false_claims", lambda v: pct(v[0], 0)),
-        ("Everything the API did is as the docs say", "live/api_check_2b", "all_ok", yes)]), ""
+        ("Prices, models, and accounting are as the docs say, first check", "live/api_check_2b", "all_ok", yes),
+        ("The same, on the probe of the new prompt", "live/api_check_2b_probe", "all_ok", yes)]), ""
 
 
 def calibration() -> Table:
-    """All six arms on the calibration tasks: five from Gate 2A and the new one from this gate."""
+    """All six arms on the calibration tasks: MMLU-Pro with the new prompt, coding from three runs."""
     at = "calibration[arm=<id>,family={}]"
     rows = [(f"{name}: {label}", E, f"{at.format(f)}/{key}", fmt) for f, name in FAMILY.items() for label, key, fmt in
             (("tasks", "tasks", integer), ("quality", "quality", with_interval),
@@ -314,6 +370,7 @@ def calibration() -> Table:
 # In the order of the page. The report takes some of them by name.
 TABLES = {
     "headline": headline, "spend": spend, "stop rule": stop_rule, "checks": checks, "parity": parity,
+    "refusals": refusals, "refused by category": refused_by_category, "prompts": prompts, "retired arm": retired_arm,
     "calibration": calibration, "pooled arms": lambda: single_arms("pooled"),
     "mmlu arms": lambda: single_arms("mmlu_pro"), "code arms": lambda: single_arms("livecodebench"),
     "bank models": bank_models, "claude6": lambda: frontier("claude6", "60_splits"),
@@ -342,6 +399,8 @@ def page() -> list[str]:
            "- Gains are in points of quality: 1 point is 1 right answer more in 100. Brackets hold a 95% interval.",
            "  `docs/live/ANALYSIS-PLAN-2B.md` says how each number is made, and was committed before the answers.",
            "- Budgets are shares of the mean list cost of `opus-xhigh`. For the bank's models it is `deepseek-v4-pro`.",
+           "- On MMLU-Pro Claude answered this project's own prompt, which asks for the letter only. The bank's models",
+           "  answered the bank's prompt. So the two are compared on LiveCodeBench alone.",
            "- Results with all eleven options mix two kinds of cost: list price for Claude, and what the bank's",
            "  provider billed in September 2026.", ""]
     for build in TABLES.values():
