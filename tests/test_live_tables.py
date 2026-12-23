@@ -1,6 +1,7 @@
 """The Parquet tables, their schema page, the status screen, and the command line."""
 
 import subprocess
+from dataclasses import replace
 
 import pandas as pd
 import pyarrow.parquet as pq
@@ -91,15 +92,15 @@ def test_status_shows_what_the_gate_asks_for(bench):
     runner.ledger.submitted = lambda *a, **k: (_ for _ in ()).throw(KeyboardInterrupt())
     with pytest.raises(KeyboardInterrupt):
         runner.run_batches("p3")
-    text = "\n".join(status_lines(bench.config, bench.runner(), key=False, docker=None, free_gb=12.34))
+    text = "\n".join(status_lines(bench.config, [bench.runner()], key=False, docker=None, free_gb=12.34))
     for part in ("key present      no", "docker           not available", "free disk        12.3 GB",
                  "$0.0000 of the $25.00 cap", "1 chunks", "no batch id yet"):
         assert part in text
-    assert "yes" in status_lines(bench.config, bench.runner(), key=True, docker="29", free_gb=1)[0]
+    assert "yes" in status_lines(bench.config, [bench.runner()], key=True, docker="29", free_gb=1)[0]
 
 
 def test_dry_run_prints_count_and_cost_and_sends_nothing(bench, monkeypatch, capsys):
-    monkeypatch.setattr(cli, "_runner", lambda config, api=None: bench.runner())
+    monkeypatch.setattr(cli, "_runner", lambda config, api=None, gate=None: bench.runner())
     monkeypatch.setattr(cli, "refuse_shared_key", lambda: None)
     assert cli.main(["run", "p1"]) == 0
     printed = capsys.readouterr().out
@@ -108,12 +109,16 @@ def test_dry_run_prints_count_and_cost_and_sends_nothing(bench, monkeypatch, cap
     assert "DOES NOT FIT" in "\n".join(plan_lines(bench.config, Bench(bench.folder, cap=1.0).runner(), "p2"))
 
 
-def test_execute_needs_a_clean_preflight(bench, monkeypatch, capsys):
-    monkeypatch.setattr(cli, "_runner", lambda config, api=None: bench.runner())
+def test_execute_needs_a_clean_preflight_and_the_active_gate(tmp_path, monkeypatch, capsys):
+    benches = {gate: Bench(tmp_path, gate=gate) for gate in ("2A", "2B")}
+    monkeypatch.setattr(cli, "_runner", lambda config, api=None, gate=None: benches[gate].runner())
+    monkeypatch.setattr(cli, "load_config", lambda: benches["2B"].config)
     monkeypatch.setattr(cli, "refuse_shared_key", lambda: None)
     monkeypatch.setattr("tollgate.live.preflight.load_report", lambda: None)
-    assert cli.main(["run", "p1", "--execute"]) == 1
-    assert "preflight` first" in capsys.readouterr().out and not bench.server.calls
+    assert cli.main(["run", "b1", "--execute"]) == 1 and "preflight` first" in capsys.readouterr().out
+    assert cli.main(["run", "p1", "--execute"]) == 1 and "gate 2A is finished" in capsys.readouterr().out
+    assert cli.main(["run", "b1", "--blocks", "5"]) == 2 and "has 4" in capsys.readouterr().out
+    assert not any(b.server.calls for b in benches.values())
 
 
 def test_every_command_refuses_when_the_shared_key_is_set(monkeypatch, capsys):
@@ -124,14 +129,25 @@ def test_every_command_refuses_when_the_shared_key_is_set(monkeypatch, capsys):
         assert "refused: ANTHROPIC_API_KEY is set in the environment" in capsys.readouterr().out
 
 
-def test_preflight_reads_capabilities_and_measures_prompts(bench, tmp_path):
+def test_preflight_reads_capabilities_and_measures_prompts(tmp_path):
+    bench = Bench(tmp_path, gate="2B")
     report = preflight(bench.config, bench.api(), bench.manifest, bench.prompts, tmp_path / "preflight.json")
     assert report["problems"] == [] and why_not_ready(bench.config, report) is None
-    assert set(tokens_per_char(report)) == {(a, f) for a in bench.config.arms for f in bench.config.families}
+    arms = [a for a in bench.config.arms if a != "opus-med"]
+    assert set(tokens_per_char(report)) == {(a, f) for a in arms for f in bench.config.families}
+    measured = {(c["arm"], c["family"], c["split"]) for c in report["token_counts"]}
+    assert {(a, f, "eval") for a in arms for f in bench.config.families} <= measured
+    assert ("haiku-high", "mmlu_pro", "cal") in measured
+    calibration_only = {**report, "token_counts": [c for c in report["token_counts"] if c["split"] == "cal"]}
+    assert "does not cover" in why_not_ready(bench.config, calibration_only)
     bench.server.unsupported = {("claude-opus-5-6", "xhigh"), ("claude-haiku-5-5", "disabled")}
     problems = preflight(bench.config, bench.api(), bench.manifest, bench.prompts, tmp_path / "p.json")["problems"]
     assert problems == ["haiku-off: claude-haiku-5-5 does not support disabled thinking",
                         "opus-xhigh: claude-opus-5-6 does not support effort xhigh"]
+    bench.config = replace(bench.config, runs={**bench.config.runs, "b4": replace(
+        bench.config.runs["b4"], max_tokens=128_001)})
+    problems = preflight(bench.config, bench.api(), bench.manifest, bench.prompts, tmp_path / "p.json")["problems"]
+    assert "opus-xhigh: claude-opus-5-6 does not support this output limit" in problems
     assert "does not support" in why_not_ready(bench.config, {"problems": problems})
 
 

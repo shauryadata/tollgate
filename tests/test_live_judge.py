@@ -1,6 +1,7 @@
 """The judge check: what it asks, which answers it gets, what counts as a verdict, and that no verdict is a score."""
 
 import json
+from dataclasses import replace
 from functools import partial
 
 import numpy as np
@@ -11,6 +12,7 @@ from live_fakes import Bench
 from tollgate.live import __main__ as cli
 from tollgate.live import tables
 from tollgate.live.build import request_params
+from tollgate.live.config import load_config
 from tollgate.live.export import NotGraded, graded_answers, scores_table
 from tollgate.live.grade import grade_all
 from tollgate.live.judge import (
@@ -124,7 +126,7 @@ def test_the_cap_holds_for_the_judge_too(bench):
 
 def test_nothing_is_sent_before_the_judges_own_prompts_are_measured(bench, tmp_path):
     """The JSON format adds tokens that no measurement of the bank's prompts can show."""
-    judge, plain = bench.judge(), Bench(tmp_path / "plain")
+    judge, plain = bench.judge(), Bench(tmp_path / "plain", gate="2B")
     pilot = (plain.config, plain.api(), plain.manifest, plain.prompts, tmp_path / "preflight.json")
     assert "does not cover" in why_not_ready(judge.config, preflight(*pilot))
     report = preflight(*pilot, more=[(judge.config, judge.manifest, judge.prompts)])
@@ -140,7 +142,9 @@ def test_too_few_answers_are_nothing_to_judge(bench):
 
 def test_the_preflight_goes_on_without_a_judge(tmp_path, monkeypatch, capsys):
     bench = Bench(tmp_path)
-    monkeypatch.setattr(cli, "_runner", lambda config, api=None: bench.runner())
+    monkeypatch.setattr(cli, "_runner", lambda config, api=None, gate=None: bench.runner())
+    real = load_config()
+    monkeypatch.setattr(cli, "load_config", lambda: replace(real, judge={**real.judge, "gate": real.caps["gate"]}))
     monkeypatch.setattr(cli, "refuse_shared_key", lambda: None)
     monkeypatch.setattr(cli, "load_key", lambda: None)
     monkeypatch.setattr("tollgate.live.api.Api", lambda key, config: bench.api())
@@ -207,12 +211,11 @@ def test_kappa_matches_a_worked_example():
 
 
 def test_the_judge_command_is_a_dry_run_unless_told_otherwise(bench, monkeypatch, capsys):
-    monkeypatch.setattr(cli, "_judge_runner", lambda config, api=None: bench.judge())
+    monkeypatch.setattr(cli, "_judge_runner", lambda config, api=None, gate=None: bench.judge())
     monkeypatch.setattr(cli, "refuse_shared_key", lambda: None)
     calls = len(bench.server.calls)
     assert cli.main(["judge"]) == 0
     printed = capsys.readouterr().out
     assert "requests         600" in printed and "projected bill   $" in printed and "dry run" in printed
-    monkeypatch.setattr("tollgate.live.preflight.load_report", lambda: None)
-    assert cli.main(["judge", "--execute"]) == 1 and "preflight` first" in capsys.readouterr().out
+    assert cli.main(["judge", "--execute"]) == 1 and "gate 2A is finished" in capsys.readouterr().out
     assert len(bench.server.calls) == calls

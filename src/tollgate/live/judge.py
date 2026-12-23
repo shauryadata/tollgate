@@ -59,9 +59,10 @@ def judge_config(config: Config) -> Config:
     j = config.judge
     arm, size = config.arms[j["arm"]], {FAMILY: j["answers"]}
     arm = replace(arm, guess_output_tokens={**arm.guess_output_tokens, FAMILY: j["guess_output_tokens"]})
-    run = RunSpec(id=RUN, purpose="Does a cheap judge agree with the deterministic grader?", mode="batch",
-                  arms=(arm.id,), sample_index=0, tasks=size, tasks_without_code=size)
-    return replace(config, runs={RUN: run}, arms={**config.arms, arm.id: arm}, formats={FAMILY: FORMAT},
+    run = RunSpec(id=RUN, gate=j["gate"], purpose="Does a cheap judge agree with the deterministic grader?",
+                  mode="batch", arms=(arm.id,), sample_index=0, tasks=size)
+    caps = {**config.caps, "gate": j["gate"], "usd": config.cap(j["gate"])}
+    return replace(config, caps=caps, runs={RUN: run}, arms={**config.arms, arm.id: arm}, formats={FAMILY: FORMAT},
                    max_tokens={**config.max_tokens, FAMILY: j["max_tokens"]})
 
 

@@ -6,18 +6,22 @@ version = "2026-10-21"
 facts_checked = 2026-12-22
 
 [caps]
-gate = "2A"
-usd = 30.00  # the gate prompt says 25. Shaurya raised it to 30 on 2026-12-22, before anything was spent.
+gate = "2B"
+usd = 70.00
 # Once an arm has data, its projection is the measured mean output times this.
 measured_multiplier = 1.5
 
+[caps.finished]  # gates that are done. Nothing can be sent for them any more.
+2A = 30.00  # its prompt says 25. Shaurya raised it to 30 on 2026-12-22, before anything was spent.
+
 [code_family]
-# On only if Docker answers and at least `min_free_gb` are free on the internal disk.
+# On only if Docker answers and at least `min_free_gb` are free on the internal disk. Gate 2A asked for 15 GB and
+# had 16.13. The tests and the image are on disk now, so Gate 2B asks for 6.
 enabled = true
-min_free_gb = 15.0
+min_free_gb = 6.0
 docker_server = "29.10.2"
-free_gb = 16.13
-checked = "2026-12-22 14:38 EST"
+free_gb = 9.8
+checked = "2026-12-22 23:30 EST"
 
 [batch]
 max_requests_per_chunk = 250
@@ -26,6 +30,8 @@ poll_seconds = 15
 poll_seconds_max = 120
 # After a crash, a missing batch counts as "never created" only once the attempt is this old.
 settle_seconds = 120
+# If an arm is refused on more than this share of a block, nothing more is sent until a person has looked.
+max_refused_share = 0.02
 
 [max_tokens]
 mmlu_pro = 8000
@@ -75,6 +81,15 @@ effort = "medium"
 full_coverage = true
 guess_output_tokens = { mmlu_pro = 800, livecodebench = 3000 }
 
+# New in Gate 2B. A third point on the effort curve of the cheapest model.
+[[arms]]
+id = "haiku-high"
+model = "claude-haiku-5-5"
+thinking = "adaptive"
+effort = "high"
+full_coverage = true
+guess_output_tokens = { mmlu_pro = 1000, livecodebench = 5000 }
+
 [[arms]]
 id = "sonnet-low"
 model = "claude-sonnet-5-6"
@@ -113,6 +128,7 @@ guess_output_tokens = { mmlu_pro = 1000, livecodebench = 5000 }
 # The stretch of Gate 2A. One arm reads finished multiple-choice answers and says whether the final letter is the
 # reference letter. The deterministic grader already knows, so this tests the judge. A verdict is never a score.
 [judge]
+gate = "2A"
 arm = "haiku-off"
 answers = 600  # every answer that the grader scored 0, and right ones at random
 from_runs = ["p1", "p2", "p3", "p4"]
@@ -120,10 +136,12 @@ seed = 608
 max_tokens = 200
 guess_output_tokens = 30
 
-# Runs take the first N calibration tasks of each family, in manifest order.
+# Runs take the first N tasks of each family from one split, in manifest order. The default split is calibration.
 # mode: "sync" is one request at a time, "stream" also times it, "batch" is the Batch API at half price.
+# A run is paid by its own gate. The runs of a finished gate stay here, because the reports read them.
 
 [runs.smoke]
+gate = "2A"
 purpose = "Check that every arm is accepted and that the accounting is right"
 mode = "sync"
 arms = ["haiku-off", "haiku-med", "sonnet-low", "sonnet-med", "opus-med", "opus-xhigh"]
@@ -132,6 +150,7 @@ tasks = { mmlu_pro = 2, livecodebench = 1 }
 tasks_without_code = { mmlu_pro = 2 }
 
 [runs.p1]
+gate = "2A"
 purpose = "Quality, tokens, and cost per arm and family"
 # This is the pilot itself, so it goes as far as the cap allows, cheapest arms first. Any other run starts
 # only if its whole projection fits.
@@ -143,6 +162,7 @@ tasks = { mmlu_pro = 128, livecodebench = 88 }
 tasks_without_code = { mmlu_pro = 128 }
 
 [runs.p2]
+gate = "2A"
 purpose = "Run-to-run noise"
 mode = "batch"
 arms = ["haiku-off", "haiku-med", "sonnet-low", "sonnet-med", "opus-xhigh"]
@@ -151,6 +171,7 @@ tasks = { mmlu_pro = 128 }
 tasks_without_code = { mmlu_pro = 128 }
 
 [runs.p3]
+gate = "2A"
 purpose = "Price the sixth arm"
 mode = "batch"
 arms = ["opus-med"]
@@ -159,9 +180,62 @@ tasks = { mmlu_pro = 30, livecodebench = 30 }
 tasks_without_code = { mmlu_pro = 60 }
 
 [runs.p4]
+gate = "2A"
 purpose = "Latency: time to first text token, total time, output tokens per second"
 mode = "stream"
 arms = ["haiku-off", "haiku-med", "sonnet-low", "sonnet-med", "opus-xhigh"]
 sample_index = 0
 tasks = { mmlu_pro = 20, livecodebench = 10 }
 tasks_without_code = { mmlu_pro = 20 }
+
+# Gate 2B.
+
+[runs.bsmoke]
+gate = "2B"
+purpose = "Check that the new arm is accepted and that the accounting is right"
+mode = "sync"
+arms = ["haiku-high"]
+sample_index = 0
+tasks = { mmlu_pro = 2, livecodebench = 1 }
+
+[runs.b0]
+gate = "2B"
+purpose = "The new arm on the calibration tasks, then its run-to-run noise"
+mode = "batch"
+arms = ["haiku-high"]
+sample_index = 0
+tasks = { mmlu_pro = 128, livecodebench = 88 }
+repeat = { mmlu_pro = 128 }
+
+[runs.b1]
+gate = "2B"
+purpose = "The main run: every arm on the evaluation tasks"
+mode = "batch"
+split = "eval"
+arms = ["haiku-off", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
+sample_index = 0
+tasks = { mmlu_pro = 1500, livecodebench = 967 }
+# A block ends before the next one starts, so the answers always form a complete matrix on a prefix of the tasks.
+block = { mmlu_pro = 375, livecodebench = 242 }
+
+[runs.b2]
+gate = "2B"
+purpose = "Run-to-run noise on evaluation tasks, and the oracle on a second sample"
+mode = "batch"
+split = "eval"
+arms = ["haiku-off", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
+sample_index = 1
+tasks = { mmlu_pro = 200, livecodebench = 100 }
+
+# No prompt gives a guess for these answers. All of them passed 8,000 or 20,000 tokens, so twice the larger limit.
+[runs.b4]
+gate = "2B"
+purpose = "What the token limit takes: every b1 answer that was cut off, asked again with more room"
+mode = "batch"
+split = "eval"
+arms = ["haiku-off", "haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
+sample_index = 0
+tasks = {}
+cut_off_in = "b1"
+max_tokens = 64000
+guess_output_tokens = 40000

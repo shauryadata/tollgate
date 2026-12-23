@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import math
 import re
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from tollgate.paths import DATA, FIGURES, RESULTS, ROOT
@@ -51,14 +52,31 @@ class Arm:
 
 @dataclass(frozen=True)
 class RunSpec:
+    """A run asks each of its arms the first N tasks of each family, in the fixed order of the manifest."""
+
     id: str
+    gate: str  # the gate that pays for it, from its own cap
     purpose: str
     mode: str
     arms: tuple[str, ...]
     sample_index: int
     tasks: dict[str, int]
-    tasks_without_code: dict[str, int]
+    tasks_without_code: dict[str, int] | None = None
+    split: str = "cal"
+    block: dict[str, int] | None = None  # tasks of each family in one block. A block ends before the next one starts
+    repeat: dict[str, int] | None = None  # asked once more, as the next sample, after everything else has ended
+    cut_off_in: str | None = None  # has no tasks of its own: it asks again what this run left cut off
+    max_tokens: int | None = None  # takes the place of the family's limit
+    guess_output_tokens: int | None = None  # for a run with its own limit
     stops_at_cap: bool = False  # goes as far as the cap allows, instead of not starting
+
+
+@dataclass(frozen=True)
+class Block:
+    """Requests that go out together: a sample index, and a range of the manifest's order in each family."""
+
+    sample_index: int
+    ranges: dict[str, tuple[int, int]]
 
 
 @dataclass(frozen=True)
@@ -81,10 +99,39 @@ class Config:
     def families(self) -> tuple[str, ...]:
         return FAMILIES if self.code_family["enabled"] else ("mmlu_pro",)
 
+    def cap(self, gate: str) -> float:
+        return self.caps["usd"] if gate == self.caps["gate"] else self.caps["finished"][gate]
+
+    @property
+    def gates(self) -> list[str]:
+        return [*self.caps["finished"], self.caps["gate"]]
+
     def run_tasks(self, run: str) -> dict[str, int]:
-        """How many calibration tasks of each family a run takes."""
+        """How many tasks of each family a run takes from its split."""
         spec = self.runs[run]
-        return dict(spec.tasks if self.code_family["enabled"] else spec.tasks_without_code)
+        if not self.code_family["enabled"] and spec.tasks_without_code is not None:
+            return dict(spec.tasks_without_code)
+        return {f: n for f, n in spec.tasks.items() if f not in FAMILIES or f in self.families}
+
+    def blocks(self, run: str) -> list[Block]:
+        """What a run sends, in order. Most runs have one block. The last block takes what is left."""
+        spec, tasks = self.runs[run], self.run_tasks(run)
+        size = spec.block or tasks
+        count = max((math.ceil(n / size[f]) for f, n in tasks.items()), default=0)
+        out = [Block(spec.sample_index, {f: (k * size[f], min((k + 1) * size[f], n)) for f, n in tasks.items()
+                                         if k * size[f] < n}) for k in range(count)]
+        if spec.repeat:
+            out.append(Block(spec.sample_index + 1, {f: (0, n) for f, n in spec.repeat.items() if f in self.families}))
+        return out
+
+    def for_run(self, run: str) -> Config:
+        """The settings a run is sent and priced with. Only a run with its own token limit differs."""
+        spec = self.runs.get(run)
+        if spec is None or spec.max_tokens is None:
+            return self
+        guess = dict.fromkeys(self.max_tokens, spec.guess_output_tokens)
+        return replace(self, max_tokens=dict.fromkeys(self.max_tokens, spec.max_tokens),
+                       arms={k: replace(a, guess_output_tokens=guess) for k, a in self.arms.items()})
 
 
 def load_config(file: Path = CONFIG_FILE) -> Config:
@@ -116,10 +163,19 @@ def _validate(config: Config) -> None:
     for run in config.runs.values():
         if run.mode not in MODES or not set(run.arms) <= set(config.arms):
             raise ConfigError(f"run {run.id}: unknown mode or arm")
-        if not set(run.tasks) | set(run.tasks_without_code) <= set(config.max_tokens):
+        if not set(run.tasks) | set(run.tasks_without_code or {}) <= set(config.max_tokens):
             raise ConfigError(f"run {run.id}: unknown task family")
+        if run.gate not in config.gates or run.split not in ("cal", "eval"):
+            raise ConfigError(f"run {run.id}: unknown gate or split")
+        if run.block and set(run.block) != set(run.tasks):
+            raise ConfigError(f"run {run.id}: a block needs a size for each family of the run")
+        if (run.cut_off_in is not None or run.max_tokens is not None) and not (
+                run.cut_off_in in config.runs and run.max_tokens and run.guess_output_tokens):
+            raise ConfigError(f"run {run.id}: asking again needs a known run, a limit, and a guess")
         if run.mode == "sync" and max(config.max_tokens.values()) > MAX_NONSTREAMING_TOKENS:
             raise ConfigError(f"run {run.id}: max_tokens is too long for a request that is not streamed")
+    if config.caps["gate"] in config.caps["finished"]:
+        raise ConfigError("the active gate cannot be a finished one")
     if config.judge["arm"] not in config.arms or not set(config.judge["from_runs"]) <= set(config.runs):
         raise ConfigError("judge: unknown arm or run")
     if not 1 <= config.batch["max_requests_per_chunk"] <= 250:

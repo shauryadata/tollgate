@@ -34,8 +34,9 @@ def test_request_is_the_prompt_and_the_arm_and_nothing_else():
             assert thinking == ({"type": "disabled"} if arm.id == "haiku-off" else None)
 
 
-def test_custom_ids_are_valid_unique_and_map_back(bench):
-    specs = [s for run in bench.config.runs for s in run_specs(bench.config, run, bench.manifest)]
+def test_custom_ids_are_valid_unique_and_map_back(bench, tmp_path):
+    both = Bench(tmp_path / "2B", gate="2B")
+    specs = [s for run in both.config.runs for s in run_specs(both.config, run, both.manifest)]
     ids = [s.custom_id for s in specs]
     assert len(ids) == len(set(ids)) and all(re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", i) for i in ids)
     first = run_specs(bench.config, "p1", bench.manifest)[0]
@@ -43,8 +44,9 @@ def test_custom_ids_are_valid_unique_and_map_back(bench):
 
 
 def test_run_sizes(bench):
-    sizes = {run: len(run_specs(bench.config, run, bench.manifest)) for run in bench.config.runs}
-    assert sizes == {"smoke": 6 * 3, "p1": 5 * 216, "p2": 5 * 128, "p3": 60, "p4": 5 * 30}
+    sizes = {r.id: len(run_specs(bench.config, r.id, bench.manifest)) for r in bench.config.runs.values()
+             if r.split == "cal"}
+    assert sizes == {"smoke": 6 * 3, "p1": 5 * 216, "p2": 5 * 128, "p3": 60, "p4": 5 * 30, "bsmoke": 3, "b0": 344}
 
 
 def test_projection_uses_guesses_then_measured_means():

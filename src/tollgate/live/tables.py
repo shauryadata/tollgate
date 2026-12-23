@@ -169,7 +169,7 @@ def write(store: Store, name: str, rows: list[dict]) -> pd.DataFrame:
         raise ValueError(f"{name}: missing values in {empty}" if empty else f"{name}: a request_id appears twice")
     out = table_file(store, name)
     out.parent.mkdir(parents=True, exist_ok=True)
-    part = out.with_name(out.name + ".part")
+    part = out.with_name(f"{out.name}.{os.getpid()}.part")  # grading and a paid run may write at the same time
     pq.write_table(table, part, compression="zstd")
     os.replace(part, out)
     return table.to_pandas()

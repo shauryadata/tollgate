@@ -2,6 +2,7 @@
 
 import json
 import pickle
+from dataclasses import replace
 
 import pytest
 
@@ -21,6 +22,7 @@ def test_arms_are_the_corrected_table():
     assert table == {
         "haiku-off": ("claude-haiku-5-5", "disabled", "medium", True),
         "haiku-med": ("claude-haiku-5-5", "adaptive", "medium", True),
+        "haiku-high": ("claude-haiku-5-5", "adaptive", "high", True),
         "sonnet-low": ("claude-sonnet-5-6", "adaptive", "low", True),
         "sonnet-med": ("claude-sonnet-5-6", "adaptive", "medium", True),
         "opus-xhigh": ("claude-opus-5-6", "adaptive", "xhigh", True),
@@ -31,14 +33,41 @@ def test_arms_are_the_corrected_table():
 def test_the_config_states_where_prices_come_from_and_the_cap():
     assert CONFIG.price_source["source"].startswith("https://platform.claude.com/docs/")
     assert CONFIG.price_source["checked"].isoformat() == "2026-12-22"
-    assert CONFIG.caps == {"gate": "2A", "usd": 30.0, "measured_multiplier": 1.5}
+    assert CONFIG.caps == {"gate": "2B", "usd": 70.0, "measured_multiplier": 1.5, "finished": {"2A": 30.0}}
+    assert (CONFIG.cap("2A"), CONFIG.cap("2B")) == (30.0, 70.0) and CONFIG.gates == ["2A", "2B"]
 
 
 def test_full_coverage_runs_use_exactly_the_full_coverage_arms():
     full = {a.id for a in CONFIG.arms.values() if a.full_coverage}
-    assert all(set(CONFIG.runs[r].arms) == full for r in ("p1", "p2", "p4"))
+    new = {"haiku-high"}  # it came with Gate 2B, whose first run asks it what the others answered in Gate 2A
+    assert all(set(CONFIG.runs[r].arms) == full - new for r in ("p1", "p2", "p4"))
     assert set(CONFIG.runs["p3"].arms) == set(CONFIG.arms) - full
-    assert set(CONFIG.runs["smoke"].arms) == set(CONFIG.arms)
+    assert set(CONFIG.runs["smoke"].arms) == set(CONFIG.arms) - new
+    assert all(set(CONFIG.runs[r].arms) == full for r in ("b1", "b2", "b4")) and set(CONFIG.runs["b0"].arms) == new
+
+
+def test_the_runs_of_gate_2b_are_the_table_in_its_prompt():
+    b1, b2, b4 = (CONFIG.runs[r] for r in ("b1", "b2", "b4"))
+    assert {r.gate for r in (b1, b2, b4, CONFIG.runs["b0"])} == {"2B"} and {b1.split, b2.split} == {"eval"}
+    assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("b1")] == [
+        (0, {"mmlu_pro": (0, 375), "livecodebench": (0, 242)}),
+        (0, {"mmlu_pro": (375, 750), "livecodebench": (242, 484)}),
+        (0, {"mmlu_pro": (750, 1125), "livecodebench": (484, 726)}),
+        (0, {"mmlu_pro": (1125, 1500), "livecodebench": (726, 967)})]
+    assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("b0")] == [
+        (0, {"mmlu_pro": (0, 128), "livecodebench": (0, 88)}), (1, {"mmlu_pro": (0, 128)})]
+    assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("b2")] == [
+        (1, {"mmlu_pro": (0, 200), "livecodebench": (0, 100)})]
+    assert b4.cut_off_in == "b1" and set(CONFIG.for_run("b4").max_tokens.values()) == {64_000}
+    assert CONFIG.for_run("b1") is CONFIG and CONFIG.max_tokens == {"mmlu_pro": 8000, "livecodebench": 20_000}
+
+
+def test_a_smaller_target_keeps_the_blocks_and_shortens_the_last():
+    """What the stop rule does: only the number of MMLU-Pro tasks changes."""
+    runs = {"b1": replace(CONFIG.runs["b1"], tasks={"mmlu_pro": 1250, "livecodebench": 967})}
+    ranges = [b.ranges for b in replace(CONFIG, runs=runs).blocks("b1")]
+    assert [r["mmlu_pro"] for r in ranges] == [(0, 375), (375, 750), (750, 1125), (1125, 1250)]
+    assert ranges[3]["livecodebench"] == (726, 967)
 
 
 @pytest.mark.parametrize("model, tokens_in, tokens_out, listed", [
@@ -67,6 +96,14 @@ def test_config_rejects_settings_the_api_would_reject(tmp_path):
     bad.write_text(text.replace("livecodebench = 20000", "livecodebench = 30000"))
     with pytest.raises(cfg.ConfigError, match="not streamed"):
         cfg.load_config(bad)
+    for old, new, why in (('gate = "2B"\npurpose = "The main', 'gate = "2C"\npurpose = "The main', "unknown gate"),
+                          ("block = { mmlu_pro = 375, ", "block = { ", "a size for each family"),
+                          ("max_tokens = 64000\n", "", "a known run, a limit"),
+                          ("2A = 30.00", "2B = 30.00", "cannot be a finished one|unknown gate")):
+        assert text.count(old) == 1
+        bad.write_text(text.replace(old, new))
+        with pytest.raises(cfg.ConfigError, match=why):
+            cfg.load_config(bad)
 
 
 # The key

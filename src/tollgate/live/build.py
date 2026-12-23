@@ -23,6 +23,7 @@ class Spec:
     task_id: str
     task_index: int
     sample_index: int
+    block: int = 1
 
     @property
     def custom_id(self) -> str:
@@ -30,16 +31,19 @@ class Spec:
 
 
 def run_specs(config: Config, run: str, manifest: pd.DataFrame) -> list[Spec]:
-    """Every answer a run wants: its first N calibration tasks of each family, on each of its arms."""
+    """Every answer a run wants, block by block: its range of tasks of each family, on each of its arms."""
     spec = config.runs[run]
-    cal = manifest[manifest["split"] == "cal"]
+    tasks = manifest[manifest["split"] == spec.split].sort_values("order")
+    of_family = {family: rows for family, rows in tasks.groupby("family")}
     out = []
-    for family, count in config.run_tasks(run).items():
-        rows = cal[cal["family"] == family].sort_values("order").head(count)
-        if len(rows) != count:
-            raise ValueError(f"run {run} wants {count} {family} tasks, the manifest has {len(rows)}")
-        out += [Spec(run, arm, family, t.task_id, int(t.task_index), spec.sample_index)
-                for arm in spec.arms for t in rows.itertuples()]
+    for number, block in enumerate(config.blocks(run), 1):
+        for family, (start, stop) in block.ranges.items():
+            have = len(of_family.get(family, ()))
+            if have < stop:
+                raise ValueError(f"run {run} wants {stop} {family} tasks, the manifest has {have}")
+            rows = of_family[family].iloc[start:stop]
+            out += [Spec(run, arm, family, task, int(index), block.sample_index, number)
+                    for arm in spec.arms for task, index in zip(rows["task_id"], rows["task_index"], strict=True)]
     return out
 
 
@@ -89,19 +93,21 @@ class Projector:
 
     `tokens_per_char` maps (arm, family) to input tokens per prompt character, from `count_tokens`.
     `measured_output` maps (arm, family) to the output token counts of its responses so far.
+    `multiplier` is the safety factor on a measured mean. The default is the one in live.toml.
     """
 
-    def __init__(self, config: Config, tokens_per_char: dict | None = None, measured_output: dict | None = None):
+    def __init__(self, config: Config, tokens_per_char: dict | None = None, measured_output: dict | None = None,
+                 multiplier: float | None = None):
         self.config = config
         self.tokens_per_char = tokens_per_char or {}
         self.measured_output = measured_output or {}
+        self.multiplier = config.caps["measured_multiplier"] if multiplier is None else multiplier
 
     def output_tokens(self, arm: str, family: str) -> tuple[float, str]:
         seen = self.measured_output.get((arm, family))
         if seen:
-            multiplier = self.config.caps["measured_multiplier"]
-            expected = min(mean(seen) * multiplier, self.config.max_tokens[family])
-            return expected, f"measured mean of {len(seen)} x {multiplier}"
+            expected = min(mean(seen) * self.multiplier, self.config.max_tokens[family])
+            return expected, f"measured mean of {len(seen)} x {self.multiplier}"
         return float(self.config.arms[arm].guess_output_tokens[family]), "guess"
 
     def project(self, arm: str, family: str, prompt_chars: list[int], *, batch: bool) -> Projection:

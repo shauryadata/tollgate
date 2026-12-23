@@ -196,7 +196,7 @@ def pilot(tables: dict[str, pd.DataFrame], config: Config, manifest: pd.DataFram
                     "whole time.",
         },
         "bank": bank_rows(tables["pilot_bank"], difficulty), "caveats": CAVEATS,
-        "spend": spend_summary(tables, config.caps["usd"]),
+        "spend": spend_summary(tables, config.cap("2A")),
     }
 
 

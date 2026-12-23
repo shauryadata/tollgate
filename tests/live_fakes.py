@@ -6,6 +6,7 @@ would go out. It keeps its own bill, which the tests compare with the ledger.
 
 import json
 import random
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import httpx2
@@ -15,7 +16,7 @@ from tollgate.live.api import Api
 from tollgate.live.config import load_config
 from tollgate.live.keys import Secret
 from tollgate.live.ledger import Ledger
-from tollgate.live.runner import Runner
+from tollgate.live.runner import Runner, measured_elsewhere
 from tollgate.live.store import Store
 
 KEY = "key-used-only-in-tests"
@@ -165,20 +166,34 @@ class FakeAnthropic:
         return [r["custom_id"] for b in self.batches.values() for r in b["requests"]]
 
 
-def manifest(mmlu=128, code=88):
-    rows = [{"task_id": f"{family}:{i}", "family": family, "subset": "s", "split": "cal", "order": i,
+def manifest(mmlu=128, code=88, split="cal", name=""):
+    rows = [{"task_id": f"{family}:{name}{i}", "family": family, "subset": "s", "split": split, "order": i,
              "prompt_sha256": "0" * 64}
             for family, n in (("mmlu_pro", mmlu), ("livecodebench", code)) for i in range(n)]
     return pd.DataFrame(rows).assign(task_index=range(len(rows)))
 
 
+def small_gate_2b(config, tasks=(30, 21), block=(8, 6), again=(5, 3)):
+    """Gate 2B with its real arms and rules, on few tasks. The last block of coding takes the three that are left."""
+    names = ("mmlu_pro", "livecodebench")
+    runs = {**config.runs,
+            "b1": replace(config.runs["b1"], tasks=dict(zip(names, tasks, strict=True)),
+                          block=dict(zip(names, block, strict=True))),
+            "b2": replace(config.runs["b2"], tasks=dict(zip(names, again, strict=True)))}
+    return replace(config, runs=runs)
+
+
 class Bench:
     """A runner on a temporary folder, with the fake API and a clock that does not wait."""
 
-    def __init__(self, folder, cap=25.0):
+    def __init__(self, folder, cap=25.0, gate="2A"):
         self.folder, self.cap, self.server, self.said, self.slept = folder, cap, FakeAnthropic(), [], []
-        self.config = load_config()
+        self.gate, self.config = gate, load_config()
         self.manifest = manifest()
+        if gate == "2B":
+            self.config = small_gate_2b(self.config)
+            both = pd.concat([self.manifest, manifest(40, 30, "eval", "e")], ignore_index=True)
+            self.manifest = both.assign(task_index=range(len(both)))
         self.prompts = {t: f"Question about {t}? " + "x" * 300 for t in self.manifest["task_id"]}
 
     def api(self):
@@ -187,7 +202,8 @@ class Bench:
 
     def runner(self):
         """A fresh process: everything it knows comes from the files."""
-        store = Store("2A", self.folder)
-        ledger = Ledger(store.ledger_file, "2A", self.cap, now=lambda: self.server.clock)
+        store = Store(self.gate, self.folder)
+        ledger = Ledger(store.ledger_file, self.gate, self.cap, now=lambda: self.server.clock)
         return Runner(self.config, self.api(), ledger, store, self.manifest, self.prompts,
-                      sleep=self.slept.append, say=self.said.append)
+                      measured_before=measured_elsewhere(self.config, store), sleep=self.slept.append,
+                      say=self.said.append)

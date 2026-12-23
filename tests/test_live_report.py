@@ -101,7 +101,7 @@ def test_the_whole_path_from_requests_to_numbers(bench, tmp_path, monkeypatch):
     grid = plan_grid(scores, bench.config, "opus-med")
     assert len(grid["plans"]) == 24
     unit = {(u["arm"], u["family"]): u for u in grid["unit_costs"]}
-    five = [a for a in bench.config.arms if a != "opus-med"]
+    five = bench.config.runs["p1"].arms
     plans = {(p["mmlu_pro"], p["livecodebench"], p["with_extra_arm"]): p for p in grid["plans"]}
     plan = plans[1500, 150, False]
     assert plan["calibration_usd"] == 0

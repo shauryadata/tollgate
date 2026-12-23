@@ -24,6 +24,7 @@ SPEND = ["run", "chunk_id", "arm", "family", "mode", "requests", "projected_usd"
          "basis", "sent_at"]
 PLANS = ["run", "arm", "family", "requests", "usd", "basis", "time"]
 BANK = ["task_id", "family", "model_id", "quality", "cost_usd", "input_tokens", "output_tokens"]
+PREFIX = {"2A": "pilot", "2B": "eval"}  # the names of each gate's tables
 
 
 class NotGraded(ValueError):
@@ -31,9 +32,10 @@ class NotGraded(ValueError):
 
 
 def graded_answers(config: Config, store: Store) -> pd.DataFrame:
-    """The last attempt of every wanted answer, with its grade."""
+    """The last attempt of every answer that the store's gate wanted, with its grade."""
     built = tables.build(config, store)
     finals = final_answers(config, built["requests"], built["responses"])
+    finals = finals[finals["gate"] == store.gate]
     grades = tables.read(store, "grades")
     merged = finals.merge(grades, on="request_id", how="left", validate="one_to_one")
     ungraded = int(merged["quality"].isna().sum())
@@ -55,7 +57,7 @@ def scores_table(config: Config, store: Store) -> pd.DataFrame:
 def spend_table(config: Config, store: Store) -> pd.DataFrame:
     """One row per chunk that was sent: what it was expected to cost and what it did."""
     rows = []
-    for chunk, state in Ledger(store.ledger_file, store.gate, config.caps["usd"]).chunks.items():
+    for chunk, state in Ledger(store.ledger_file, store.gate, config.cap(store.gate)).chunks.items():
         e = state.estimate
         if state.closed and state.closed.kind == "void":
             continue
@@ -83,11 +85,18 @@ def bank_table(task_ids: list[str]) -> pd.DataFrame:
 
 
 def export(config: Config, store: Store, manifest: pd.DataFrame, folder: Path = LIVE_RESULTS) -> list[Path]:
-    calibration = manifest.loc[manifest["split"] == "cal", "task_id"].tolist()
+    """The tables of the store's gate. Answers that were asked again with more room go into a table of their own."""
+    prefix, scores = PREFIX[store.gate], scores_table(config, store)
+    again = scores["run"].isin([r.id for r in config.runs.values() if r.cut_off_in]).astype(bool)
+    named = {f"{prefix}_scores": scores[~again], f"{prefix}_spend": spend_table(config, store),
+             f"{prefix}_plans": plans_table(store)}
+    if store.gate == "2A":
+        named["pilot_bank"] = bank_table(manifest.loc[manifest["split"] == "cal", "task_id"].tolist())
+    if again.any():
+        named[f"{prefix}_token_limit"] = scores[again]
     folder.mkdir(parents=True, exist_ok=True)
     written = []
-    for name, table in (("pilot_scores", scores_table(config, store)), ("pilot_spend", spend_table(config, store)),
-                        ("pilot_plans", plans_table(store)), ("pilot_bank", bank_table(calibration))):
+    for name, table in named.items():
         out = folder / f"{name}.csv"
         table.to_csv(out, index=False, float_format="%.10g", lineterminator="\n")
         written.append(out)

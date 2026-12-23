@@ -24,6 +24,7 @@ PREFLIGHT_FILE = LIVE_DATA / "preflight.json"
 def check_models(config: Config, api: Api) -> tuple[dict, list[str]]:
     """What the Models API says about each model, and every way it contradicts an arm."""
     facts, problems = {}, []
+    longest = max([*config.max_tokens.values(), *(r.max_tokens or 0 for r in config.runs.values())])
     for model in sorted({a.model for a in config.arms.values()}):
         info = api.model(model)
         capabilities = info["capabilities"]
@@ -37,27 +38,26 @@ def check_models(config: Config, api: Api) -> tuple[dict, list[str]]:
         fact = facts[arm.model]
         for ok, what in ((fact["batch"], "batches"), (fact["thinking"].get(arm.thinking), f"{arm.thinking} thinking"),
                          (fact["effort"].get(arm.effort), f"effort {arm.effort}"),
-                         (fact["max_tokens"] >= max(config.max_tokens.values()), "this output limit")):
+                         (fact["max_tokens"] >= longest, "this output limit")):
             if not ok:
                 problems.append(f"{arm.id}: {arm.model} does not support {what}")
     return facts, problems
 
 
-def in_use(config: Config) -> list[tuple[str, str]]:
-    """Every (arm, family) that some run sends."""
-    return sorted({(arm, family) for run in config.runs.values() for arm in run.arms
-                   for family in config.run_tasks(run.id)})
+def in_use(config: Config) -> list[tuple[str, str, str]]:
+    """Every (arm, family, split) that some run of the active gate sends."""
+    return sorted({(arm, family, run.split) for run in config.runs.values() if run.gate == config.caps["gate"]
+                   for arm in run.arms for family in config.run_tasks(run.id)})
 
 
 def count_prompts(config: Config, api: Api, manifest: pd.DataFrame, prompts: Mapping[str, str]) -> list[dict]:
-    """Input tokens of the first few prompts of each family in use, per arm. An estimate, says the API."""
+    """Input tokens of the first few prompts of each family and split in use, per arm. An estimate, says the API."""
     rows = []
-    cal = manifest[manifest["split"] == "cal"]
-    for arm, family in in_use(config):
-        tasks = cal[cal["family"] == family].sort_values("order")["task_id"]
+    for arm, family, split in in_use(config):
+        tasks = manifest[(manifest["split"] == split) & (manifest["family"] == family)].sort_values("order")["task_id"]
         for task_id in tasks.head(config.input_tokens["sample_prompts_per_family"]):
             tokens = api.count_tokens(request_params(config, config.arms[arm], family, prompts[task_id]))
-            rows.append({"arm": arm, "family": family, "task_id": task_id, "tokens": tokens,
+            rows.append({"arm": arm, "family": family, "split": split, "task_id": task_id, "tokens": tokens,
                          "chars": len(prompts[task_id])})
     return rows
 
@@ -90,12 +90,12 @@ def load_report(file: Path = PREFLIGHT_FILE) -> dict | None:
 
 
 def why_not_ready(config: Config, report: dict | None) -> str | None:
-    """Money may be spent only after a clean preflight that covers every arm and family in use."""
+    """Money may be spent only after a clean preflight that covers every arm, family, and split in use."""
     if report is None:
         return "run `python -m tollgate.live preflight` first (it is free)"
     if report["problems"]:
         return "the last preflight found problems: " + "; ".join(report["problems"])
-    missing = set(in_use(config)) - set(tokens_per_char(report))
+    missing = set(in_use(config)) - {(c["arm"], c["family"], c.get("split", "cal")) for c in report["token_counts"]}
     if missing or report["api_version"] != config.api["version"]:
         return "the last preflight does not cover everything that this would send, run it again"
     return None

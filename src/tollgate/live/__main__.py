@@ -14,29 +14,30 @@ from tollgate.live.config import MANIFEST_FILE, load_config
 from tollgate.live.keys import KeyProblem, load_key, refuse_shared_key
 
 
-def _runner(config, api=None):
+def _runner(config, api=None, gate=None):
+    """The runner of one gate, on that gate's own ledger and cap. The default is the active gate."""
     from tollgate.live.bank import load_bank, load_manifest
     from tollgate.live.ledger import Ledger
     from tollgate.live.preflight import load_report, tokens_per_char
-    from tollgate.live.runner import Runner
+    from tollgate.live.runner import Runner, measured_elsewhere
     from tollgate.live.store import Store
 
-    tasks = load_bank("tasks", "cal")
-    store = Store(config.caps["gate"])
-    ledger = Ledger(store.ledger_file, config.caps["gate"], config.caps["usd"])
+    gate = gate or config.caps["gate"]
+    tasks, store = load_bank("tasks"), Store(gate)
     prompts = dict(zip(tasks["task_id"], tasks["prompt"], strict=True))
-    return Runner(config, api, ledger, store, load_manifest(), prompts, tokens_per_char(load_report()),
+    return Runner(config, api, Ledger(store.ledger_file, gate, config.cap(gate)), store, load_manifest(), prompts,
+                  tokens_per_char(load_report()), measured_before=measured_elsewhere(config, store),
                   say=lambda line: print(line, flush=True))
 
 
-def _judge_runner(config, api=None):
+def _judge_runner(config, api=None, gate=None):
     """The ordinary runner, with finished answers in the place of tasks."""
     from tollgate.live.bank import load_bank
     from tollgate.live.export import graded_answers
     from tollgate.live.grade import load_evaluations
     from tollgate.live.judge import draw, judge_prompts, task_list
 
-    runner = _runner(config, api)
+    runner = _runner(config, api, gate)
     answers = draw(config, graded_answers(config, runner.store))
     runner.manifest = task_list(answers)
     runner.prompts = judge_prompts(answers, runner.store, load_evaluations(load_bank("tasks", "cal")))
@@ -67,7 +68,7 @@ def cmd_status(args) -> int:
     from tollgate.live.status import status_lines
 
     config = load_config()
-    print("\n".join(status_lines(config, _runner(config))))
+    print("\n".join(status_lines(config, [_runner(config, gate=gate) for gate in config.gates])))
     return 0
 
 
@@ -80,11 +81,12 @@ def cmd_preflight(args) -> int:
     config = load_config()
     runner = _runner(config)
     more = []
-    try:
-        judge = _judge_runner(judge_config(config))
-        more.append((judge.config, judge.manifest, judge.prompts))
-    except NotGraded as err:
-        print(f"the judge's prompts were not measured: {err}")
+    if config.judge["gate"] == config.caps["gate"]:
+        try:
+            judge = _judge_runner(judge_config(config))
+            more.append((judge.config, judge.manifest, judge.prompts))
+        except NotGraded as err:
+            print(f"the judge's prompts were not measured: {err}")
     report = preflight(config, Api(load_key(), config), runner.manifest, runner.prompts, more=more)
     for model, fact in report["models"].items():
         on = {k: [name for name, ok in fact[k].items() if ok] for k in ("thinking", "effort")}
@@ -107,7 +109,10 @@ def cmd_run(args) -> int:
             print(f"--hold {args.hold}: needs a batch run, one of its arms, and a number")
             return 2
         hold = {arm: int(count)}
-    return _plan_then_send(config, _runner, args.name, args, hold)
+    if args.blocks is not None and not 1 <= args.blocks <= len(config.blocks(args.name)):
+        print(f"--blocks {args.blocks}: run {args.name} has {len(config.blocks(args.name))}")
+        return 2
+    return _plan_then_send(config, _runner, args.name, args, hold, args.blocks)
 
 
 def cmd_judge(args) -> int:
@@ -116,40 +121,58 @@ def cmd_judge(args) -> int:
     return _plan_then_send(judge_config(load_config()), _judge_runner, RUN, args)
 
 
-def _plan_then_send(config, make_runner, run, args, hold=None) -> int:
+def _plan_then_send(config, make_runner, run, args, hold=None, blocks=None) -> int:
     """Print what the run would send and what it should cost. Send it only with --execute."""
     from tollgate.live import tables
     from tollgate.live.api import Api
     from tollgate.live.ledger import CapExceeded
     from tollgate.live.preflight import load_report, why_not_ready
     from tollgate.live.runner import NeedsAttention
-    from tollgate.live.status import plan_lines
+    from tollgate.live.status import block_lines, plan_lines, rest_lines
     from tollgate.live.store import Busy, Store
 
-    print("\n".join(plan_lines(config, make_runner(config), run, hold)), flush=True)
+    gate = config.runs[run].gate
+    print("\n".join(plan_lines(config, make_runner(config, gate=gate), run, hold)), flush=True)
     if not args.execute:
         print("\ndry run, nothing was sent. Add --execute to spend.")
         return 0
+    if gate in config.caps["finished"]:
+        print(f"\nnot sent: gate {gate} is finished, and its answers are paid for")
+        return 1
     problem = why_not_ready(config, load_report())
     if problem:
         print(f"\nnot sent: {problem}")
         return 1
     try:
-        with Store(config.caps["gate"]).lock():
+        with Store(gate).lock():
             # Read the ledger again, now that nobody else can write.
-            runner = make_runner(config, Api(load_key(), config))
+            runner = make_runner(config, Api(load_key(), config), gate)
             print()
             finished = True
             if config.runs[run].mode == "batch":
-                finished = runner.run_batches(run, args.max_minutes * 60, hold)
+                finished = runner.run_batches(run, args.max_minutes * 60, hold, blocks or float("inf"))
             else:
                 runner.run_single(run)
             tables.build(config, runner.store)
     except (CapExceeded, NeedsAttention, Busy) as err:
         print(f"\nstopped: {err}")
         return 1
+    if config.runs[run].mode == "batch":
+        print("\n" + "\n".join([*block_lines(runner, run), "", *rest_lines(runner)]))
     state = "done" if finished else "still processing, run the same command to go on"
     print(f"\n{state}. Spent so far: ${runner.ledger.actual_usd:.4f} of ${runner.ledger.cap:.2f}")
+    return 0
+
+
+def cmd_rest(args) -> int:
+    from tollgate.live.status import block_lines, rest_lines
+
+    config = load_config()
+    runner = _runner(config)
+    for run, spec in config.runs.items():
+        if spec.gate == config.caps["gate"] and spec.mode == "batch" and runner.ledger.started(run):
+            print("\n".join([*block_lines(runner, run), ""]))
+    print("\n".join(rest_lines(runner)))
     return 0
 
 
@@ -169,7 +192,7 @@ def cmd_grade(args) -> int:
     from tollgate.live.store import Store
 
     config = load_config()
-    grades = grade_all(config, Store(config.caps["gate"]), load_evaluations(load_bank("tasks", "cal")),
+    grades = grade_all(config, Store(config.caps["gate"]), load_evaluations(load_bank("tasks")),
                        say=lambda line: print(line, flush=True))
     print(grades.groupby(["grader", "outcome"]).size().to_string())
     return 0
@@ -184,9 +207,10 @@ def cmd_export(args) -> int:
     from tollgate.paths import ROOT
 
     config = load_config()
-    store, evaluations = Store(config.caps["gate"]), load_evaluations(load_bank("tasks", "cal"))
-    for file in [*export(config, store, load_manifest()),
-                 *export_verdicts(judge_config(config), store, evaluations)]:
+    evaluations, manifest = load_evaluations(load_bank("tasks", "cal")), load_manifest()
+    written = [file for gate in config.gates for file in export(config, Store(gate), manifest)]
+    written += export_verdicts(judge_config(config), Store(config.judge["gate"]), evaluations)
+    for file in written:
         print(f"wrote {file.relative_to(ROOT)}")
     return 0
 
@@ -243,11 +267,13 @@ def main(argv: list[str] | None = None) -> int:
     run = add("run", cmd_run, "send a run from live.toml (a dry run unless --execute is given)")
     run.add_argument("name")
     run.add_argument("--hold", metavar="ARM=N", help="batch runs: ARM answers only its first N tasks of each family")
+    run.add_argument("--blocks", type=int, metavar="N", help="batch runs: stop after the first N blocks")
     judge = add("judge", cmd_judge, "ask a cheap arm to judge finished answers (a dry run unless --execute is given)")
     for paid in (run, judge):
         paid.add_argument("--execute", action="store_true", help="spend money")
         paid.add_argument("--max-minutes", type=float, default=float("inf"),
                           help="stop waiting for batches after this long")
+    add("rest", cmd_rest, "what came back so far, and what the rest of the gate should cost")
     add("build-grader", cmd_build_grader, "build the grading container (needs Docker and the network)")
     bank_code = add("grade-bank-code", cmd_grade_bank_code, "grade the bank's coding answers in containers")
     bank_code.add_argument("--workers", type=int, default=2, help="containers at a time")

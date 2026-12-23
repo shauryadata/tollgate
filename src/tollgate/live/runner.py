@@ -13,7 +13,7 @@ import math
 import time
 from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime, timedelta
 
 import pandas as pd
@@ -22,7 +22,7 @@ from tollgate.live.api import Api, NotCreated, OutcomeUnknown, Timed, Unavailabl
 from tollgate.live.build import Projection, Projector, Spec, request_params, request_row, run_specs
 from tollgate.live.config import Config
 from tollgate.live.costs import response_costs
-from tollgate.live.ledger import CapExceeded, Ledger, append_line
+from tollgate.live.ledger import CapExceeded, Ledger, append_line, gates_in
 from tollgate.live.store import Store
 
 SHORT = {"mmlu_pro": "mmlu", "livecodebench": "code"}
@@ -37,40 +37,98 @@ class NeedsAttention(RuntimeError):
 
 @dataclass(frozen=True)
 class Group:
-    """Requests still to be sent for one arm and family, with their price."""
+    """Requests still to be sent for one arm and family of one block, with their price."""
 
     arm: str
     family: str
     specs: list[Spec]
     projection: Projection
+    block: int = 1
+
+
+@dataclass(frozen=True)
+class Ended:
+    """How one request of a charged chunk came back."""
+
+    custom_id: str
+    kind: str  # succeeded, errored, expired, canceled, or lost
+    output_tokens: int
+    stop_reason: str | None
+
+
+def measured_elsewhere(config: Config, store: Store) -> dict[tuple[str, str], list[int]]:
+    """Output tokens per (arm, family) from answers that other gates paid for, so that no gate starts from guesses."""
+    pooled = defaultdict(list)
+    for gate in gates_in(store.ledger_file):
+        if gate != store.gate:
+            ledger = Ledger(store.ledger_file, gate, math.inf)
+            for key, tokens in Runner(config, None, ledger, Store(gate, store.root), pd.DataFrame(),
+                                      {}).measured_output().items():
+                pooled[key] += tokens
+    return dict(pooled)
 
 
 class Runner:
     def __init__(self, config: Config, api: Api | None, ledger: Ledger, store: Store, manifest: pd.DataFrame,
                  prompts: Mapping[str, str], tokens_per_char: dict | None = None, *,
+                 measured_before: Mapping[tuple[str, str], list[int]] | None = None,
                  sleep: Callable[[float], None] = time.sleep, say: Callable[[str], None] = print):
+        """`measured_before` holds the output tokens that earlier gates saw per (arm, family)."""
         self.config, self.api, self.ledger, self.store = config, api, ledger, store
         self.manifest, self.prompts, self.tokens_per_char = manifest, prompts, tokens_per_char or {}
+        self.measured_before = measured_before or {}
         self.sleep, self.say = sleep, say
         self._sent: dict[str, list[str]] = {}
-        self._read: dict[str, list[tuple[str, str, int]]] = {}
+        self._read: dict[str, list[Ended]] = {}
+        self._specs: dict[str, list[Spec]] = {}
 
     # What is done, what is out, and what is left.
 
     def _outcomes(self) -> tuple[set[str], set[str], Counter, dict]:
-        """Ids answered, ids in flight, failed attempts per id, and output tokens seen per (arm, family)."""
+        """Ids answered, ids in flight, failed attempts per id, and output tokens seen per (run, arm, family)."""
         done, out, failed, measured = set(), set(), Counter(), defaultdict(list)
         for chunk, state in self.ledger.chunks.items():
             if state.closed is None:
                 out.update(self._sent_ids(chunk))
             elif state.closed.kind == "actual":
-                for custom_id, kind, tokens in self._closed_results(chunk):
-                    if kind == "succeeded":
-                        done.add(custom_id)
-                        measured[state.estimate.arm, state.estimate.family].append(tokens)
+                e = state.estimate
+                for r in self._closed_results(chunk):
+                    if r.kind == "succeeded":
+                        done.add(r.custom_id)
+                        measured[e.run, e.arm, e.family].append(r.output_tokens)
                     else:
-                        failed[custom_id] += 1
+                        failed[r.custom_id] += 1
         return done, out, failed, dict(measured)
+
+    def measured_output(self, run: str | None = None) -> dict[tuple[str, str], list[int]]:
+        """Output tokens per (arm, family) of every answer given under the run's token limit, in any gate."""
+        def limit(name: str | None) -> int | None:
+            return self.config.runs[name].max_tokens if name in self.config.runs else None
+
+        pooled = defaultdict(list)
+        if limit(run) is None:
+            for key, tokens in self.measured_before.items():
+                pooled[key] += tokens
+        for (name, arm, family), tokens in self._outcomes()[3].items():
+            if limit(name) == limit(run):
+                pooled[arm, family] += tokens
+        return dict(pooled)
+
+    def specs(self, run: str) -> list[Spec]:
+        """Every answer the run wants. A run that asks again wants the answers that the other run left cut off."""
+        again = self.config.runs[run].cut_off_in
+        if again is not None:
+            cut = {r.custom_id for r in self._ended(again) if r.stop_reason == "max_tokens"}
+            return [replace(s, run=run, block=1) for s in self.specs(again)
+                    if s.custom_id in cut and s.arm in self.config.runs[run].arms]
+        if run not in self._specs:
+            self._specs[run] = run_specs(self.config, run, self.manifest)
+        return self._specs[run]
+
+    def _ended(self, run: str) -> list[Ended]:
+        return [r for chunk, state in self.ledger.chunks.items()
+                if state.estimate.run == run and state.closed and state.closed.kind == "actual"
+                for r in self._closed_results(chunk)]
 
     def _sent_ids(self, chunk: str) -> list[str]:
         """A saved request list never changes, so it is read once."""
@@ -78,60 +136,94 @@ class Runner:
             self._sent[chunk] = [r["custom_id"] for r in self.store.requests(chunk)]
         return self._sent[chunk]
 
-    def _closed_results(self, chunk: str) -> list[tuple[str, str, int]]:
-        """(custom_id, result type, output tokens) for a charged chunk. It never changes, so it is read once."""
+    def _closed_results(self, chunk: str) -> list[Ended]:
+        """The results of a charged chunk. They never change, so they are read once."""
         if chunk not in self._read:
             if self.store.has_raw(chunk):
-                self._read[chunk] = [(x["custom_id"], x["result"]["type"],
-                                      x["result"].get("message", {}).get("usage", {}).get("output_tokens", 0))
+                self._read[chunk] = [Ended(x["custom_id"], x["result"]["type"],
+                                           x["result"].get("message", {}).get("usage", {}).get("output_tokens", 0),
+                                           x["result"].get("message", {}).get("stop_reason"))
                                      for x in self.store.results(chunk)]
             else:
-                self._read[chunk] = [(custom_id, "lost", 0) for custom_id in self._sent_ids(chunk)]
+                self._read[chunk] = [Ended(custom_id, "lost", 0, None) for custom_id in self._sent_ids(chunk)]
         return self._read[chunk]
 
     def plan(self, run: str, hold: Mapping[str, int] | None = None) -> list[Group]:
-        """What the run still has to send, cheapest per request first, priced with the latest measurements.
+        """What the run still has to send, block by block, cheapest per request first, at the latest prices.
 
         `hold` maps an arm to how many tasks of each family it may answer for now, so that its first answers can
         be looked at before the rest is paid for.
         """
         done, out, failed, _ = self._outcomes()
-        waiting, place = defaultdict(list), Counter()
-        for spec in run_specs(self.config, run, self.manifest):
+        busy, waiting, place = done | out, defaultdict(list), Counter()
+        for spec in self.specs(run):
             place[spec.arm, spec.family] += 1
             if place[spec.arm, spec.family] > (hold or {}).get(spec.arm, math.inf):
                 continue
-            if spec.custom_id not in done | out and failed[spec.custom_id] < self.config.batch["max_attempts"]:
-                waiting[spec.arm, spec.family].append(spec)
-        groups = [Group(arm, family, specs, self._price(arm, family, specs, run))
-                  for (arm, family), specs in waiting.items()]
-        return sorted(groups, key=lambda g: g.projection.usd / g.projection.requests)
+            if spec.custom_id not in busy and failed[spec.custom_id] < self.config.batch["max_attempts"]:
+                waiting[spec.block, spec.arm, spec.family].append(spec)
+        projector = self.projector(run)
+        groups = [Group(arm, family, specs, self._price(arm, family, specs, run, projector), block)
+                  for (block, arm, family), specs in waiting.items()]
+        return sorted(groups, key=lambda g: (g.block, g.projection.usd / g.projection.requests))
 
-    def _price(self, arm: str, family: str, specs: list[Spec], run: str) -> Projection:
-        projector = Projector(self.config, self.tokens_per_char, self._outcomes()[3])
-        return projector.project(arm, family, [len(self.prompts[s.task_id]) for s in specs],
-                                 batch=self.config.runs[run].mode == "batch")
+    def projector(self, run: str, multiplier: float | None = None) -> Projector:
+        return Projector(self.config.for_run(run), self.tokens_per_char, self.measured_output(run), multiplier)
+
+    def _price(self, arm: str, family: str, specs: list[Spec], run: str,
+               projector: Projector | None = None) -> Projection:
+        return (projector or self.projector(run)).project(
+            arm, family, [len(self.prompts[s.task_id]) for s in specs], batch=self.config.runs[run].mode == "batch")
 
     def gave_up(self, run: str) -> list[str]:
         """Requests that failed on every allowed attempt."""
         done, out, failed, _ = self._outcomes()
-        wanted = {s.custom_id for s in run_specs(self.config, run, self.manifest)}
+        wanted = {s.custom_id for s in self.specs(run)}
         limit = self.config.batch["max_attempts"]
         return sorted(c for c in wanted - done - out if failed[c] >= limit)
 
     def progress(self, run: str) -> dict[str, int]:
         done, out, _, _ = self._outcomes()
-        wanted = {s.custom_id for s in run_specs(self.config, run, self.manifest)}
+        wanted = {s.custom_id for s in self.specs(run)}
         counts = {"wanted": len(wanted), "answered": len(wanted & done), "in_flight": len(wanted & out),
                   "gave_up": len(self.gave_up(run))}
         return counts | {"left": counts["wanted"] - counts["answered"] - counts["in_flight"] - counts["gave_up"]}
 
+    def block_counts(self, run: str) -> list[dict]:
+        """What came back so far, for each block and arm of a run. A refusal and a cut-off answer are answers."""
+        block = {s.custom_id: s.block for s in self.specs(run)}
+        gave_up, counts = set(self.gave_up(run)), defaultdict(Counter)
+        arm = {s.custom_id: s.arm for s in self.specs(run)}
+        for r in self._ended(run):
+            if r.custom_id in block:
+                c = counts[block[r.custom_id], arm[r.custom_id]]
+                c["answers"] += r.kind == "succeeded"
+                c["refused"] += r.stop_reason == "refusal"
+                c["cut_off"] += r.stop_reason == "max_tokens"
+                c["failed_requests"] += r.kind != "succeeded"
+        for custom_id in gave_up:
+            counts[block[custom_id], arm[custom_id]]["gave_up"] += 1
+        names = ("answers", "refused", "cut_off", "failed_requests", "gave_up")
+        order = {a: i for i, a in enumerate(self.config.arms)}
+        return [{"run": run, "block": b, "arm": a, **{n: counts[b, a][n] for n in names}}
+                for b, a in sorted(counts, key=lambda k: (k[0], order[k[1]]))]
+
+    def _stop_if_refused_too_often(self, run: str, through_block: int) -> None:
+        """A model that suddenly refuses an ordinary exam prompt is a change that a person has to look at."""
+        limit = self.config.batch["max_refused_share"]
+        for c in self.block_counts(run):
+            if c["block"] <= through_block and c["refused"] > limit * c["answers"]:
+                raise NeedsAttention(f"{c['arm']} was refused on {c['refused']} of {c['answers']} requests in block "
+                                     f"{c['block']} of {run}, over the limit of {limit:.0%}. Nothing more is sent")
+
     def _rows(self, specs: list[Spec]) -> list[dict]:
         failed = self._outcomes()[2]
-        return [request_row(self.config, s, self.prompts[s.task_id], failed[s.custom_id] + 1) for s in specs]
+        return [request_row(self.config.for_run(s.run), s, self.prompts[s.task_id], failed[s.custom_id] + 1)
+                for s in specs]
 
     def _params(self, spec: Spec) -> dict:
-        return request_params(self.config, self.config.arms[spec.arm], spec.family, self.prompts[spec.task_id])
+        config = self.config.for_run(spec.run)
+        return request_params(config, config.arms[spec.arm], spec.family, self.prompts[spec.task_id])
 
     # Money: from saved results to one ledger line.
 
@@ -252,10 +344,19 @@ class Runner:
             return 0, reason
         return part, reason
 
-    def _send_what_fits(self, run: str, hold: Mapping[str, int] | None) -> tuple[int, str | None]:
+    def _open_groups(self, run: str, hold: Mapping[str, int] | None, last_block: float) -> list[Group]:
+        """What may go out now: the first block that has not ended, unless it comes after the last one asked for."""
+        groups, out = self.plan(run, hold), self._outcomes()[1]
+        unfinished = {g.block for g in groups} | {s.block for s in self.specs(run) if s.custom_id in out}
+        if not unfinished or min(unfinished) > last_block:
+            return []
+        self._stop_if_refused_too_often(run, min(unfinished) - 1)
+        return [g for g in groups if g.block == min(unfinished)]
+
+    def _send_what_fits(self, run: str, hold: Mapping[str, int] | None, last_block: float) -> tuple[int, str | None]:
         """Send waiting chunks, cheapest first. The run's very first chunk goes alone, as a cheap test."""
         sent, limit = 0, self.config.batch["max_requests_per_chunk"]
-        for group in self.plan(run, hold):
+        for group in self._open_groups(run, hold, last_block):
             for start in range(0, len(group.specs), limit):
                 mine = [s for s in self.ledger.chunks.values() if s.estimate.run == run]
                 if not any(s.closed and s.closed.kind == "actual" for s in mine) and any(not s.closed for s in mine):
@@ -270,11 +371,15 @@ class Runner:
                     return sent, reason
         return sent, None
 
-    def run_batches(self, run: str, max_seconds: float = float("inf"), hold: Mapping[str, int] | None = None) -> bool:
+    def run_batches(self, run: str, max_seconds: float = float("inf"), hold: Mapping[str, int] | None = None,
+                    last_block: float = float("inf")) -> bool:
         """Send, wait, and collect until every request of the run has an answer or has used its attempts.
 
-        False means that `max_seconds` passed first. Batches in flight are safe, the next call picks them up.
+        A block ends before the next one starts, so the answers always cover a prefix of the tasks on every arm.
+        `last_block` stops after that block. False means that `max_seconds` passed first. Batches in flight are
+        safe, the next call picks them up.
         """
+        self._refuse_what_does_not_belong_here(run)
         self._refuse_if_the_whole_run_does_not_fit(run)
         shortest, longest = self.config.batch["poll_seconds"], self.config.batch["poll_seconds_max"]
         delay, waited, silent = shortest, 0.0, 0
@@ -282,7 +387,7 @@ class Runner:
             try:
                 self.reconcile()
                 settled = self.collect()
-                sent, blocked = self._send_what_fits(run, hold)
+                sent, blocked = self._send_what_fits(run, hold, last_block)
             except Unavailable as err:
                 silent += 1
                 if silent >= SILENT_POLLS:
@@ -292,7 +397,8 @@ class Runner:
                 settled = sent = 0
             else:
                 silent = 0
-                if not self.ledger.in_flight and not self.plan(run, hold):
+                if not self.ledger.in_flight and not [g for g in self.plan(run, hold) if g.block <= last_block]:
+                    self._stop_if_refused_too_often(run, last_block)
                     return True
                 if not self.ledger.in_flight and not sent and blocked:
                     raise CapExceeded(f"run {run} stopped: {blocked}")
@@ -304,11 +410,25 @@ class Runner:
 
     def _record_plan(self, run: str, plan: list[Group]) -> None:
         """Keep what the run was expected to cost before it started, to compare with what it did cost."""
+        totals: dict[tuple[str, str], list] = {}
         for g in plan:
+            total = totals.setdefault((g.arm, g.family), [0, 0.0, g.projection.basis])
+            total[0] += g.projection.requests
+            total[1] += g.projection.usd
+        for (arm, family), (requests, usd, basis) in totals.items():
             append_line(self.store.plans_file, json.dumps(
                 {"time": datetime.now(UTC).isoformat(timespec="seconds"), "gate": self.ledger.gate, "run": run,
-                 "arm": g.arm, "family": g.family, "requests": g.projection.requests, "usd": g.projection.usd,
-                 "basis": g.projection.basis}))
+                 "arm": arm, "family": family, "requests": requests, "usd": usd, "basis": basis}))
+
+    def _refuse_what_does_not_belong_here(self, run: str) -> None:
+        """A finished gate's answers are paid for. And a run that asks again needs to know what was cut off."""
+        spec = self.config.runs[run]
+        if spec.gate != self.ledger.gate:
+            raise NeedsAttention(f"run {run} belongs to gate {spec.gate}, and this ledger pays for {self.ledger.gate}")
+        if spec.cut_off_in:
+            other = self.progress(spec.cut_off_in)
+            if other["left"] or other["in_flight"]:
+                raise NeedsAttention(f"run {run} asks again what {spec.cut_off_in} left cut off, which has not ended")
 
     def _refuse_if_the_whole_run_does_not_fit(self, run: str) -> None:
         """A run that would be cut off half way is worth less than no run, so this is checked before starting.
@@ -332,6 +452,7 @@ class Runner:
 
     def run_single(self, run: str) -> None:
         """The smoke test and the latency probe. Every request has its own ledger lines."""
+        self._refuse_what_does_not_belong_here(run)
         self._close_interrupted_requests()
         self._refuse_if_the_whole_run_does_not_fit(run)
         mode = self.config.runs[run].mode
