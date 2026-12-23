@@ -1,0 +1,204 @@
+{
+ "meta": {
+  "script": "experiments/live/calibration_check.py",
+  "written_utc": "2026-12-23T18:56:37+00:00",
+  "seconds": 0.36,
+  "git_commit": "0d61b0f",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "limit": 0.02,
+ "drop_haiku_low": true,
+ "stop": [],
+ "arms": [
+  {
+   "arm": "haiku-low",
+   "family": "mmlu_pro",
+   "answers": 50,
+   "refused": {
+    "count": 0,
+    "of": 50,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.07134759913335872
+   },
+   "cut_off": 0,
+   "complete": 50,
+   "unreadable": {
+    "count": 0,
+    "of": 50,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.07134759913335872
+   },
+   "billed_usd_mean": 4.8435e-05
+  },
+  {
+   "arm": "haiku-med",
+   "family": "mmlu_pro",
+   "answers": 256,
+   "refused": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "cut_off": 0,
+   "complete": 256,
+   "unreadable": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "billed_usd_mean": 7.346484375e-05
+  },
+  {
+   "arm": "haiku-high",
+   "family": "mmlu_pro",
+   "answers": 256,
+   "refused": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "cut_off": 0,
+   "complete": 256,
+   "unreadable": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "billed_usd_mean": 8.68505859375e-05
+  },
+  {
+   "arm": "sonnet-low",
+   "family": "mmlu_pro",
+   "answers": 256,
+   "refused": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "cut_off": 0,
+   "complete": 256,
+   "unreadable": {
+    "count": 1,
+    "of": 256,
+    "share": 0.00390625,
+    "low": 0.0006898821669617909,
+    "high": 0.021790975380582518
+   },
+   "billed_usd_mean": 0.0006019140625
+  },
+  {
+   "arm": "sonnet-med",
+   "family": "mmlu_pro",
+   "answers": 256,
+   "refused": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "cut_off": 0,
+   "complete": 256,
+   "unreadable": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "billed_usd_mean": 0.0006820898437500001
+  },
+  {
+   "arm": "opus-xhigh",
+   "family": "mmlu_pro",
+   "answers": 256,
+   "refused": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "cut_off": 0,
+   "complete": 256,
+   "unreadable": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "billed_usd_mean": 0.00217015625
+  },
+  {
+   "arm": "haiku-low",
+   "family": "livecodebench",
+   "answers": 50,
+   "refused": {
+    "count": 3,
+    "of": 50,
+    "share": 0.06,
+    "low": 0.02061497034897397,
+    "high": 0.16217091688838173
+   },
+   "cut_off": 0,
+   "complete": 47,
+   "unreadable": {
+    "count": 0,
+    "of": 47,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.07555760416399632
+   },
+   "billed_usd_mean": 0.00045722600000000003
+  }
+ ],
+ "requests_left": {
+  "c0": 0,
+  "c1": 11125,
+  "c2": 1500,
+  "c4": 7
+ },
+ "refused": {
+  "count": 3,
+  "of": 1380,
+  "share": 0.002173913043478261,
+  "low": 0.000739595991624202,
+  "high": 0.006372099324312487
+ },
+ "spent_usd": 9.1155997,
+ "rest_usd": {
+  "c0": 0,
+  "c1": 17.437125954587234,
+  "c2": 2.381367007122676,
+  "c4": 0.3501072681650544
+ },
+ "total_usd": 29.284199929874966,
+ "total_with_the_safety_factor_usd": 36.92529146963461,
+ "cap_usd": 70.0
+}

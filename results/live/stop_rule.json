@@ -1,0 +1,144 @@
+{
+ "meta": {
+  "script": "experiments/live/stop_rule.py",
+  "written_utc": "2026-12-23T18:56:38+00:00",
+  "seconds": 0.42,
+  "git_commit": "0d61b0f",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "rule": "if spent plus the rest at the measured means is over the cap, keep the largest multiple of 250 MMLU-Pro tasks that fits",
+ "applied": [
+  {
+   "when": "after the calibration",
+   "spent_usd": 9.1155997,
+   "in_flight_usd": 0,
+   "rest_usd": {
+    "c0": 0,
+    "c1": 17.437125954587234,
+    "c2": 2.381367007122676,
+    "c4": 0.3501072681650544
+   },
+   "total_usd": 29.284199929874966,
+   "cap_usd": 70.0,
+   "mmlu_pro_planned": 1500,
+   "mmlu_pro_kept": 1500,
+   "total_at_the_kept_size_usd": 29.284199929874966,
+   "total_with_the_safety_factor_usd": 36.92529146963461,
+   "answers": [
+    {
+     "run": "c0",
+     "block": 1,
+     "arm": "haiku-med",
+     "answers": 128,
+     "refused": 0,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c0",
+     "block": 1,
+     "arm": "haiku-high",
+     "answers": 128,
+     "refused": 0,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c0",
+     "block": 1,
+     "arm": "sonnet-low",
+     "answers": 128,
+     "refused": 0,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c0",
+     "block": 1,
+     "arm": "sonnet-med",
+     "answers": 128,
+     "refused": 0,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c0",
+     "block": 1,
+     "arm": "opus-xhigh",
+     "answers": 128,
+     "refused": 0,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c0",
+     "block": 2,
+     "arm": "haiku-med",
+     "answers": 128,
+     "refused": 0,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c0",
+     "block": 2,
+     "arm": "haiku-high",
+     "answers": 128,
+     "refused": 0,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c0",
+     "block": 2,
+     "arm": "sonnet-low",
+     "answers": 128,
+     "refused": 0,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c0",
+     "block": 2,
+     "arm": "sonnet-med",
+     "answers": 128,
+     "refused": 0,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c0",
+     "block": 2,
+     "arm": "opus-xhigh",
+     "answers": 128,
+     "refused": 0,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    }
+   ]
+  }
+ ]
+}

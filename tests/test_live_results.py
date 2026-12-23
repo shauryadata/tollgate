@@ -226,13 +226,18 @@ def test_the_evaluation_and_the_headline_rebuild_from_the_committed_tables():
         "pooled", "claude5", "category", "60_splits", 0.25)
 
 
-def test_the_new_gate_followed_its_own_rules():
+def test_the_new_gate_checked_prices_and_graders_before_it_spent():
     check, limits = stored("api_check_2b"), stored("grader_parity")["gate_2b"]
     assert check["all_ok"] and all(m["equal"] for m in check["prices"]["models"].values())
     assert all(limits[f]["agreement"] >= limits[f]["target"] for f in ("mmlu_pro", "livecodebench"))
+
+
+def test_the_stop_rule_on_cost_was_applied_twice_and_followed():
     rule, run = stored("stop_rule")["applied"], load_config().runs["c1"]
-    assert [a["when"] for a in rule] == ["after the calibration", "after block 1"]
+    assert all(a["total_at_the_kept_size_usd"] <= a["cap_usd"] == 70 and not a["in_flight_usd"] for a in rule)
     assert run.tasks == {"mmlu_pro": rule[-1]["mmlu_pro_kept"], "livecodebench": 967}
+    built("eval_scores")  # the second time comes after block 1 of the main run
+    assert [a["when"] for a in rule] == ["after the calibration", "after block 1"]
 
 
 def test_the_probe_and_the_calibration_passed_before_the_main_run():
