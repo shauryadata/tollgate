@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/api_check.py",
-  "written_utc": "2026-12-23T05:19:50+00:00",
-  "seconds": 0.15,
-  "git_commit": "658e336",
+  "written_utc": "2026-12-23T16:18:17+00:00",
+  "seconds": 0.26,
+  "git_commit": "e937497",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -24,7 +24,12 @@
  "all_ok": true,
  "checks": {
   "models_accept_every_arm": true,
-  "prices_equal_the_page": true
+  "prices_equal_the_page": true,
+  "every_arm_answered": true,
+  "no_thinking_when_disabled": true,
+  "cache_fields_are_zero": true,
+  "count_tokens_within_5_percent": true,
+  "ledger_equals_usage": true
  },
  "models": {
   "claude-haiku-5-5": {
@@ -84,7 +89,7 @@
  },
  "prices": {
   "source": "https://platform.claude.com/docs/en/about-claude/pricing.md",
-  "read_utc": "2026-12-23T05:19:50+00:00",
+  "read_utc": "2026-12-23T16:18:17+00:00",
   "models": {
    "claude-haiku-5-5": {
     "page": {
@@ -133,6 +138,55 @@
    }
   }
  },
- "smoke": [],
- "largest_count_tokens_gap": null
+ "smoke": [
+  {
+   "arm": "haiku-high",
+   "family": "mmlu_pro",
+   "task_id": "mmlu_pro:10192",
+   "stop_reason": "end_turn",
+   "service_tier": "standard",
+   "input_tokens": 1558,
+   "count_tokens_said": 1558,
+   "output_tokens": 527,
+   "thinking_tokens": 182,
+   "cache_tokens": 0,
+   "text_blocks": 1,
+   "thinking_blocks": 1,
+   "cost_by_hand_usd": 0.0004193,
+   "ledger_usd": 0.0004193
+  },
+  {
+   "arm": "haiku-high",
+   "family": "mmlu_pro",
+   "task_id": "mmlu_pro:3860",
+   "stop_reason": "end_turn",
+   "service_tier": "standard",
+   "input_tokens": 2032,
+   "count_tokens_said": 2032,
+   "output_tokens": 194,
+   "thinking_tokens": 46,
+   "cache_tokens": 0,
+   "text_blocks": 1,
+   "thinking_blocks": 1,
+   "cost_by_hand_usd": 0.00030020000000000003,
+   "ledger_usd": 0.00030020000000000003
+  },
+  {
+   "arm": "haiku-high",
+   "family": "livecodebench",
+   "task_id": "livecodebench:3375",
+   "stop_reason": "end_turn",
+   "service_tier": "standard",
+   "input_tokens": 569,
+   "count_tokens_said": 569,
+   "output_tokens": 1520,
+   "thinking_tokens": 750,
+   "cache_tokens": 0,
+   "text_blocks": 1,
+   "thinking_blocks": 1,
+   "cost_by_hand_usd": 0.0008169,
+   "ledger_usd": 0.0008169
+  }
+ ],
+ "largest_count_tokens_gap": 0.0
 }
