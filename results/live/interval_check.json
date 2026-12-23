@@ -1,0 +1,347 @@
+{
+ "meta": {
+  "script": "experiments/live/interval_check.py",
+  "written_utc": "2026-12-23T05:03:31+00:00",
+  "seconds": 84.93,
+  "git_commit": "0c2e622",
+  "seeds": {
+   "worlds": [
+    7,
+    8,
+    7,
+    8,
+    7,
+    8
+   ],
+   "datasets": "0..59"
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "made_up": true,
+ "datasets_per_world": 60,
+ "resamples": 60,
+ "splits_per_resample": 10,
+ "summary": {
+  "apart": {
+   "covers_the_truth": [
+    0.25,
+    0.6944444444444445
+   ],
+   "false_claims": [
+    0.3041666666666667,
+    0.7166666666666667
+   ]
+  },
+  "together": {
+   "covers_the_truth": [
+    0.5166666666666667,
+    0.7222222222222222
+   ],
+   "false_claims": [
+    0.0,
+    0.0
+   ]
+  },
+  "centered": {
+   "covers_the_truth": [
+    0.9333333333333333,
+    0.9791666666666666
+   ],
+   "false_claims": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "summary_reads": "covers_the_truth: lowest and mean over all worlds. false_claims: mean and largest over the worlds without any category effect",
+ "rows": [
+  {
+   "category_effect": 0.0,
+   "world": 7,
+   "budget": 0.25,
+   "mean_gain": -0.0013754326159635176,
+   "sd_of_the_estimate": 0.002922656860240236,
+   "apart": {
+    "covers_the_truth": 0.25,
+    "claims_a_gain": 0.4166666666666667,
+    "shift": 0.009216171732003953,
+    "sd_of_the_resamples": 0.0043863085576364685
+   },
+   "together": {
+    "covers_the_truth": 0.95,
+    "claims_a_gain": 0.0,
+    "shift": -0.0034320409969322897,
+    "sd_of_the_resamples": 0.00429089022203743
+   },
+   "centered": {
+    "covers_the_truth": 0.9833333333333333,
+    "claims_a_gain": 0.0
+   }
+  },
+  {
+   "category_effect": 0.0,
+   "world": 7,
+   "budget": 0.5,
+   "mean_gain": -0.004767907033164671,
+   "sd_of_the_estimate": 0.003238750379758018,
+   "apart": {
+    "covers_the_truth": 0.65,
+    "claims_a_gain": 0.03333333333333333,
+    "shift": 0.007324601177676279,
+    "sd_of_the_resamples": 0.0048714541058993335
+   },
+   "together": {
+    "covers_the_truth": 0.7166666666666667,
+    "claims_a_gain": 0.0,
+    "shift": -0.0076140410512424645,
+    "sd_of_the_resamples": 0.005087380359488076
+   },
+   "centered": {
+    "covers_the_truth": 1.0,
+    "claims_a_gain": 0.0
+   }
+  },
+  {
+   "category_effect": 0.0,
+   "world": 8,
+   "budget": 0.25,
+   "mean_gain": -0.0001475113491184419,
+   "sd_of_the_estimate": 0.0033721880072174327,
+   "apart": {
+    "covers_the_truth": 0.2833333333333333,
+    "claims_a_gain": 0.7166666666666667,
+    "shift": 0.008336087948480127,
+    "sd_of_the_resamples": 0.0041020557148519
+   },
+   "together": {
+    "covers_the_truth": 0.85,
+    "claims_a_gain": 0.0,
+    "shift": -0.0038167489516570618,
+    "sd_of_the_resamples": 0.004194354867224667
+   },
+   "centered": {
+    "covers_the_truth": 0.9833333333333333,
+    "claims_a_gain": 0.0
+   }
+  },
+  {
+   "category_effect": 0.0,
+   "world": 8,
+   "budget": 0.5,
+   "mean_gain": -0.0055919137754351705,
+   "sd_of_the_estimate": 0.003918574587497282,
+   "apart": {
+    "covers_the_truth": 0.6666666666666666,
+    "claims_a_gain": 0.05,
+    "shift": 0.006821541749706059,
+    "sd_of_the_resamples": 0.004432158456690945
+   },
+   "together": {
+    "covers_the_truth": 0.55,
+    "claims_a_gain": 0.0,
+    "shift": -0.008268838749452891,
+    "sd_of_the_resamples": 0.00484189314978275
+   },
+   "centered": {
+    "covers_the_truth": 0.9666666666666667,
+    "claims_a_gain": 0.0
+   }
+  },
+  {
+   "category_effect": 0.15,
+   "world": 7,
+   "budget": 0.25,
+   "mean_gain": 0.005261683512946732,
+   "sd_of_the_estimate": 0.0031600236509940543,
+   "apart": {
+    "covers_the_truth": 0.6,
+    "claims_a_gain": 0.8833333333333333,
+    "shift": 0.00762501001421058,
+    "sd_of_the_resamples": 0.004888963637124741
+   },
+   "together": {
+    "covers_the_truth": 0.9,
+    "claims_a_gain": 0.0,
+    "shift": -0.0050190564622542904,
+    "sd_of_the_resamples": 0.004984193044604218
+   },
+   "centered": {
+    "covers_the_truth": 1.0,
+    "claims_a_gain": 0.08333333333333333
+   }
+  },
+  {
+   "category_effect": 0.15,
+   "world": 7,
+   "budget": 0.5,
+   "mean_gain": 0.006397098719769447,
+   "sd_of_the_estimate": 0.0029563168028032163,
+   "apart": {
+    "covers_the_truth": 0.75,
+    "claims_a_gain": 0.95,
+    "shift": 0.005979701479812741,
+    "sd_of_the_resamples": 0.004595400097576992
+   },
+   "together": {
+    "covers_the_truth": 0.5166666666666667,
+    "claims_a_gain": 0.0,
+    "shift": -0.008737686440680804,
+    "sd_of_the_resamples": 0.004962753658010585
+   },
+   "centered": {
+    "covers_the_truth": 1.0,
+    "claims_a_gain": 0.23333333333333334
+   }
+  },
+  {
+   "category_effect": 0.15,
+   "world": 8,
+   "budget": 0.25,
+   "mean_gain": 0.015025242287696179,
+   "sd_of_the_estimate": 0.003962478621594288,
+   "apart": {
+    "covers_the_truth": 0.7,
+    "claims_a_gain": 1.0,
+    "shift": 0.006401913750654446,
+    "sd_of_the_resamples": 0.004500194940169156
+   },
+   "together": {
+    "covers_the_truth": 0.8,
+    "claims_a_gain": 0.7,
+    "shift": -0.005286195323334937,
+    "sd_of_the_resamples": 0.004645885222529689
+   },
+   "centered": {
+    "covers_the_truth": 0.9833333333333333,
+    "claims_a_gain": 0.95
+   }
+  },
+  {
+   "category_effect": 0.15,
+   "world": 8,
+   "budget": 0.5,
+   "mean_gain": 0.0030107469353336798,
+   "sd_of_the_estimate": 0.003819519713751004,
+   "apart": {
+    "covers_the_truth": 0.8833333333333333,
+    "claims_a_gain": 0.45,
+    "shift": 0.005490359988802777,
+    "sd_of_the_resamples": 0.004972776814768344
+   },
+   "together": {
+    "covers_the_truth": 0.5666666666666667,
+    "claims_a_gain": 0.0,
+    "shift": -0.009089150708267492,
+    "sd_of_the_resamples": 0.005414081347640607
+   },
+   "centered": {
+    "covers_the_truth": 0.9833333333333333,
+    "claims_a_gain": 0.03333333333333333
+   }
+  },
+  {
+   "category_effect": 0.3,
+   "world": 7,
+   "budget": 0.25,
+   "mean_gain": 0.01952543422513425,
+   "sd_of_the_estimate": 0.0044435410712613645,
+   "apart": {
+    "covers_the_truth": 0.85,
+    "claims_a_gain": 1.0,
+    "shift": 0.0058493313447809305,
+    "sd_of_the_resamples": 0.005255347788261123
+   },
+   "together": {
+    "covers_the_truth": 0.8166666666666667,
+    "claims_a_gain": 0.8,
+    "shift": -0.0057595183416113815,
+    "sd_of_the_resamples": 0.005496653751239128
+   },
+   "centered": {
+    "covers_the_truth": 0.9833333333333333,
+    "claims_a_gain": 0.9666666666666667
+   }
+  },
+  {
+   "category_effect": 0.3,
+   "world": 7,
+   "budget": 0.5,
+   "mean_gain": 0.019779329269076818,
+   "sd_of_the_estimate": 0.004883691767563286,
+   "apart": {
+    "covers_the_truth": 0.8666666666666667,
+    "claims_a_gain": 1.0,
+    "shift": 0.00485632922155927,
+    "sd_of_the_resamples": 0.004713836353071001
+   },
+   "together": {
+    "covers_the_truth": 0.6,
+    "claims_a_gain": 0.65,
+    "shift": -0.008629045541368533,
+    "sd_of_the_resamples": 0.00515971509050937
+   },
+   "centered": {
+    "covers_the_truth": 0.9333333333333333,
+    "claims_a_gain": 0.9666666666666667
+   }
+  },
+  {
+   "category_effect": 0.3,
+   "world": 8,
+   "budget": 0.25,
+   "mean_gain": 0.03548084856498367,
+   "sd_of_the_estimate": 0.004322516028107559,
+   "apart": {
+    "covers_the_truth": 0.9,
+    "claims_a_gain": 1.0,
+    "shift": 0.004351618968314305,
+    "sd_of_the_resamples": 0.004944598828142885
+   },
+   "together": {
+    "covers_the_truth": 0.75,
+    "claims_a_gain": 1.0,
+    "shift": -0.006022583357126504,
+    "sd_of_the_resamples": 0.005162102368873622
+   },
+   "centered": {
+    "covers_the_truth": 0.9666666666666667,
+    "claims_a_gain": 1.0
+   }
+  },
+  {
+   "category_effect": 0.3,
+   "world": 8,
+   "budget": 0.5,
+   "mean_gain": 0.016338796065594064,
+   "sd_of_the_estimate": 0.004287710333653912,
+   "apart": {
+    "covers_the_truth": 0.9333333333333333,
+    "claims_a_gain": 1.0,
+    "shift": 0.004003730162582807,
+    "sd_of_the_resamples": 0.005474583798247141
+   },
+   "together": {
+    "covers_the_truth": 0.65,
+    "claims_a_gain": 0.21666666666666667,
+    "shift": -0.008603473329519136,
+    "sd_of_the_resamples": 0.005861984363851267
+   },
+   "centered": {
+    "covers_the_truth": 0.9666666666666667,
+    "claims_a_gain": 0.8833333333333333
+   }
+  }
+ ]
+}
