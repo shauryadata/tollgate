@@ -15,7 +15,7 @@ def world(monkeypatch):
     m = pd.DataFrame({"task_id": ["m:2", "m:1", "m:3", "c:1", "c:2", "m:9"],
                       "family": ["mmlu_pro"] * 3 + ["livecodebench"] * 2 + ["mmlu_pro"],
                       "subset": ["law", "math", "law", "easy", "hard", "law"], "split": "eval",
-                      "order": [0, 1, 2, 0, 1, 1500], "task_index": range(6)})
+                      "order": [0, 1, 2, 0, 1, 4000], "task_index": range(6)})
     monkeypatch.setattr(E, "load_manifest", lambda: m)
     rows = [{"task_id": t, "family": f, "arm": arm, "run": "c1", "sample_index": 0, "quality": (i + j) % 2,
              "prompt": "answer_only" if f == "mmlu_pro" else "bank",
@@ -155,7 +155,7 @@ def test_what_the_token_limit_took():
     second = [(1, "correct"), (0, "truncated"), (1, "correct")]
     again = pd.DataFrame([{"arm": "haiku-med", "task_id": f"c:{i}", "quality": q, "outcome": o, "output_tokens": 30_000,
                            "list_cost_usd": 0.02} for i, (q, o) in enumerate(second)])
-    rows = {(r["arm"], r["family"]): r for r in E.token_limit(first, again, {"mmlu_pro": 1500, "livecodebench": 967})}
+    rows = {(r["arm"], r["family"]): r for r in E.token_limit(first, again, {"mmlu_pro": 4000, "livecodebench": 967})}
     row = rows["haiku-med", "livecodebench"]
     assert (row["cut_off"], row["asked_again"], row["right_with_more_room"], row["still_cut_off"]) == (3, 3, 2, 1)
     assert row["quality_it_would_add"] == pytest.approx(2 / 967) and row["list_cost_usd"] == pytest.approx(0.06)

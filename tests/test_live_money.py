@@ -66,13 +66,15 @@ def test_the_runs_of_gate_2b_are_the_table_in_its_resume_prompt():
         (0, {"mmlu_pro": (0, 128)}), (1, {"mmlu_pro": (0, 128)})]
     assert (probe.split, c0.split, c1.split, c2.split) == ("cal", "cal", "eval", "eval")
     assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("c1")] == [
-        (0, {"mmlu_pro": (0, 375), "livecodebench": (0, 242)}),
-        (0, {"mmlu_pro": (375, 750), "livecodebench": (242, 484)}),
-        (0, {"mmlu_pro": (750, 1125), "livecodebench": (484, 726)}),
-        (0, {"mmlu_pro": (1125, 1500), "livecodebench": (726, 967)})]
-    assert CONFIG.blocks("b1")[0] == CONFIG.blocks("c1")[0] and c1.answered_in == "b1"
+        (0, {"mmlu_pro": (0, 1000), "livecodebench": (0, 242)}),
+        (0, {"mmlu_pro": (1000, 2000), "livecodebench": (242, 484)}),
+        (0, {"mmlu_pro": (2000, 3000), "livecodebench": (484, 726)}),
+        (0, {"mmlu_pro": (3000, 4000), "livecodebench": (726, 967)})]
+    # Block 1's coding tasks are the ones that b1 has answered, so none of them is bought twice.
+    b1, first = CONFIG.blocks("b1")[0].ranges, CONFIG.blocks("c1")[0].ranges
+    assert b1["livecodebench"] == first["livecodebench"] and c1.answered_in == "b1"
     assert [(b.sample_index, b.ranges) for b in CONFIG.blocks("c2")] == [
-        (1, {"mmlu_pro": (0, 200), "livecodebench": (0, 100)})]
+        (1, {"mmlu_pro": (0, 500), "livecodebench": (0, 200)})]
     assert c4.cut_off_in == ("b1", "c1") and set(CONFIG.for_run("c4").max_tokens.values()) == {64_000}
     assert CONFIG.for_run("c1") is CONFIG and CONFIG.max_tokens == {"mmlu_pro": 8000, "livecodebench": 20_000}
     assert (CONFIG.batch["first_chunk"], CONFIG.batch["max_refused_share"]) == (50, 0.02)
@@ -90,9 +92,9 @@ def test_no_open_run_sends_the_banks_mmlu_pro_prompt():
 
 def test_a_smaller_target_keeps_the_blocks_and_shortens_the_last():
     """What the stop rule does: only the number of MMLU-Pro tasks changes."""
-    runs = {"c1": replace(CONFIG.runs["c1"], tasks={"mmlu_pro": 1250, "livecodebench": 967})}
+    runs = {"c1": replace(CONFIG.runs["c1"], tasks={"mmlu_pro": 3250, "livecodebench": 967})}
     ranges = [b.ranges for b in replace(CONFIG, runs=runs).blocks("c1")]
-    assert [r["mmlu_pro"] for r in ranges] == [(0, 375), (375, 750), (750, 1125), (1125, 1250)]
+    assert [r["mmlu_pro"] for r in ranges] == [(0, 1000), (1000, 2000), (2000, 3000), (3000, 3250)]
     assert ranges[3]["livecodebench"] == (726, 967)
 
 
@@ -125,7 +127,7 @@ def test_config_rejects_settings_the_api_would_reject(tmp_path):
     main = text.index("[runs.c1]")
     for old, new, why in (('gate = "2B"\npurpose = "The main run: ', 'gate = "2C"\npurpose = "The main run: ',
                            "unknown gate"),
-                          ("block = { mmlu_pro = 375, ", "block = { ", "a size for each family"),
+                          ("block = { mmlu_pro = 1000, ", "block = { ", "a size for each family"),
                           ("max_tokens = 64000\n", "", "known runs, a limit"),
                           ('cut_off_in = ["b1", "c1"]', 'cut_off_in = ["b1", "b9"]', "known runs, a limit"),
                           ("2A = 30.00", "2B = 30.00", "cannot be a finished one|unknown gate"),

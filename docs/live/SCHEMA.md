@@ -148,7 +148,7 @@ One row per task that a run may ask, fixed before any answer existed.
 
 ### `configs/live_flags.csv`
 
-One row per task and fault, fixed before the first evaluation request.
+One row per task and fault, fixed before the task was asked in the evaluation.
 
 | Column | Meaning |
 |---|---|
@@ -157,7 +157,7 @@ One row per task and fault, fixed before the first evaluation request.
 
 ### `configs/live_prompts.csv`
 
-One row per prompt that this project worded itself: the 1,628 MMLU-Pro tasks in use. Fixed before the first request with it.
+One row per prompt that this project worded itself: the 4,128 MMLU-Pro tasks in use. Each was fixed before the first request with it.
 
 | Column | Meaning |
 |---|---|

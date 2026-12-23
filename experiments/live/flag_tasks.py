@@ -1,7 +1,8 @@
 """Write configs/live_flags.csv: the tasks whose own text shows a fault in the benchmark.
 
 The rules are in tollgate.live.flags and read only the task. The list was committed before the first evaluation
-request of Gate 2B. Flagged tasks stay in every result, and each headline is also given without them. The two tasks
+request of Gate 2B. The 2,500 MMLU-Pro tasks that joined on Dec 23 went through the same rules before anyone was asked
+about them. Flagged tasks stay in every result, and each headline is also given without them. The two tasks
 that Gate 2A could only find by looking at answers have a flag of their own, which is used in one extra row.
 
 Needs the local bank extract, because prompts and tests are not in git.

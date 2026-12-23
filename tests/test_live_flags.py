@@ -77,7 +77,7 @@ def test_the_committed_list_names_tasks_in_use_and_known_rules():
         pytest.skip("configs/live_flags.csv not built yet")
     table, in_use = pd.read_csv(FLAGS_FILE), tasks_in_use(load_manifest())
     assert in_use.groupby(["family", "split"]).size().to_dict() == {
-        ("mmlu_pro", "cal"): 128, ("mmlu_pro", "eval"): 1500, ("livecodebench", "cal"): 88,
+        ("mmlu_pro", "cal"): 128, ("mmlu_pro", "eval"): 4000, ("livecodebench", "cal"): 88,
         ("livecodebench", "eval"): 967}
     assert set(table["task_id"]) <= set(in_use["task_id"]) and not table.duplicated(["task_id", "flag"]).any()
     assert table["rule"].tolist() == table["flag"].map(F.RULES).tolist()

@@ -66,7 +66,7 @@ def test_the_committed_hashes_cover_the_tasks_in_use():
     table, m = pd.read_csv(PROMPTS_FILE), load_manifest()
     mine = m[(m["family"] == "mmlu_pro") & (m["order"] < MMLU_IN_USE)]
     assert table.columns.tolist() == P.COLUMNS and set(table["prompt"]) == {"answer_only"}
-    assert table["task_id"].tolist() == mine["task_id"].tolist() and len(table) == 128 + 1500
+    assert table["task_id"].tolist() == mine["task_id"].tolist() and len(table) == 128 + 4000
     assert table["prompt_sha256"].str.fullmatch(r"[0-9a-f]{64}").all() and table["prompt_sha256"].is_unique
     assert not set(table["prompt_sha256"]) & set(m["prompt_sha256"])
 

@@ -91,3 +91,22 @@ The stop rule on cost is applied after the calibration, when the new prompt has 
 - `haiku-off`: what it scored and how often it was refused. It is in no menu.
 
 **Names of the runs.** `b1` ended with block 1. `cprobe` is a probe of single requests, `c0` the new calibration, `c1` the new main run, `c2` the second sample in place of `b2`, and `c4` the token-limit check in place of `b4`.
+
+## Second amendment of Dec 23: more tasks
+
+Committed before the first request of the new main run. Shaurya decided it after the calibration, for cost alone, before any evaluation answer to the new prompt existed. Where it differs from the text above, it wins.
+
+**Why.** With the new prompt a multiple-choice question costs between a seventh and a third of what it did. So all 4,000 evaluation tasks of the manifest now fit into a gate that was planned with 1,500. By the pilot's numbers, 4,000 tasks measure the gap between two arms to about 1.0 points, and 1,500 to about 1.7 (`results/live/plan.json`, `precision`). The whole gate is projected at $40.96 from the measured means, and at $52.41 with the safety factor (`results/live/stop_rule.json`).
+
+**What changes**
+
+1. **MMLU-Pro tasks.** Evaluation tasks 1 to 4,000 in place of 1 to 1,500, in four blocks of 1,000. All 4,000 have been in `configs/live_manifest.csv` since Gate 2A. The 967 coding tasks and their four blocks stay.
+2. **Second sample.** The first 500 MMLU-Pro and the first 200 coding evaluation tasks, in place of 200 and 100.
+3. **Weights.** The pooled workload still counts the families 11,904 to 967. The weight of one task follows from the new counts: 1.15 for an MMLU-Pro task and 0.39 for a coding task. With 1,500 tasks it was 1.52 and 0.19.
+4. **Files.** `configs/live_prompts.csv` and `results/live/bank_scores.csv` gained the 2,500 added tasks. No older row changed. The rules for broken tasks, which read a task's text and nothing else, went over the added tasks and flagged none, so `configs/live_flags.csv` did not change.
+5. **Cost.** If the whole gate projects above $60 with the safety factor, nothing is sent and Shaurya decides. The stop rule keeps its steps of 250 tasks and now starts from 4,000.
+6. **Disk.** Nothing is sent while less than 3 GB are free. What is out is collected first, and the same command goes on later.
+
+**What does not change.** The five arms, both prompts, the question, the headline, the budgets, the routers, the splits, the interval, the first chunk of 50, the rule of 2%, and the cap of $70.
+
+**The interval, checked again.** The check on made-up data was repeated with 4,000 MMLU-Pro tasks, before the first answer of the run (`results/live/interval_check_4000.json`, `summary`). The interval covered the truth in 96% of the datasets, and in 90% of them in the worst world. The first check called every claim false in worlds whose arms do not differ in strength between categories. Such a world still holds a small gain, because its categories differ in difficulty and price, and with 4,000 tasks a router finds it. So a world was added in which all categories are alike. There the interval claimed no gain in any dataset.

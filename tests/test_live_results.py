@@ -156,8 +156,8 @@ def test_every_task_and_arm_of_the_gate_has_exactly_one_row():
     from tollgate.live.evaluation import CLAUDE5, load_answers
 
     answers, kept = load_answers(), config.runs["c1"].tasks["mmlu_pro"]
-    for (family, sample), count in {("mmlu_pro", 0): kept, ("livecodebench", 0): 967, ("mmlu_pro", 1): 200,
-                                    ("livecodebench", 1): 100}.items():
+    for (family, sample), count in {("mmlu_pro", 0): kept, ("livecodebench", 0): 967, ("mmlu_pro", 1): 500,
+                                    ("livecodebench", 1): 200}.items():
         asked = m[(m["split"] == "eval") & (m["family"] == family) & (m["order"] < count)]["task_id"]
         got = answers[(answers["split"] == "eval") & (answers["family"] == family)
                       & (answers["sample_index"] == sample)]
@@ -232,12 +232,17 @@ def test_the_new_gate_checked_prices_and_graders_before_it_spent():
     assert all(limits[f]["agreement"] >= limits[f]["target"] for f in ("mmlu_pro", "livecodebench"))
 
 
-def test_the_stop_rule_on_cost_was_applied_twice_and_followed():
+def test_the_stop_rule_on_cost_was_applied_each_time_and_followed():
     rule, run = stored("stop_rule")["applied"], load_config().runs["c1"]
     assert all(a["total_at_the_kept_size_usd"] <= a["cap_usd"] == 70 and not a["in_flight_usd"] for a in rule)
     assert run.tasks == {"mmlu_pro": rule[-1]["mmlu_pro_kept"], "livecodebench": 967}
-    built("eval_scores")  # the second time comes after block 1 of the main run
-    assert [a["when"] for a in rule] == ["after the calibration", "after block 1"]
+    assert [a["mmlu_pro_planned"] for a in rule[:2]] == [1500, 4000]
+    # The larger run had a condition of its own, and it was checked before anything of the run was sent.
+    assert not rule[1]["answers"]
+    assert all(a["total_with_the_safety_factor_usd"] <= a["ask_above_usd"] == 60 for a in rule[1:])
+    built("eval_scores")  # the third time comes after block 1 of the main run
+    assert [a["when"] for a in rule] == ["after the calibration", "before the main run, with more tasks",
+                                         "after block 1"]
 
 
 def test_the_probe_and_the_calibration_passed_before_the_main_run():

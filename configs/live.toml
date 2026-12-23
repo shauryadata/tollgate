@@ -302,9 +302,10 @@ split = "eval"
 prompt = { mmlu_pro = "answer_only" }
 arms = ["haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
 sample_index = 0
-tasks = { mmlu_pro = 1500, livecodebench = 967 }
+# 1,500 MMLU-Pro tasks until Shaurya raised it on Dec 23, for cost alone and before the first answer of this run.
+tasks = { mmlu_pro = 4000, livecodebench = 967 }
 # A block ends before the next one starts, so the answers always form a complete matrix on a prefix of the tasks.
-block = { mmlu_pro = 375, livecodebench = 242 }
+block = { mmlu_pro = 1000, livecodebench = 242 }
 # What b1 answered to the very same prompt is not bought again: the first 242 coding tasks.
 answered_in = "b1"
 
@@ -316,7 +317,7 @@ split = "eval"
 prompt = { mmlu_pro = "answer_only" }
 arms = ["haiku-med", "haiku-high", "sonnet-low", "sonnet-med", "opus-xhigh"]
 sample_index = 1
-tasks = { mmlu_pro = 200, livecodebench = 100 }
+tasks = { mmlu_pro = 500, livecodebench = 200 }
 
 # No prompt gives a guess for these answers. All of them passed 8,000 or 20,000 tokens, so twice the larger limit.
 [runs.c4]

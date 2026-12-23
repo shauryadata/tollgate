@@ -79,7 +79,7 @@ Every request names its wording, in the column `prompt` of the tables.
 | Wording | Used for | Text |
 |---|---|---|
 | `bank` | LiveCodeBench, and MMLU-Pro until Dec 23, 2026 | The bank's own prompt, word for word. Its hash is in the manifest. |
-| `answer_only` | MMLU-Pro since Dec 23, 2026 | One line about the subject, the question and its options exactly as in the bank's prompt, and a request for one line with the letter. The template is in `configs/live.toml`, and `configs/live_prompts.csv` holds the hash of all 1,628 built prompts. |
+| `answer_only` | MMLU-Pro since Dec 23, 2026 | One line about the subject, the question and its options exactly as in the bank's prompt, and a request for one line with the letter. The template is in `configs/live.toml`, and `configs/live_prompts.csv` holds the hash of all 4,128 built prompts. |
 
 The bank's MMLU-Pro prompt shows five worked examples and asks for step-by-step reasoning. Anthropic's safeguards began to refuse it on Dec 23 (`results/live/refusal_check.json`), so it is never sent again. Answers to the two wordings are different experiments. No table of arms, router, mix, or oracle pools them. The bank's five models answered the bank's prompt, so they are compared with Claude on LiveCodeBench only.
 
@@ -89,10 +89,10 @@ The bank's MMLU-Pro prompt shows five worked examples and asks for step-by-step 
 
 | Family | Calibration tasks | Evaluation tasks listed | Used by Gate 2B |
 |---|---|---|---|
-| `mmlu_pro` | 128 | 4,000 | the first 1,500 |
+| `mmlu_pro` | 128 | 4,000 | all 4,000 |
 | `livecodebench` | 88 | 967 | all |
 
-The order is stratified by subset with seed 608, so any prefix is a near-proportional sample. Gate 2A sent calibration tasks only. Gate 2B added coding tasks 301 to 967 in the same order, before any evaluation answer existed. A test rebuilds the whole order and compares it with the file.
+The order is stratified by subset with seed 608, so any prefix is a near-proportional sample. Gate 2A sent calibration tasks only. Gate 2B added coding tasks 301 to 967 in the same order, before any evaluation answer existed. It was planned with the first 1,500 MMLU-Pro tasks. Shaurya raised that to all 4,000 on Dec 23, for cost alone and before any evaluation answer to the new prompt existed. A test rebuilds the whole order and compares it with the file.
 
 ### What is kept from the bank
 
@@ -112,7 +112,7 @@ LiveCodeBench stores its private tests as a compressed pickle inside a text fiel
 
 Some tasks punish right answers. No score is changed because of them, and no task is dropped, so that scores stay comparable with the bank's. Two files list what is known.
 
-**`configs/live_flags.csv`** was fixed before the first evaluation request. Its rules read the task alone, never an answer or a score. The analysis gives its headline once more without these tasks.
+**`configs/live_flags.csv`** was fixed before any of its tasks was asked in the evaluation. Its rules read the task alone, never an answer or a score. The analysis gives its headline once more without these tasks.
 
 | Flag | Tasks | Meaning |
 |---|---|---|
@@ -122,7 +122,7 @@ Some tasks punish right answers. No score is changed because of them, and no tas
 | `damaged_option` | 1 | One option reads as a clock time where the others are numbers. |
 | `found_from_answers` | 2 | `mmlu_pro:3725` and `livecodebench:arc188_c`. Gate 2A found them by looking at answers, and no rule on the text catches them. They are left out only in one extra row that says so. |
 
-Rules cover all 1,055 coding tasks and the 1,628 MMLU-Pro tasks in use. `experiments/live/flag_tasks.py` writes the file.
+Rules cover all 1,055 coding tasks and the 4,128 MMLU-Pro tasks in use. They flagged none of the 2,500 that joined on Dec 23. `experiments/live/flag_tasks.py` writes the file.
 
 **`results/live/disputed_tasks.json`** is Gate 2A's check of the calibration tasks, with a proof for each fault: a formula for a wrong key, or an output that the task's own rules allow. It is not complete, because only suspicious tasks were checked.
 

@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/grader_parity.py",
-  "written_utc": "2026-12-23T05:37:16+00:00",
-  "seconds": 1045.72,
-  "git_commit": "658e336",
+  "written_utc": "2026-12-23T21:58:39+00:00",
+  "seconds": 3.38,
+  "git_commit": "796961a+uncommitted-src",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -285,35 +285,35 @@
    "grader_version": "1",
    "target": 0.995,
    "rule": "the last 'answer is (X)', any case, parentheses optional, X one of the options",
-   "tasks": 1628,
-   "cells": 8140,
-   "agree": 8133,
-   "agreement": 0.9991400491400492,
+   "tasks": 4128,
+   "cells": 20640,
+   "agree": 20623,
+   "agreement": 0.9991763565891473,
    "per_model": {
     "deepseek-v4-flash": {
-     "cells": 1628,
-     "agree": 1626,
-     "agreement": 0.9987714987714987
+     "cells": 4128,
+     "agree": 4124,
+     "agreement": 0.999031007751938
     },
     "deepseek-v4-pro": {
-     "cells": 1628,
-     "agree": 1623,
-     "agreement": 0.9969287469287469
+     "cells": 4128,
+     "agree": 4117,
+     "agreement": 0.9973352713178295
     },
     "glm-5-3-flash": {
-     "cells": 1628,
-     "agree": 1628,
+     "cells": 4128,
+     "agree": 4128,
      "agreement": 1.0
     },
     "glm-5.3": {
-     "cells": 1628,
-     "agree": 1628,
+     "cells": 4128,
+     "agree": 4128,
      "agreement": 1.0
     },
     "kimi-k2.7-code": {
-     "cells": 1628,
-     "agree": 1628,
-     "agreement": 1.0
+     "cells": 4128,
+     "agree": 4126,
+     "agreement": 0.999515503875969
     }
    },
    "per_split": {
@@ -323,44 +323,44 @@
      "agreement": 0.9984375
     },
     "eval": {
-     "cells": 7500,
-     "agree": 7494,
+     "cells": 20000,
+     "agree": 19984,
      "agreement": 0.9992
     }
    },
    "counts": {
-    "ours_0_bank_0": 1114,
+    "ours_0_bank_0": 2836,
     "ours_0_bank_1": 0,
-    "ours_1_bank_0": 7,
-    "ours_1_bank_1": 7019
+    "ours_1_bank_0": 17,
+    "ours_1_bank_1": 17787
    },
    "disagreement_causes": {
-    "says 'the correct answer is' or 'the best answer is', and the bank wants 'the answer is'": 6,
+    "says 'the correct answer is' or 'the best answer is', and the bank wants 'the answer is'": 16,
     "cut off, and the bank scores a cut-off answer 0": 1
    },
    "with_the_cut_off_rule": {
-    "cells": 8140,
-    "agree": 8134,
-    "agreement": 0.9992628992628992
+    "cells": 20640,
+    "agree": 20624,
+    "agreement": 0.9992248062015504
    },
    "a_stricter_rule_not_used": {
     "rule": "the last 'the answer is (X)'",
-    "cells": 8140,
-    "agree": 8139,
-    "agreement": 0.9998771498771499
+    "cells": 20640,
+    "agree": 20639,
+    "agreement": 0.9999515503875969
    },
    "no_letter_read": {
-    "answers": 29,
+    "answers": 98,
     "bank_scores_1": 0,
-    "end_in_a_decorated_letter": 12,
-    "of_those_the_right_letter": 12
+    "end_in_a_decorated_letter": 38,
+    "of_those_the_right_letter": 32
    },
    "no_text": {
     "cells": 1,
     "bank_scores_1": 0
    },
    "cut_off": {
-    "cells": 18,
+    "cells": 45,
     "bank_scores_1": 0
    }
   },

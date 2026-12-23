@@ -134,10 +134,11 @@ IN_GIT = [
     (("configs/live_manifest.csv",), "One row per task that a run may ask, fixed before any answer existed.",
      {"subset": "The MMLU-Pro category, or the coding difficulty.", "split": "`cal` or `eval`, as in the bank.",
       "order": "The task's place in its family and split. A run takes the first ones."}),
-    (("configs/live_flags.csv",), "One row per task and fault, fixed before the first evaluation request.",
+    (("configs/live_flags.csv",), "One row per task and fault, fixed before the task was asked in the "
+     "evaluation.",
      {"flag": "The kind of fault.", "rule": "The rule that found it."}),
-    (("configs/live_prompts.csv",), "One row per prompt that this project worded itself: the 1,628 MMLU-Pro tasks in "
-     "use. Fixed before the first request with it.", {}),
+    (("configs/live_prompts.csv",), "One row per prompt that this project worded itself: the 4,128 MMLU-Pro tasks in "
+     "use. Each was fixed before the first request with it.", {}),
 ]
 
 

@@ -41,7 +41,7 @@ def fill(template: str, category: str, prompt: str) -> str:
 
 
 def build(config: Config, manifest: pd.DataFrame, bank: Mapping[str, str]) -> dict[str, dict[str, str]]:
-    """Every wording of every task in use. MMLU-Pro tasks beyond the first 1,500 of a split are not built."""
+    """Every wording of every task in use. MMLU-Pro tasks beyond the ones in use are not built."""
     out = {BANK: dict(bank)}
     for name, wording in config.prompts.items():
         tasks = manifest[(manifest["family"] == wording.family) & (manifest["order"] < MMLU_IN_USE)]

@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/stop_rule.py",
-  "written_utc": "2026-12-23T18:56:38+00:00",
-  "seconds": 0.42,
-  "git_commit": "0d61b0f",
+  "written_utc": "2026-12-23T21:52:39+00:00",
+  "seconds": 0.65,
+  "git_commit": "796961a+uncommitted-src",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -139,6 +139,25 @@
      "gave_up": 0
     }
    ]
+  },
+  {
+   "when": "before the main run, with more tasks",
+   "spent_usd": 9.1155997,
+   "in_flight_usd": 0,
+   "rest_usd": {
+    "c0": 0,
+    "c1": 26.407713470422976,
+    "c2": 5.083566146449087,
+    "c4": 0.3501072681650544
+   },
+   "total_usd": 40.956986585037114,
+   "cap_usd": 70.0,
+   "mmlu_pro_planned": 4000,
+   "mmlu_pro_kept": 4000,
+   "total_at_the_kept_size_usd": 40.956986585037114,
+   "total_with_the_safety_factor_usd": 52.414056046681495,
+   "ask_above_usd": 60.0,
+   "answers": []
   }
  ]
 }

@@ -20,7 +20,7 @@ LIVE_RESULTS = RESULTS / "live"
 LIVE_FIGURES = FIGURES / "live"
 
 FAMILIES = ("mmlu_pro", "livecodebench")
-MMLU_IN_USE = 1500  # evaluation tasks of MMLU-Pro that Gate 2B uses, the first ones of the manifest
+MMLU_IN_USE = 4000  # evaluation tasks of MMLU-Pro that Gate 2B uses: all that the manifest lists
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 MODES = ("sync", "stream", "batch")
 BANK = "bank"  # the wording of a task that is sent with the bank's own prompt

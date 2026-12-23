@@ -5,7 +5,8 @@ The rule was fixed before the first evaluation request. It looks at cost alone a
   Project the rest of the gate from the measured means. If spent plus that projection is over the cap, lower the
   MMLU-Pro target of the main run to the largest multiple of 250 that fits. All coding tasks stay.
 
-It is applied when the calibration has given the new prompt a price, and once more after block 1 of the main run.
+It is applied when the calibration has given the new prompt a price, again when the size of the main run changed, and
+once more after block 1 of the main run.
 """
 
 from __future__ import annotations
