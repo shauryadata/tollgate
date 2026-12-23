@@ -81,6 +81,16 @@ def test_extract_keeps_manifest_tasks_and_leaves_test_cases_encoded(tmp_path):
     assert stored["private_test_cases"] == "opaque=="
 
 
+def test_the_disk_check_asks_about_the_folder_it_fills(tmp_path, monkeypatch):
+    """A fresh clone has no data folder at all, and the tests may be on another disk behind a link."""
+    asked = []
+    monkeypatch.setattr(bank.shutil, "disk_usage", lambda folder: asked.append(folder) or type("U", (), {"free": 1e9}))
+    manifest, stream = fake_source()
+    with pytest.raises(bank.BankError, match="less than 3 GB is free"):
+        bank.extract_tasks("cal", manifest, tmp_path, stream)
+    assert asked == [tmp_path / "code_tests"] and not (tmp_path / "tasks_cal.parquet").exists()
+
+
 def test_a_changed_prompt_stops_the_extraction(tmp_path):
     manifest, stream = fake_source(prompt="Question? Edited.")
     with pytest.raises(bank.BankError, match="published hash"):

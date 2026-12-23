@@ -75,8 +75,9 @@ def tests_file(task_id: str, directory: Path = BANK_DIR) -> Path:
     return directory / "code_tests" / f"{task_id.replace(':', '_')}.json.gz"
 
 
-def _check_disk() -> None:
-    if shutil.disk_usage(LIVE_DATA.parent).free < MIN_FREE_BYTES:
+def _check_disk(folder: Path) -> None:
+    """Asks about the folder that gets the bytes, which may be a link to another disk."""
+    if shutil.disk_usage(folder).free < MIN_FREE_BYTES:
         raise BankError(f"less than {MIN_FREE_BYTES / 1e9:.0f} GB is free, stopping before the disk fills")
 
 
@@ -101,8 +102,8 @@ def extract_tasks(split: str, manifest: pd.DataFrame, directory: Path = BANK_DIR
         if not digest == record["prompt_sha256"] == wanted.at[task_id, "prompt_sha256"]:
             raise BankError(f"{task_id}: the prompt does not match its published hash")
         if record["dataset"] == "livecodebench":
-            _check_disk()
             out = tests_file(task_id, directory)
+            _check_disk(out.parent)
             part = out.with_name(out.name + ".part")
             with gzip.GzipFile(part, "wb", compresslevel=1, mtime=0) as f:
                 f.write(json.dumps(evaluation).encode())
