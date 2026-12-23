@@ -25,7 +25,7 @@ from tollgate.data.response_bank import BASE_URL, FILES, SPLITS, processed_path
 from tollgate.live.config import LIVE_DATA, MANIFEST_FILE, Config
 
 SEED = 608
-EVAL_CANDIDATES = {"mmlu_pro": 4000, "livecodebench": 300}
+EVAL_CANDIDATES = {"mmlu_pro": 4000, "livecodebench": 967}  # 967 is all of them
 MANIFEST_COLUMNS = ["task_id", "family", "subset", "split", "order", "prompt_sha256"]
 BANK_DIR = LIVE_DATA / "bank"
 MIN_FREE_BYTES = 3e9

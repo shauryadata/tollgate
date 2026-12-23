@@ -12,6 +12,9 @@ from tollgate.data.response_bank import processed_path
 from tollgate.live import bank
 from tollgate.live.config import MANIFEST_FILE, load_config
 
+# SHA-256 of the whole manifest file as Gate 2A committed it: the header and 4,516 tasks.
+GATE_2A_MANIFEST = "b1ec10df9b87028e9cd1b2983781972ab9d6548e3a6c7d08d5797fe61472c626"
+
 
 def tasks_table(sizes):
     rows = [{"task_id": f"t:{s}{i}", "subset": s, "family": "mmlu_pro"} for s, n in sizes.items() for i in range(n)]
@@ -44,9 +47,15 @@ def test_committed_manifest_holds_ids_and_hashes_only():
     counts = m.groupby(["split", "family"]).size().to_dict()
     assert counts[("cal", "mmlu_pro")] == 128 and counts[("eval", "mmlu_pro")] == 4000
     if load_config().code_family["enabled"]:
-        assert counts[("cal", "livecodebench")] == 88 and counts[("eval", "livecodebench")] == 300
+        assert counts[("cal", "livecodebench")] == 88 and counts[("eval", "livecodebench")] == 967
     for _, g in m.groupby(["split", "family"]):
         assert list(g["order"]) == list(range(len(g)))
+
+
+def test_the_tasks_of_gate_2a_kept_their_rows():
+    """Gate 2B added coding tasks at the end. A row's number goes into the ids of paid answers, so none may move."""
+    first = b"".join(MANIFEST_FILE.read_bytes().splitlines(keepends=True)[:4517])
+    assert hashlib.sha256(first).hexdigest() == GATE_2A_MANIFEST
 
 
 @pytest.mark.data
