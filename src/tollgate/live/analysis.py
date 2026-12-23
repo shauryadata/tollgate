@@ -161,20 +161,26 @@ def menu_gain(found: dict, more: str = "claude6", fewer: str = "claude3") -> lis
     return out
 
 
-def headline_of(t: Table, question: Question = HEADLINE, *, share: float | None = None, menus=MENUS,
-                resamples: int = RESAMPLES, workers: int = 5) -> list[dict]:
-    """The gain of one question at both headline budgets on some table: the mean of 60 splits, spread, interval."""
-    extra = {} if share is None else {"share": share}
+def gains_of(t: Table, questions: tuple[Question, ...], *, share: float | None = None, menus=MENUS,
+             resamples: int = RESAMPLES, workers: int = 5) -> dict[Question, list[dict]]:
+    """The gain at both headline budgets for some questions about one menu: mean of 60 splits, spread, interval."""
+    menu, = {q.menu for q in questions}
+    t, extra = t.menu(*menus[menu]), {} if share is None else {"share": share}
     masks = R.split_masks(t.family, **extra)
-    scored = score_splits(t, masks, [question], menus, workers)[question]
-    draws = R.bootstrap(Pipeline(t, menus, (question,), SEED, **extra), resamples, workers)
-    out = []
-    for fraction in (FIRST, SECOND):
-        b = FRACTIONS.index(fraction)
-        gain = spread([r["gain"][b] for r in scored])
-        out.append({"budget": fraction, "tasks": len(t.Q), "fitted_tasks": int(masks[0].sum()),
-                    "gain": gain, "interval": R.interval(draws[:, 0, 2, b], gain and gain["mean"])})
+    scored = score_splits(t, masks, questions, menus, workers)
+    draws = R.bootstrap(Pipeline(t, menus, questions, SEED, **extra), resamples, workers)
+    out: dict[Question, list[dict]] = {q: [] for q in questions}
+    for i, q in enumerate(questions):
+        for fraction in (FIRST, SECOND):
+            b = FRACTIONS.index(fraction)
+            gain = spread([r["gain"][b] for r in scored[q]])
+            out[q].append({"budget": fraction, "tasks": len(t.Q), "fitted_tasks": int(masks[0].sum()),
+                           "gain": gain, "interval": R.interval(draws[:, i, 2, b], gain and gain["mean"])})
     return out
+
+
+def headline_of(t: Table, question: Question = HEADLINE, **options) -> list[dict]:
+    return gains_of(t, (question,), **options)[question]
 
 
 def cold_headline(cal: Table, ev: Table, question: Question = HEADLINE, *, menus=MENUS, resamples: int = RESAMPLES,
@@ -189,8 +195,10 @@ def cold_headline(cal: Table, ev: Table, question: Question = HEADLINE, *, menus
 
 
 def learning_curve(t: Table, **options) -> list[dict]:
-    return [{"share": share, "router": router, **row} for share in SHARES for router in ROUTERS
-            for row in headline_of(t, replace(HEADLINE, router=router), share=share, **options)]
+    """The headline when fewer or more tasks are graded, for both routers on the same splits and resamples."""
+    asked = tuple(replace(HEADLINE, router=router) for router in ROUTERS)
+    return [{"share": share, "router": q.router, **row} for share in SHARES
+            for q, rows in gains_of(t, asked, share=share, **options).items() for row in rows]
 
 
 def shuffled_control(t: Table, question: Question = HEADLINE, menus=MENUS) -> list[dict]:

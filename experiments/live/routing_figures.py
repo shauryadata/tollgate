@@ -8,7 +8,8 @@ import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
-from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
+from matplotlib.patheffects import withStroke
+from matplotlib.ticker import FixedLocator, FuncFormatter, MaxNLocator, NullFormatter
 
 from tollgate import results
 from tollgate.viz import style as S
@@ -20,6 +21,7 @@ MODEL = {"claude-haiku-5-5": ("Haiku 5.5", 0), "claude-sonnet-5-6": ("Sonnet 5.6
 # A policy keeps the colour it has in Gate 1's figures.
 FAMILY_ROUTER, ROUTER, ORACLE, MIX = *S.SERIES[:3], S.INK_2
 REFERENCE = "opus-xhigh"
+HALO = {"path_effects": [withStroke(linewidth=2.6, foreground="white")], "zorder": 6}  # a name may cross a line
 # Where the name of an arm sits next to its point: offset in points, then alignment.
 BESIDE = {"haiku-off": (7, -9, "left"), "haiku-med": (8, -7, "left"), "haiku-high": (8, -7, "left"),
           "sonnet-low": (-7, 9, "right"), "sonnet-med": (8, -9, "left"), "opus-xhigh": (-2, 10, "center")}
@@ -34,6 +36,12 @@ def ticks(ax, values, fmt, axis="x"):
 
 def share(v, _=None):
     return f"{100 * v:g}%"
+
+
+def quality_axis(ax) -> None:
+    """Whole percents only. A tick at 97.5% would be printed as 98%."""
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=9, steps=[1, 2, 5, 10]))
+    S.percent_axis(ax)
 
 
 def pick(rows: list[dict], **want) -> list[dict]:
@@ -62,13 +70,13 @@ def frontier_panel(ax, routing: dict, evaluation: dict, workload: str) -> list[d
             x, y = a["cost_share_of_reference"], a["quality"]["share"]
             S.dot(ax, x, y, S.CONTEXT, size=46, zorder=5)
             dx, dy, ha = BESIDE[a["option"]]
-            S.note(ax, x, y, a["option"], xytext=(dx, dy), textcoords="offset points", ha=ha, fontsize=10)
+            S.note(ax, x, y, a["option"], xytext=(dx, dy), textcoords="offset points", ha=ha, fontsize=10, **HALO)
             rows.append({"workload": workload, "series": f"single arm: {a['option']}", "cost_share_of_reference": x,
                          "quality": y})
     ax.set_xscale("log")
     ax.set_xlim(0.016, 1.35)
     ticks(ax, [0.02, 0.05, 0.10, 0.25, 0.50, 1.0], share)
-    S.percent_axis(ax)
+    quality_axis(ax)
     ax.set_xlabel(f"Mean list cost per task, as a share of {REFERENCE}'s (log scale)")
     return rows
 
@@ -85,10 +93,10 @@ def frontier_pooled(evaluation: dict, routing: dict) -> None:
     fig, ax = S.figure(size=(8.6, 5.4))
     rows = frontier_panel(ax, routing, evaluation, "pooled")
     head = routing["headline"]["at_25pct"]
-    ax.axvline(0.25, color=S.AXIS, lw=0.9, zorder=0)
     gain, i = head["gain"], head["gain_interval"]
+    ax.plot([0.25, 0.25], [head["mix"], head["quality"]], color=S.INK, lw=1.6, solid_capstyle="butt", zorder=4)
     S.note(ax, 0.25, head["mix"], f"at 25%: {100 * gain:+.1f} points\n[{100 * i['low']:.1f}, {100 * i['high']:.1f}]",
-           xytext=(8, -26), textcoords="offset points", va="top")
+           xytext=(6, -20), textcoords="offset points", va="top", color=S.INK, **HALO)
     ax.set_ylabel("Quality (share correct) on held-out tasks")
     ax.set_title("Pooled workload: router against the best mix, six Claude arms")
     frontier_legend(fig, ax, routing)
@@ -120,16 +128,16 @@ def effort(evaluation: dict, routing: dict) -> None:
                 q = a["quality"]
                 ax.plot([a["cost_usd"]] * 2, [q["low"], q["high"]], color=S.SERIES[index], lw=1.1, alpha=0.7, zorder=2)
                 S.dot(ax, a["cost_usd"], q["share"], S.SERIES[index], S.MARKERS[index], size=70)
-                left = a["option"] in ("sonnet-low",)
-                S.note(ax, a["cost_usd"], q["share"], a["option"], xytext=(-9 if left else 9, 0),
-                       textcoords="offset points", ha="right" if left else "left", color=S.INK)
+                left = a["option"] == "sonnet-low"
+                S.note(ax, a["cost_usd"], q["share"], a["option"], xytext=(-9 if left else 9, 0 if index else -9),
+                       textcoords="offset points", ha="right" if left else "left", color=S.INK, **HALO)
                 rows.append({"family": family, "model": model, "arm": a["option"], "mean_cost_usd": a["cost_usd"],
                              "quality": q["share"], "quality_low": q["low"], "quality_high": q["high"]})
         ax.set_xscale("log")
         costs = [r["mean_cost_usd"] for r in rows if r["family"] == family]
         ax.set_xlim(min(costs) / 1.6, max(costs) * 3.2)
         ticks(ax, [3e-4, 1e-3, 3e-3, 0.01, 0.03], lambda v, _: f"${v:g}")
-        S.percent_axis(ax)
+        quality_axis(ax)
         ax.set_xlabel("Mean list cost per task, log scale")
         n = evaluation["tasks"]["in_every_table"][family]
         ax.set_title(f"{FAMILY[family]}: {n:,} tasks, the same for every arm")
@@ -161,7 +169,7 @@ def category_heatmap(evaluation: dict, routing: dict) -> None:
                     color="white" if dark else S.INK)
         if category in chosen:
             j = arms.index(chosen[category]["arm"])
-            ax.add_patch(Rectangle((j - 0.46, i - 0.44), 0.92, 0.88, fill=False, edgecolor=ROUTER, lw=2.0))
+            ax.add_patch(Rectangle((j - 0.46, i - 0.40), 0.92, 0.80, fill=False, edgecolor=ROUTER, lw=2.0))
     ax.set_xticks(range(len(arms)), arms)
     ax.xaxis.tick_top()
     ax.set_yticks(range(len(order)), [f"{c.split(':')[1]}  ({tasks[c]})" for c in order])
@@ -170,7 +178,7 @@ def category_heatmap(evaluation: dict, routing: dict) -> None:
     for side in ax.spines.values():
         side.set_visible(False)
     split = sum(c.startswith("mmlu_pro") for c in order) - 0.5
-    ax.axhline(split, color="white", lw=5)
+    ax.axhline(split, color="white", lw=4)
     ax.set_title("Quality in % by category (tasks): 14 of MMLU-Pro, then 3 levels of LiveCodeBench", pad=30)
     bar = fig.colorbar(image, ax=ax, shrink=0.5, pad=0.02)
     bar.outline.set_visible(False)
@@ -205,7 +213,7 @@ def learning_curve(evaluation: dict, routing: dict) -> None:
     ax.set_xlabel("Graded tasks the router is fitted on (share of all evaluation tasks), log scale")
     ax.set_ylabel("Gain over the best mix, points, 95% interval")
     ax.set_title("How many graded tasks a router needs: pooled workload, 25% budget")
-    ax.legend(loc="best")
+    fig.legend(loc="outside lower center", ncols=2)
     S.save(fig, "live/learning_curve", pd.DataFrame(rows))
 
 
@@ -225,12 +233,12 @@ def oracle_two_samples(evaluation: dict, routing: dict) -> None:
         rows += [{"policy": policy, "scored_on": scored, "budget": a, "quality": b} for a, b in zip(x, y, strict=True)]
     ax.set_xscale("log")
     ticks(ax, sorted({r["budget"] for r in mine}), share)
-    S.percent_axis(ax)
+    quality_axis(ax)
     ax.set_xlabel(f"Budget, as a share of {REFERENCE}'s mean cost (log scale)")
     ax.set_ylabel("Quality (share correct)")
     n = routing["two_samples"]["tasks"]
     ax.set_title(f"The oracle's luck: {n['cal'] + n['eval']:,} tasks that every arm answered twice")
-    ax.legend(loc="lower right", fontsize=10.5)
+    fig.legend(loc="outside lower center", ncols=2, fontsize=10.5)
     S.save(fig, "live/oracle_two_samples", pd.DataFrame(rows))
 
 

@@ -4,83 +4,34 @@ Nothing here computes a result. Every table says which file and key its values c
 cannot drift from the results. tests/test_live_results.py fails if a committed page is out of date.
 """
 
-import math
 import re
 
 from tollgate import results
+from tollgate.live import pages_2b
+from tollgate.live.pages import (
+    cents,
+    exact_usd,
+    fill,
+    grid,
+    integer,
+    listing,
+    pct,
+    pct2,
+    rate,
+    seconds,
+    text,
+    usd,
+    value,
+    with_interval,
+    without_source,
+    yes,
+)
 from tollgate.paths import ROOT
 
 OUT = ROOT / "docs" / "live" / "NUMBERS.md"
 REPORT = ROOT / "docs" / "gates" / "GATE-2A-REPORT.md"
+REPORT_2B = ROOT / "docs" / "gates" / "GATE-2B-REPORT.md"
 ALL = "difficulty=all"
-
-
-def pct(v, d=1):
-    return f"{100 * v:.{d}f}%"
-
-
-def pct2(v):
-    return pct(v, 2)
-
-
-def with_interval(v):
-    return f"{pct(v['share'])} [{pct(v['low'])}, {pct(v['high'])}]"
-
-
-def rate(v):
-    return f"{pct(v['share'])} ({v['count']} of {v['of']})"
-
-
-def usd(v):
-    if not v:
-        return "$0"
-    return f"${v:,.{max(2 - math.floor(math.log10(abs(v))), 0)}f}"
-
-
-def cents(v):
-    return f"${v:,.2f}"
-
-
-def exact_usd(v):
-    return f"${v:.4f}"
-
-
-def integer(v):
-    return f"{v:,.0f}"
-
-
-def seconds(v):
-    return f"{v:.1f} s"
-
-
-def yes(v):
-    return "yes" if v else "no"
-
-
-def text(v):
-    return str(v)
-
-
-def value(file: str, key: str, fmt) -> str:
-    try:
-        found = results.lookup(file, key)
-    except KeyError:
-        return "not measured"
-    return "not measured" if found is None else fmt(found)
-
-
-def grid(columns: list[str], rows: list[tuple], corner: str = "") -> list[str]:
-    """One row per quantity, one column per arm or model. `<id>` in the key stands for the column's name."""
-    out = [f"| {corner} | " + " | ".join(columns) + " | Source |", "|---" * (len(columns) + 2) + "|"]
-    for label, file, key, fmt in rows:
-        cells = [value(file, key.replace("<id>", c), fmt) for c in columns]
-        out.append(f"| {label} | " + " | ".join(cells) + f" | `{file}` `{key}` |")
-    return out
-
-
-def listing(rows: list[tuple]) -> list[str]:
-    out = ["| Number | Value | Source |", "|---|---|---|"]
-    return out + [f"| {label} | {value(file, key, fmt)} | `{file}` `{key}` |" for label, file, key, fmt in rows]
 
 
 PILOT, PLAN, PARITY, BOX = "live/pilot", "live/plan", "live/grader_parity", "live/sandbox_check"
@@ -324,20 +275,9 @@ def render() -> str:
                 "Half the width of a 95% interval for the difference in quality between the two arms that disagreed "
                 "most in the pilot.", "",
                 "## Recommended plan for Part B", "", *recommended_table(), "", plan["recommended"]["reason"], ""]
+    if (ROOT / "results" / f"{pages_2b.R}.json").exists():
+        out += pages_2b.page()
     return "\n".join(out)
-
-
-def fill(report: str, name: str, body: list[str]) -> str:
-    """Replace what sits between the report's <!-- name start --> and <!-- name end --> markers."""
-    block = re.compile(rf"(<!-- {name} start -->).*?(<!-- {name} end -->)", re.S)
-    if not block.search(report):
-        raise ValueError(f"the report has no markers for {name}")
-    return block.sub(lambda m: f"{m.group(1)}\n" + "\n".join(body) + f"\n{m.group(2)}", report)
-
-
-def without_source(lines: list[str]) -> list[str]:
-    return [line.rsplit(" | ", 1)[0] + " |" if i != 1 else line.rsplit("|---", 1)[0] + "|"
-            for i, line in enumerate(lines)]
 
 
 def report_with_tables(report: str) -> str:
@@ -358,9 +298,16 @@ def report_with_tables(report: str) -> str:
     return report
 
 
+def report_2b_with_tables(report: str) -> str:
+    for name in re.findall(r"<!-- ([\w ]+) start -->", report):
+        report = fill(report, name, pages_2b.for_report(name))
+    return report
+
+
 if __name__ == "__main__":
     OUT.write_text(render())
     print(f"wrote {OUT.relative_to(ROOT)}")
-    if REPORT.exists():
-        REPORT.write_text(report_with_tables(REPORT.read_text()))
-        print(f"updated the generated tables in {REPORT.relative_to(ROOT)}")
+    for file, tables in ((REPORT, report_with_tables), (REPORT_2B, report_2b_with_tables)):
+        if file.exists():
+            file.write_text(tables(file.read_text()))
+            print(f"updated the generated tables in {file.relative_to(ROOT)}")

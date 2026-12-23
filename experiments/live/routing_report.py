@@ -14,6 +14,7 @@ from tollgate import results
 from tollgate.live import analysis as A
 from tollgate.live import evaluation as E
 from tollgate.live.config import LIVE_RESULTS, load_config
+from tollgate.live.report import arm_row, spend_summary
 from tollgate.live.routing import RESAMPLE_SPLITS, Question
 from tollgate.results import Run
 
@@ -23,10 +24,11 @@ BANK_AT = 0.5  # Gate 1 gives the bank's gain at half the reference's cost
 def load(folder: Path = LIVE_RESULTS) -> dict:
     answers, bank = E.load_answers(folder), pd.read_csv(folder / "bank_scores.csv")
     limit = folder / "eval_token_limit.csv"
-    return {"answers": answers, "bank": bank, "again": pd.read_csv(limit) if limit.exists() else None}
+    return {"answers": answers, "bank": bank, "again": pd.read_csv(limit) if limit.exists() else None,
+            "spend": pd.read_csv(folder / "eval_spend.csv"), "plans": pd.read_csv(folder / "eval_plans.csv")}
 
 
-def evaluation(data: dict) -> dict:
+def evaluation(data: dict, cap: float) -> dict:
     """Everything about the arms one at a time."""
     answers = data["answers"]
     t, kept, left_out = E.table(answers, data["bank"], "eval")
@@ -37,7 +39,15 @@ def evaluation(data: dict) -> dict:
         "single_arms": E.single_arms(t, kept, answers), "effort": E.effort_steps(t, kept, answers),
         "noise": E.noise(answers), "by_category": E.by_category(t),
         "token_limit": None if data["again"] is None else E.token_limit(first, data["again"], planned),
+        "calibration": calibration(answers), "spend": spend_summary(data["spend"], data["plans"], cap),
     }
+
+
+def calibration(answers: pd.DataFrame) -> list[dict]:
+    """The new arm next to the five of Gate 2A, on the same 216 tasks."""
+    first = answers[(answers["split"] == "cal") & (answers["sample_index"] == 0)]
+    return [{"arm": arm, "family": family, **arm_row(first[(first["arm"] == arm) & (first["family"] == family)])}
+            for arm in E.CLAUDE6 for family in ("mmlu_pro", "livecodebench")]
 
 
 def sentence(gain: dict, interval: dict) -> str:
@@ -99,10 +109,9 @@ def routing(data: dict, resamples: int = A.RESAMPLES, workers: int = 5) -> dict:
 
 def main() -> None:
     run = Run(__file__, seeds={"splits": "0..59", "bootstrap": A.SEED})
-    data = load()
-    run.write("live/evaluation", evaluation(data))
+    data, config = load(), load_config()
+    run.write("live/evaluation", evaluation(data, config.cap("2B")))
     found = routing(data)
-    config = load_config()
     run.write("live/routing", {**found, "arms": {a: config.arms[a].model for a in E.CLAUDE6}})
     print(found["headline"]["answer"])
 

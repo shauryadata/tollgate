@@ -157,8 +157,7 @@ def bank_rows(bank: pd.DataFrame, difficulty: pd.Series) -> list[dict]:
             for model, rows in bank.groupby("model_id") for family, level, g in groups(rows, difficulty)]
 
 
-def spend_summary(tables: dict[str, pd.DataFrame], cap: float) -> dict:
-    spend, plans = tables["pilot_spend"], tables["pilot_plans"]
+def spend_summary(spend: pd.DataFrame, plans: pd.DataFrame, cap: float) -> dict:
     runs = [{"run": run, "requests": int(g["requests"].sum()),
              "projected_before_usd": float(plans.loc[plans["run"] == run, "usd"].sum()),
              "projected_when_sent_usd": float(g["projected_usd"].sum()), "billed_usd": float(g["billed_usd"].sum())}
@@ -196,7 +195,7 @@ def pilot(tables: dict[str, pd.DataFrame], config: Config, manifest: pd.DataFram
                     "whole time.",
         },
         "bank": bank_rows(tables["pilot_bank"], difficulty), "caveats": CAVEATS,
-        "spend": spend_summary(tables, config.cap("2A")),
+        "spend": spend_summary(tables["pilot_spend"], tables["pilot_plans"], config.cap("2A")),
     }
 
 

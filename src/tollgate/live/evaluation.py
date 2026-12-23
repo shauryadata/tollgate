@@ -163,8 +163,9 @@ def noise(answers: pd.DataFrame) -> list[dict]:
 
 def by_category(t: Table) -> list[dict]:
     """Quality and cost of every Claude arm in each group that the category router sees."""
-    out = []
-    for category in dict.fromkeys(sorted(t.category, key=lambda c: (c.split(":")[0] != "mmlu_pro", c))):
+    out, levels = [], {"easy": 0, "medium": 1, "hard": 2}
+    for category in dict.fromkeys(sorted(t.category, key=lambda c: (
+            c.split(":")[0] != "mmlu_pro", levels.get(c.split(":")[1], 0), c))):
         rows = t.rows(t.category == category)
         out += [{"category": category, "tasks": len(rows.Q), "arm": arm, "quality": share(int(q), len(rows.Q)),
                  "cost_usd": float(c)} for arm, q, c in zip(t.names, rows.Q.sum(0), rows.C.mean(0), strict=True)

@@ -24,9 +24,12 @@ submission:
 live-status:
 	$(PY) -m tollgate.live status
 
-# Rebuilds the pilot's results, figures, and numbers page from the small tables in git. Sends nothing.
+# Rebuilds the results, figures, and numbers page of both live gates from the small tables in git. Sends nothing.
+# The routing analysis takes a few minutes, because it resamples the tasks 1,000 times.
 live-report:
 	$(PY) experiments/live/pilot_report.py
 	$(PY) experiments/live/judge_report.py
 	$(PY) experiments/live/pilot_figures.py
+	$(PY) experiments/live/routing_report.py
+	$(PY) experiments/live/routing_figures.py
 	$(PY) experiments/live/live_numbers.py
