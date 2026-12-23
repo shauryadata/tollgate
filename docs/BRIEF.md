@@ -1,6 +1,6 @@
 # Tollgate: project brief
 
-Working name, easy to change. Owner: Shauryaditya Singh (GitHub `shauryadata`). Written Dec 12, 2026. Updated Dec 22, 2026, before Gate 2.
+Working name, easy to change. Owner: Shauryaditya Singh (GitHub `shauryadata`). Written Dec 12, 2026. Updated Dec 22, 2026, after Gate 2A.
 
 This brief is the source of truth for every Claude Code session on this project. Each session runs one gate from a separate gate prompt. Read this brief in full before starting any gate.
 
@@ -37,6 +37,17 @@ Gate 1 replaced the feasibility scripts with a tested package. Its numbers super
 - RouterBench: the task-type router gains 7.7 quality points over the best mix of single models at 25% of GPT-4's cost (mean of 5 splits). The saving at GPT-4's quality is 30.4% on split 608 (bootstrap interval 20.6% to 43.0%) and ranges from 22.0% to 35.9% across splits. Lead with the first number.
 - Response bank (2026 models): the family router gains 1.5 points at half the reference cost. The five models score within 2.7 points of each other, so routing has little to work with.
 - The exact dual solve is 637 times faster than HiGHS on 10,950 queries on the M3 Pro. Timings depend on the machine, so always name it.
+
+### Evidence after Gate 2A (Dec 22, 2026)
+
+Gate 2A built the live harness and ran a pilot on the bank's calibration tasks (commit `9f8da8a`). Every value and its results key is in `docs/live/NUMBERS.md`. The full account is in `docs/gates/GATE-2A-REPORT.md`. These are calibration tasks, so they say nothing yet about routing.
+
+- Spend: 2,548 requests for $7.48, under a $30 cap. The ledger equals tokens times price on every request.
+- Graders against the bank's own scores: multiple choice 99.92% of 20,640 answers, coding 99.69% of 1,940. Both were frozen before any Claude answer was graded.
+- Pilot quality, MMLU-Pro (128 tasks) and LiveCodeBench (88 tasks): `haiku-off` 85.2% and 79.5%, `haiku-med` 89.1% and 87.5%, `sonnet-low` 93.0% and 94.3%, `sonnet-med` 93.8% and 93.2%, `opus-xhigh` 96.1% and 94.3%. Each is uncertain by about 5 points.
+- List cost per task spans a factor of about 50, from $0.0003 (`haiku-off`) to $0.017 to $0.020 (`opus-xhigh`). Nothing sits between Haiku ($0.0013 at most) and Sonnet ($0.007 at least).
+- Asked twice, an arm changed between right and wrong on 0% to 4.7% of the tasks.
+- At least 6 of the 216 pilot tasks are wrong in the benchmark itself (`results/live/disputed_tasks.json`). Scores were not changed.
 
 ### Optimizer checks from the feasibility test
 
@@ -97,14 +108,16 @@ Course vocabulary to keep in view for the slide deck: modeling, feasible set, co
 - The pickle rule covers every dataset field, not only whole files. LiveCodeBench test cases are stored as compressed pickles. Decode them only with a restricted unpickler.
 - Code written by a model is untrusted. Run it only inside a container with no network, a memory limit, a time limit, and no access to the repo or the home folder.
 - Prompts and model responses never go into git. Small derived tables (scores, token counts, costs) may be committed under `results/`.
+- One ruler. When bank models and Claude arms share an analysis, grade every answer with this repo's frozen graders. Show the bank's own scores beside them, never mixed in.
+- A task list, an analysis plan, or a rule for dropping tasks is committed before the answers it applies to exist. Changes after that are listed in the gate report with the reason.
 - Licenses: RouterBench states no license on its dataset card, so never redistribute it, only load it from Hugging Face and cite the paper. The response bank is under ODC-BY-4.0 terms with attribution, and its GPQA rows are hash-only by design.
 
 **Git and GitHub**
 - Private repo `shauryadata/tollgate`. Do not make it public. Shaurya decides when.
 - Commits are authored by Shaurya only. Never add `Co-Authored-By` or "Generated with" lines.
-- Small commits with plain messages. Push after every commit.
+- Small commits with plain messages. Run `make test` before every commit. Push after every commit.
 - No secrets in the repo. Keys come from a git-ignored `.env`.
-- The Anthropic key for this project is `TOLLGATE_ANTHROPIC_API_KEY` in `.env` at the repo root. Never set `ANTHROPIC_API_KEY` in the shell or in `.env`. Claude Code would then bill the API account instead of the subscription. Never print the key, and never read `.env` into a session.
+- The Anthropic key for this project is `TOLLGATE_ANTHROPIC_API_KEY` in `.env` at the repo root. Never set `ANTHROPIC_API_KEY` in the shell or in `.env`. Claude Code would then bill the API account instead of the subscription. Never print the key, and never read `.env` into a session. The harness passes the API address itself, because `ANTHROPIC_BASE_URL` is set inside a Claude Code shell and the SDK would follow it.
 
 **Writing style in the repo**
 - Never use em-dashes. Use commas, parentheses, or separate sentences.
@@ -113,7 +126,7 @@ Course vocabulary to keep in view for the slide deck: modeling, feasible set, co
 
 **Spending and accounts**
 - No gate spends money or creates an account unless its prompt says so and Shaurya confirms in that session.
-- Paid API runs need a dry-run mode that prints a cost estimate first, and a hard cap enforced in code from a spend ledger. Each gate prompt states its own cap. Without one, the defaults are $5 a day and $60 a month, because the same Anthropic credits also pay for his other apps. Raise a cap only on his say-so.
+- Paid API runs need a dry-run mode that prints a cost estimate first, and a hard cap enforced in code from a spend ledger. The harness in `src/tollgate/live/` does this. Every paid request goes through it, and a new kind of prompt is measured with the free token counter before anything is sent. Each gate prompt states its own cap. Without one, the defaults are $5 a day and $60 a month, because the same Anthropic credits also pay for his other apps. Raise a cap only on his say-so.
 - The provider-side guard is a Console workspace named `tollgate` with its own monthly spend limit and its own API key. Shaurya creates and sets it.
 
 **Shell gotchas on this Mac**
@@ -157,8 +170,8 @@ Each later gate gets its own prompt, written after the previous gate's report is
 | Gate | What it builds | Tools it gives real hands-on time with |
 |---|---|---|
 | 1 | Done (commit `7578971`). Optimization core, validation, figures, EE 608 code package | NumPy, SciPy (HiGHS), CVXPY, pytest |
-| 2A | Live evaluation harness on the Anthropic API. Arms are (model, effort) pairs on Haiku 5.5, Sonnet 5.6, and Opus 5.6. Spend guard, graders verified against the response bank, a pilot on the calibration tasks, and a costed plan | Anthropic API, Batch API, LLM evaluation, Docker |
-| 2B | Full live run on the planned sample, then the routing analysis on live data, alone and joined with the bank's five models | The same, plus the Gate 1 optimizer on new data |
+| 2A | Done (commit `9f8da8a`). Live evaluation harness on the Anthropic API. Arms are (model, effort) pairs on Haiku 5.5, Sonnet 5.6, and Opus 5.6. Spend guard, graders verified against the response bank, a pilot on the calibration tasks, and a costed plan | Anthropic API, Batch API, LLM evaluation, Docker |
+| 2B | Full live run on 1,500 MMLU-Pro and all 967 LiveCodeBench evaluation tasks, then the routing analysis on live data, alone and joined with the bank's five models | The same, plus the Gate 1 optimizer on new data |
 | 3 | Warehouse and data models: DuckDB locally, Databricks Free Edition as primary, Snowflake trial as second target | dbt, Databricks, Snowflake, SQL tests |
 | 4 | Better quality predictor with tracked experiments and conformal lower bounds, to close the oracle gap | MLflow, embeddings, calibration |
 | 5 | Scheduled daily pipeline: evaluate, load, model, retrain, re-solve, publish policy | Airflow, Docker |
