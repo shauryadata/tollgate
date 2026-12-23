@@ -281,3 +281,17 @@ def test_the_learning_curve_has_every_share_and_both_routers(monkeypatch):
     assert [(r["share"], r["router"], r["budget"]) for r in rows[:4]] == [
         (0.02, "family", 0.25), (0.02, "family", 0.5), (0.02, "category", 0.25), (0.02, "category", 0.5)]
     assert len(rows) == 5 * 2 * 2 and [r["fitted_tasks"] for r in rows[::4]] == [3, 9, 18, 54, 90]
+
+
+def test_the_interval_narrows_with_the_square_root_of_the_tasks(monkeypatch):
+    monkeypatch.setattr(A, "HEADLINE", Question("all", "category", "pooled"))
+    t = noisy(1200, 300)
+    order = np.r_[np.arange(1200), np.arange(300)]
+    found = A.precision(t, order, (300, 1200), menus=MENU, resamples=200, workers=1)
+    width = {(r["mmlu_pro_tasks"], r["budget"]): r["half_width"] for r in found}
+    assert [(r["mmlu_pro_tasks"], r["expected"]) for r in found] == [
+        (300, False), (300, False), (1200, False), (1200, False), (11904, True), (11904, True)]
+    for b in (A.FIRST, A.SECOND):
+        assert 0.35 < width[1200, b] / width[300, b] < 0.75  # a half, if nothing but the number of tasks matters
+        assert width[11904, b] == pytest.approx(width[1200, b] * (1200 / 11904) ** 0.5)
+    assert not [r for r in found if "gain" in r]

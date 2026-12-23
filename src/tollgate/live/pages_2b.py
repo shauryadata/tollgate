@@ -177,6 +177,16 @@ def learning() -> Table:
         f"`{R}` `learning_curve`")
 
 
+def precision() -> Table:
+    found = results.read(R)["precision"]
+    cell = {(r["mmlu_pro_tasks"], r["budget"]): r for r in found}
+    rows = [[f"{integer(n)}{', expected' if cell[n, 0.25]['expected'] else ''}",
+             *(f"{points(cell[n, b]['half_width'], '')} points" for b in (0.25, 0.5))]
+            for n in sorted({r["mmlu_pro_tasks"] for r in found})]
+    return ("Half the width of the headline's interval, by the number of MMLU-Pro tasks", rows_table(
+        ["MMLU-Pro tasks", "At 25%", "At 50%"], rows), f"`{R}` `precision`. All coding tasks are in every row")
+
+
 def curse(workload: str = "pooled") -> Table:
     found = [r for r in results.read(R)["optimizers_curse"] if r["workload"] == workload]
     rows = [[PROTOCOL[r["protocol"]], r["router"], pct(r["budget"], 0), of(r, "planned"), of(r, "delivered"),
@@ -393,7 +403,8 @@ TABLES = {
     "claude3 cold": lambda: frontier("claude3", "cold_start"), "bank5 cold": lambda: frontier("bank5", "cold_start"),
     "all10 cold": lambda: frontier("all10", "cold_start"), "menus": menus, "more arms": more_arms, "effort": effort,
     "noise": noise, "two samples": two_samples, "two samples mmlu": lambda: two_samples("mmlu_pro"),
-    "two samples code": lambda: two_samples("livecodebench"), "learning": learning, "curse": curse,
+    "two samples code": lambda: two_samples("livecodebench"), "learning": learning, "precision": precision,
+    "curse": curse,
     "curse mmlu": lambda: curse("mmlu_pro"), "curse code": lambda: curse("livecodebench"), "categories": categories,
     "bank check": bank_check, "sensitivity": sensitivity, "token limit": token_limit,
     "shadow prices": shadow_prices,

@@ -19,6 +19,7 @@ from tollgate.live.routing import RESAMPLE_SPLITS, Question
 from tollgate.results import Run
 
 BANK_AT = 0.5  # Gate 1 gives the bank's gain at half the reference's cost
+SIZES = (1500, 4000)  # MMLU-Pro tasks: as first planned, and as bought
 
 
 def load(folder: Path = LIVE_RESULTS) -> dict:
@@ -69,7 +70,7 @@ def sentence(gain: dict, interval: dict) -> str:
 def routing(data: dict, resamples: int = A.RESAMPLES, workers: int = 5) -> dict:
     answers, bank = data["answers"], data["bank"]
     options = {"resamples": resamples, "workers": workers}
-    ev, _, _ = E.table(answers, bank, "eval")
+    ev, kept, _ = E.table(answers, bank, "eval")
     cal, _, _ = E.table(answers, bank, "cal")
     found = A.frontiers(cal, ev, **options)
     cell = {(r["workload"], r["menu"], r["protocol"], r["router"], r["budget"]): r for r in found["rows"]}
@@ -105,6 +106,7 @@ def routing(data: dict, resamples: int = A.RESAMPLES, workers: int = 5) -> dict:
         "resamples": resamples, "splits_per_resample": RESAMPLE_SPLITS,
         "largest_path_difference": found["largest_path_difference"], "frontiers": found["rows"],
         "curves": found["curves"], "more_arms": A.menu_gain(found), "learning_curve": A.learning_curve(ev, **options),
+        "precision": A.precision(ev, kept["order"].to_numpy(), SIZES, **options),
         "optimizers_curse": curse, "picks": picks, "shadow_prices": A.shadow_prices(ev), "sensitivity": sensitivity,
         "bank_check": bank_check,
         "two_samples": {"tasks": counts, "rows": A.two_samples(first, second, **options)},

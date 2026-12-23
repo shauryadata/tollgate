@@ -193,6 +193,22 @@ def cold_headline(cal: Table, ev: Table, question: Question = HEADLINE, *, menus
             for f, b in ((f, FRACTIONS.index(f)) for f in (FIRST, SECOND))]
 
 
+def precision(t: Table, order: np.ndarray, sizes: tuple[int, ...], **options) -> list[dict]:
+    """How wide the headline's interval is on the first so many MMLU-Pro tasks, for the question of buying more.
+
+    The last row is the width to expect on every MMLU-Pro task of the bank, if it goes on falling with the square root
+    of their number. No gain is given for a smaller size, because the headline is the one on all tasks.
+    """
+    out = []
+    for size in sizes:
+        for row in headline_of(t.rows((t.family != "mmlu_pro") | (order < size)), HEADLINE, **options):
+            out.append({"mmlu_pro_tasks": size, "budget": row["budget"], "expected": False,
+                        "half_width": (row["interval"]["high"] - row["interval"]["low"]) / 2})
+    every = R.FAMILY_SIZE["mmlu_pro"]
+    return out + [{**r, "mmlu_pro_tasks": every, "expected": True, "half_width": r["half_width"] * float(np.sqrt(
+        r["mmlu_pro_tasks"] / every))} for r in out if r["mmlu_pro_tasks"] == max(sizes)]
+
+
 def learning_curve(t: Table, **options) -> list[dict]:
     """The headline when fewer or more tasks are graded, for both routers on the same splits and resamples."""
     asked = tuple(replace(HEADLINE, router=router) for router in ROUTERS)
