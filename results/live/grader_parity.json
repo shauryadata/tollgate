@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/grader_parity.py",
-  "written_utc": "2026-12-22T20:57:01+00:00",
-  "seconds": 0.87,
-  "git_commit": "2019caf",
+  "written_utc": "2026-12-23T05:37:16+00:00",
+  "seconds": 1045.72,
+  "git_commit": "658e336",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -278,5 +278,331 @@
   "containers_at_a_time": 1,
   "image": "tollgate-code-grader:28fef95-3",
   "image_bytes": 325876124
+ },
+ "gate_2b": {
+  "mmlu_pro": {
+   "grader": "mcq",
+   "grader_version": "1",
+   "target": 0.995,
+   "rule": "the last 'answer is (X)', any case, parentheses optional, X one of the options",
+   "tasks": 1628,
+   "cells": 8140,
+   "agree": 8133,
+   "agreement": 0.9991400491400492,
+   "per_model": {
+    "deepseek-v4-flash": {
+     "cells": 1628,
+     "agree": 1626,
+     "agreement": 0.9987714987714987
+    },
+    "deepseek-v4-pro": {
+     "cells": 1628,
+     "agree": 1623,
+     "agreement": 0.9969287469287469
+    },
+    "glm-5-3-flash": {
+     "cells": 1628,
+     "agree": 1628,
+     "agreement": 1.0
+    },
+    "glm-5.3": {
+     "cells": 1628,
+     "agree": 1628,
+     "agreement": 1.0
+    },
+    "kimi-k2.7-code": {
+     "cells": 1628,
+     "agree": 1628,
+     "agreement": 1.0
+    }
+   },
+   "per_split": {
+    "cal": {
+     "cells": 640,
+     "agree": 639,
+     "agreement": 0.9984375
+    },
+    "eval": {
+     "cells": 7500,
+     "agree": 7494,
+     "agreement": 0.9992
+    }
+   },
+   "counts": {
+    "ours_0_bank_0": 1114,
+    "ours_0_bank_1": 0,
+    "ours_1_bank_0": 7,
+    "ours_1_bank_1": 7019
+   },
+   "disagreement_causes": {
+    "says 'the correct answer is' or 'the best answer is', and the bank wants 'the answer is'": 6,
+    "cut off, and the bank scores a cut-off answer 0": 1
+   },
+   "with_the_cut_off_rule": {
+    "cells": 8140,
+    "agree": 8134,
+    "agreement": 0.9992628992628992
+   },
+   "a_stricter_rule_not_used": {
+    "rule": "the last 'the answer is (X)'",
+    "cells": 8140,
+    "agree": 8139,
+    "agreement": 0.9998771498771499
+   },
+   "no_letter_read": {
+    "answers": 29,
+    "bank_scores_1": 0,
+    "end_in_a_decorated_letter": 12,
+    "of_those_the_right_letter": 12
+   },
+   "no_text": {
+    "cells": 1,
+    "bank_scores_1": 0
+   },
+   "cut_off": {
+    "cells": 18,
+    "bank_scores_1": 0
+   }
+  },
+  "livecodebench": {
+   "grader": "livecodebench",
+   "grader_version": "28fef95-3",
+   "target": 0.98,
+   "rule": "LiveCodeBench's own extractor and metric, every public and private test must pass",
+   "seconds_per_test": 6,
+   "tasks": 1055,
+   "cells": 5275,
+   "agree": 5264,
+   "agreement": 0.997914691943128,
+   "per_model": {
+    "deepseek-v4-flash": {
+     "cells": 1055,
+     "agree": 1051,
+     "agreement": 0.9962085308056872
+    },
+    "deepseek-v4-pro": {
+     "cells": 1055,
+     "agree": 1052,
+     "agreement": 0.9971563981042654
+    },
+    "glm-5-3-flash": {
+     "cells": 1055,
+     "agree": 1053,
+     "agreement": 0.9981042654028436
+    },
+    "glm-5.3": {
+     "cells": 1055,
+     "agree": 1053,
+     "agreement": 0.9981042654028436
+    },
+    "kimi-k2.7-code": {
+     "cells": 1055,
+     "agree": 1055,
+     "agreement": 1.0
+    }
+   },
+   "per_split": {
+    "cal": {
+     "cells": 440,
+     "agree": 440,
+     "agreement": 1.0
+    },
+    "eval": {
+     "cells": 4835,
+     "agree": 4824,
+     "agreement": 0.9977249224405378
+    }
+   },
+   "counts": {
+    "ours_0_bank_0": 756,
+    "ours_0_bank_1": 1,
+    "ours_1_bank_0": 10,
+    "ours_1_bank_1": 4508
+   },
+   "per_difficulty": {
+    "easy": {
+     "cells": 1610,
+     "agree": 1610,
+     "agreement": 1.0
+    },
+    "hard": {
+     "cells": 1750,
+     "agree": 1742,
+     "agreement": 0.9954285714285714
+    },
+    "medium": {
+     "cells": 1915,
+     "agree": 1912,
+     "agreement": 0.9984334203655353
+    }
+   },
+   "outcomes": {
+    "correct": {
+     "answers": 4518,
+     "bank_scores_1": 4508
+    },
+    "grader_error": {
+     "answers": 1,
+     "bank_scores_1": 0
+    },
+    "runtime_error": {
+     "answers": 134,
+     "bank_scores_1": 0
+    },
+    "time_limit": {
+     "answers": 14,
+     "bank_scores_1": 1
+    },
+    "unparsed": {
+     "answers": 291,
+     "bank_scores_1": 0
+    },
+    "wrong": {
+     "answers": 317,
+     "bank_scores_1": 0
+    }
+   },
+   "time_limit": {
+    "answers": 14,
+    "bank_scores_1": 1
+   },
+   "every_pass_ran_every_test": true,
+   "slow_answers": {
+    "short_limit_seconds": 3,
+    "passed_here": 4518,
+    "run_again": 309,
+    "over_the_short_limit_bank_0": 10,
+    "over_the_short_limit_bank_1": 10,
+    "within_the_short_limit_bank_0": 0,
+    "within_the_short_limit_bank_1": 4498
+   },
+   "disagreements": [
+    {
+     "task_id": "livecodebench:abc392_g",
+     "model_id": "deepseek-v4-flash",
+     "difficulty": "hard",
+     "mine": 1,
+     "bank": 0,
+     "outcome": "correct",
+     "seconds": 36.04891538619995,
+     "tests": 43
+    },
+    {
+     "task_id": "livecodebench:abc338_f",
+     "model_id": "deepseek-v4-pro",
+     "difficulty": "hard",
+     "mine": 1,
+     "bank": 0,
+     "outcome": "correct",
+     "seconds": 41.77320122718811,
+     "tests": 15
+    },
+    {
+     "task_id": "livecodebench:abc371_f",
+     "model_id": "deepseek-v4-pro",
+     "difficulty": "hard",
+     "mine": 1,
+     "bank": 0,
+     "outcome": "correct",
+     "seconds": 71.32960534095764,
+     "tests": 28
+    },
+    {
+     "task_id": "livecodebench:abc371_f",
+     "model_id": "deepseek-v4-flash",
+     "difficulty": "hard",
+     "mine": 1,
+     "bank": 0,
+     "outcome": "correct",
+     "seconds": 63.11719584465027,
+     "tests": 28
+    },
+    {
+     "task_id": "livecodebench:abc367_g",
+     "model_id": "deepseek-v4-flash",
+     "difficulty": "hard",
+     "mine": 1,
+     "bank": 0,
+     "outcome": "correct",
+     "seconds": 58.70890998840332,
+     "tests": 21
+    },
+    {
+     "task_id": "livecodebench:abc363_c",
+     "model_id": "glm-5-3-flash",
+     "difficulty": "medium",
+     "mine": 1,
+     "bank": 0,
+     "outcome": "correct",
+     "seconds": 8.56950330734253,
+     "tests": 31
+    },
+    {
+     "task_id": "livecodebench:abc341_c",
+     "model_id": "glm-5.3",
+     "difficulty": "medium",
+     "mine": 1,
+     "bank": 0,
+     "outcome": "correct",
+     "seconds": 24.822643041610718,
+     "tests": 14
+    },
+    {
+     "task_id": "livecodebench:abc335_c",
+     "model_id": "glm-5.3",
+     "difficulty": "medium",
+     "mine": 0,
+     "bank": 1,
+     "outcome": "time_limit",
+     "seconds": null,
+     "tests": 13
+    },
+    {
+     "task_id": "livecodebench:abc366_f",
+     "model_id": "deepseek-v4-flash",
+     "difficulty": "hard",
+     "mine": 1,
+     "bank": 0,
+     "outcome": "correct",
+     "seconds": 16.689273834228516,
+     "tests": 27
+    },
+    {
+     "task_id": "livecodebench:abc319_e",
+     "model_id": "deepseek-v4-pro",
+     "difficulty": "hard",
+     "mine": 1,
+     "bank": 0,
+     "outcome": "correct",
+     "seconds": 21.033788919448853,
+     "tests": 13
+    },
+    {
+     "task_id": "livecodebench:3692",
+     "model_id": "glm-5-3-flash",
+     "difficulty": "hard",
+     "mine": 1,
+     "bank": 0,
+     "outcome": "correct",
+     "seconds": 11.172313928604126,
+     "tests": 44
+    }
+   ],
+   "evaluator_seconds": 2414.6377998159987,
+   "longest_task_seconds": 71.64411694800037,
+   "containers_at_a_time": 1,
+   "image": "tollgate-code-grader:28fef95-3",
+   "image_bytes": 325876124,
+   "with_the_cut_off_rule": {
+    "cells": 5275,
+    "agree": 5248,
+    "agreement": 0.9948815165876778
+   },
+   "cut_off": {
+    "cells": 246,
+    "bank_scores_1": 16,
+    "passed_here": 16
+   }
+  }
  }
 }

@@ -1,0 +1,138 @@
+{
+ "meta": {
+  "script": "experiments/live/api_check.py",
+  "written_utc": "2026-12-23T05:19:50+00:00",
+  "seconds": 0.15,
+  "git_commit": "658e336",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "api_version": "2026-10-21",
+ "preflight_utc": "2026-12-23T05:06:23.616109+00:00",
+ "all_ok": true,
+ "checks": {
+  "models_accept_every_arm": true,
+  "prices_equal_the_page": true
+ },
+ "models": {
+  "claude-haiku-5-5": {
+   "max_tokens": 128000,
+   "max_input_tokens": 1000000,
+   "batch": true,
+   "thinking": {
+    "adaptive": true,
+    "between_tools": false,
+    "disabled": true,
+    "enabled": false
+   },
+   "effort": {
+    "high": true,
+    "low": true,
+    "max": true,
+    "medium": true,
+    "xhigh": true
+   }
+  },
+  "claude-opus-5-6": {
+   "max_tokens": 128000,
+   "max_input_tokens": 1000000,
+   "batch": true,
+   "thinking": {
+    "adaptive": true,
+    "between_tools": false,
+    "disabled": false,
+    "enabled": false
+   },
+   "effort": {
+    "high": true,
+    "low": true,
+    "max": true,
+    "medium": true,
+    "xhigh": true
+   }
+  },
+  "claude-sonnet-5-6": {
+   "max_tokens": 128000,
+   "max_input_tokens": 1000000,
+   "batch": true,
+   "thinking": {
+    "adaptive": true,
+    "between_tools": false,
+    "disabled": false,
+    "enabled": false
+   },
+   "effort": {
+    "high": true,
+    "low": true,
+    "max": true,
+    "medium": true,
+    "xhigh": true
+   }
+  }
+ },
+ "prices": {
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+  "read_utc": "2026-12-23T05:19:50+00:00",
+  "models": {
+   "claude-haiku-5-5": {
+    "page": {
+     "input": 0.1,
+     "output": 0.5,
+     "batch_input": 0.05,
+     "batch_output": 0.25
+    },
+    "live_toml": {
+     "input": 0.1,
+     "output": 0.5,
+     "batch_input": 0.05,
+     "batch_output": 0.25
+    },
+    "equal": true
+   },
+   "claude-sonnet-5-6": {
+    "page": {
+     "input": 2.0,
+     "output": 10.0,
+     "batch_input": 1.0,
+     "batch_output": 5.0
+    },
+    "live_toml": {
+     "input": 2.0,
+     "output": 10.0,
+     "batch_input": 1.0,
+     "batch_output": 5.0
+    },
+    "equal": true
+   },
+   "claude-opus-5-6": {
+    "page": {
+     "input": 4.0,
+     "output": 20.0,
+     "batch_input": 2.0,
+     "batch_output": 10.0
+    },
+    "live_toml": {
+     "input": 4.0,
+     "output": 20.0,
+     "batch_input": 2.0,
+     "batch_output": 10.0
+    },
+    "equal": true
+   }
+  }
+ },
+ "smoke": [],
+ "largest_count_tokens_gap": null
+}
