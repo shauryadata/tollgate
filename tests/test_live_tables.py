@@ -81,6 +81,15 @@ def test_schema_page_is_current():
     assert (ROOT / "docs/live/SCHEMA.md").read_text() == tables.schema_markdown()
 
 
+def test_the_schema_page_explains_every_column_of_the_tables_in_git():
+    above = {f.name for schema in tables.SCHEMAS.values() for f in schema}
+    for files, _, columns in tables.IN_GIT:
+        for file in (ROOT / f for f in files):
+            if file.exists():
+                header = file.read_text().split("\n", 1)[0].split(",")
+                assert set(columns) <= set(header) <= above | set(columns), file.name
+
+
 def test_answers_are_read_from_text_blocks_only():
     content = [{"type": "thinking", "thinking": "the answer is (A)", "signature": "x"},
                {"type": "text", "text": "The answer "}, {"type": "text", "text": "is (B)."}]

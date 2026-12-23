@@ -102,6 +102,39 @@ SCHEMAS = {
 }
 
 
+# The small tables in git: their files, what a row is, and the columns that no table above explains.
+IN_GIT = [
+    (("results/live/pilot_scores.csv", "results/live/eval_scores.csv", "results/live/eval_token_limit.csv"),
+     "One row per answer that a run wanted, from its last attempt. `pilot` is Gate 2A and `eval` is Gate 2B. The third "
+     "file holds the cut-off answers that were asked again with more room (run `b4`). They enter no other table.",
+     {"attempts": "How many requests the answer took. Failed ones are not billed."}),
+    (("results/live/pilot_spend.csv", "results/live/eval_spend.csv"),
+     "One row per chunk that was sent. A chunk is one batch, or one single request.",
+     {"requests": "How many requests the chunk carried.", "projected_usd": "The expected cost, written to the ledger "
+      "before sending.", "worst_case_usd": "The cost if every answer ran to `max_tokens`.",
+      "billed_usd": "What the chunk cost.", "basis": "What the projected output tokens rest on."}),
+    (("results/live/pilot_plans.csv", "results/live/eval_plans.csv"),
+     "One row per run, arm, and family: what it was projected to cost just before its first request.",
+     {"requests": "How many requests that is.", "usd": "The projected bill.", "basis": "What the projected output "
+      "tokens rest on.", "time": "When it was projected."}),
+    (("results/live/bank_scores.csv",),
+     "One row per task in use and bank model. Our graders and the bank's own scores, side by side.",
+     {"model_id": "The bank's name for the model.", "quality_ours": "The score under our graders. A cut-off answer "
+      "is 0, as for Claude.", "quality_bank": "The score that the bank published.",
+      "cut_off": "Whether the bank's answer stopped at its token limit.",
+      "cost_usd": "What the bank's provider billed. Another kind of cost than a list price.",
+      "cost_filled": "The bank has no bill for this answer, so the cost is the model's mean in the family."}),
+    (("results/live/pilot_bank.csv",),
+     "One row per calibration task and bank model, with the bank's own scores. Used by Gate 2A only.",
+     {"model_id": "The bank's name for the model.", "cost_usd": "What the bank's provider billed."}),
+    (("configs/live_manifest.csv",), "One row per task that a run may ask, fixed before any answer existed.",
+     {"subset": "The MMLU-Pro category, or the coding difficulty.", "split": "`cal` or `eval`, as in the bank.",
+      "order": "The task's place in its family and split. A run takes the first ones."}),
+    (("configs/live_flags.csv",), "One row per task and fault, fixed before the first evaluation request.",
+     {"flag": "The kind of fault.", "rule": "The rule that found it."}),
+]
+
+
 def answer_text(message: dict) -> str:
     """The visible answer. Thinking blocks are never read."""
     return "".join(block["text"] for block in message["content"] if block["type"] == "text")
@@ -210,4 +243,10 @@ def schema_markdown() -> str:
             meta = {k.decode(): v.decode() for k, v in f.metadata.items()}
             out.append(f"| `{f.name}` | {f.type} | {meta['null'] or 'never'} | {meta['about']} |")
         out.append("")
+    out += ["## Tables in git", "",
+            "Small enough to commit, and without any text. The analysis is rebuilt from them alone. A column that is "
+            "not explained here means the same as above.", ""]
+    for files, row, columns in IN_GIT:
+        out += [f"### {', '.join(f'`{f}`' for f in files)}", "", row, ""]
+        out += ["| Column | Meaning |", "|---|---|", *(f"| `{c}` | {about} |" for c, about in columns.items()), ""]
     return "\n".join(out)

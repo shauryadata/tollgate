@@ -68,7 +68,7 @@ def test_only_calibration_tasks_were_sent_and_the_cap_held(scores):
     calibration = set(manifest.loc[manifest["split"] == "cal", "task_id"])
     assert set(scores["task_id"]) <= calibration
     spend = load_tables()["pilot_spend"]
-    assert spend["billed_usd"].sum() <= config.caps["usd"]
+    assert spend["billed_usd"].sum() <= config.cap("2A")
     assert scores["billed_cost_usd"].sum() <= spend["billed_usd"].sum() + 1e-9
 
 
@@ -110,11 +110,14 @@ def test_pages_are_current():
     stored("pilot")
     numbers = module("live_numbers")
     assert numbers.render() == numbers.OUT.read_text(), "stale, run `make live-report`"
-    if numbers.REPORT.exists():
-        assert numbers.report_with_tables(numbers.REPORT.read_text()) == numbers.REPORT.read_text()
+    for file, tables in ((numbers.REPORT, numbers.report_with_tables), (numbers.REPORT_2B,
+                                                                        numbers.report_2b_with_tables)):
+        if file.exists():
+            assert tables(file.read_text()) == file.read_text(), f"{file.name} is stale, run `make live-report`"
 
 
-@pytest.mark.parametrize("name", ["quality_cost", "token_breakdown"])
+@pytest.mark.parametrize("name", ["quality_cost", "token_breakdown", "frontier_pooled", "frontier_by_family", "effort",
+                                  "category_heatmap", "learning_curve", "oracle_two_samples"])
 def test_live_figures_come_with_their_data(name):
     png, csv = FIGURES / "live" / f"{name}.png", FIGURES / "live" / f"{name}.csv"
     if not png.exists():
@@ -122,3 +125,87 @@ def test_live_figures_come_with_their_data(name):
     import matplotlib.image as image
 
     assert min(image.imread(png).shape[:2]) > 900 and len(pd.read_csv(csv))
+
+
+# Gate 2B
+
+
+def built(name):
+    file = LIVE_RESULTS / f"{name}.csv"
+    if not file.exists():
+        pytest.skip(f"results/live/{name}.csv not built yet")
+    return pd.read_csv(file)
+
+
+def test_every_task_and_arm_of_the_gate_has_exactly_one_row():
+    rows, config, m = built("eval_scores"), load_config(), load_manifest()
+    for name in ("b0", "b1", "b2"):
+        run, mine = config.runs[name], rows[rows["run"] == name]
+        for part, tasks in ((run.sample_index, run.tasks), (1, run.repeat)):
+            for family, count in tasks.items():
+                asked = m[(m["split"] == run.split) & (m["family"] == family) & (m["order"] < count)]["task_id"]
+                assert len(asked) == count
+                got = mine[(mine["family"] == family) & (mine["sample_index"] == part)]
+                assert sorted(zip(got["arm"], got["task_id"], strict=True)) == sorted(
+                    (arm, task) for arm in run.arms for task in asked), f"{name}, {family}, sample {part}"
+        given_up = mine[mine["status"] != "succeeded"]
+        assert (given_up["attempts"] == config.batch["max_attempts"]).all() and (given_up["quality"] == 0).all()
+    assert set(rows["run"]) == {"bsmoke", "b0", "b1", "b2"}
+
+
+def test_gate_2b_kept_to_its_cap_and_batches_cost_half():
+    rows, spend, config = built("eval_scores"), built("eval_spend"), load_config()
+    limit = LIVE_RESULTS / "eval_token_limit.csv"
+    everything = pd.concat([rows, pd.read_csv(limit)]) if limit.exists() else rows
+    assert spend["billed_usd"].notna().all() and spend["billed_usd"].sum() <= config.cap("2B") == 70
+    batch = everything["run"].map(lambda r: config.runs[r].mode == "batch")
+    done = everything["status"] == "succeeded"
+    for part, share in ((everything[batch & done], 0.5), (everything[~batch & done], 1.0)):
+        pd.testing.assert_series_equal(part["billed_cost_usd"], part["list_cost_usd"] * share, check_names=False)
+    # Failed attempts are not billed, so the answers and the ledger must agree to the cent.
+    assert everything["billed_cost_usd"].sum() == pytest.approx(spend["billed_usd"].sum(), abs=1e-6)
+
+
+def test_gate_2b_tables_hold_the_pilots_columns_and_no_text():
+    for name in ("eval_scores", "eval_token_limit"):
+        if name == "eval_token_limit" and not (LIVE_RESULTS / f"{name}.csv").exists():
+            continue
+        rows = built(name)
+        assert rows.columns.tolist() == load_tables()["pilot_scores"].columns.tolist()
+        longest = rows.select_dtypes(["object", "string"]).apply(lambda c: c.dropna().astype(str).str.len().max())
+        assert longest.max() <= 40, longest
+
+
+def test_the_side_check_asks_every_cut_off_answer_again_and_stays_out_of_the_main_table():
+    rows, again = built("eval_scores"), built("eval_token_limit")
+    cut = rows[(rows["run"] == "b1") & (rows["outcome"] == "truncated")]
+    assert set(again["run"]) == {"b4"} and "b4" not in set(rows["run"])
+    assert sorted(zip(cut["arm"], cut["task_id"], strict=True)) == sorted(zip(again["arm"], again["task_id"],
+                                                                              strict=True))
+
+
+def test_the_evaluation_and_the_headline_rebuild_from_the_committed_tables():
+    """The whole analysis takes minutes, so this rebuilds what the answer rests on: the arms and the headline's gain.
+    `make live-report` rebuilds everything."""
+    built("eval_scores")
+    report, found = module("routing_report"), stored("routing")
+    data = report.load()
+    again = report.evaluation(data, load_config().cap("2B"))
+    assert json.loads(json.dumps(clean(again))) == without(stored("evaluation"), "meta")
+    table, _, _ = report.E.table(data["answers"], data["bank"], "eval")
+    for row, at in zip(report.A.headline_of(table, resamples=40), ("at_25pct", "at_50pct"), strict=True):
+        assert row["gain"]["mean"] == pytest.approx(found["headline"][at]["gain"], abs=1e-12)
+        assert row["gain"]["splits"] == 60
+    assert found["resamples"] == report.A.RESAMPLES == 1000 and found["largest_path_difference"] < 1e-9
+    top = found["headline"]["at_25pct"]
+    assert found["headline"]["answer"] == report.sentence(top["gain_spread"], top["gain_interval"])
+    assert (top["workload"], top["menu"], top["router"], top["protocol"], top["budget"]) == (
+        "pooled", "claude6", "category", "60_splits", 0.25)
+
+
+def test_the_new_gate_followed_its_own_rules():
+    check, limits = stored("api_check_2b"), stored("grader_parity")["gate_2b"]
+    assert check["all_ok"] and all(m["equal"] for m in check["prices"]["models"].values())
+    assert all(limits[f]["agreement"] >= limits[f]["target"] for f in ("mmlu_pro", "livecodebench"))
+    rule, run = stored("stop_rule"), load_config().runs["b1"]
+    assert run.tasks == {"mmlu_pro": rule["mmlu_pro_kept"], "livecodebench": 967}

@@ -77,3 +77,79 @@ One row per graded answer. `quality` is the score `q_ij` the optimizer uses.
 | `parsed_answer` | string | a coding task, or nothing could be read | The letter that was read. |
 | `outcome` | string | never | `correct`, `wrong`, `unparsed`, `truncated`, `refused`, or `failed` (no answer after every attempt). Code can also be `time_limit`, `runtime_error`, or `grader_error`. |
 | `graded_at` | timestamp[us, tz=UTC] | never | When it was graded. |
+
+## Tables in git
+
+Small enough to commit, and without any text. The analysis is rebuilt from them alone. A column that is not explained here means the same as above.
+
+### `results/live/pilot_scores.csv`, `results/live/eval_scores.csv`, `results/live/eval_token_limit.csv`
+
+One row per answer that a run wanted, from its last attempt. `pilot` is Gate 2A and `eval` is Gate 2B. The third file holds the cut-off answers that were asked again with more room (run `b4`). They enter no other table.
+
+| Column | Meaning |
+|---|---|
+| `attempts` | How many requests the answer took. Failed ones are not billed. |
+
+### `results/live/pilot_spend.csv`, `results/live/eval_spend.csv`
+
+One row per chunk that was sent. A chunk is one batch, or one single request.
+
+| Column | Meaning |
+|---|---|
+| `requests` | How many requests the chunk carried. |
+| `projected_usd` | The expected cost, written to the ledger before sending. |
+| `worst_case_usd` | The cost if every answer ran to `max_tokens`. |
+| `billed_usd` | What the chunk cost. |
+| `basis` | What the projected output tokens rest on. |
+
+### `results/live/pilot_plans.csv`, `results/live/eval_plans.csv`
+
+One row per run, arm, and family: what it was projected to cost just before its first request.
+
+| Column | Meaning |
+|---|---|
+| `requests` | How many requests that is. |
+| `usd` | The projected bill. |
+| `basis` | What the projected output tokens rest on. |
+| `time` | When it was projected. |
+
+### `results/live/bank_scores.csv`
+
+One row per task in use and bank model. Our graders and the bank's own scores, side by side.
+
+| Column | Meaning |
+|---|---|
+| `model_id` | The bank's name for the model. |
+| `quality_ours` | The score under our graders. A cut-off answer is 0, as for Claude. |
+| `quality_bank` | The score that the bank published. |
+| `cut_off` | Whether the bank's answer stopped at its token limit. |
+| `cost_usd` | What the bank's provider billed. Another kind of cost than a list price. |
+| `cost_filled` | The bank has no bill for this answer, so the cost is the model's mean in the family. |
+
+### `results/live/pilot_bank.csv`
+
+One row per calibration task and bank model, with the bank's own scores. Used by Gate 2A only.
+
+| Column | Meaning |
+|---|---|
+| `model_id` | The bank's name for the model. |
+| `cost_usd` | What the bank's provider billed. |
+
+### `configs/live_manifest.csv`
+
+One row per task that a run may ask, fixed before any answer existed.
+
+| Column | Meaning |
+|---|---|
+| `subset` | The MMLU-Pro category, or the coding difficulty. |
+| `split` | `cal` or `eval`, as in the bank. |
+| `order` | The task's place in its family and split. A run takes the first ones. |
+
+### `configs/live_flags.csv`
+
+One row per task and fault, fixed before the first evaluation request.
+
+| Column | Meaning |
+|---|---|
+| `flag` | The kind of fault. |
+| `rule` | The rule that found it. |
