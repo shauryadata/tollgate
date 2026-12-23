@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/stop_rule.py",
-  "written_utc": "2026-12-23T21:52:39+00:00",
-  "seconds": 0.65,
-  "git_commit": "796961a+uncommitted-src",
+  "written_utc": "2026-12-23T22:13:50+00:00",
+  "seconds": 0.76,
+  "git_commit": "d7a3784",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -158,6 +158,76 @@
    "total_with_the_safety_factor_usd": 52.414056046681495,
    "ask_above_usd": 60.0,
    "answers": []
+  },
+  {
+   "when": "after block 1",
+   "spent_usd": 12.871790449999999,
+   "in_flight_usd": 0,
+   "rest_usd": {
+    "c0": 0,
+    "c1": 23.44857180440025,
+    "c2": 5.180113337145021,
+    "c4": 0.38385954929794447
+   },
+   "total_usd": 41.88433514084321,
+   "cap_usd": 70.0,
+   "mmlu_pro_planned": 4000,
+   "mmlu_pro_kept": 4000,
+   "total_at_the_kept_size_usd": 41.88433514084321,
+   "total_with_the_safety_factor_usd": 52.56526713834442,
+   "ask_above_usd": 60.0,
+   "answers": [
+    {
+     "run": "c1",
+     "block": 1,
+     "arm": "haiku-med",
+     "answers": 1000,
+     "refused": 1,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c1",
+     "block": 1,
+     "arm": "haiku-high",
+     "answers": 1000,
+     "refused": 1,
+     "cut_off": 1,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c1",
+     "block": 1,
+     "arm": "sonnet-low",
+     "answers": 1000,
+     "refused": 1,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c1",
+     "block": 1,
+     "arm": "sonnet-med",
+     "answers": 1000,
+     "refused": 1,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    },
+    {
+     "run": "c1",
+     "block": 1,
+     "arm": "opus-xhigh",
+     "answers": 1000,
+     "refused": 1,
+     "cut_off": 0,
+     "failed_requests": 0,
+     "gave_up": 0
+    }
+   ]
   }
  ]
 }
