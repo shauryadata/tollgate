@@ -118,16 +118,34 @@ def test_requests_that_keep_failing_are_given_up_and_do_not_hold_the_next_block_
 # Refusals
 
 
-def test_an_arm_that_is_refused_too_often_stops_the_run_before_the_next_block(bench):
+def test_an_arm_that_is_refused_too_often_stops_the_run_at_once(bench):
     turns = iter(["refusal"])
     bench.server.stop_reason = lambda params: next(turns, "end_turn")
-    with pytest.raises(NeedsAttention, match="refused on 1 of 14 requests in block 1 of b1, over the limit of 2%"):
+    with pytest.raises(NeedsAttention, match="more often than on 2% of a block of b1: haiku-off on 1 of 8 in block 1"):
         bench.runner().run_batches("b1")
-    assert len(sent(bench)) == 6 * 14 and not bench.runner().ledger.in_flight  # block 1 is whole and paid
+    assert len(sent(bench)) == 8  # the first chunk, which goes alone. The rest of the block was not bought
     with pytest.raises(NeedsAttention, match="Nothing more is sent"):
         bench.runner().run_batches("b1")  # a restart does not get around it
+    assert len(sent(bench)) == 8
     bench.config = replace(bench.config, batch={**bench.config.batch, "max_refused_share": 0.08})
     assert bench.runner().run_batches("b1") and len(sent(bench)) == B1_REQUESTS
+
+
+def test_what_is_out_is_collected_before_refusals_stop_the_run(bench):
+    """Two arms are refused in block 2 while other batches are still being worked on."""
+    models = {"claude-sonnet-5-6", "claude-opus-5-6"}
+    block = {s.custom_id: s.block for s in specs(bench)}
+    bench.server.polls_needed = 3
+    bench.server.stop_reason = lambda params: "refusal" if (
+        params["model"] in models and len(sent(bench)) > 6 * 14 + 8) else "end_turn"
+    with pytest.raises(NeedsAttention) as stopped:
+        bench.runner().run_batches("b1")
+    for arm in ("sonnet-low", "sonnet-med", "opus-xhigh"):
+        assert f"{arm} on " in str(stopped.value)
+    assert "haiku" not in str(stopped.value) and "block 1" not in str(stopped.value)
+    after = bench.runner()
+    assert not after.ledger.in_flight and after.ledger.actual_usd == pytest.approx(bench.server.billed, rel=1e-12)
+    assert {block[c] for c in sent(bench)} == {1, 2}
 
 
 def test_a_few_refusals_are_counted_and_the_run_goes_on(bench):

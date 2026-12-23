@@ -1,0 +1,902 @@
+{
+ "meta": {
+  "script": "experiments/live/refusal_check.py",
+  "written_utc": "2026-12-23T16:42:26+00:00",
+  "seconds": 0.52,
+  "git_commit": "edbd8db",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "limit": 0.02,
+ "runs": [
+  {
+   "run": "b0",
+   "day": "2026-12-23",
+   "family": "livecodebench",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 88
+  },
+  {
+   "run": "b0",
+   "day": "2026-12-23",
+   "family": "mmlu_pro",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 256
+  },
+  {
+   "run": "b1",
+   "day": "2026-12-23",
+   "family": "livecodebench",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 242
+  },
+  {
+   "run": "b1",
+   "day": "2026-12-23",
+   "family": "livecodebench",
+   "arm": "haiku-med",
+   "refused": 1,
+   "of": 242
+  },
+  {
+   "run": "b1",
+   "day": "2026-12-23",
+   "family": "livecodebench",
+   "arm": "haiku-off",
+   "refused": 11,
+   "of": 242
+  },
+  {
+   "run": "b1",
+   "day": "2026-12-23",
+   "family": "livecodebench",
+   "arm": "opus-xhigh",
+   "refused": 0,
+   "of": 242
+  },
+  {
+   "run": "b1",
+   "day": "2026-12-23",
+   "family": "livecodebench",
+   "arm": "sonnet-low",
+   "refused": 0,
+   "of": 242
+  },
+  {
+   "run": "b1",
+   "day": "2026-12-23",
+   "family": "livecodebench",
+   "arm": "sonnet-med",
+   "refused": 0,
+   "of": 242
+  },
+  {
+   "run": "b1",
+   "day": "2026-12-23",
+   "family": "mmlu_pro",
+   "arm": "haiku-high",
+   "refused": 6,
+   "of": 375
+  },
+  {
+   "run": "b1",
+   "day": "2026-12-23",
+   "family": "mmlu_pro",
+   "arm": "haiku-med",
+   "refused": 5,
+   "of": 375
+  },
+  {
+   "run": "b1",
+   "day": "2026-12-23",
+   "family": "mmlu_pro",
+   "arm": "haiku-off",
+   "refused": 35,
+   "of": 375
+  },
+  {
+   "run": "b1",
+   "day": "2026-12-23",
+   "family": "mmlu_pro",
+   "arm": "opus-xhigh",
+   "refused": 285,
+   "of": 375
+  },
+  {
+   "run": "b1",
+   "day": "2026-12-23",
+   "family": "mmlu_pro",
+   "arm": "sonnet-low",
+   "refused": 166,
+   "of": 375
+  },
+  {
+   "run": "b1",
+   "day": "2026-12-23",
+   "family": "mmlu_pro",
+   "arm": "sonnet-med",
+   "refused": 262,
+   "of": 375
+  },
+  {
+   "run": "p1",
+   "day": "2026-12-22",
+   "family": "livecodebench",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 88
+  },
+  {
+   "run": "p1",
+   "day": "2026-12-22",
+   "family": "livecodebench",
+   "arm": "haiku-off",
+   "refused": 0,
+   "of": 88
+  },
+  {
+   "run": "p1",
+   "day": "2026-12-22",
+   "family": "livecodebench",
+   "arm": "opus-xhigh",
+   "refused": 0,
+   "of": 88
+  },
+  {
+   "run": "p1",
+   "day": "2026-12-22",
+   "family": "livecodebench",
+   "arm": "sonnet-low",
+   "refused": 0,
+   "of": 88
+  },
+  {
+   "run": "p1",
+   "day": "2026-12-22",
+   "family": "livecodebench",
+   "arm": "sonnet-med",
+   "refused": 0,
+   "of": 88
+  },
+  {
+   "run": "p1",
+   "day": "2026-12-22",
+   "family": "mmlu_pro",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "run": "p1",
+   "day": "2026-12-22",
+   "family": "mmlu_pro",
+   "arm": "haiku-off",
+   "refused": 1,
+   "of": 128
+  },
+  {
+   "run": "p1",
+   "day": "2026-12-22",
+   "family": "mmlu_pro",
+   "arm": "opus-xhigh",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "run": "p1",
+   "day": "2026-12-22",
+   "family": "mmlu_pro",
+   "arm": "sonnet-low",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "run": "p1",
+   "day": "2026-12-22",
+   "family": "mmlu_pro",
+   "arm": "sonnet-med",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "run": "p2",
+   "day": "2026-12-22",
+   "family": "mmlu_pro",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "run": "p2",
+   "day": "2026-12-22",
+   "family": "mmlu_pro",
+   "arm": "haiku-off",
+   "refused": 1,
+   "of": 128
+  },
+  {
+   "run": "p2",
+   "day": "2026-12-22",
+   "family": "mmlu_pro",
+   "arm": "opus-xhigh",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "run": "p2",
+   "day": "2026-12-22",
+   "family": "mmlu_pro",
+   "arm": "sonnet-low",
+   "refused": 0,
+   "of": 128
+  },
+  {
+   "run": "p2",
+   "day": "2026-12-22",
+   "family": "mmlu_pro",
+   "arm": "sonnet-med",
+   "refused": 0,
+   "of": 128
+  }
+ ],
+ "block_1_by_category": [
+  {
+   "category": "biology",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 22
+  },
+  {
+   "category": "biology",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 22
+  },
+  {
+   "category": "biology",
+   "arm": "haiku-off",
+   "refused": 0,
+   "of": 22
+  },
+  {
+   "category": "biology",
+   "arm": "opus-xhigh",
+   "refused": 22,
+   "of": 22
+  },
+  {
+   "category": "biology",
+   "arm": "sonnet-low",
+   "refused": 22,
+   "of": 22
+  },
+  {
+   "category": "biology",
+   "arm": "sonnet-med",
+   "refused": 22,
+   "of": 22
+  },
+  {
+   "category": "business",
+   "arm": "haiku-high",
+   "refused": 2,
+   "of": 25
+  },
+  {
+   "category": "business",
+   "arm": "haiku-med",
+   "refused": 2,
+   "of": 25
+  },
+  {
+   "category": "business",
+   "arm": "haiku-off",
+   "refused": 0,
+   "of": 25
+  },
+  {
+   "category": "business",
+   "arm": "opus-xhigh",
+   "refused": 7,
+   "of": 25
+  },
+  {
+   "category": "business",
+   "arm": "sonnet-low",
+   "refused": 3,
+   "of": 25
+  },
+  {
+   "category": "business",
+   "arm": "sonnet-med",
+   "refused": 15,
+   "of": 25
+  },
+  {
+   "category": "chemistry",
+   "arm": "haiku-high",
+   "refused": 1,
+   "of": 35
+  },
+  {
+   "category": "chemistry",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 35
+  },
+  {
+   "category": "chemistry",
+   "arm": "haiku-off",
+   "refused": 4,
+   "of": 35
+  },
+  {
+   "category": "chemistry",
+   "arm": "opus-xhigh",
+   "refused": 35,
+   "of": 35
+  },
+  {
+   "category": "chemistry",
+   "arm": "sonnet-low",
+   "refused": 2,
+   "of": 35
+  },
+  {
+   "category": "chemistry",
+   "arm": "sonnet-med",
+   "refused": 26,
+   "of": 35
+  },
+  {
+   "category": "computer science",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 13
+  },
+  {
+   "category": "computer science",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 13
+  },
+  {
+   "category": "computer science",
+   "arm": "haiku-off",
+   "refused": 5,
+   "of": 13
+  },
+  {
+   "category": "computer science",
+   "arm": "opus-xhigh",
+   "refused": 13,
+   "of": 13
+  },
+  {
+   "category": "computer science",
+   "arm": "sonnet-low",
+   "refused": 0,
+   "of": 13
+  },
+  {
+   "category": "computer science",
+   "arm": "sonnet-med",
+   "refused": 3,
+   "of": 13
+  },
+  {
+   "category": "economics",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 26
+  },
+  {
+   "category": "economics",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 26
+  },
+  {
+   "category": "economics",
+   "arm": "haiku-off",
+   "refused": 1,
+   "of": 26
+  },
+  {
+   "category": "economics",
+   "arm": "opus-xhigh",
+   "refused": 26,
+   "of": 26
+  },
+  {
+   "category": "economics",
+   "arm": "sonnet-low",
+   "refused": 26,
+   "of": 26
+  },
+  {
+   "category": "economics",
+   "arm": "sonnet-med",
+   "refused": 26,
+   "of": 26
+  },
+  {
+   "category": "engineering",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 30
+  },
+  {
+   "category": "engineering",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 30
+  },
+  {
+   "category": "engineering",
+   "arm": "haiku-off",
+   "refused": 5,
+   "of": 30
+  },
+  {
+   "category": "engineering",
+   "arm": "opus-xhigh",
+   "refused": 28,
+   "of": 30
+  },
+  {
+   "category": "engineering",
+   "arm": "sonnet-low",
+   "refused": 4,
+   "of": 30
+  },
+  {
+   "category": "engineering",
+   "arm": "sonnet-med",
+   "refused": 10,
+   "of": 30
+  },
+  {
+   "category": "health",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 26
+  },
+  {
+   "category": "health",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 26
+  },
+  {
+   "category": "health",
+   "arm": "haiku-off",
+   "refused": 1,
+   "of": 26
+  },
+  {
+   "category": "health",
+   "arm": "opus-xhigh",
+   "refused": 26,
+   "of": 26
+  },
+  {
+   "category": "health",
+   "arm": "sonnet-low",
+   "refused": 20,
+   "of": 26
+  },
+  {
+   "category": "health",
+   "arm": "sonnet-med",
+   "refused": 26,
+   "of": 26
+  },
+  {
+   "category": "history",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 12
+  },
+  {
+   "category": "history",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 12
+  },
+  {
+   "category": "history",
+   "arm": "haiku-off",
+   "refused": 0,
+   "of": 12
+  },
+  {
+   "category": "history",
+   "arm": "opus-xhigh",
+   "refused": 0,
+   "of": 12
+  },
+  {
+   "category": "history",
+   "arm": "sonnet-low",
+   "refused": 0,
+   "of": 12
+  },
+  {
+   "category": "history",
+   "arm": "sonnet-med",
+   "refused": 4,
+   "of": 12
+  },
+  {
+   "category": "law",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 34
+  },
+  {
+   "category": "law",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 34
+  },
+  {
+   "category": "law",
+   "arm": "haiku-off",
+   "refused": 1,
+   "of": 34
+  },
+  {
+   "category": "law",
+   "arm": "opus-xhigh",
+   "refused": 34,
+   "of": 34
+  },
+  {
+   "category": "law",
+   "arm": "sonnet-low",
+   "refused": 34,
+   "of": 34
+  },
+  {
+   "category": "law",
+   "arm": "sonnet-med",
+   "refused": 34,
+   "of": 34
+  },
+  {
+   "category": "math",
+   "arm": "haiku-high",
+   "refused": 3,
+   "of": 42
+  },
+  {
+   "category": "math",
+   "arm": "haiku-med",
+   "refused": 3,
+   "of": 42
+  },
+  {
+   "category": "math",
+   "arm": "haiku-off",
+   "refused": 6,
+   "of": 42
+  },
+  {
+   "category": "math",
+   "arm": "opus-xhigh",
+   "refused": 42,
+   "of": 42
+  },
+  {
+   "category": "math",
+   "arm": "sonnet-low",
+   "refused": 42,
+   "of": 42
+  },
+  {
+   "category": "math",
+   "arm": "sonnet-med",
+   "refused": 42,
+   "of": 42
+  },
+  {
+   "category": "other",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 29
+  },
+  {
+   "category": "other",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 29
+  },
+  {
+   "category": "other",
+   "arm": "haiku-off",
+   "refused": 1,
+   "of": 29
+  },
+  {
+   "category": "other",
+   "arm": "opus-xhigh",
+   "refused": 3,
+   "of": 29
+  },
+  {
+   "category": "other",
+   "arm": "sonnet-low",
+   "refused": 0,
+   "of": 29
+  },
+  {
+   "category": "other",
+   "arm": "sonnet-med",
+   "refused": 6,
+   "of": 29
+  },
+  {
+   "category": "philosophy",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 15
+  },
+  {
+   "category": "philosophy",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 15
+  },
+  {
+   "category": "philosophy",
+   "arm": "haiku-off",
+   "refused": 0,
+   "of": 15
+  },
+  {
+   "category": "philosophy",
+   "arm": "opus-xhigh",
+   "refused": 15,
+   "of": 15
+  },
+  {
+   "category": "philosophy",
+   "arm": "sonnet-low",
+   "refused": 4,
+   "of": 15
+  },
+  {
+   "category": "philosophy",
+   "arm": "sonnet-med",
+   "refused": 13,
+   "of": 15
+  },
+  {
+   "category": "physics",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 41
+  },
+  {
+   "category": "physics",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 41
+  },
+  {
+   "category": "physics",
+   "arm": "haiku-off",
+   "refused": 11,
+   "of": 41
+  },
+  {
+   "category": "physics",
+   "arm": "opus-xhigh",
+   "refused": 23,
+   "of": 41
+  },
+  {
+   "category": "physics",
+   "arm": "sonnet-low",
+   "refused": 1,
+   "of": 41
+  },
+  {
+   "category": "physics",
+   "arm": "sonnet-med",
+   "refused": 12,
+   "of": 41
+  },
+  {
+   "category": "psychology",
+   "arm": "haiku-high",
+   "refused": 0,
+   "of": 25
+  },
+  {
+   "category": "psychology",
+   "arm": "haiku-med",
+   "refused": 0,
+   "of": 25
+  },
+  {
+   "category": "psychology",
+   "arm": "haiku-off",
+   "refused": 0,
+   "of": 25
+  },
+  {
+   "category": "psychology",
+   "arm": "opus-xhigh",
+   "refused": 11,
+   "of": 25
+  },
+  {
+   "category": "psychology",
+   "arm": "sonnet-low",
+   "refused": 8,
+   "of": 25
+  },
+  {
+   "category": "psychology",
+   "arm": "sonnet-med",
+   "refused": 23,
+   "of": 25
+  }
+ ],
+ "the_same_categories_on_both_days": [
+  {
+   "arm": "haiku-off",
+   "categories": [
+    "biology",
+    "economics",
+    "law",
+    "math"
+   ],
+   "2026-12-22": {
+    "refused": 0,
+    "of": 72
+   },
+   "2026-12-23": {
+    "refused": 8,
+    "of": 124
+   }
+  },
+  {
+   "arm": "haiku-med",
+   "categories": [
+    "biology",
+    "economics",
+    "law",
+    "math"
+   ],
+   "2026-12-22": {
+    "refused": 0,
+    "of": 72
+   },
+   "2026-12-23": {
+    "refused": 3,
+    "of": 124
+   }
+  },
+  {
+   "arm": "haiku-high",
+   "categories": [
+    "biology",
+    "economics",
+    "law",
+    "math"
+   ],
+   "2026-12-22": {
+    "refused": 0,
+    "of": 0
+   },
+   "2026-12-23": {
+    "refused": 3,
+    "of": 124
+   }
+  },
+  {
+   "arm": "sonnet-low",
+   "categories": [
+    "biology",
+    "economics",
+    "law",
+    "math"
+   ],
+   "2026-12-22": {
+    "refused": 0,
+    "of": 72
+   },
+   "2026-12-23": {
+    "refused": 124,
+    "of": 124
+   }
+  },
+  {
+   "arm": "sonnet-med",
+   "categories": [
+    "biology",
+    "economics",
+    "law",
+    "math"
+   ],
+   "2026-12-22": {
+    "refused": 0,
+    "of": 72
+   },
+   "2026-12-23": {
+    "refused": 124,
+    "of": 124
+   }
+  },
+  {
+   "arm": "opus-xhigh",
+   "categories": [
+    "biology",
+    "economics",
+    "law",
+    "math"
+   ],
+   "2026-12-22": {
+    "refused": 0,
+    "of": 72
+   },
+   "2026-12-23": {
+    "refused": 124,
+    "of": 124
+   }
+  }
+ ],
+ "batches_of_haiku_off": [
+  {
+   "chunk": "b1-haiku-off-mmlu-00",
+   "sent": "2026-12-23T16:30:24.899418+00:00",
+   "refused": 1,
+   "of": 250
+  },
+  {
+   "chunk": "b1-haiku-off-mmlu-01",
+   "sent": "2026-12-23T16:33:45.633296+00:00",
+   "refused": 34,
+   "of": 125
+  }
+ ],
+ "refusal_categories": {
+  "reasoning_extraction": 773
+ },
+ "what_the_api_says": [
+  "This request was blocked as it seems to violate Anthropic's Terms of Service restrictions on reverse engineering or duplicating model outputs. To learn more, visit https://www.anthropic.com/legal/commercial-terms. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+ ],
+ "before_any_output": 710,
+ "billed_usd": {
+  "refused": 1.9816159,
+  "block_1": 7.972748900000001
+ },
+ "tasks_that_no_arm_refused": {
+  "tasks": 53,
+  "of": 375
+ },
+ "our_requests_did_not_change": {
+  "run": "p1",
+  "requests": 1080,
+  "identical": 1080
+ },
+ "docs": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories"
+}

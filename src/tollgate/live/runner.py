@@ -208,13 +208,18 @@ class Runner:
         return [{"run": run, "block": b, "arm": a, **{n: counts[b, a][n] for n in names}}
                 for b, a in sorted(counts, key=lambda k: (k[0], order[k[1]]))]
 
-    def _stop_if_refused_too_often(self, run: str, through_block: int) -> None:
-        """A model that suddenly refuses an ordinary exam prompt is a change that a person has to look at."""
-        limit = self.config.batch["max_refused_share"]
-        for c in self.block_counts(run):
-            if c["block"] <= through_block and c["refused"] > limit * c["answers"]:
-                raise NeedsAttention(f"{c['arm']} was refused on {c['refused']} of {c['answers']} requests in block "
-                                     f"{c['block']} of {run}, over the limit of {limit:.0%}. Nothing more is sent")
+    def refused_too_often(self, run: str) -> str | None:
+        """A model that suddenly refuses an ordinary exam prompt is a change that a person has to look at.
+
+        An arm's refusals are compared with all of its requests in the block, whether they are back or not. So the
+        run stops as soon as the block is sure to break the limit, and not only after the rest of it is paid for.
+        """
+        limit, size = self.config.batch["max_refused_share"], Counter((s.block, s.arm) for s in self.specs(run))
+        over = [c for c in self.block_counts(run) if c["refused"] > limit * size[c["block"], c["arm"]]]
+        if not over:
+            return None
+        found = ", ".join(f"{c['arm']} on {c['refused']} of {c['answers']} in block {c['block']}" for c in over)
+        return f"refused more often than on {limit:.0%} of a block of {run}: {found}. Nothing more is sent"
 
     def _rows(self, specs: list[Spec]) -> list[dict]:
         failed = self._outcomes()[2]
@@ -350,7 +355,11 @@ class Runner:
         unfinished = {g.block for g in groups} | {s.block for s in self.specs(run) if s.custom_id in out}
         if not unfinished or min(unfinished) > last_block:
             return []
-        self._stop_if_refused_too_often(run, min(unfinished) - 1)
+        problem = self.refused_too_often(run)
+        if problem and self.ledger.in_flight:
+            return []  # what is out will be paid for, so it is collected before the run stops
+        if problem:
+            raise NeedsAttention(problem)
         return [g for g in groups if g.block == min(unfinished)]
 
     def _send_what_fits(self, run: str, hold: Mapping[str, int] | None, last_block: float) -> tuple[int, str | None]:
@@ -398,7 +407,9 @@ class Runner:
             else:
                 silent = 0
                 if not self.ledger.in_flight and not [g for g in self.plan(run, hold) if g.block <= last_block]:
-                    self._stop_if_refused_too_often(run, last_block)
+                    problem = self.refused_too_often(run)
+                    if problem:
+                        raise NeedsAttention(problem)
                     return True
                 if not self.ledger.in_flight and not sent and blocked:
                     raise CapExceeded(f"run {run} stopped: {blocked}")

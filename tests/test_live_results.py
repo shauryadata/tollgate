@@ -209,3 +209,16 @@ def test_the_new_gate_followed_its_own_rules():
     assert all(limits[f]["agreement"] >= limits[f]["target"] for f in ("mmlu_pro", "livecodebench"))
     rule, run = stored("stop_rule"), load_config().runs["b1"]
     assert run.tasks == {"mmlu_pro": rule["mmlu_pro_kept"], "livecodebench": 967}
+
+
+def test_the_refusals_of_block_1_are_counted_and_our_requests_had_not_changed():
+    found = stored("refusal_check")
+    same = found["our_requests_did_not_change"]
+    assert same["identical"] == same["requests"] == 1080
+    b1 = [r for r in found["runs"] if r["run"] == "b1"]
+    assert sum(r["of"] for r in b1) == 6 * (375 + 242)
+    assert sum(r["refused"] for r in found["runs"]) == sum(found["refusal_categories"].values())
+    assert sum(c["refused"] for c in found["block_1_by_category"]) == sum(
+        r["refused"] for r in b1 if r["family"] == "mmlu_pro")
+    # What the API says about a refusal is Anthropic's own text. No model answer is stored.
+    assert all("Terms of Service" in x for x in found["what_the_api_says"])
