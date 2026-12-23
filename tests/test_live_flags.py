@@ -7,7 +7,8 @@ import pytest
 
 from tollgate.live import flags as F
 from tollgate.live.bank import load_manifest
-from tollgate.live.config import FLAGS_FILE, MMLU_IN_USE
+from tollgate.live.config import FLAGS_FILE
+from tollgate.live.parity import tasks_in_use
 
 PROMPT = """Think step by step.
 
@@ -74,8 +75,10 @@ def test_no_rule_can_see_an_answer_or_a_score():
 def test_the_committed_list_names_tasks_in_use_and_known_rules():
     if not FLAGS_FILE.exists():
         pytest.skip("configs/live_flags.csv not built yet")
-    table, m = pd.read_csv(FLAGS_FILE), load_manifest()
-    in_use = m[(m["split"] == "cal") | (m["family"] == "livecodebench") | (m["order"] < MMLU_IN_USE)]
+    table, in_use = pd.read_csv(FLAGS_FILE), tasks_in_use(load_manifest())
+    assert in_use.groupby(["family", "split"]).size().to_dict() == {
+        ("mmlu_pro", "cal"): 128, ("mmlu_pro", "eval"): 1500, ("livecodebench", "cal"): 88,
+        ("livecodebench", "eval"): 967}
     assert set(table["task_id"]) <= set(in_use["task_id"]) and not table.duplicated(["task_id", "flag"]).any()
     assert table["rule"].tolist() == table["flag"].map(F.RULES).tolist()
     by_flag = table.groupby("flag")["task_id"].agg(set)

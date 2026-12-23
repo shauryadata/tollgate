@@ -4,15 +4,16 @@ Writes results/live/grader_parity.json. The multiple-choice part is computed her
 coding part is read from the answers that `python -m tollgate.live grade-bank-code` graded in containers,
 and it needs Docker once, to run the slow answers again. Every multiple-choice disagreement is saved with
 the end of its answer under data/live/parity, which is git-ignored.
+
+The numbers of Gate 2A are on its own tasks and stay as they were. The key `gate_2b` has the same comparison on every
+task that Gate 2B uses, which adds the bank's answers to 667 more coding tasks.
 """
 
-import json
 import re
 
 import pandas as pd
 
-from tollgate.data.response_bank import SPLITS, processed_path
-from tollgate.live.bank import load_bank, load_manifest
+from tollgate.live.bank import load_manifest
 from tollgate.live.code_grader import (
     CODE_GRADER,
     CODE_VERSION,
@@ -20,15 +21,13 @@ from tollgate.live.code_grader import (
     TIMEOUT_SECONDS,
     Answer,
     grade_many,
-    read_record,
-    to_grade,
 )
-from tollgate.live.config import LIVE_DATA
 from tollgate.live.docker import docker
-from tollgate.live.grading import MCQ_GRADER, MCQ_VERSION, grade_choice, read_letter
+from tollgate.live.grading import MCQ_GRADER, MCQ_VERSION
+from tollgate.live.parity import FOLDER as OUT
+from tollgate.live.parity import choice_cells, code_cells, tasks_in_use, tasks_of_gate_2a
 from tollgate.results import Run
 
-OUT = LIVE_DATA / "parity"
 MCQ_TARGET, CODE_TARGET = 0.995, 0.98
 SHORT_LIMIT = 3  # seconds per test, half the real limit. For the slow-answer check only, never for a grade.
 THE_ANSWER = re.compile(r"(?i:the answer is)\s*(?:\(([A-Za-z])\)|\(?([A-Z])\)?(?![A-Za-z]))")
@@ -51,11 +50,6 @@ def summary(cells: pd.DataFrame) -> dict:
     }
 
 
-def bank_scores() -> pd.DataFrame:
-    scores = pd.concat([pd.read_parquet(processed_path("scores", s)) for s in SPLITS])
-    return scores[["task_id", "model_id", "quality"]]
-
-
 def cause(text: str, finish_reason: str) -> str:
     if finish_reason == "length":
         return "cut off, and the bank scores a cut-off answer 0"
@@ -64,27 +58,18 @@ def cause(text: str, finish_reason: str) -> str:
     return "unexplained"
 
 
-def multiple_choice() -> dict:
-    tasks = load_bank("tasks").query("family == 'mmlu_pro'").set_index("task_id")["evaluation"].map(json.loads)
-    cells = load_bank("responses").query("family == 'mmlu_pro'").merge(bank_scores(), on=["task_id", "model_id"],
-                                                                       validate="one_to_one")
-    cells["key"] = cells["task_id"].map(tasks.str["answer"])
-    cells["labels"] = cells["task_id"].map(tasks.str["labels"])
-    rows = list(zip(cells["text"], cells["finish_reason"], cells["key"], cells["labels"], strict=True))
-    cells["letter"] = [read_letter(text, labels) for text, _, _, labels in rows]
-    cells["mine"] = (cells["letter"] == cells["key"]).astype(int)
-    # What the live runs do on top of reading the letter: a cut-off answer is 0. The bank calls that "length".
-    cells["live"] = [grade_choice(text, "max_tokens" if finish == "length" else "end_turn", key, labels).quality
-                     for text, finish, key, labels in rows]
+def multiple_choice(tasks: pd.DataFrame, save: bool = False) -> dict:
+    cells = choice_cells(tasks)
     strict = [[x for x in ((m.group(1) or m.group(2)).upper() for m in THE_ANSWER.finditer(text or "")) if x in labels]
-              for text, _, _, labels in rows]
+              for text, labels in zip(cells["text"], cells["labels"], strict=True)]
     cells["strict"] = [int(bool(found) and found[-1] == key) for found, key in zip(strict, cells["key"], strict=True)]
 
     wrong = cells[cells["mine"] != cells["quality"]].copy()
     wrong["cause"] = [cause(t, f) for t, f in zip(wrong["text"], wrong["finish_reason"], strict=True)]
     wrong["tail"] = wrong["text"].str[-400:]
-    wrong[["task_id", "model_id", "key", "letter", "quality", "mine", "finish_reason", "cause", "tail"]].to_csv(
-        OUT / "mcq_disagreements.csv", index=False)
+    if save:
+        wrong[["task_id", "model_id", "key", "letter", "quality", "mine", "finish_reason", "cause", "tail"]].to_csv(
+            OUT / "mcq_disagreements.csv", index=False)
 
     unread = cells[cells["letter"].isna() & cells["text"].notna()]
     decorated = unread["text"].str.extract(DECORATED)[0]
@@ -107,21 +92,6 @@ def multiple_choice() -> dict:
     }
 
 
-def code_cells() -> pd.DataFrame:
-    """Our grade and the bank's for each of the bank's coding answers."""
-    record = read_record(OUT / f"code_cells_{CODE_VERSION}.jsonl").values()
-    cells = pd.DataFrame([{"task_id": r["task_id"], "model_id": r["answer_id"], "mine": to_grade(r).quality,
-                           "outcome": to_grade(r).outcome, "seconds": r["solution_seconds"], "tests": r["tests"],
-                           "tests_run": r["tests_run"], "error": r["error"],
-                           "container_seconds": r["container_seconds"]} for r in record])
-    cells = cells.merge(bank_scores(), on=["task_id", "model_id"], validate="one_to_one")
-    cells["difficulty"] = cells["task_id"].map(load_manifest().set_index("task_id")["subset"])
-    answers = load_bank("responses").query("family == 'livecodebench'")
-    if len(cells) != len(answers):
-        raise SystemExit(f"{len(cells)} of {len(answers)} coding answers are graded, run grade-bank-code first")
-    return cells.merge(answers[["task_id", "model_id", "text"]], on=["task_id", "model_id"], validate="one_to_one")
-
-
 def slow_answers(cells: pd.DataFrame) -> dict:
     """Was the bank's machine slower than this one?
 
@@ -141,8 +111,8 @@ def slow_answers(cells: pd.DataFrame) -> dict:
     return {"short_limit_seconds": SHORT_LIMIT, "passed_here": len(passed), "run_again": len(slow), **table}
 
 
-def coding() -> dict:
-    cells = code_cells()
+def coding(tasks: pd.DataFrame) -> dict:
+    cells = code_cells(tasks)
     wrong = cells[cells["mine"] != cells["quality"]]
     by_outcome = cells.groupby("outcome")["quality"].agg(["size", "sum"])
     # Answers to one task share a container, and so its time.
@@ -168,11 +138,24 @@ def coding() -> dict:
 def main() -> None:
     run = Run(__file__)
     OUT.mkdir(parents=True, exist_ok=True)
-    parts = {"mmlu_pro": multiple_choice(), "livecodebench": coding()}
-    for family, part in parts.items():
-        print(f"{family}: {part['agree']} of {part['cells']} agree, {100 * part['agreement']:.3f}%, "
-              f"target {100 * part['target']:.1f}%")
-    run.write("live/grader_parity", parts)
+    manifest = load_manifest()
+    parts, used = (({"mmlu_pro": multiple_choice(tasks, save), "livecodebench": coding(tasks)})
+                   for tasks, save in ((tasks_of_gate_2a(manifest), True), (tasks_in_use(manifest), False)))
+    # The live rule gives a cut-off answer 0. The bank gives some of them its full score when the text holds a
+    # finished program, so the grade that the analysis uses is compared with the bank's as well.
+    cells = code_cells(tasks_in_use(manifest))
+    cut = cells[cells["finish_reason"] == "length"]
+    used["livecodebench"] |= {
+        "with_the_cut_off_rule": agreement(cells, "live"),
+        "cut_off": {"cells": len(cut), "bank_scores_1": int(cut["quality"].sum()),
+                    "passed_here": int(cut["mine"].sum())}}
+    for name, group in (("Gate 2A", parts), ("tasks in use", used)):
+        for family, part in group.items():
+            print(f"{name}, {family}: {part['agree']} of {part['cells']} agree, {100 * part['agreement']:.3f}%, "
+                  f"target {100 * part['target']:.1f}%")
+    run.write("live/grader_parity", {**parts, "gate_2b": used})
+    if any(part["agreement"] < part["target"] for part in used.values()):
+        raise SystemExit("a target is missed: stop and report")
 
 
 if __name__ == "__main__":

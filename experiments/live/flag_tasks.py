@@ -16,13 +16,8 @@ from tollgate import results
 from tollgate.live import flags as F
 from tollgate.live.bank import load_bank, load_manifest
 from tollgate.live.code_grader import load_sample
-from tollgate.live.config import FLAGS_FILE, MMLU_IN_USE
-
-
-def tasks_in_use() -> pd.DataFrame:
-    """Every calibration task, all coding tasks, and the first evaluation tasks of MMLU-Pro."""
-    m = load_manifest()
-    return m[(m["split"] == "cal") | (m["family"] == "livecodebench") | (m["order"] < MMLU_IN_USE)]
+from tollgate.live.config import FLAGS_FILE
+from tollgate.live.parity import tasks_in_use
 
 
 def malformed(task: str) -> bool:
@@ -39,7 +34,7 @@ def known_from_answers(caught: set[str]) -> list[str]:
 
 
 def main() -> None:
-    tasks = tasks_in_use()
+    tasks = tasks_in_use(load_manifest())
     prompts = load_bank("tasks").set_index("task_id")["prompt"].loc[tasks["task_id"]]
     family = tasks.set_index("task_id")["family"]
     rows = []
