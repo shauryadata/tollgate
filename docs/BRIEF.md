@@ -1,6 +1,6 @@
 # Tollgate: project brief
 
-Working name, easy to change. Owner: Shauryaditya Singh (GitHub `shauryadata`). Written Dec 12, 2026. Updated Dec 22, 2026, after Gate 2A.
+Working name, easy to change. Owner: Shauryaditya Singh (GitHub `shauryadata`). Written Dec 12, 2026. Updated Dec 23, 2026, during Gate 2B.
 
 This brief is the source of truth for every Claude Code session on this project. Each session runs one gate from a separate gate prompt. Read this brief in full before starting any gate.
 
@@ -48,6 +48,10 @@ Gate 2A built the live harness and ran a pilot on the bank's calibration tasks (
 - List cost per task spans a factor of about 50, from $0.0003 (`haiku-off`) to $0.017 to $0.020 (`opus-xhigh`). Nothing sits between Haiku ($0.0013 at most) and Sonnet ($0.007 at least).
 - Asked twice, an arm changed between right and wrong on 0% to 4.7% of the tasks.
 - At least 6 of the 216 pilot tasks are wrong in the benchmark itself (`results/live/disputed_tasks.json`). Scores were not changed.
+
+### What happened in Gate 2B on Dec 23, 2026
+
+The bank's MMLU-Pro prompt shows five worked examples and ends with "Let's think step by step". On Dec 22 Claude answered it (2 refusals in 1,280 requests). On Dec 23 Anthropic's safeguards refused 759 of 2,250 such requests with the category `reasoning_extraction`: 76% on Opus 5.6, 44% to 70% on Sonnet 5.6. The requests had not changed. The record is `results/live/refusal_check.json`. The rule that came out of it is under "Requests to a model" below.
 
 ### Optimizer checks from the feasibility test
 
@@ -112,6 +116,12 @@ Course vocabulary to keep in view for the slide deck: modeling, feasible set, co
 - A task list, an analysis plan, or a rule for dropping tasks is committed before the answers it applies to exist. Changes after that are listed in the gate report with the reason.
 - Licenses: RouterBench states no license on its dataset card, so never redistribute it, only load it from Hugging Face and cite the paper. The response bank is under ODC-BY-4.0 terms with attribution, and its GPQA rows are hash-only by design.
 
+**Requests to a model**
+- No request asks a model to write out its reasoning, its steps, or an explanation of how it got the answer. Ask for the answer only. Reasoning belongs in thinking blocks, which this project never asks to see and never stores.
+- A refusal is a result. It scores 0, it is counted, and it is never retried.
+- If a kind of request is refused more than 2% of the time, stop sending it. Reword it once, so that it plainly does not ask for reasoning, and test that on a few requests. If it is still refused, stop and tell Shaurya. Never try wordings until one passes.
+- Shaurya is the only one who contacts Anthropic.
+
 **Git and GitHub**
 - Private repo `shauryadata/tollgate`. Do not make it public. Shaurya decides when.
 - Commits are authored by Shaurya only. Never add `Co-Authored-By` or "Generated with" lines.
@@ -171,7 +181,7 @@ Each later gate gets its own prompt, written after the previous gate's report is
 |---|---|---|
 | 1 | Done (commit `7578971`). Optimization core, validation, figures, EE 608 code package | NumPy, SciPy (HiGHS), CVXPY, pytest |
 | 2A | Done (commit `9f8da8a`). Live evaluation harness on the Anthropic API. Arms are (model, effort) pairs on Haiku 5.5, Sonnet 5.6, and Opus 5.6. Spend guard, graders verified against the response bank, a pilot on the calibration tasks, and a costed plan | Anthropic API, Batch API, LLM evaluation, Docker |
-| 2B | Full live run on 1,500 MMLU-Pro and all 967 LiveCodeBench evaluation tasks, then the routing analysis on live data, alone and joined with the bank's five models | The same, plus the Gate 1 optimizer on new data |
+| 2B | Full live run on 1,500 MMLU-Pro and all 967 LiveCodeBench evaluation tasks, then the routing analysis on live data. Since Dec 23 the MMLU-Pro questions use this project's own answer-only prompt, so the bank's models are compared on coding only | The same, plus the Gate 1 optimizer on new data |
 | 3 | Warehouse and data models: DuckDB locally, Databricks Free Edition as primary, Snowflake trial as second target | dbt, Databricks, Snowflake, SQL tests |
 | 4 | Better quality predictor with tracked experiments and conformal lower bounds, to close the oracle gap | MLflow, embeddings, calibration |
 | 5 | Scheduled daily pipeline: evaluate, load, model, retrain, re-solve, publish policy | Airflow, Docker |

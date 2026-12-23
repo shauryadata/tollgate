@@ -57,3 +57,35 @@ One control is added: the headline with the category labels shuffled inside each
 
 - If more than 25% of the 88 coding calibration answers of `haiku-high` are cut off, it answers MMLU-Pro only. `claude6` then has five arms on coding and pooled.
 - The size of the run can change for cost alone, never after looking at quality.
+
+## Amendment of Dec 23
+
+Written after the refusal rule stopped the main run at the end of block 1, and committed before any further request. It was decided from refusal counts and costs alone (`results/live/refusal_check.json`), before any quality number of block 1 was seen. Where it differs from the text above, it wins.
+
+**Why.** The bank's MMLU-Pro prompt shows five worked examples and asks the model to think step by step. On Dec 23 Anthropic's safeguards refused 759 of 2,250 such requests as attempts to collect a model's reasoning. This project needs only the final answer, so it stops asking for anything else.
+
+**What changes**
+
+1. **The MMLU-Pro prompt.** The question and its options stay word for word. The worked examples and the request to think step by step are gone, and the model is asked for one line with the letter. The template is `prompts.answer_only` in `configs/live.toml`, and `configs/live_prompts.csv` holds the hash of every built prompt. Both are committed before the first request. The bank's MMLU-Pro prompt is never sent again, and no answer to it enters a router, a mix, an oracle, or a table of the arms in the menu.
+2. **The coding prompt stays.** It never asked for reasoning. Block 1's answers to 242 coding tasks stay in use for the five arms of the new menu that gave them.
+3. **The arms.** `haiku-off` leaves every menu and is sent nothing more. `haiku-low` joins (`claude-haiku-5-5`, adaptive thinking, effort `low`). So `claude6` is `haiku-low`, `haiku-med`, `haiku-high`, `sonnet-low`, `sonnet-med`, `opus-xhigh`. `claude3` is unchanged. The effort steps of Haiku now start at `haiku-low`.
+4. **The bank.** Its models answered the old prompt, so `all11` is reported for `livecodebench` only. `bank5` is unchanged, because it uses only the bank's own answers.
+5. **The calibration.** The 128 MMLU-Pro calibration tasks are asked again with the new prompt, twice, on all six arms. `haiku-low` also answers the 88 coding calibration tasks. The cold start fits on these answers, and on the coding answers of `p1` and `b0`.
+
+The question, the headline, the workloads, the budgets, the routers, the splits, the interval, and the way the answer follows from the interval do not change.
+
+**Two rules for the calibration, fixed now**
+
+- **Refusals.** If `haiku-low` is refused on more than 2% of its coding answers, it is dropped everywhere and the other five arms go on. If any other arm is refused on more than 2% in a family, the run stops and Shaurya decides.
+- **Format.** If the grader finds no letter in more than 2% of an arm's complete answers, the run stops and Shaurya decides. The grader stays frozen.
+
+The stop rule on cost is applied after the calibration, when the new prompt has a price, and once more after the first block of the new main run.
+
+**One rule for the main run.** In every block, each arm and family first sends at most 50 requests, and the rest only if at most 1 of them was refused. If a chunk comes back with more than 2% refused, what is out is collected and nothing more is sent. A single refusal does not count as more than 2%, however small the chunk is.
+
+**Two side tables are added**
+
+- The 128 calibration questions under both prompts, for the five arms that answered both: quality with a paired interval, list cost, and thinking tokens. Every arm answered every question twice under each prompt, so a question counts with the mean of its two answers. It shows what moving the reasoning out of the answer changed.
+- `haiku-off`: what it scored and how often it was refused. It is in no menu.
+
+**Names of the runs.** `b1` ended with block 1. `cprobe` is a probe of single requests, `c0` the new calibration, `c1` the new main run, `c2` the second sample in place of `b2`, and `c4` the token-limit check in place of `b4`.
