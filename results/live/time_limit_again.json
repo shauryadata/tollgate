@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/time_limit_again.py",
-  "written_utc": "2026-12-23T05:09:32+00:00",
-  "seconds": 98.0,
-  "git_commit": "0c2e622+uncommitted-src",
+  "written_utc": "2026-12-24T01:01:16+00:00",
+  "seconds": 30.23,
+  "git_commit": "56e0aba+uncommitted-src",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -19,72 +19,256 @@
    "cpu": "Apple M3 Pro"
   }
  },
- "answers": 9,
- "passed_the_second_time": 1,
  "seconds_per_test": 6,
- "rows": [
-  {
-   "task_id": "livecodebench:abc364_d",
-   "model_id": "glm-5.3",
-   "passed_the_second_time": false,
-   "seconds": null,
-   "bank": 0
-  },
-  {
-   "task_id": "livecodebench:abc335_c",
-   "model_id": "glm-5.3",
-   "passed_the_second_time": false,
-   "seconds": null,
-   "bank": 1
-  },
-  {
-   "task_id": "livecodebench:abc370_g",
-   "model_id": "deepseek-v4-pro",
-   "passed_the_second_time": false,
-   "seconds": null,
-   "bank": 0
-  },
-  {
-   "task_id": "livecodebench:abc370_g",
-   "model_id": "deepseek-v4-flash",
-   "passed_the_second_time": false,
-   "seconds": null,
-   "bank": 0
-  },
-  {
-   "task_id": "livecodebench:arc190_c",
-   "model_id": "deepseek-v4-pro",
-   "passed_the_second_time": false,
-   "seconds": null,
-   "bank": 0
-  },
-  {
-   "task_id": "livecodebench:arc190_c",
-   "model_id": "deepseek-v4-flash",
-   "passed_the_second_time": false,
-   "seconds": null,
-   "bank": 0
-  },
-  {
-   "task_id": "livecodebench:arc195_d",
-   "model_id": "deepseek-v4-pro",
-   "passed_the_second_time": false,
-   "seconds": null,
-   "bank": 0
-  },
-  {
-   "task_id": "livecodebench:abc366_f",
-   "model_id": "deepseek-v4-flash",
-   "passed_the_second_time": true,
-   "seconds": 16.689273834228516,
-   "bank": 0
-  },
-  {
-   "task_id": "livecodebench:abc319_e",
-   "model_id": "kimi-k2.7-code",
-   "passed_the_second_time": false,
-   "seconds": null,
-   "bank": 0
-  }
- ]
+ "bank": {
+  "answers": 9,
+  "passed_the_second_time": 1,
+  "rows": [
+   {
+    "task_id": "livecodebench:abc364_d",
+    "model_id": "glm-5.3",
+    "passed_the_second_time": false,
+    "seconds": null,
+    "bank": 0
+   },
+   {
+    "task_id": "livecodebench:abc335_c",
+    "model_id": "glm-5.3",
+    "passed_the_second_time": false,
+    "seconds": null,
+    "bank": 1
+   },
+   {
+    "task_id": "livecodebench:abc370_g",
+    "model_id": "deepseek-v4-pro",
+    "passed_the_second_time": false,
+    "seconds": null,
+    "bank": 0
+   },
+   {
+    "task_id": "livecodebench:abc370_g",
+    "model_id": "deepseek-v4-flash",
+    "passed_the_second_time": false,
+    "seconds": null,
+    "bank": 0
+   },
+   {
+    "task_id": "livecodebench:arc190_c",
+    "model_id": "deepseek-v4-pro",
+    "passed_the_second_time": false,
+    "seconds": null,
+    "bank": 0
+   },
+   {
+    "task_id": "livecodebench:arc190_c",
+    "model_id": "deepseek-v4-flash",
+    "passed_the_second_time": false,
+    "seconds": null,
+    "bank": 0
+   },
+   {
+    "task_id": "livecodebench:arc195_d",
+    "model_id": "deepseek-v4-pro",
+    "passed_the_second_time": false,
+    "seconds": null,
+    "bank": 0
+   },
+   {
+    "task_id": "livecodebench:abc366_f",
+    "model_id": "deepseek-v4-flash",
+    "passed_the_second_time": true,
+    "seconds": 16.689273834228516,
+    "bank": 0
+   },
+   {
+    "task_id": "livecodebench:abc319_e",
+    "model_id": "kimi-k2.7-code",
+    "passed_the_second_time": false,
+    "seconds": null,
+    "bank": 0
+   }
+  ]
+ },
+ "claude": {
+  "answers": 22,
+  "passed_the_second_time": 0,
+  "rows": [
+   {
+    "task_id": "livecodebench:abc373_f",
+    "run": "b1",
+    "arm": "haiku-off",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3527",
+    "run": "b1",
+    "arm": "haiku-off",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:abc338_f",
+    "run": "b1",
+    "arm": "haiku-off",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3765",
+    "run": "b1",
+    "arm": "haiku-off",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3700",
+    "run": "b1",
+    "arm": "haiku-off",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3091",
+    "run": "b1",
+    "arm": "haiku-med",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3363",
+    "run": "b1",
+    "arm": "haiku-off",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:arc191_d",
+    "run": "b1",
+    "arm": "haiku-off",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3781",
+    "run": "b1",
+    "arm": "haiku-med",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3781",
+    "run": "b1",
+    "arm": "haiku-off",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3482",
+    "run": "c1",
+    "arm": "haiku-high",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3482",
+    "run": "c1",
+    "arm": "opus-xhigh",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3638",
+    "run": "c1",
+    "arm": "haiku-med",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3580",
+    "run": "c1",
+    "arm": "haiku-med",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:abc394_e",
+    "run": "c1",
+    "arm": "haiku-med",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:abc374_c",
+    "run": "c1",
+    "arm": "haiku-med",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:abc371_f",
+    "run": "c2",
+    "arm": "haiku-med",
+    "sample_index": 1,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3781",
+    "run": "c2",
+    "arm": "haiku-high",
+    "sample_index": 1,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3781",
+    "run": "c2",
+    "arm": "haiku-med",
+    "sample_index": 1,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:3781",
+    "run": "c4",
+    "arm": "haiku-high",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:arc195_d",
+    "run": "c4",
+    "arm": "haiku-med",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   },
+   {
+    "task_id": "livecodebench:arc191_d",
+    "run": "c4",
+    "arm": "haiku-med",
+    "sample_index": 0,
+    "passed_the_second_time": false,
+    "seconds": null
+   }
+  ]
+ }
 }

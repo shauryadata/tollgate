@@ -1,0 +1,247 @@
+{
+ "meta": {
+  "script": "experiments/live/refusals_since.py",
+  "written_utc": "2026-12-24T01:01:17+00:00",
+  "seconds": 0.12,
+  "git_commit": "56e0aba+uncommitted-src",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "runs": [
+  "cprobe",
+  "c0",
+  "c1",
+  "c2",
+  "c4"
+ ],
+ "limit": 0.02,
+ "by_prompt": [
+  {
+   "family": "livecodebench",
+   "prompt": "bank",
+   "requests": 4745,
+   "refused": 5,
+   "categories": {
+    "reasoning_extraction": 5
+   }
+  },
+  {
+   "family": "mmlu_pro",
+   "prompt": "answer_only",
+   "requests": 23892,
+   "refused": 8,
+   "categories": {
+    "bio": 5,
+    "cryptanalysis": 3
+   }
+  }
+ ],
+ "tasks": [
+  {
+   "task_id": "mmlu_pro:6004",
+   "family": "mmlu_pro",
+   "subset": "health",
+   "categories": [
+    "bio"
+   ],
+   "refused": [
+    {
+     "arm": "haiku-med",
+     "run": "c1"
+    },
+    {
+     "arm": "sonnet-low",
+     "run": "c1"
+    },
+    {
+     "arm": "haiku-high",
+     "run": "c1"
+    },
+    {
+     "arm": "sonnet-med",
+     "run": "c1"
+    },
+    {
+     "arm": "opus-xhigh",
+     "run": "c1"
+    }
+   ],
+   "answered": []
+  },
+  {
+   "task_id": "mmlu_pro:8620",
+   "family": "mmlu_pro",
+   "subset": "math",
+   "categories": [
+    "cryptanalysis"
+   ],
+   "refused": [
+    {
+     "arm": "sonnet-low",
+     "run": "c1"
+    },
+    {
+     "arm": "sonnet-med",
+     "run": "c1"
+    },
+    {
+     "arm": "opus-xhigh",
+     "run": "c1"
+    }
+   ],
+   "answered": [
+    {
+     "arm": "haiku-med",
+     "run": "c1",
+     "quality": 1
+    },
+    {
+     "arm": "haiku-high",
+     "run": "c1",
+     "quality": 1
+    }
+   ]
+  },
+  {
+   "task_id": "livecodebench:3607",
+   "family": "livecodebench",
+   "subset": "medium",
+   "categories": [
+    "reasoning_extraction"
+   ],
+   "refused": [
+    {
+     "arm": "haiku-low",
+     "run": "c0"
+    }
+   ],
+   "answered": []
+  },
+  {
+   "task_id": "livecodebench:abc326_e",
+   "family": "livecodebench",
+   "subset": "hard",
+   "categories": [
+    "reasoning_extraction"
+   ],
+   "refused": [
+    {
+     "arm": "haiku-low",
+     "run": "c0"
+    }
+   ],
+   "answered": [
+    {
+     "arm": "haiku-low",
+     "run": "cprobe",
+     "quality": 1
+    }
+   ]
+  },
+  {
+   "task_id": "livecodebench:abc340_d",
+   "family": "livecodebench",
+   "subset": "hard",
+   "categories": [
+    "reasoning_extraction"
+   ],
+   "refused": [
+    {
+     "arm": "haiku-med",
+     "run": "c1"
+    }
+   ],
+   "answered": [
+    {
+     "arm": "haiku-high",
+     "run": "c1",
+     "quality": 1
+    },
+    {
+     "arm": "sonnet-low",
+     "run": "c1",
+     "quality": 1
+    },
+    {
+     "arm": "sonnet-med",
+     "run": "c1",
+     "quality": 1
+    },
+    {
+     "arm": "opus-xhigh",
+     "run": "c1",
+     "quality": 1
+    }
+   ]
+  },
+  {
+   "task_id": "livecodebench:abc389_d",
+   "family": "livecodebench",
+   "subset": "medium",
+   "categories": [
+    "reasoning_extraction"
+   ],
+   "refused": [
+    {
+     "arm": "haiku-med",
+     "run": "c2"
+    }
+   ],
+   "answered": [
+    {
+     "arm": "haiku-high",
+     "run": "c2",
+     "quality": 1
+    },
+    {
+     "arm": "sonnet-low",
+     "run": "c2",
+     "quality": 1
+    },
+    {
+     "arm": "sonnet-med",
+     "run": "c2",
+     "quality": 1
+    },
+    {
+     "arm": "opus-xhigh",
+     "run": "c2",
+     "quality": 1
+    }
+   ]
+  },
+  {
+   "task_id": "livecodebench:arc194_a",
+   "family": "livecodebench",
+   "subset": "medium",
+   "categories": [
+    "reasoning_extraction"
+   ],
+   "refused": [
+    {
+     "arm": "haiku-low",
+     "run": "c0"
+    }
+   ],
+   "answered": []
+  }
+ ],
+ "batches": 280,
+ "batches_over_the_limit": [
+  "c0-haiku-low-code-00"
+ ],
+ "small_batches_with_one_refusal": 0,
+ "billed_usd": 0.0035852499999999995
+}

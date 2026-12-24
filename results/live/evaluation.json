@@ -1,0 +1,4188 @@
+{
+ "meta": {
+  "script": "experiments/live/routing_report.py",
+  "written_utc": "2026-12-24T02:45:13+00:00",
+  "seconds": 0.39,
+  "git_commit": "e0c9bc2",
+  "seeds": {
+   "splits": "0..59",
+   "bootstrap": 608
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "tasks": {
+  "asked": {
+   "livecodebench": 967,
+   "mmlu_pro": 4000
+  },
+  "in_every_table": {
+   "livecodebench": 967,
+   "mmlu_pro": 4000
+  },
+  "left_out": []
+ },
+ "single_arms": [
+  {
+   "workload": "pooled",
+   "option": "haiku-med",
+   "quality": {
+    "share": 0.8597448527697926,
+    "low": 0.8493535438814153,
+    "high": 0.8695294933299311,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "cost_usd": 0.00022970453117861824,
+   "cost_share_of_reference": 0.04151606202022836,
+   "cut_off": {
+    "share": 0.0017092688990754405,
+    "low": 0.0008584756459697257,
+    "high": 0.003400372173259803,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "refused": {
+    "share": 0.0003866055473545179,
+    "low": 9.842143975811362e-05,
+    "high": 0.0015173301956832442,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "unreadable": {
+    "share": 0.0,
+    "low": 5.421010862427522e-20,
+    "high": 0.0008431925065333491,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   }
+  },
+  {
+   "workload": "pooled",
+   "option": "haiku-high",
+   "quality": {
+    "share": 0.8605236578354438,
+    "low": 0.8501551429035029,
+    "high": 0.870284191073955,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "cost_usd": 0.0002844267100303006,
+   "cost_share_of_reference": 0.051406373540996246,
+   "cut_off": {
+    "share": 0.003414808484189263,
+    "low": 0.0020885805893876897,
+    "high": 0.005578470203673955,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "refused": {
+    "share": 0.0002312174656203869,
+    "low": 4.229523294134213e-05,
+    "high": 0.0012629422831639994,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "unreadable": {
+    "share": 0.0,
+    "low": 5.421010862427522e-20,
+    "high": 0.0008431925065333491,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   }
+  },
+  {
+   "workload": "pooled",
+   "option": "sonnet-low",
+   "quality": {
+    "share": 0.8915217154844224,
+    "low": 0.882155284900385,
+    "high": 0.9002278897151766,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "cost_usd": 0.001658539856732191,
+   "cost_share_of_reference": 0.2997591871688932,
+   "cut_off": {
+    "share": 0.0,
+    "low": 5.421010862427522e-20,
+    "high": 0.0008431925065333491,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "refused": {
+    "share": 0.0004624349312407738,
+    "low": 0.00013054357385034777,
+    "high": 0.001636738951826986,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "unreadable": {
+    "share": 0.0012337813689689999,
+    "low": 0.0005516592123283853,
+    "high": 0.002757015401732933,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   }
+  },
+  {
+   "workload": "pooled",
+   "option": "sonnet-med",
+   "quality": {
+    "share": 0.8956059358247221,
+    "low": 0.8863871880505658,
+    "high": 0.9041575396776234,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "cost_usd": 0.0018488885227255062,
+   "cost_share_of_reference": 0.3341621960355368,
+   "cut_off": {
+    "share": 0.0,
+    "low": 5.421010862427522e-20,
+    "high": 0.0008431925065333491,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "refused": {
+    "share": 0.0004624349312407738,
+    "low": 0.00013054357385034777,
+    "high": 0.001636738951826986,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "unreadable": {
+    "share": 0.0011560873281019346,
+    "low": 0.0005040487114527689,
+    "high": 0.002649368842940542,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   }
+  },
+  {
+   "workload": "pooled",
+   "option": "opus-xhigh",
+   "quality": {
+    "share": 0.9391637013441068,
+    "low": 0.9318426370337765,
+    "high": 0.9457441665702071,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "cost_usd": 0.005532907506176684,
+   "cost_share_of_reference": 1.0,
+   "cut_off": {
+    "share": 0.0,
+    "low": 5.421010862427522e-20,
+    "high": 0.0008431925065333491,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "refused": {
+    "share": 0.0004624349312407738,
+    "low": 0.00013054357385034777,
+    "high": 0.001636738951826986,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "unreadable": {
+    "share": 0.0,
+    "low": 5.421010862427522e-20,
+    "high": 0.0008431925065333491,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   }
+  },
+  {
+   "workload": "pooled",
+   "option": "deepseek-v4-flash",
+   "quality": {
+    "share": 0.8591208142335482,
+    "low": 0.848711316828193,
+    "high": 0.8689246956798997,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "cost_usd": 0.0033829142745150525,
+   "cost_share_of_reference": 0.6114171022628739
+  },
+  {
+   "workload": "pooled",
+   "option": "deepseek-v4-pro",
+   "quality": {
+    "share": 0.8672991997513789,
+    "low": 0.8571335313070674,
+    "high": 0.8768454603299183,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "cost_usd": 0.0038286145198732093,
+   "cost_share_of_reference": 0.6919715385805961
+  },
+  {
+   "workload": "pooled",
+   "option": "glm-5-3-flash",
+   "quality": {
+    "share": 0.8497782612073653,
+    "low": 0.8391042718329035,
+    "high": 0.8598623897642305,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "cost_usd": 0.0007118997897537096,
+   "cost_share_of_reference": 0.1286664902601349
+  },
+  {
+   "workload": "pooled",
+   "option": "glm-5.3",
+   "quality": {
+    "share": 0.8555680211327791,
+    "low": 0.8450562378749665,
+    "high": 0.8654801798086275,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "cost_usd": 0.00817502993975409,
+   "cost_share_of_reference": 1.477528755112545
+  },
+  {
+   "workload": "pooled",
+   "option": "kimi-k2.7-code",
+   "quality": {
+    "share": 0.8735252894103023,
+    "low": 0.8635535173070978,
+    "high": 0.8828671540634436,
+    "tasks": 4967,
+    "effective_tasks": 4552.008825579564
+   },
+   "cost_usd": 0.009919933482315275,
+   "cost_share_of_reference": 1.792897038535547
+  },
+  {
+   "workload": "mmlu_pro",
+   "option": "haiku-med",
+   "quality": {
+    "share": 0.8565,
+    "low": 0.845293336596215,
+    "high": 0.8670225803382281,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "cost_usd": 0.00016213207499999997,
+   "cost_share_of_reference": 0.03550211985211619,
+   "cut_off": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0009594432897014865,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "refused": {
+    "share": 0.00025,
+    "low": 4.413250195767638e-05,
+    "high": 0.0014148310660989593,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "unreadable": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0009594432897014865,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   }
+  },
+  {
+   "workload": "mmlu_pro",
+   "option": "haiku-high",
+   "quality": {
+    "share": 0.85625,
+    "low": 0.8450357190719614,
+    "high": 0.8667806775841264,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "cost_usd": 0.0002000886999999998,
+   "cost_share_of_reference": 0.04381349593196851,
+   "cut_off": {
+    "share": 0.0005,
+    "low": 0.00013712874495346754,
+    "high": 0.0018213551014583176,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "refused": {
+    "share": 0.00025,
+    "low": 4.413250195767638e-05,
+    "high": 0.0014148310660989593,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "unreadable": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0009594432897014865,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   }
+  },
+  {
+   "workload": "mmlu_pro",
+   "option": "sonnet-low",
+   "quality": {
+    "share": 0.88775,
+    "low": 0.877592943119915,
+    "high": 0.8971630086089217,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "cost_usd": 0.0012621615000000033,
+   "cost_share_of_reference": 0.2763759659877718,
+   "cut_off": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0009594432897014865,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "refused": {
+    "share": 0.0005,
+    "low": 0.00013712874495346754,
+    "high": 0.0018213551014583176,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "unreadable": {
+    "share": 0.00125,
+    "low": 0.0005340397696758721,
+    "high": 0.002923004911801361,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   }
+  },
+  {
+   "workload": "mmlu_pro",
+   "option": "sonnet-med",
+   "quality": {
+    "share": 0.89225,
+    "low": 0.8822620793666903,
+    "high": 0.9014852373725389,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "cost_usd": 0.0014348939999999952,
+   "cost_share_of_reference": 0.3141992647850972,
+   "cut_off": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0009594432897014865,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "refused": {
+    "share": 0.0005,
+    "low": 0.00013712874495346754,
+    "high": 0.0018213551014583176,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "unreadable": {
+    "share": 0.00125,
+    "low": 0.0005340397696758721,
+    "high": 0.002923004911801361,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   }
+  },
+  {
+   "workload": "mmlu_pro",
+   "option": "opus-xhigh",
+   "quality": {
+    "share": 0.93775,
+    "low": 0.9298344157334566,
+    "high": 0.9448255916664097,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "cost_usd": 0.004566827999999998,
+   "cost_share_of_reference": 1.0,
+   "cut_off": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0009594432897014865,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "refused": {
+    "share": 0.0005,
+    "low": 0.00013712874495346754,
+    "high": 0.0018213551014583176,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "unreadable": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0009594432897014865,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   }
+  },
+  {
+   "workload": "mmlu_pro",
+   "option": "deepseek-v4-flash",
+   "quality": {
+    "share": 0.86725,
+    "low": 0.8563818277074379,
+    "high": 0.8774134611962764,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "cost_usd": 0.001091692940800002,
+   "cost_share_of_reference": 0.23904840313670725
+  },
+  {
+   "workload": "mmlu_pro",
+   "option": "deepseek-v4-pro",
+   "quality": {
+    "share": 0.8645,
+    "low": 0.8535431509272771,
+    "high": 0.8747574149145307,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "cost_usd": 0.002881687747000001,
+   "cost_share_of_reference": 0.6310042215296925
+  },
+  {
+   "workload": "mmlu_pro",
+   "option": "glm-5-3-flash",
+   "quality": {
+    "share": 0.849,
+    "low": 0.8375695789600478,
+    "high": 0.8597607296237405,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "cost_usd": 0.0003455557924999995,
+   "cost_share_of_reference": 0.07566647846163675
+  },
+  {
+   "workload": "mmlu_pro",
+   "option": "glm-5.3",
+   "quality": {
+    "share": 0.854,
+    "low": 0.8427176615917296,
+    "high": 0.8646030525591617,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "cost_usd": 0.004593888605054989,
+   "cost_share_of_reference": 1.0059254706012557
+  },
+  {
+   "workload": "mmlu_pro",
+   "option": "kimi-k2.7-code",
+   "quality": {
+    "share": 0.8735,
+    "low": 0.8628389909453654,
+    "high": 0.8834443049172277,
+    "tasks": 4000,
+    "effective_tasks": 4000.0
+   },
+   "cost_usd": 0.008444725407499996,
+   "cost_share_of_reference": 1.8491446158033542
+  },
+  {
+   "workload": "livecodebench",
+   "option": "haiku-med",
+   "quality": {
+    "share": 0.8996897621509824,
+    "low": 0.8791451887354915,
+    "high": 0.917071323215886,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "cost_usd": 0.001061537538779732,
+   "cost_share_of_reference": 0.060918361509298316,
+   "cut_off": {
+    "share": 0.022750775594622543,
+    "low": 0.01507156797610016,
+    "high": 0.034206775450650866,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "refused": {
+    "share": 0.002068252326783868,
+    "low": 0.0005673727435210455,
+    "high": 0.007509598784064257,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "unreadable": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   }
+  },
+  {
+   "workload": "livecodebench",
+   "option": "haiku-high",
+   "quality": {
+    "share": 0.9131334022750776,
+    "low": 0.8937073702828204,
+    "high": 0.929290033403015,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "cost_usd": 0.001322647673216133,
+   "cost_share_of_reference": 0.075902665862419,
+   "cut_off": {
+    "share": 0.03929679420889348,
+    "low": 0.028762387800989518,
+    "high": 0.05347705314509408,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "refused": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "unreadable": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   }
+  },
+  {
+   "workload": "livecodebench",
+   "option": "sonnet-low",
+   "quality": {
+    "share": 0.937952430196484,
+    "low": 0.9209459695647235,
+    "high": 0.9514930804001107,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "cost_usd": 0.006538051706308173,
+   "cost_share_of_reference": 0.3751985990709371,
+   "cut_off": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "refused": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "unreadable": {
+    "share": 0.001034126163391934,
+    "low": 0.00018257199100857498,
+    "high": 0.005834330941618442,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   }
+  },
+  {
+   "workload": "livecodebench",
+   "option": "sonnet-med",
+   "quality": {
+    "share": 0.9369183040330921,
+    "low": 0.9197996504016644,
+    "high": 0.9505793309682115,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "cost_usd": 0.006945259565667013,
+   "cost_share_of_reference": 0.3985670007332702,
+   "cut_off": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "refused": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "unreadable": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   }
+  },
+  {
+   "workload": "livecodebench",
+   "option": "opus-xhigh",
+   "quality": {
+    "share": 0.9565667011375388,
+    "low": 0.9418118742226234,
+    "high": 0.9677084104514602,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "cost_usd": 0.01742557600827303,
+   "cost_share_of_reference": 1.0,
+   "cut_off": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "refused": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "unreadable": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   }
+  },
+  {
+   "workload": "livecodebench",
+   "option": "deepseek-v4-flash",
+   "quality": {
+    "share": 0.7590486039296794,
+    "low": 0.7311027594225419,
+    "high": 0.7849444236145089,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "cost_usd": 0.03158839385729056,
+   "cost_share_of_reference": 1.8127603840638344
+  },
+  {
+   "workload": "livecodebench",
+   "option": "deepseek-v4-pro",
+   "quality": {
+    "share": 0.9017580144777663,
+    "low": 0.8813782996186038,
+    "high": 0.9189583495226904,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "cost_usd": 0.015485508319544986,
+   "cost_share_of_reference": 0.8886655059317999
+  },
+  {
+   "workload": "livecodebench",
+   "option": "glm-5-3-flash",
+   "quality": {
+    "share": 0.859358841778697,
+    "low": 0.8360223181545856,
+    "high": 0.8798515185934188,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "cost_usd": 0.005221681530506723,
+   "cost_share_of_reference": 0.29965617940133854
+  },
+  {
+   "workload": "livecodebench",
+   "option": "glm-5.3",
+   "quality": {
+    "share": 0.8748707342295761,
+    "low": 0.8525220911179671,
+    "high": 0.8942527745544117,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "cost_usd": 0.05225973154084803,
+   "cost_share_of_reference": 2.999024624267055
+  },
+  {
+   "workload": "livecodebench",
+   "option": "kimi-k2.7-code",
+   "quality": {
+    "share": 0.8738366080661841,
+    "low": 0.8514190611435556,
+    "high": 0.893295735933865,
+    "tasks": 967,
+    "effective_tasks": 967.0
+   },
+   "cost_usd": 0.028080095760082704,
+   "cost_share_of_reference": 1.6114299892727388
+  }
+ ],
+ "effort": [
+  {
+   "family": "mmlu_pro",
+   "from": "haiku-med",
+   "to": "haiku-high",
+   "quality": {
+    "difference": -0.00025,
+    "low": -0.006732777370013196,
+    "high": 0.0062327773700131955,
+    "better": 87,
+    "worse": 88,
+    "tasks": 4000
+   },
+   "cost_ratio": 1.2341092902191007,
+   "from_thought": {
+    "count": 2895,
+    "of": 4000,
+    "share": 0.72375,
+    "low": 0.7096834915030164,
+    "high": 0.7373871576248423
+   },
+   "from_cut_off": {
+    "count": 0,
+    "of": 4000,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0009594432897014865
+   },
+   "to_thought": {
+    "count": 3529,
+    "of": 4000,
+    "share": 0.88225,
+    "low": 0.8718929470167861,
+    "high": 0.891873558588237
+   },
+   "to_cut_off": {
+    "count": 2,
+    "of": 4000,
+    "share": 0.0005,
+    "low": 0.00013712874495346754,
+    "high": 0.0018213551014583176
+   }
+  },
+  {
+   "family": "mmlu_pro",
+   "from": "sonnet-low",
+   "to": "sonnet-med",
+   "quality": {
+    "difference": 0.0045,
+    "low": -0.0011710502061473326,
+    "high": 0.010171050206147333,
+    "better": 76,
+    "worse": 58,
+    "tasks": 4000
+   },
+   "cost_ratio": 1.1368545150521547,
+   "from_thought": {
+    "count": 1298,
+    "of": 4000,
+    "share": 0.3245,
+    "low": 0.3101653453105664,
+    "high": 0.339171419284119
+   },
+   "from_cut_off": {
+    "count": 0,
+    "of": 4000,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0009594432897014865
+   },
+   "to_thought": {
+    "count": 2500,
+    "of": 4000,
+    "share": 0.625,
+    "low": 0.6098839399438649,
+    "high": 0.6398761992337096
+   },
+   "to_cut_off": {
+    "count": 0,
+    "of": 4000,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0009594432897014865
+   }
+  },
+  {
+   "family": "livecodebench",
+   "from": "haiku-med",
+   "to": "haiku-high",
+   "quality": {
+    "difference": 0.01344364012409514,
+    "low": -0.0012953253016529786,
+    "high": 0.02818260554984326,
+    "better": 33,
+    "worse": 20,
+    "tasks": 967
+   },
+   "cost_ratio": 1.2459735288650793,
+   "from_thought": {
+    "count": 455,
+    "of": 967,
+    "share": 0.4705274043433299,
+    "low": 0.4392468069797751,
+    "high": 0.502041238063914
+   },
+   "from_cut_off": {
+    "count": 22,
+    "of": 967,
+    "share": 0.022750775594622543,
+    "low": 0.01507156797610016,
+    "high": 0.034206775450650866
+   },
+   "to_thought": {
+    "count": 761,
+    "of": 967,
+    "share": 0.7869700103412617,
+    "low": 0.7600537970334366,
+    "high": 0.811615238067488
+   },
+   "to_cut_off": {
+    "count": 38,
+    "of": 967,
+    "share": 0.03929679420889348,
+    "low": 0.028762387800989518,
+    "high": 0.05347705314509408
+   }
+  },
+  {
+   "family": "livecodebench",
+   "from": "sonnet-low",
+   "to": "sonnet-med",
+   "quality": {
+    "difference": -0.001034126163391934,
+    "low": -0.008345528657760143,
+    "high": 0.006277276330976276,
+    "better": 6,
+    "worse": 7,
+    "tasks": 967
+   },
+   "cost_ratio": 1.0622827529745524,
+   "from_thought": {
+    "count": 58,
+    "of": 967,
+    "share": 0.05997931747673216,
+    "low": 0.04668295887228028,
+    "high": 0.07675785397296903
+   },
+   "from_cut_off": {
+    "count": 0,
+    "of": 967,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731
+   },
+   "to_thought": {
+    "count": 129,
+    "of": 967,
+    "share": 0.13340227507755947,
+    "low": 0.11341599566617377,
+    "high": 0.15628968742111388
+   },
+   "to_cut_off": {
+    "count": 0,
+    "of": 967,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003956834337668731
+   }
+  }
+ ],
+ "noise": [
+  {
+   "arm": "haiku-med",
+   "family": "mmlu_pro",
+   "tasks": 628,
+   "changed": {
+    "count": 33,
+    "of": 628,
+    "share": 0.052547770700636945,
+    "low": 0.037658760469945526,
+    "high": 0.07287760564798904
+   },
+   "quality_first": 0.85828025477707,
+   "quality_second": 0.8343949044585988
+  },
+  {
+   "arm": "haiku-high",
+   "family": "mmlu_pro",
+   "tasks": 628,
+   "changed": {
+    "count": 24,
+    "of": 628,
+    "share": 0.03821656050955414,
+    "low": 0.025813872481672325,
+    "high": 0.05623433454395409
+   },
+   "quality_first": 0.8503184713375797,
+   "quality_second": 0.8439490445859873
+  },
+  {
+   "arm": "sonnet-low",
+   "family": "mmlu_pro",
+   "tasks": 628,
+   "changed": {
+    "count": 11,
+    "of": 628,
+    "share": 0.01751592356687898,
+    "low": 0.009808245257757819,
+    "high": 0.03109039863453462
+   },
+   "quality_first": 0.8901273885350318,
+   "quality_second": 0.8853503184713376
+  },
+  {
+   "arm": "sonnet-med",
+   "family": "mmlu_pro",
+   "tasks": 628,
+   "changed": {
+    "count": 18,
+    "of": 628,
+    "share": 0.028662420382165606,
+    "low": 0.018205949469795243,
+    "high": 0.04485015149429242
+   },
+   "quality_first": 0.8869426751592356,
+   "quality_second": 0.8901273885350318
+  },
+  {
+   "arm": "opus-xhigh",
+   "family": "mmlu_pro",
+   "tasks": 628,
+   "changed": {
+    "count": 11,
+    "of": 628,
+    "share": 0.01751592356687898,
+    "low": 0.009808245257757819,
+    "high": 0.03109039863453462
+   },
+   "quality_first": 0.9426751592356688,
+   "quality_second": 0.9410828025477707
+  },
+  {
+   "arm": "haiku-med",
+   "family": "livecodebench",
+   "tasks": 200,
+   "changed": {
+    "count": 17,
+    "of": 200,
+    "share": 0.085,
+    "low": 0.05374575017747561,
+    "high": 0.13189587071565567
+   },
+   "quality_first": 0.88,
+   "quality_second": 0.885
+  },
+  {
+   "arm": "haiku-high",
+   "family": "livecodebench",
+   "tasks": 200,
+   "changed": {
+    "count": 8,
+    "of": 200,
+    "share": 0.04,
+    "low": 0.020405632066152306,
+    "high": 0.07693206820093293
+   },
+   "quality_first": 0.905,
+   "quality_second": 0.895
+  },
+  {
+   "arm": "sonnet-low",
+   "family": "livecodebench",
+   "tasks": 200,
+   "changed": {
+    "count": 3,
+    "of": 200,
+    "share": 0.015,
+    "low": 0.00511423779325831,
+    "high": 0.04316572879269026
+   },
+   "quality_first": 0.935,
+   "quality_second": 0.92
+  },
+  {
+   "arm": "sonnet-med",
+   "family": "livecodebench",
+   "tasks": 200,
+   "changed": {
+    "count": 1,
+    "of": 200,
+    "share": 0.005,
+    "low": 0.0008831687156009797,
+    "high": 0.02777370439789293
+   },
+   "quality_first": 0.92,
+   "quality_second": 0.925
+  },
+  {
+   "arm": "opus-xhigh",
+   "family": "livecodebench",
+   "tasks": 200,
+   "changed": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.018845326377266575
+   },
+   "quality_first": 0.935,
+   "quality_second": 0.935
+  }
+ ],
+ "by_category": [
+  {
+   "category": "mmlu_pro:biology",
+   "tasks": 238,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 224,
+    "of": 238,
+    "share": 0.9411764705882353,
+    "low": 0.9036972618552215,
+    "high": 0.9646402061043065
+   },
+   "cost_usd": 9.49911764705883e-05
+  },
+  {
+   "category": "mmlu_pro:biology",
+   "tasks": 238,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 226,
+    "of": 238,
+    "share": 0.9495798319327731,
+    "low": 0.9139517676045076,
+    "high": 0.9709254616494875
+   },
+   "cost_usd": 0.00011329369747899176
+  },
+  {
+   "category": "mmlu_pro:biology",
+   "tasks": 238,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 227,
+    "of": 238,
+    "share": 0.9537815126050421,
+    "low": 0.9191478831971429,
+    "high": 0.973999226704086
+   },
+   "cost_usd": 0.0009469243697478992
+  },
+  {
+   "category": "mmlu_pro:biology",
+   "tasks": 238,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 228,
+    "of": 238,
+    "share": 0.957983193277311,
+    "low": 0.9243972323958005,
+    "high": 0.9770197581526618
+   },
+   "cost_usd": 0.0010981428571428579
+  },
+  {
+   "category": "mmlu_pro:biology",
+   "tasks": 238,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 235,
+    "of": 238,
+    "share": 0.9873949579831933,
+    "low": 0.9636020973805965,
+    "high": 0.995704057698501
+   },
+   "cost_usd": 0.002927966386554624
+  },
+  {
+   "category": "mmlu_pro:business",
+   "tasks": 262,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 230,
+    "of": 262,
+    "share": 0.8778625954198473,
+    "low": 0.832663755905931,
+    "high": 0.9121410645248352
+   },
+   "cost_usd": 0.0001496274809160305
+  },
+  {
+   "category": "mmlu_pro:business",
+   "tasks": 262,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 234,
+    "of": 262,
+    "share": 0.8931297709923665,
+    "low": 0.8498786762616741,
+    "high": 0.9250192682269007
+   },
+   "cost_usd": 0.00018663511450381668
+  },
+  {
+   "category": "mmlu_pro:business",
+   "tasks": 262,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 236,
+    "of": 262,
+    "share": 0.9007633587786259,
+    "low": 0.8585686712833024,
+    "high": 0.9313758352341767
+   },
+   "cost_usd": 0.001152358778625954
+  },
+  {
+   "category": "mmlu_pro:business",
+   "tasks": 262,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 241,
+    "of": 262,
+    "share": 0.9198473282442748,
+    "low": 0.8805811556617804,
+    "high": 0.9469797559279598
+   },
+   "cost_usd": 0.0012680839694656483
+  },
+  {
+   "category": "mmlu_pro:business",
+   "tasks": 262,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 255,
+    "of": 262,
+    "share": 0.9732824427480916,
+    "low": 0.9458878653107022,
+    "high": 0.9869989804813685
+   },
+   "cost_usd": 0.0035629618320610684
+  },
+  {
+   "category": "mmlu_pro:chemistry",
+   "tasks": 377,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 342,
+    "of": 377,
+    "share": 0.9071618037135278,
+    "low": 0.8736207438134482,
+    "high": 0.9324889716325799
+   },
+   "cost_usd": 0.00019932599469496014
+  },
+  {
+   "category": "mmlu_pro:chemistry",
+   "tasks": 377,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 338,
+    "of": 377,
+    "share": 0.896551724137931,
+    "low": 0.8617051790604573,
+    "high": 0.9233984200221566
+   },
+   "cost_usd": 0.000236511671087533
+  },
+  {
+   "category": "mmlu_pro:chemistry",
+   "tasks": 377,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 347,
+    "of": 377,
+    "share": 0.9204244031830239,
+    "low": 0.8886741912003079,
+    "high": 0.9436931696999883
+   },
+   "cost_usd": 0.0016396233421750671
+  },
+  {
+   "category": "mmlu_pro:chemistry",
+   "tasks": 377,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 350,
+    "of": 377,
+    "share": 0.9283819628647215,
+    "low": 0.8978059006112985,
+    "high": 0.9503160475615585
+   },
+   "cost_usd": 0.0016646896551724118
+  },
+  {
+   "category": "mmlu_pro:chemistry",
+   "tasks": 377,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 352,
+    "of": 377,
+    "share": 0.9336870026525199,
+    "low": 0.9039419636942148,
+    "high": 0.9546830426603494
+   },
+   "cost_usd": 0.004866726790450926
+  },
+  {
+   "category": "mmlu_pro:computer science",
+   "tasks": 135,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 119,
+    "of": 135,
+    "share": 0.8814814814814815,
+    "low": 0.8161368263401508,
+    "high": 0.9257165139724043
+   },
+   "cost_usd": 0.00012442962962962964
+  },
+  {
+   "category": "mmlu_pro:computer science",
+   "tasks": 135,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 123,
+    "of": 135,
+    "share": 0.9111111111111111,
+    "low": 0.8510523827041098,
+    "high": 0.9484206345259253
+   },
+   "cost_usd": 0.00015335185185185184
+  },
+  {
+   "category": "mmlu_pro:computer science",
+   "tasks": 135,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 124,
+    "of": 135,
+    "share": 0.9185185185185185,
+    "low": 0.8599834812522843,
+    "high": 0.9538944552071208
+   },
+   "cost_usd": 0.0010965925925925922
+  },
+  {
+   "category": "mmlu_pro:computer science",
+   "tasks": 135,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 123,
+    "of": 135,
+    "share": 0.9111111111111111,
+    "low": 0.8510523827041098,
+    "high": 0.9484206345259253
+   },
+   "cost_usd": 0.001207925925925926
+  },
+  {
+   "category": "mmlu_pro:computer science",
+   "tasks": 135,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 129,
+    "of": 135,
+    "share": 0.9555555555555556,
+    "low": 0.906428641545762,
+    "high": 0.9794738910604933
+   },
+   "cost_usd": 0.0028360000000000013
+  },
+  {
+   "category": "mmlu_pro:economics",
+   "tasks": 281,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 247,
+    "of": 281,
+    "share": 0.8790035587188612,
+    "low": 0.8356759804225593,
+    "high": 0.9121084217563458
+   },
+   "cost_usd": 8.900604982206399e-05
+  },
+  {
+   "category": "mmlu_pro:economics",
+   "tasks": 281,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 246,
+    "of": 281,
+    "share": 0.8754448398576512,
+    "low": 0.8317007294435511,
+    "high": 0.9090622229496365
+   },
+   "cost_usd": 0.00010833701067615659
+  },
+  {
+   "category": "mmlu_pro:economics",
+   "tasks": 281,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 256,
+    "of": 281,
+    "share": 0.9110320284697508,
+    "low": 0.8719651622103618,
+    "high": 0.9390122880399999
+   },
+   "cost_usd": 0.0008140355871886127
+  },
+  {
+   "category": "mmlu_pro:economics",
+   "tasks": 281,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 255,
+    "of": 281,
+    "share": 0.9074733096085409,
+    "low": 0.8678813317298816,
+    "high": 0.9360746687347629
+   },
+   "cost_usd": 0.000951971530249111
+  },
+  {
+   "category": "mmlu_pro:economics",
+   "tasks": 281,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 267,
+    "of": 281,
+    "share": 0.9501779359430605,
+    "low": 0.9181201782932799,
+    "high": 0.9700932195999737
+   },
+   "cost_usd": 0.0027614519572953735
+  },
+  {
+   "category": "mmlu_pro:engineering",
+   "tasks": 322,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 264,
+    "of": 322,
+    "share": 0.8198757763975155,
+    "low": 0.7742087484955958,
+    "high": 0.8580005496875395
+   },
+   "cost_usd": 0.0003785409937888202
+  },
+  {
+   "category": "mmlu_pro:engineering",
+   "tasks": 322,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 272,
+    "of": 322,
+    "share": 0.84472049689441,
+    "low": 0.8011229474847962,
+    "high": 0.8801899855086798
+   },
+   "cost_usd": 0.0005250301242236023
+  },
+  {
+   "category": "mmlu_pro:engineering",
+   "tasks": 322,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 278,
+    "of": 322,
+    "share": 0.8633540372670807,
+    "low": 0.8215312163615136,
+    "high": 0.8966094427397175
+   },
+   "cost_usd": 0.0025468447204968947
+  },
+  {
+   "category": "mmlu_pro:engineering",
+   "tasks": 322,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 276,
+    "of": 322,
+    "share": 0.8571428571428571,
+    "low": 0.8147051340301188,
+    "high": 0.8911596163685274
+   },
+   "cost_usd": 0.0026560993788819877
+  },
+  {
+   "category": "mmlu_pro:engineering",
+   "tasks": 322,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 296,
+    "of": 322,
+    "share": 0.9192546583850931,
+    "low": 0.88432022981478,
+    "high": 0.9443036076097177
+   },
+   "cost_usd": 0.009996795031055905
+  },
+  {
+   "category": "mmlu_pro:health",
+   "tasks": 272,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 214,
+    "of": 272,
+    "share": 0.7867647058823529,
+    "low": 0.7342704749546557,
+    "high": 0.8312717777108692
+   },
+   "cost_usd": 0.00011091727941176468
+  },
+  {
+   "category": "mmlu_pro:health",
+   "tasks": 272,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 214,
+    "of": 272,
+    "share": 0.7867647058823529,
+    "low": 0.7342704749546557,
+    "high": 0.8312717777108692
+   },
+   "cost_usd": 0.00013579595588235284
+  },
+  {
+   "category": "mmlu_pro:health",
+   "tasks": 272,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 226,
+    "of": 272,
+    "share": 0.8308823529411765,
+    "low": 0.7817983431790804,
+    "high": 0.8707504098965254
+   },
+   "cost_usd": 0.0008753308823529408
+  },
+  {
+   "category": "mmlu_pro:health",
+   "tasks": 272,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 229,
+    "of": 272,
+    "share": 0.8419117647058824,
+    "low": 0.7938348794184014,
+    "high": 0.8804654987597245
+   },
+   "cost_usd": 0.0011279779411764706
+  },
+  {
+   "category": "mmlu_pro:health",
+   "tasks": 272,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 244,
+    "of": 272,
+    "share": 0.8970588235294118,
+    "low": 0.855244363710534,
+    "high": 0.9278141399801929
+   },
+   "cost_usd": 0.004397720588235294
+  },
+  {
+   "category": "mmlu_pro:history",
+   "tasks": 125,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 97,
+    "of": 125,
+    "share": 0.776,
+    "low": 0.6953116645758503,
+    "high": 0.8402302380971537
+   },
+   "cost_usd": 0.00014264320000000006
+  },
+  {
+   "category": "mmlu_pro:history",
+   "tasks": 125,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 95,
+    "of": 125,
+    "share": 0.76,
+    "low": 0.6780966567642585,
+    "high": 0.8263993385074119
+   },
+   "cost_usd": 0.00017135119999999997
+  },
+  {
+   "category": "mmlu_pro:history",
+   "tasks": 125,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 98,
+    "of": 125,
+    "share": 0.784,
+    "low": 0.7039729577824652,
+    "high": 0.8470918985912055
+   },
+   "cost_usd": 0.0013737439999999994
+  },
+  {
+   "category": "mmlu_pro:history",
+   "tasks": 125,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 98,
+    "of": 125,
+    "share": 0.784,
+    "low": 0.7039729577824652,
+    "high": 0.8470918985912055
+   },
+   "cost_usd": 0.001704064
+  },
+  {
+   "category": "mmlu_pro:history",
+   "tasks": 125,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 106,
+    "of": 125,
+    "share": 0.848,
+    "low": 0.7747693201833344,
+    "high": 0.9004791657956704
+   },
+   "cost_usd": 0.005357248
+  },
+  {
+   "category": "mmlu_pro:law",
+   "tasks": 367,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 277,
+    "of": 367,
+    "share": 0.7547683923705722,
+    "low": 0.7082624630091024,
+    "high": 0.7959961508866448
+   },
+   "cost_usd": 0.00023339945504087197
+  },
+  {
+   "category": "mmlu_pro:law",
+   "tasks": 367,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 266,
+    "of": 367,
+    "share": 0.7247956403269755,
+    "low": 0.6769516208748952,
+    "high": 0.7679824502095877
+   },
+   "cost_usd": 0.0002803081743869207
+  },
+  {
+   "category": "mmlu_pro:law",
+   "tasks": 367,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 291,
+    "of": 367,
+    "share": 0.7929155313351499,
+    "low": 0.7485276840449206,
+    "high": 0.8312348934287994
+   },
+   "cost_usd": 0.0016503596730245242
+  },
+  {
+   "category": "mmlu_pro:law",
+   "tasks": 367,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 292,
+    "of": 367,
+    "share": 0.7956403269754768,
+    "low": 0.7514235102117839,
+    "high": 0.8337322075175055
+   },
+   "cost_usd": 0.002155536784741147
+  },
+  {
+   "category": "mmlu_pro:law",
+   "tasks": 367,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 329,
+    "of": 367,
+    "share": 0.896457765667575,
+    "low": 0.8610719008266696,
+    "high": 0.9236300063586909
+   },
+   "cost_usd": 0.007111509536784742
+  },
+  {
+   "category": "mmlu_pro:math",
+   "tasks": 451,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 428,
+    "of": 451,
+    "share": 0.9490022172949002,
+    "low": 0.9246400137656196,
+    "high": 0.9657801362578143
+   },
+   "cost_usd": 0.00012613791574279378
+  },
+  {
+   "category": "mmlu_pro:math",
+   "tasks": 451,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 426,
+    "of": 451,
+    "share": 0.9445676274944568,
+    "low": 0.9194514809477912,
+    "high": 0.9621743959889917
+   },
+   "cost_usd": 0.00014611685144124163
+  },
+  {
+   "category": "mmlu_pro:math",
+   "tasks": 451,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 428,
+    "of": 451,
+    "share": 0.9490022172949002,
+    "low": 0.9246400137656196,
+    "high": 0.9657801362578143
+   },
+   "cost_usd": 0.0010648425720620842
+  },
+  {
+   "category": "mmlu_pro:math",
+   "tasks": 451,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 428,
+    "of": 451,
+    "share": 0.9490022172949002,
+    "low": 0.9246400137656196,
+    "high": 0.9657801362578143
+   },
+   "cost_usd": 0.0010852416851441242
+  },
+  {
+   "category": "mmlu_pro:math",
+   "tasks": 451,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 436,
+    "of": 451,
+    "share": 0.9667405764966741,
+    "low": 0.9458547170595658,
+    "high": 0.9797425253104731
+   },
+   "cost_usd": 0.002771946784922395
+  },
+  {
+   "category": "mmlu_pro:other",
+   "tasks": 307,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 240,
+    "of": 307,
+    "share": 0.7817589576547231,
+    "low": 0.7322270397524178,
+    "high": 0.8243267759977309
+   },
+   "cost_usd": 0.0001119355048859935
+  },
+  {
+   "category": "mmlu_pro:other",
+   "tasks": 307,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 240,
+    "of": 307,
+    "share": 0.7817589576547231,
+    "low": 0.7322270397524178,
+    "high": 0.8243267759977309
+   },
+   "cost_usd": 0.0001335218241042345
+  },
+  {
+   "category": "mmlu_pro:other",
+   "tasks": 307,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 260,
+    "of": 307,
+    "share": 0.8469055374592834,
+    "low": 0.8023603634505316,
+    "high": 0.882876415478842
+   },
+   "cost_usd": 0.0008308925081433226
+  },
+  {
+   "category": "mmlu_pro:other",
+   "tasks": 307,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 266,
+    "of": 307,
+    "share": 0.8664495114006515,
+    "low": 0.8238348565060513,
+    "high": 0.9000068113770899
+   },
+   "cost_usd": 0.0010906644951140067
+  },
+  {
+   "category": "mmlu_pro:other",
+   "tasks": 307,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 285,
+    "of": 307,
+    "share": 0.9283387622149837,
+    "low": 0.8938876415773997,
+    "high": 0.9522028413260053
+   },
+   "cost_usd": 0.004210058631921823
+  },
+  {
+   "category": "mmlu_pro:philosophy",
+   "tasks": 165,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 132,
+    "of": 165,
+    "share": 0.8,
+    "low": 0.7324546945752665,
+    "high": 0.8538941837836668
+   },
+   "cost_usd": 0.00014827272727272733
+  },
+  {
+   "category": "mmlu_pro:philosophy",
+   "tasks": 165,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 132,
+    "of": 165,
+    "share": 0.8,
+    "low": 0.7324546945752665,
+    "high": 0.8538941837836668
+   },
+   "cost_usd": 0.0001718727272727274
+  },
+  {
+   "category": "mmlu_pro:philosophy",
+   "tasks": 165,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 144,
+    "of": 165,
+    "share": 0.8727272727272727,
+    "low": 0.8132660114816576,
+    "high": 0.9152280495097441
+   },
+   "cost_usd": 0.001053515151515151
+  },
+  {
+   "category": "mmlu_pro:philosophy",
+   "tasks": 165,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 145,
+    "of": 165,
+    "share": 0.8787878787878788,
+    "low": 0.8201917964609429,
+    "high": 0.9201476964164981
+   },
+   "cost_usd": 0.0013383636363636364
+  },
+  {
+   "category": "mmlu_pro:philosophy",
+   "tasks": 165,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 150,
+    "of": 165,
+    "share": 0.9090909090909091,
+    "low": 0.8554330061391694,
+    "high": 0.9441336461684667
+   },
+   "cost_usd": 0.004559151515151514
+  },
+  {
+   "category": "mmlu_pro:physics",
+   "tasks": 433,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 390,
+    "of": 433,
+    "share": 0.9006928406466512,
+    "low": 0.8689031781314149,
+    "high": 0.9254353467347185
+   },
+   "cost_usd": 0.00017543256351039256
+  },
+  {
+   "category": "mmlu_pro:physics",
+   "tasks": 433,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 389,
+    "of": 433,
+    "share": 0.8983833718244804,
+    "low": 0.8663308975204445,
+    "high": 0.9234293073176423
+   },
+   "cost_usd": 0.00020883556581986128
+  },
+  {
+   "category": "mmlu_pro:physics",
+   "tasks": 433,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 403,
+    "of": 433,
+    "share": 0.930715935334873,
+    "low": 0.9028161506842375,
+    "high": 0.9510405345465055
+   },
+   "cost_usd": 0.0013311224018475749
+  },
+  {
+   "category": "mmlu_pro:physics",
+   "tasks": 433,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 403,
+    "of": 433,
+    "share": 0.930715935334873,
+    "low": 0.9028161506842375,
+    "high": 0.9510405345465055
+   },
+   "cost_usd": 0.001430221709006928
+  },
+  {
+   "category": "mmlu_pro:physics",
+   "tasks": 433,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 417,
+    "of": 433,
+    "share": 0.9630484988452656,
+    "low": 0.9408240519859334,
+    "high": 0.9771291136374658
+   },
+   "cost_usd": 0.004177210161662817
+  },
+  {
+   "category": "mmlu_pro:psychology",
+   "tasks": 265,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 222,
+    "of": 265,
+    "share": 0.8377358490566038,
+    "low": 0.7885743255688281,
+    "high": 0.8772455996213021
+   },
+   "cost_usd": 8.504150943396225e-05
+  },
+  {
+   "category": "mmlu_pro:psychology",
+   "tasks": 265,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 224,
+    "of": 265,
+    "share": 0.8452830188679246,
+    "low": 0.7968401689503558,
+    "high": 0.8838584137859226
+   },
+   "cost_usd": 0.00010648867924528304
+  },
+  {
+   "category": "mmlu_pro:psychology",
+   "tasks": 265,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 233,
+    "of": 265,
+    "share": 0.879245283018868,
+    "low": 0.8345011480877604,
+    "high": 0.9131513936061846
+   },
+   "cost_usd": 0.000774830188679245
+  },
+  {
+   "category": "mmlu_pro:psychology",
+   "tasks": 265,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 235,
+    "of": 265,
+    "share": 0.8867924528301887,
+    "low": 0.8429898189128642,
+    "high": 0.919541380327229
+   },
+   "cost_usd": 0.0009707924528301884
+  },
+  {
+   "category": "mmlu_pro:psychology",
+   "tasks": 265,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 250,
+    "of": 265,
+    "share": 0.9433962264150944,
+    "low": 0.9087203675663175,
+    "high": 0.965400763269887
+   },
+   "cost_usd": 0.003188754716981133
+  },
+  {
+   "category": "livecodebench:easy",
+   "tasks": 294,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 291,
+    "of": 294,
+    "share": 0.9897959183673469,
+    "low": 0.9704336518909941,
+    "high": 0.9965237392671696
+   },
+   "cost_usd": 0.00018152993197278908
+  },
+  {
+   "category": "livecodebench:easy",
+   "tasks": 294,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 292,
+    "of": 294,
+    "share": 0.9931972789115646,
+    "low": 0.9755399111850729,
+    "high": 0.9981324618561336
+   },
+   "cost_usd": 0.00020052653061224498
+  },
+  {
+   "category": "livecodebench:easy",
+   "tasks": 294,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 292,
+    "of": 294,
+    "share": 0.9931972789115646,
+    "low": 0.9755399111850729,
+    "high": 0.9981324618561336
+   },
+   "cost_usd": 0.0029407346938775504
+  },
+  {
+   "category": "livecodebench:easy",
+   "tasks": 294,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 292,
+    "of": 294,
+    "share": 0.9931972789115646,
+    "low": 0.9755399111850729,
+    "high": 0.9981324618561336
+   },
+   "cost_usd": 0.0029956666666666664
+  },
+  {
+   "category": "livecodebench:easy",
+   "tasks": 294,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 292,
+    "of": 294,
+    "share": 0.9931972789115646,
+    "low": 0.9755399111850729,
+    "high": 0.9981324618561336
+   },
+   "cost_usd": 0.006813714285714286
+  },
+  {
+   "category": "livecodebench:medium",
+   "tasks": 358,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 330,
+    "of": 358,
+    "share": 0.9217877094972067,
+    "low": 0.8892840787802725,
+    "high": 0.9453355941125792
+   },
+   "cost_usd": 0.000667282681564246
+  },
+  {
+   "category": "livecodebench:medium",
+   "tasks": 358,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 337,
+    "of": 358,
+    "share": 0.9413407821229051,
+    "low": 0.9119941414898481,
+    "high": 0.9613165096165796
+   },
+   "cost_usd": 0.0008646234636871505
+  },
+  {
+   "category": "livecodebench:medium",
+   "tasks": 358,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 343,
+    "of": 358,
+    "share": 0.9581005586592178,
+    "low": 0.9320278226664936,
+    "high": 0.9744465240515704
+   },
+   "cost_usd": 0.005476575418994414
+  },
+  {
+   "category": "livecodebench:medium",
+   "tasks": 358,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 343,
+    "of": 358,
+    "share": 0.9581005586592178,
+    "low": 0.9320278226664936,
+    "high": 0.9744465240515704
+   },
+   "cost_usd": 0.0057040893854748585
+  },
+  {
+   "category": "livecodebench:medium",
+   "tasks": 358,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 345,
+    "of": 358,
+    "share": 0.9636871508379888,
+    "low": 0.9388710870634107,
+    "high": 0.9786578248585323
+   },
+   "cost_usd": 0.014034882681564241
+  },
+  {
+   "category": "livecodebench:hard",
+   "tasks": 315,
+   "arm": "haiku-med",
+   "quality": {
+    "count": 249,
+    "of": 315,
+    "share": 0.7904761904761904,
+    "low": 0.7421689993059744,
+    "high": 0.8317839636395161
+   },
+   "cost_usd": 0.0023309517460317467
+  },
+  {
+   "category": "livecodebench:hard",
+   "tasks": 315,
+   "arm": "haiku-high",
+   "quality": {
+    "count": 254,
+    "of": 315,
+    "share": 0.8063492063492064,
+    "low": 0.7591272540965128,
+    "high": 0.8461892587367095
+   },
+   "cost_usd": 0.0028905088888888904
+  },
+  {
+   "category": "livecodebench:hard",
+   "tasks": 315,
+   "arm": "sonnet-low",
+   "quality": {
+    "count": 272,
+    "of": 315,
+    "share": 0.8634920634920635,
+    "low": 0.8211740048748681,
+    "high": 0.8970512875541883
+   },
+   "cost_usd": 0.011101923809523805
+  },
+  {
+   "category": "livecodebench:hard",
+   "tasks": 315,
+   "arm": "sonnet-med",
+   "quality": {
+    "count": 271,
+    "of": 315,
+    "share": 0.8603174603174604,
+    "low": 0.817678884508543,
+    "high": 0.8942736979429671
+   },
+   "cost_usd": 0.012042146031746028
+  },
+  {
+   "category": "livecodebench:hard",
+   "tasks": 315,
+   "arm": "opus-xhigh",
+   "quality": {
+    "count": 288,
+    "of": 315,
+    "share": 0.9142857142857143,
+    "low": 0.8781639912468385,
+    "high": 0.9404246608229593
+   },
+   "cost_usd": 0.031183530158730138
+  }
+ ],
+ "token_limit": [
+  {
+   "arm": "haiku-med",
+   "family": "livecodebench",
+   "tasks": 967,
+   "cut_off": 22,
+   "asked_again": 22,
+   "right_with_more_room": 14,
+   "still_cut_off": 3,
+   "quality_it_would_add": 0.014477766287487074,
+   "output_tokens_mean": 31262.272727272728,
+   "list_cost_usd": 0.34578149999999996
+  },
+  {
+   "arm": "haiku-med",
+   "family": "mmlu_pro",
+   "tasks": 4000,
+   "cut_off": 0,
+   "asked_again": 0,
+   "right_with_more_room": 0,
+   "still_cut_off": 0,
+   "quality_it_would_add": 0.0,
+   "output_tokens_mean": null,
+   "list_cost_usd": 0.0
+  },
+  {
+   "arm": "haiku-high",
+   "family": "livecodebench",
+   "tasks": 967,
+   "cut_off": 38,
+   "asked_again": 38,
+   "right_with_more_room": 23,
+   "still_cut_off": 8,
+   "quality_it_would_add": 0.023784901758014478,
+   "output_tokens_mean": 39499.13157894737,
+   "list_cost_usd": 0.7537624000000002
+  },
+  {
+   "arm": "haiku-high",
+   "family": "mmlu_pro",
+   "tasks": 4000,
+   "cut_off": 2,
+   "asked_again": 2,
+   "right_with_more_room": 0,
+   "still_cut_off": 0,
+   "quality_it_would_add": 0.0,
+   "output_tokens_mean": 3289.5,
+   "list_cost_usd": 0.0033445000000000003
+  },
+  {
+   "arm": "sonnet-low",
+   "family": "livecodebench",
+   "tasks": 967,
+   "cut_off": 0,
+   "asked_again": 0,
+   "right_with_more_room": 0,
+   "still_cut_off": 0,
+   "quality_it_would_add": 0.0,
+   "output_tokens_mean": null,
+   "list_cost_usd": 0.0
+  },
+  {
+   "arm": "sonnet-low",
+   "family": "mmlu_pro",
+   "tasks": 4000,
+   "cut_off": 0,
+   "asked_again": 0,
+   "right_with_more_room": 0,
+   "still_cut_off": 0,
+   "quality_it_would_add": 0.0,
+   "output_tokens_mean": null,
+   "list_cost_usd": 0.0
+  },
+  {
+   "arm": "sonnet-med",
+   "family": "livecodebench",
+   "tasks": 967,
+   "cut_off": 0,
+   "asked_again": 0,
+   "right_with_more_room": 0,
+   "still_cut_off": 0,
+   "quality_it_would_add": 0.0,
+   "output_tokens_mean": null,
+   "list_cost_usd": 0.0
+  },
+  {
+   "arm": "sonnet-med",
+   "family": "mmlu_pro",
+   "tasks": 4000,
+   "cut_off": 0,
+   "asked_again": 0,
+   "right_with_more_room": 0,
+   "still_cut_off": 0,
+   "quality_it_would_add": 0.0,
+   "output_tokens_mean": null,
+   "list_cost_usd": 0.0
+  },
+  {
+   "arm": "opus-xhigh",
+   "family": "livecodebench",
+   "tasks": 967,
+   "cut_off": 0,
+   "asked_again": 0,
+   "right_with_more_room": 0,
+   "still_cut_off": 0,
+   "quality_it_would_add": 0.0,
+   "output_tokens_mean": null,
+   "list_cost_usd": 0.0
+  },
+  {
+   "arm": "opus-xhigh",
+   "family": "mmlu_pro",
+   "tasks": 4000,
+   "cut_off": 0,
+   "asked_again": 0,
+   "right_with_more_room": 0,
+   "still_cut_off": 0,
+   "quality_it_would_add": 0.0,
+   "output_tokens_mean": null,
+   "list_cost_usd": 0.0
+  }
+ ],
+ "calibration": [
+  {
+   "arm": "haiku-med",
+   "family": "mmlu_pro",
+   "tasks": 128,
+   "quality": {
+    "count": 114,
+    "of": 128,
+    "share": 0.890625,
+    "low": 0.8247655486183226,
+    "high": 0.9337212042929989
+   },
+   "input_tokens": {
+    "n": 128,
+    "mean": 325.390625,
+    "median": 273.0,
+    "p95": 635.6999999999998,
+    "max": 1686.0
+   },
+   "output_tokens": {
+    "n": 128,
+    "mean": 229.6953125,
+    "median": 136.0,
+    "p95": 731.2499999999998,
+    "max": 2839.0
+   },
+   "thinking_tokens": {
+    "n": 128,
+    "mean": 218.140625,
+    "median": 127.0,
+    "p95": 722.2499999999998,
+    "max": 2830.0
+   },
+   "thought": {
+    "count": 90,
+    "of": 128,
+    "share": 0.703125,
+    "low": 0.6189947723495539,
+    "high": 0.7754183391643332
+   },
+   "visible_tokens": {
+    "n": 128,
+    "mean": 11.5546875,
+    "median": 9.0,
+    "p95": 25.54999999999994,
+    "max": 74.0
+   },
+   "list_cost_usd": {
+    "n": 128,
+    "mean": 0.00014738671875,
+    "median": 9.76e-05,
+    "p95": 0.00043278999999999963,
+    "max": 0.001461
+   },
+   "billed_cost_usd": {
+    "n": 128,
+    "mean": 7.3693359375e-05,
+    "median": 4.88e-05,
+    "p95": 0.00021639499999999981,
+    "max": 0.0007305
+   },
+   "truncated": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "refused": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "unparsed": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "api_errors": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   }
+  },
+  {
+   "arm": "haiku-med",
+   "family": "livecodebench",
+   "tasks": 88,
+   "quality": {
+    "count": 77,
+    "of": 88,
+    "share": 0.875,
+    "low": 0.7898824415232533,
+    "high": 0.9287472584780776
+   },
+   "input_tokens": {
+    "n": 88,
+    "mean": 671.1363636363636,
+    "median": 606.5,
+    "p95": 1235.849999999999,
+    "max": 1697.0
+   },
+   "output_tokens": {
+    "n": 88,
+    "mean": 2432.0113636363635,
+    "median": 803.5,
+    "p95": 10040.449999999983,
+    "max": 20000.0
+   },
+   "thinking_tokens": {
+    "n": 88,
+    "mean": 1804.875,
+    "median": 0.0,
+    "p95": 8941.699999999972,
+    "max": 20000.0
+   },
+   "thought": {
+    "count": 42,
+    "of": 88,
+    "share": 0.4772727272727273,
+    "low": 0.37606627979227725,
+    "high": 0.580380405056127
+   },
+   "visible_tokens": {
+    "n": 88,
+    "mean": 627.1363636363636,
+    "median": 574.5,
+    "p95": 1445.8999999999999,
+    "max": 1895.0
+   },
+   "list_cost_usd": {
+    "n": 88,
+    "mean": 0.0012831193181818182,
+    "median": 0.00047855,
+    "p95": 0.005100369999999991,
+    "max": 0.0101306
+   },
+   "billed_cost_usd": {
+    "n": 88,
+    "mean": 0.0006415596590909091,
+    "median": 0.000239275,
+    "p95": 0.0025501849999999956,
+    "max": 0.0050653
+   },
+   "truncated": {
+    "count": 3,
+    "of": 88,
+    "share": 0.03409090909090909,
+    "low": 0.011660997199585459,
+    "high": 0.09549604219270044
+   },
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "unparsed": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "api_errors": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   }
+  },
+  {
+   "arm": "haiku-high",
+   "family": "mmlu_pro",
+   "tasks": 128,
+   "quality": {
+    "count": 113,
+    "of": 128,
+    "share": 0.8828125,
+    "low": 0.8156338413466524,
+    "high": 0.9276831765064426
+   },
+   "input_tokens": {
+    "n": 128,
+    "mean": 325.390625,
+    "median": 273.0,
+    "p95": 635.6999999999998,
+    "max": 1686.0
+   },
+   "output_tokens": {
+    "n": 128,
+    "mean": 284.015625,
+    "median": 158.0,
+    "p95": 979.0499999999985,
+    "max": 2547.0
+   },
+   "thinking_tokens": {
+    "n": 128,
+    "mean": 274.2890625,
+    "median": 149.0,
+    "p95": 970.6999999999985,
+    "max": 2538.0
+   },
+   "thought": {
+    "count": 111,
+    "of": 128,
+    "share": 0.8671875,
+    "low": 0.7975798330550461,
+    "high": 0.9153977146815961
+   },
+   "visible_tokens": {
+    "n": 128,
+    "mean": 9.7265625,
+    "median": 9.0,
+    "p95": 9.0,
+    "max": 55.0
+   },
+   "list_cost_usd": {
+    "n": 128,
+    "mean": 0.000174546875,
+    "median": 0.00011735,
+    "p95": 0.0005248299999999994,
+    "max": 0.0012977
+   },
+   "billed_cost_usd": {
+    "n": 128,
+    "mean": 8.72734375e-05,
+    "median": 5.8675e-05,
+    "p95": 0.0002624149999999997,
+    "max": 0.00064885
+   },
+   "truncated": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "refused": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "unparsed": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "api_errors": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   }
+  },
+  {
+   "arm": "haiku-high",
+   "family": "livecodebench",
+   "tasks": 88,
+   "quality": {
+    "count": 77,
+    "of": 88,
+    "share": 0.875,
+    "low": 0.7898824415232533,
+    "high": 0.9287472584780776
+   },
+   "input_tokens": {
+    "n": 88,
+    "mean": 671.1363636363636,
+    "median": 606.5,
+    "p95": 1235.849999999999,
+    "max": 1697.0
+   },
+   "output_tokens": {
+    "n": 88,
+    "mean": 3164.818181818182,
+    "median": 1174.0,
+    "p95": 17165.34999999993,
+    "max": 20000.0
+   },
+   "thinking_tokens": {
+    "n": 88,
+    "mean": 2578.465909090909,
+    "median": 573.5,
+    "p95": 15953.549999999927,
+    "max": 20000.0
+   },
+   "thought": {
+    "count": 70,
+    "of": 88,
+    "share": 0.7954545454545454,
+    "low": 0.6996803607394827,
+    "high": 0.8665127362312627
+   },
+   "visible_tokens": {
+    "n": 88,
+    "mean": 586.3522727272727,
+    "median": 491.5,
+    "p95": 1472.9499999999987,
+    "max": 1650.0
+   },
+   "list_cost_usd": {
+    "n": 88,
+    "mean": 0.0016495227272727273,
+    "median": 0.0006655,
+    "p95": 0.008646854999999965,
+    "max": 0.0100994
+   },
+   "billed_cost_usd": {
+    "n": 88,
+    "mean": 0.0008247613636363637,
+    "median": 0.00033275,
+    "p95": 0.004323427499999983,
+    "max": 0.0050497
+   },
+   "truncated": {
+    "count": 5,
+    "of": 88,
+    "share": 0.056818181818181816,
+    "low": 0.024511027973809205,
+    "high": 0.12619932657007255
+   },
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "unparsed": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "api_errors": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   }
+  },
+  {
+   "arm": "sonnet-low",
+   "family": "mmlu_pro",
+   "tasks": 128,
+   "quality": {
+    "count": 118,
+    "of": 128,
+    "share": 0.921875,
+    "low": 0.8621530681952095,
+    "high": 0.9570126249490177
+   },
+   "input_tokens": {
+    "n": 128,
+    "mean": 325.390625,
+    "median": 273.0,
+    "p95": 635.6999999999998,
+    "max": 1686.0
+   },
+   "output_tokens": {
+    "n": 128,
+    "mean": 56.2890625,
+    "median": 9.0,
+    "p95": 230.94999999999982,
+    "max": 326.0
+   },
+   "thinking_tokens": {
+    "n": 128,
+    "mean": 38.28125,
+    "median": 0.0,
+    "p95": 221.94999999999982,
+    "max": 317.0
+   },
+   "thought": {
+    "count": 43,
+    "of": 128,
+    "share": 0.3359375,
+    "low": 0.2599537727882833,
+    "high": 0.4214817909889617
+   },
+   "visible_tokens": {
+    "n": 128,
+    "mean": 18.0078125,
+    "median": 9.0,
+    "p95": 77.84999999999992,
+    "max": 174.0
+   },
+   "list_cost_usd": {
+    "n": 128,
+    "mean": 0.001213671875,
+    "median": 0.000925,
+    "p95": 0.0031111,
+    "max": 0.004852
+   },
+   "billed_cost_usd": {
+    "n": 128,
+    "mean": 0.0006068359375,
+    "median": 0.0004625,
+    "p95": 0.00155555,
+    "max": 0.002426
+   },
+   "truncated": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "refused": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "unparsed": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "api_errors": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   }
+  },
+  {
+   "arm": "sonnet-low",
+   "family": "livecodebench",
+   "tasks": 88,
+   "quality": {
+    "count": 83,
+    "of": 88,
+    "share": 0.9431818181818182,
+    "low": 0.8738006734299275,
+    "high": 0.9754889720261908
+   },
+   "input_tokens": {
+    "n": 88,
+    "mean": 671.1363636363636,
+    "median": 606.5,
+    "p95": 1235.849999999999,
+    "max": 1697.0
+   },
+   "output_tokens": {
+    "n": 88,
+    "mean": 577.0909090909091,
+    "median": 411.5,
+    "p95": 1725.5499999999988,
+    "max": 4397.0
+   },
+   "thinking_tokens": {
+    "n": 88,
+    "mean": 109.75,
+    "median": 0.0,
+    "p95": 784.449999999997,
+    "max": 2600.0
+   },
+   "thought": {
+    "count": 11,
+    "of": 88,
+    "share": 0.125,
+    "low": 0.07125274152192247,
+    "high": 0.21011755847674674
+   },
+   "visible_tokens": {
+    "n": 88,
+    "mean": 467.34090909090907,
+    "median": 405.5,
+    "p95": 974.6499999999999,
+    "max": 1797.0
+   },
+   "list_cost_usd": {
+    "n": 88,
+    "mean": 0.007113181818181819,
+    "median": 0.005374,
+    "p95": 0.019281899999999998,
+    "max": 0.04563
+   },
+   "billed_cost_usd": {
+    "n": 88,
+    "mean": 0.0035565909090909094,
+    "median": 0.002687,
+    "p95": 0.009640949999999999,
+    "max": 0.022815
+   },
+   "truncated": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "unparsed": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "api_errors": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   }
+  },
+  {
+   "arm": "sonnet-med",
+   "family": "mmlu_pro",
+   "tasks": 128,
+   "quality": {
+    "count": 120,
+    "of": 128,
+    "share": 0.9375,
+    "low": 0.8815120889557413,
+    "high": 0.9679930743049387
+   },
+   "input_tokens": {
+    "n": 128,
+    "mean": 325.390625,
+    "median": 273.0,
+    "p95": 635.6999999999998,
+    "max": 1686.0
+   },
+   "output_tokens": {
+    "n": 128,
+    "mean": 71.15625,
+    "median": 42.0,
+    "p95": 230.59999999999997,
+    "max": 719.0
+   },
+   "thinking_tokens": {
+    "n": 128,
+    "mean": 61.2890625,
+    "median": 32.0,
+    "p95": 221.59999999999997,
+    "max": 710.0
+   },
+   "thought": {
+    "count": 78,
+    "of": 128,
+    "share": 0.609375,
+    "low": 0.5228464818201277,
+    "high": 0.6895298089950423
+   },
+   "visible_tokens": {
+    "n": 128,
+    "mean": 9.8671875,
+    "median": 9.0,
+    "p95": 9.0,
+    "max": 75.0
+   },
+   "list_cost_usd": {
+    "n": 128,
+    "mean": 0.00136234375,
+    "median": 0.0010379999999999999,
+    "p95": 0.0032417999999999995,
+    "max": 0.00802
+   },
+   "billed_cost_usd": {
+    "n": 128,
+    "mean": 0.000681171875,
+    "median": 0.0005189999999999999,
+    "p95": 0.0016208999999999998,
+    "max": 0.00401
+   },
+   "truncated": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "refused": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "unparsed": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "api_errors": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   }
+  },
+  {
+   "arm": "sonnet-med",
+   "family": "livecodebench",
+   "tasks": 88,
+   "quality": {
+    "count": 82,
+    "of": 88,
+    "share": 0.9318181818181818,
+    "low": 0.8591339160517876,
+    "high": 0.9683790718285327
+   },
+   "input_tokens": {
+    "n": 88,
+    "mean": 671.1363636363636,
+    "median": 606.5,
+    "p95": 1235.849999999999,
+    "max": 1697.0
+   },
+   "output_tokens": {
+    "n": 88,
+    "mean": 629.0909090909091,
+    "median": 453.0,
+    "p95": 1548.7999999999995,
+    "max": 6093.0
+   },
+   "thinking_tokens": {
+    "n": 88,
+    "mean": 151.3181818181818,
+    "median": 0.0,
+    "p95": 640.7499999999997,
+    "max": 4421.0
+   },
+   "thought": {
+    "count": 16,
+    "of": 88,
+    "share": 0.18181818181818182,
+    "low": 0.115130997669421,
+    "high": 0.2751225902082377
+   },
+   "visible_tokens": {
+    "n": 88,
+    "mean": 477.77272727272725,
+    "median": 448.0,
+    "p95": 975.4499999999996,
+    "max": 1672.0
+   },
+   "list_cost_usd": {
+    "n": 88,
+    "mean": 0.007633181818181819,
+    "median": 0.005825,
+    "p95": 0.018040199999999996,
+    "max": 0.06259
+   },
+   "billed_cost_usd": {
+    "n": 88,
+    "mean": 0.0038165909090909097,
+    "median": 0.0029125,
+    "p95": 0.009020099999999998,
+    "max": 0.031295
+   },
+   "truncated": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "unparsed": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "api_errors": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   }
+  },
+  {
+   "arm": "opus-xhigh",
+   "family": "mmlu_pro",
+   "tasks": 128,
+   "quality": {
+    "count": 122,
+    "of": 128,
+    "share": 0.953125,
+    "low": 0.9015024775490568,
+    "high": 0.9783421558280763
+   },
+   "input_tokens": {
+    "n": 128,
+    "mean": 325.390625,
+    "median": 273.0,
+    "p95": 635.6999999999998,
+    "max": 1686.0
+   },
+   "output_tokens": {
+    "n": 128,
+    "mean": 139.0078125,
+    "median": 59.0,
+    "p95": 398.8499999999999,
+    "max": 2927.0
+   },
+   "thinking_tokens": {
+    "n": 128,
+    "mean": 130.0078125,
+    "median": 50.0,
+    "p95": 389.8499999999999,
+    "max": 2918.0
+   },
+   "thought": {
+    "count": 80,
+    "of": 128,
+    "share": 0.625,
+    "low": 0.5386400519080884,
+    "high": 0.7040757090235344
+   },
+   "visible_tokens": {
+    "n": 128,
+    "mean": 9.0,
+    "median": 9.0,
+    "p95": 9.0,
+    "max": 9.0
+   },
+   "list_cost_usd": {
+    "n": 128,
+    "mean": 0.00408171875,
+    "median": 0.0023699999999999997,
+    "p95": 0.009580799999999997,
+    "max": 0.0602
+   },
+   "billed_cost_usd": {
+    "n": 128,
+    "mean": 0.002040859375,
+    "median": 0.0011849999999999999,
+    "p95": 0.0047903999999999985,
+    "max": 0.0301
+   },
+   "truncated": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "refused": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "unparsed": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "api_errors": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   }
+  },
+  {
+   "arm": "opus-xhigh",
+   "family": "livecodebench",
+   "tasks": 88,
+   "quality": {
+    "count": 83,
+    "of": 88,
+    "share": 0.9431818181818182,
+    "low": 0.8738006734299275,
+    "high": 0.9754889720261908
+   },
+   "input_tokens": {
+    "n": 88,
+    "mean": 671.1363636363636,
+    "median": 606.5,
+    "p95": 1235.849999999999,
+    "max": 1697.0
+   },
+   "output_tokens": {
+    "n": 88,
+    "mean": 879.7840909090909,
+    "median": 589.0,
+    "p95": 2058.999999999997,
+    "max": 13819.0
+   },
+   "thinking_tokens": {
+    "n": 88,
+    "mean": 312.0,
+    "median": 0.0,
+    "p95": 1072.849999999999,
+    "max": 12352.0
+   },
+   "thought": {
+    "count": 28,
+    "of": 88,
+    "share": 0.3181818181818182,
+    "low": 0.23022582402932687,
+    "high": 0.4213476547579066
+   },
+   "visible_tokens": {
+    "n": 88,
+    "mean": 567.7840909090909,
+    "median": 539.5,
+    "p95": 1087.1499999999996,
+    "max": 1810.0
+   },
+   "list_cost_usd": {
+    "n": 88,
+    "mean": 0.020280227272727273,
+    "median": 0.014544000000000001,
+    "p95": 0.046316999999999955,
+    "max": 0.2797
+   },
+   "billed_cost_usd": {
+    "n": 88,
+    "mean": 0.010140113636363636,
+    "median": 0.007272000000000001,
+    "p95": 0.023158499999999978,
+    "max": 0.13985
+   },
+   "truncated": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "unparsed": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "api_errors": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   }
+  }
+ ],
+ "spend": {
+  "cap_usd": 70.0,
+  "runs": [
+   {
+    "run": "bsmoke",
+    "requests": 3,
+    "projected_before_usd": 0.0038862839910000003,
+    "projected_when_sent_usd": 0.0037815339908000003,
+    "billed_usd": 0.0015363999999999998
+   },
+   {
+    "run": "b0",
+    "requests": 344,
+    "projected_before_usd": 0.11317218779,
+    "projected_when_sent_usd": 0.1258766801,
+    "billed_usd": 0.1373122
+   },
+   {
+    "run": "b1",
+    "requests": 3702,
+    "projected_before_usd": 58.734085401099996,
+    "projected_when_sent_usd": 14.52261199414,
+    "billed_usd": 7.9727489
+   },
+   {
+    "run": "cprobe",
+    "requests": 70,
+    "projected_before_usd": 0.808935435093,
+    "projected_when_sent_usd": 0.13770221132851998,
+    "billed_usd": 0.0534134
+   },
+   {
+    "run": "c0",
+    "requests": 1380,
+    "projected_before_usd": 0.756402249722,
+    "projected_when_sent_usd": 1.010291602856,
+    "billed_usd": 0.9505887999999998
+   },
+   {
+    "run": "c1",
+    "requests": 23979,
+    "projected_before_usd": 35.9144955087,
+    "projected_when_sent_usd": 38.183570159208,
+    "billed_usd": 27.5050302
+   },
+   {
+    "run": "c2",
+    "requests": 3500,
+    "projected_before_usd": 7.2639438231,
+    "projected_when_sent_usd": 7.253479671321999,
+    "billed_usd": 5.06467195
+   },
+   {
+    "run": "c4",
+    "requests": 62,
+    "projected_before_usd": 0.62253487293,
+    "projected_when_sent_usd": 0.62253487293,
+    "billed_usd": 0.5514442
+   }
+  ],
+  "total": {
+   "requests": 33040,
+   "projected_before_usd": 104.217455762426,
+   "projected_when_sent_usd": 61.859848725875324,
+   "billed_usd": 42.23674605
+  },
+  "chunks_not_settled": 0
+ },
+ "price_of_the_rest": {
+  "family": "mmlu_pro",
+  "tasks_bought": 4000,
+  "tasks_left": 7904,
+  "billed_usd": 15.252208550000002,
+  "usd_for_the_rest": 30.138364094800004
+ },
+ "refusals": [
+  {
+   "group": "MMLU-Pro, the bank's prompt, Dec 22",
+   "arm": "haiku-off",
+   "refused": {
+    "count": 2,
+    "of": 256,
+    "share": 0.0078125,
+    "low": 0.002145090367681417,
+    "high": 0.028032768301535768
+   }
+  },
+  {
+   "group": "MMLU-Pro, the bank's prompt, Dec 22",
+   "arm": "haiku-med",
+   "refused": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   }
+  },
+  {
+   "group": "MMLU-Pro, the bank's prompt, Dec 22",
+   "arm": "sonnet-low",
+   "refused": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   }
+  },
+  {
+   "group": "MMLU-Pro, the bank's prompt, Dec 22",
+   "arm": "sonnet-med",
+   "refused": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   }
+  },
+  {
+   "group": "MMLU-Pro, the bank's prompt, Dec 22",
+   "arm": "opus-xhigh",
+   "refused": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   }
+  },
+  {
+   "group": "MMLU-Pro, the bank's prompt, Dec 23, calibration",
+   "arm": "haiku-high",
+   "refused": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   }
+  },
+  {
+   "group": "MMLU-Pro, the bank's prompt, Dec 23, block 1",
+   "arm": "haiku-off",
+   "refused": {
+    "count": 35,
+    "of": 375,
+    "share": 0.09333333333333334,
+    "low": 0.06787527525205628,
+    "high": 0.1270386052154016
+   }
+  },
+  {
+   "group": "MMLU-Pro, the bank's prompt, Dec 23, block 1",
+   "arm": "haiku-med",
+   "refused": {
+    "count": 5,
+    "of": 375,
+    "share": 0.013333333333333334,
+    "low": 0.005708289318923809,
+    "high": 0.030827993863443773
+   }
+  },
+  {
+   "group": "MMLU-Pro, the bank's prompt, Dec 23, block 1",
+   "arm": "haiku-high",
+   "refused": {
+    "count": 6,
+    "of": 375,
+    "share": 0.016,
+    "low": 0.007353041510239255,
+    "high": 0.03446249491496467
+   }
+  },
+  {
+   "group": "MMLU-Pro, the bank's prompt, Dec 23, block 1",
+   "arm": "sonnet-low",
+   "refused": {
+    "count": 166,
+    "of": 375,
+    "share": 0.44266666666666665,
+    "low": 0.39322792307960036,
+    "high": 0.4932681321994184
+   }
+  },
+  {
+   "group": "MMLU-Pro, the bank's prompt, Dec 23, block 1",
+   "arm": "sonnet-med",
+   "refused": {
+    "count": 262,
+    "of": 375,
+    "share": 0.6986666666666667,
+    "low": 0.6504044623904676,
+    "high": 0.7428999042008398
+   }
+  },
+  {
+   "group": "MMLU-Pro, the bank's prompt, Dec 23, block 1",
+   "arm": "opus-xhigh",
+   "refused": {
+    "count": 285,
+    "of": 375,
+    "share": 0.76,
+    "low": 0.7142765937986452,
+    "high": 0.8004505973778983
+   }
+  },
+  {
+   "group": "MMLU-Pro, the answer-only prompt",
+   "arm": "haiku-low",
+   "refused": {
+    "count": 0,
+    "of": 60,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.06017185214208986
+   }
+  },
+  {
+   "group": "MMLU-Pro, the answer-only prompt",
+   "arm": "haiku-med",
+   "refused": {
+    "count": 1,
+    "of": 4766,
+    "share": 0.000209819555182543,
+    "low": 3.7039263824057106e-05,
+    "high": 0.001187625931261563
+   }
+  },
+  {
+   "group": "MMLU-Pro, the answer-only prompt",
+   "arm": "haiku-high",
+   "refused": {
+    "count": 1,
+    "of": 4766,
+    "share": 0.000209819555182543,
+    "low": 3.7039263824057106e-05,
+    "high": 0.001187625931261563
+   }
+  },
+  {
+   "group": "MMLU-Pro, the answer-only prompt",
+   "arm": "sonnet-low",
+   "refused": {
+    "count": 2,
+    "of": 4766,
+    "share": 0.000419639110365086,
+    "low": 0.00011508772415089533,
+    "high": 0.0015288786190476192
+   }
+  },
+  {
+   "group": "MMLU-Pro, the answer-only prompt",
+   "arm": "sonnet-med",
+   "refused": {
+    "count": 2,
+    "of": 4766,
+    "share": 0.000419639110365086,
+    "low": 0.00011508772415089533,
+    "high": 0.0015288786190476192
+   }
+  },
+  {
+   "group": "MMLU-Pro, the answer-only prompt",
+   "arm": "opus-xhigh",
+   "refused": {
+    "count": 2,
+    "of": 4766,
+    "share": 0.000419639110365086,
+    "low": 0.00011508772415089533,
+    "high": 0.0015288786190476192
+   }
+  },
+  {
+   "group": "LiveCodeBench, Dec 22",
+   "arm": "haiku-off",
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   }
+  },
+  {
+   "group": "LiveCodeBench, Dec 22",
+   "arm": "haiku-med",
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   }
+  },
+  {
+   "group": "LiveCodeBench, Dec 22",
+   "arm": "sonnet-low",
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   }
+  },
+  {
+   "group": "LiveCodeBench, Dec 22",
+   "arm": "sonnet-med",
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   }
+  },
+  {
+   "group": "LiveCodeBench, Dec 22",
+   "arm": "opus-xhigh",
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   }
+  },
+  {
+   "group": "LiveCodeBench, from Dec 23 on",
+   "arm": "haiku-off",
+   "refused": {
+    "count": 11,
+    "of": 242,
+    "share": 0.045454545454545456,
+    "low": 0.025567827011840787,
+    "high": 0.07954649725492882
+   }
+  },
+  {
+   "group": "LiveCodeBench, from Dec 23 on",
+   "arm": "haiku-low",
+   "refused": {
+    "count": 3,
+    "of": 60,
+    "share": 0.05,
+    "low": 0.017149502164395675,
+    "high": 0.1370051647634852
+   }
+  },
+  {
+   "group": "LiveCodeBench, from Dec 23 on",
+   "arm": "haiku-med",
+   "refused": {
+    "count": 3,
+    "of": 1167,
+    "share": 0.002570694087403599,
+    "low": 0.0008746447133689845,
+    "high": 0.007530813383926896
+   }
+  },
+  {
+   "group": "LiveCodeBench, from Dec 23 on",
+   "arm": "haiku-high",
+   "refused": {
+    "count": 0,
+    "of": 1255,
+    "share": 0.0,
+    "low": 2.168404344971009e-19,
+    "high": 0.0030515827023149316
+   }
+  },
+  {
+   "group": "LiveCodeBench, from Dec 23 on",
+   "arm": "sonnet-low",
+   "refused": {
+    "count": 0,
+    "of": 1167,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0032809385008994774
+   }
+  },
+  {
+   "group": "LiveCodeBench, from Dec 23 on",
+   "arm": "sonnet-med",
+   "refused": {
+    "count": 0,
+    "of": 1167,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0032809385008994774
+   }
+  },
+  {
+   "group": "LiveCodeBench, from Dec 23 on",
+   "arm": "opus-xhigh",
+   "refused": {
+    "count": 0,
+    "of": 1167,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0032809385008994774
+   }
+  }
+ ],
+ "prompts": [
+  {
+   "arm": "haiku-med",
+   "tasks": 128,
+   "bank": {
+    "answers": 256,
+    "quality": 0.8828125,
+    "list_cost_usd": 0.0004540015625,
+    "input_tokens": 1930.2109375,
+    "thinking_tokens": 276.4140625,
+    "visible_tokens": 245.546875,
+    "thought": {
+     "count": 233,
+     "of": 256,
+     "share": 0.91015625,
+     "low": 0.8687984850418649,
+     "high": 0.9393866327337874
+    },
+    "refused": 0,
+    "cut_off": 0
+   },
+   "answer_only": {
+    "answers": 256,
+    "quality": 0.875,
+    "list_cost_usd": 0.0001469296875,
+    "input_tokens": 325.390625,
+    "thinking_tokens": 216.5625,
+    "visible_tokens": 12.21875,
+    "thought": {
+     "count": 177,
+     "of": 256,
+     "share": 0.69140625,
+     "low": 0.6323417974638745,
+     "high": 0.7448112574980965
+    },
+    "refused": 0,
+    "cut_off": 0
+   },
+   "quality": {
+    "difference": -0.0078125,
+    "low": -0.04383832403417515,
+    "high": 0.028213324034175147,
+    "better": 6,
+    "worse": 7,
+    "tasks": 128
+   },
+   "cost_ratio": 0.3236325590839789
+  },
+  {
+   "arm": "haiku-high",
+   "tasks": 128,
+   "bank": {
+    "answers": 256,
+    "quality": 0.89453125,
+    "list_cost_usd": 0.000505728125,
+    "input_tokens": 1930.2109375,
+    "thinking_tokens": 372.62109375,
+    "visible_tokens": 252.79296875,
+    "thought": {
+     "count": 256,
+     "of": 256,
+     "share": 1.0,
+     "low": 0.9852161435741286,
+     "high": 0.9999999999999999
+    },
+    "refused": 0,
+    "cut_off": 0
+   },
+   "answer_only": {
+    "answers": 256,
+    "quality": 0.87109375,
+    "list_cost_usd": 0.00017370117187500003,
+    "input_tokens": 325.390625,
+    "thinking_tokens": 272.6328125,
+    "visible_tokens": 9.69140625,
+    "thought": {
+     "count": 223,
+     "of": 256,
+     "share": 0.87109375,
+     "low": 0.8244958864844745,
+     "high": 0.9067192200744492
+    },
+    "refused": 0,
+    "cut_off": 0
+   },
+   "quality": {
+    "difference": -0.0234375,
+    "low": -0.05925775417324537,
+    "high": 0.012382754173245372,
+    "better": 2,
+    "worse": 5,
+    "tasks": 128
+   },
+   "cost_ratio": 0.34346749426878326
+  },
+  {
+   "arm": "sonnet-low",
+   "tasks": 128,
+   "bank": {
+    "answers": 256,
+    "quality": 0.9375,
+    "list_cost_usd": 0.0079751484375,
+    "input_tokens": 1930.2109375,
+    "thinking_tokens": 75.04296875,
+    "visible_tokens": 336.4296875,
+    "thought": {
+     "count": 183,
+     "of": 256,
+     "share": 0.71484375,
+     "low": 0.6566796990946451,
+     "high": 0.7666553625973633
+    },
+    "refused": 0,
+    "cut_off": 0
+   },
+   "answer_only": {
+    "answers": 256,
+    "quality": 0.92578125,
+    "list_cost_usd": 0.001203828125,
+    "input_tokens": 325.390625,
+    "thinking_tokens": 38.6015625,
+    "visible_tokens": 16.703125,
+    "thought": {
+     "count": 84,
+     "of": 256,
+     "share": 0.328125,
+     "low": 0.2735197547273731,
+     "high": 0.38781219591902016
+    },
+    "refused": 0,
+    "cut_off": 0
+   },
+   "quality": {
+    "difference": -0.01171875,
+    "low": -0.03195211309395131,
+    "high": 0.008514613093951313,
+    "better": 1,
+    "worse": 3,
+    "tasks": 128
+   },
+   "cost_ratio": 0.15094742554752608
+  },
+  {
+   "arm": "sonnet-med",
+   "tasks": 128,
+   "bank": {
+    "answers": 256,
+    "quality": 0.9375,
+    "list_cost_usd": 0.0084805390625,
+    "input_tokens": 1930.2109375,
+    "thinking_tokens": 112.72265625,
+    "visible_tokens": 349.2890625,
+    "thought": {
+     "count": 253,
+     "of": 256,
+     "share": 0.98828125,
+     "low": 0.9661184273321177,
+     "high": 0.9960067128769923
+    },
+    "refused": 0,
+    "cut_off": 0
+   },
+   "answer_only": {
+    "answers": 256,
+    "quality": 0.93359375,
+    "list_cost_usd": 0.0013641796875,
+    "input_tokens": 325.390625,
+    "thinking_tokens": 61.07421875,
+    "visible_tokens": 10.265625,
+    "thought": {
+     "count": 156,
+     "of": 256,
+     "share": 0.609375,
+     "low": 0.5484139251193965,
+     "high": 0.6671021062874443
+    },
+    "refused": 0,
+    "cut_off": 0
+   },
+   "quality": {
+    "difference": -0.00390625,
+    "low": -0.011562359314609586,
+    "high": 0.003749859314609586,
+    "better": 0,
+    "worse": 1,
+    "tasks": 128
+   },
+   "cost_ratio": 0.1608600205065089
+  },
+  {
+   "arm": "opus-xhigh",
+   "tasks": 128,
+   "bank": {
+    "answers": 256,
+    "quality": 0.9609375,
+    "list_cost_usd": 0.017059828125000003,
+    "input_tokens": 1930.2109375,
+    "thinking_tokens": 133.3125,
+    "visible_tokens": 333.63671875,
+    "thought": {
+     "count": 122,
+     "of": 256,
+     "share": 0.4765625,
+     "low": 0.41618039421813385,
+     "high": 0.5376375990518288
+    },
+    "refused": 0,
+    "cut_off": 0
+   },
+   "answer_only": {
+    "answers": 256,
+    "quality": 0.95703125,
+    "list_cost_usd": 0.0043403125,
+    "input_tokens": 325.390625,
+    "thinking_tokens": 142.9375,
+    "visible_tokens": 9.0,
+    "thought": {
+     "count": 158,
+     "of": 256,
+     "share": 0.6171875,
+     "low": 0.5563285402485222,
+     "high": 0.6745814934016642
+    },
+    "refused": 0,
+    "cut_off": 0
+   },
+   "quality": {
+    "difference": -0.00390625,
+    "low": -0.011562359314609586,
+    "high": 0.003749859314609586,
+    "better": 0,
+    "worse": 1,
+    "tasks": 128
+   },
+   "cost_ratio": 0.25441712942228134
+  }
+ ],
+ "retired_arms": [
+  {
+   "arm": "haiku-off",
+   "run": "p1",
+   "family": "mmlu_pro",
+   "tasks": 128,
+   "quality": {
+    "count": 109,
+    "of": 128,
+    "share": 0.8515625,
+    "low": 0.7797727087736895,
+    "high": 0.9028653688464999
+   },
+   "quality_when_answered": {
+    "count": 109,
+    "of": 127,
+    "share": 0.8582677165354331,
+    "low": 0.7870690156524678,
+    "high": 0.9084291912630247
+   },
+   "refused": {
+    "count": 1,
+    "of": 128,
+    "share": 0.0078125,
+    "low": 0.0013804318928742412,
+    "high": 0.04292625943886061
+   },
+   "cut_off": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "list_cost_usd": 0.00032603984374999996
+  },
+  {
+   "arm": "haiku-off",
+   "run": "p1",
+   "family": "livecodebench",
+   "tasks": 88,
+   "quality": {
+    "count": 70,
+    "of": 88,
+    "share": 0.7954545454545454,
+    "low": 0.6996803607394827,
+    "high": 0.8665127362312627
+   },
+   "quality_when_answered": {
+    "count": 70,
+    "of": 88,
+    "share": 0.7954545454545454,
+    "low": 0.6996803607394827,
+    "high": 0.8665127362312627
+   },
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "cut_off": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "list_cost_usd": 0.00038834545454545445
+  },
+  {
+   "arm": "haiku-off",
+   "run": "p2",
+   "family": "mmlu_pro",
+   "tasks": 128,
+   "quality": {
+    "count": 111,
+    "of": 128,
+    "share": 0.8671875,
+    "low": 0.7975798330550461,
+    "high": 0.9153977146815961
+   },
+   "quality_when_answered": {
+    "count": 111,
+    "of": 127,
+    "share": 0.8740157480314961,
+    "low": 0.8051259066159591,
+    "high": 0.9209436500540606
+   },
+   "refused": {
+    "count": 1,
+    "of": 128,
+    "share": 0.0078125,
+    "low": 0.0013804318928742412,
+    "high": 0.04292625943886061
+   },
+   "cut_off": {
+    "count": 0,
+    "of": 128,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.029136956273508416
+   },
+   "list_cost_usd": 0.00032234843749999996
+  },
+  {
+   "arm": "haiku-off",
+   "run": "b1",
+   "family": "mmlu_pro",
+   "tasks": 375,
+   "quality": {
+    "count": 274,
+    "of": 375,
+    "share": 0.7306666666666667,
+    "low": 0.683595678600588,
+    "high": 0.7730597269047558
+   },
+   "quality_when_answered": {
+    "count": 274,
+    "of": 340,
+    "share": 0.8058823529411765,
+    "low": 0.7605196644884888,
+    "high": 0.8444102957129291
+   },
+   "refused": {
+    "count": 35,
+    "of": 375,
+    "share": 0.09333333333333334,
+    "low": 0.06787527525205628,
+    "high": 0.1270386052154016
+   },
+   "cut_off": {
+    "count": 0,
+    "of": 375,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.010140016968185867
+   },
+   "list_cost_usd": 0.00031073200000000003
+  },
+  {
+   "arm": "haiku-off",
+   "run": "b1",
+   "family": "livecodebench",
+   "tasks": 242,
+   "quality": {
+    "count": 193,
+    "of": 242,
+    "share": 0.7975206611570248,
+    "low": 0.742424842189563,
+    "high": 0.8433185091994606
+   },
+   "quality_when_answered": {
+    "count": 193,
+    "of": 231,
+    "share": 0.8354978354978355,
+    "low": 0.7822779611338,
+    "high": 0.877741784861499
+   },
+   "refused": {
+    "count": 11,
+    "of": 242,
+    "share": 0.045454545454545456,
+    "low": 0.025567827011840787,
+    "high": 0.07954649725492882
+   },
+   "cut_off": {
+    "count": 0,
+    "of": 242,
+    "share": 0.0,
+    "low": 1.734723475976807e-18,
+    "high": 0.015625756693446548
+   },
+   "list_cost_usd": 0.00032193595041322314
+  },
+  {
+   "arm": "haiku-low",
+   "run": "c0",
+   "family": "mmlu_pro",
+   "tasks": 50,
+   "quality": {
+    "count": 46,
+    "of": 50,
+    "share": 0.92,
+    "low": 0.8116175308165717,
+    "high": 0.968450485911407
+   },
+   "quality_when_answered": {
+    "count": 46,
+    "of": 50,
+    "share": 0.92,
+    "low": 0.8116175308165717,
+    "high": 0.968450485911407
+   },
+   "refused": {
+    "count": 0,
+    "of": 50,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.07134759913335872
+   },
+   "cut_off": {
+    "count": 0,
+    "of": 50,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.07134759913335872
+   },
+   "list_cost_usd": 9.687e-05
+  },
+  {
+   "arm": "haiku-low",
+   "run": "c0",
+   "family": "livecodebench",
+   "tasks": 50,
+   "quality": {
+    "count": 42,
+    "of": 50,
+    "share": 0.84,
+    "low": 0.7148578393696501,
+    "high": 0.916625793219666
+   },
+   "quality_when_answered": {
+    "count": 42,
+    "of": 47,
+    "share": 0.8936170212765957,
+    "low": 0.7740573065626163,
+    "high": 0.9536952178189183
+   },
+   "refused": {
+    "count": 3,
+    "of": 50,
+    "share": 0.06,
+    "low": 0.02061497034897397,
+    "high": 0.16217091688838173
+   },
+   "cut_off": {
+    "count": 0,
+    "of": 50,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.07134759913335872
+   },
+   "list_cost_usd": 0.0009144520000000001
+  }
+ ],
+ "refused_without_thinking": [
+  {
+   "arm": "haiku-off",
+   "without_thinking": {
+    "count": 11,
+    "of": 341,
+    "share": 0.03225806451612903,
+    "low": 0.018106125698011455,
+    "high": 0.056831090114344826
+   },
+   "with_thinking": {
+    "count": 0,
+    "of": 0,
+    "share": null,
+    "low": null,
+    "high": null
+   }
+  },
+  {
+   "arm": "haiku-low",
+   "without_thinking": {
+    "count": 3,
+    "of": 47,
+    "share": 0.06382978723404255,
+    "low": 0.021945385205433224,
+    "high": 0.17162614183124436
+   },
+   "with_thinking": {
+    "count": 0,
+    "of": 13,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.22809537235419838
+   }
+  },
+  {
+   "arm": "haiku-med",
+   "without_thinking": {
+    "count": 3,
+    "of": 666,
+    "share": 0.0045045045045045045,
+    "low": 0.0015330955595675797,
+    "high": 0.013159125549022427
+   },
+   "with_thinking": {
+    "count": 0,
+    "of": 600,
+    "share": 0.0,
+    "low": 4.336808689942018e-19,
+    "high": 0.00636170101370071
+   }
+  },
+  {
+   "arm": "haiku-high",
+   "without_thinking": {
+    "count": 0,
+    "of": 269,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01407945419034962
+   },
+   "with_thinking": {
+    "count": 0,
+    "of": 987,
+    "share": 0.0,
+    "low": 2.168404344971009e-19,
+    "high": 0.0038769661750591806
+   }
+  },
+  {
+   "arm": "sonnet-low",
+   "without_thinking": {
+    "count": 0,
+    "of": 1184,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0032339827778935923
+   },
+   "with_thinking": {
+    "count": 0,
+    "of": 82,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.04475062369010032
+   }
+  },
+  {
+   "arm": "sonnet-med",
+   "without_thinking": {
+    "count": 0,
+    "of": 1094,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.003499101614199045
+   },
+   "with_thinking": {
+    "count": 0,
+    "of": 172,
+    "share": 0.0,
+    "low": 1.734723475976807e-18,
+    "high": 0.0218461496307948
+   }
+  },
+  {
+   "arm": "opus-xhigh",
+   "without_thinking": {
+    "count": 0,
+    "of": 962,
+    "share": 0.0,
+    "low": 4.336808689942018e-19,
+    "high": 0.003977318208502459
+   },
+   "with_thinking": {
+    "count": 0,
+    "of": 304,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.012478692231417824
+   }
+  }
+ ]
+}

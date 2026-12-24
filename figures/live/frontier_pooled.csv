@@ -1,0 +1,306 @@
+workload,series,cost_share_of_reference,quality
+pooled,Oracle: hindsight on each task,0.02,
+pooled,Oracle: hindsight on each task,0.021437204575577573,
+pooled,Oracle: hindsight on each task,0.022977687000758213,
+pooled,Oracle: hindsight on each task,0.024628868845442162,
+pooled,Oracle: hindsight on each task,0.02639870499524063,
+pooled,Oracle: hindsight on each task,0.028295721975664746,
+pooled,Oracle: hindsight on each task,0.030329059030299574,
+pooled,Oracle: hindsight on each task,0.03250851215086501,
+pooled,Oracle: hindsight on each task,0.034844581271287124,
+pooled,Oracle: hindsight on each task,0.037348520853146064,
+pooled,Oracle: hindsight on each task,0.040032394106205856,
+pooled,Oracle: hindsight on each task,0.04290913110524404,0.905624702205353
+pooled,Oracle: hindsight on each task,0.0459925910831698,0.9153005860385207
+pooled,Oracle: hindsight on each task,0.04929762920053979,0.9225281360937402
+pooled,Oracle: hindsight on each task,0.0528401681131469,0.9281727327281166
+pooled,Oracle: hindsight on each task,0.056637274682472066,0.9326973809900464
+pooled,Oracle: hindsight on each task,0.0607072421985667,0.9363830441363462
+pooled,Oracle: hindsight on each task,0.0650696785114905,0.9395286028058806
+pooled,Oracle: hindsight on each task,0.06974560049589432,0.9425147452481638
+pooled,Oracle: hindsight on each task,0.07475753530384954,0.9452765631974592
+pooled,Oracle: hindsight on each task,0.08012962889372927,0.947786332624826
+pooled,Oracle: hindsight on each task,0.08588776235799933,0.9500973096200058
+pooled,Oracle: hindsight on each task,0.09205967661035112,0.952220331712835
+pooled,Oracle: hindsight on each task,0.09867510603288053,0.9540755429579322
+pooled,Oracle: hindsight on each task,0.10576592172718345,0.9556566159533143
+pooled,Oracle: hindsight on each task,0.11336628505950784,0.9566060167468968
+pooled,Oracle: hindsight on each task,0.12151281223969564,0.9569925988396532
+pooled,Oracle: hindsight on each task,0.1302447507268051,0.9571379826473692
+pooled,Oracle: hindsight on each task,0.13960416831128136,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.14963615578461512,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.16038904417288952,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.17191463758077902,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.18426846276777184,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.19751003665899625,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.21170315307943646,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.2269161900929347,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.2432224394266445,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.26070045956800025,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.27943445423531554,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.29951467804536636,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.3210378713323385,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.34410772621296476,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.3688353861432081,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.39533998137320503,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.42374920288012136,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.45419991754395433,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.4868388275300107,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.5218231770547584,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.5593215099400347,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.5995144816052734,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.6425957294096795,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.6887728055373894,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.7382681769199761,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.7913202970136117,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.8481847545943799,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.909135505106289,0.9571508240801163
+pooled,Oracle: hindsight on each task,0.9744661904942288,0.9571508240801163
+pooled,Oracle: hindsight on each task,1.0444915538804262,0.9571508240801163
+pooled,Oracle: hindsight on each task,1.1195489558998801,0.9571508240801163
+pooled,Oracle: hindsight on each task,1.2,0.9571508240801163
+pooled,Category router,0.02,
+pooled,Category router,0.021437204575577573,
+pooled,Category router,0.022977687000758213,
+pooled,Category router,0.024628868845442162,
+pooled,Category router,0.02639870499524063,
+pooled,Category router,0.028295721975664746,
+pooled,Category router,0.030329059030299574,
+pooled,Category router,0.03250851215086501,
+pooled,Category router,0.034844581271287124,
+pooled,Category router,0.037348520853146064,
+pooled,Category router,0.040032394106205856,
+pooled,Category router,0.04290913110524404,0.8607102393193042
+pooled,Category router,0.0459925910831698,0.8617720402879584
+pooled,Category router,0.04929762920053979,0.8628286260671589
+pooled,Category router,0.0528401681131469,0.8639538088360104
+pooled,Category router,0.056637274682472066,0.8651191471729901
+pooled,Category router,0.0607072421985667,0.8663032684506854
+pooled,Category router,0.0650696785114905,0.8675066879288013
+pooled,Category router,0.06974560049589432,0.868724243037056
+pooled,Category router,0.07475753530384954,0.8699387204925245
+pooled,Category router,0.08012962889372927,0.8711255956532682
+pooled,Category router,0.08588776235799933,0.8723254514377584
+pooled,Category router,0.09205967661035112,0.8734763201319502
+pooled,Category router,0.09867510603288053,0.87459993361166
+pooled,Category router,0.10576592172718345,0.8756966038145625
+pooled,Category router,0.11336628505950784,0.8767742783329739
+pooled,Category router,0.12151281223969564,0.8778942990027052
+pooled,Category router,0.1302447507268051,0.879065687963749
+pooled,Category router,0.13960416831128136,0.8803007412154981
+pooled,Category router,0.14963615578461512,0.8815812556454404
+pooled,Category router,0.16038904417288952,0.8829181365340784
+pooled,Category router,0.17191463758077902,0.8843318380264361
+pooled,Category router,0.18426846276777184,0.8858323944625346
+pooled,Category router,0.19751003665899625,0.8874275888959416
+pooled,Category router,0.21170315307943646,0.8891058744040584
+pooled,Category router,0.2269161900929347,0.8908832725358101
+pooled,Category router,0.2432224394266445,0.8927647126657633
+pooled,Category router,0.26070045956800025,0.8947527846096265
+pooled,Category router,0.27943445423531554,0.8968499429464675
+pooled,Category router,0.29951467804536636,0.8990777767815932
+pooled,Category router,0.3210378713323385,0.9014503722718118
+pooled,Category router,0.34410772621296476,0.9039792214294411
+pooled,Category router,0.3688353861432081,0.9066350683053079
+pooled,Category router,0.39533998137320503,0.9093745983381198
+pooled,Category router,0.42374920288012136,0.9121370975117328
+pooled,Category router,0.45419991754395433,0.9148814197464631
+pooled,Category router,0.4868388275300107,0.9175877910787439
+pooled,Category router,0.5218231770547584,0.9202013961753984
+pooled,Category router,0.5593215099400347,0.9226967247290293
+pooled,Category router,0.5995144816052734,0.9250638869431154
+pooled,Category router,0.6425957294096795,0.927405852385188
+pooled,Category router,0.6887728055373894,0.929698524305735
+pooled,Category router,0.7382681769199761,0.9317074685506268
+pooled,Category router,0.7913202970136117,0.9332123755799613
+pooled,Category router,0.8481847545943799,0.934255186329305
+pooled,Category router,0.909135505106289,0.9347901540532846
+pooled,Category router,0.9744661904942288,0.9348845685420497
+pooled,Category router,1.0444915538804262,0.9348845685420497
+pooled,Category router,1.1195489558998801,0.9348845685420497
+pooled,Category router,1.2,0.9348845685420497
+pooled,Best mix of single arms,0.02,
+pooled,Best mix of single arms,0.021437204575577573,
+pooled,Best mix of single arms,0.022977687000758213,
+pooled,Best mix of single arms,0.024628868845442162,
+pooled,Best mix of single arms,0.02639870499524063,
+pooled,Best mix of single arms,0.028295721975664746,
+pooled,Best mix of single arms,0.030329059030299574,
+pooled,Best mix of single arms,0.03250851215086501,
+pooled,Best mix of single arms,0.034844581271287124,
+pooled,Best mix of single arms,0.037348520853146064,
+pooled,Best mix of single arms,0.040032394106205856,
+pooled,Best mix of single arms,0.04290913110524404,0.859979219249335
+pooled,Best mix of single arms,0.0459925910831698,0.8605617774363215
+pooled,Best mix of single arms,0.04929762920053979,0.8611861983879017
+pooled,Best mix of single arms,0.0528401681131469,0.8617662741537724
+pooled,Best mix of single arms,0.056637274682472066,0.8622414014668052
+pooled,Best mix of single arms,0.0607072421985667,0.862750671537252
+pooled,Best mix of single arms,0.0650696785114905,0.8632965378714712
+pooled,Best mix of single arms,0.06974560049589432,0.8638816302853497
+pooled,Best mix of single arms,0.07475753530384954,0.8645087675739471
+pooled,Best mix of single arms,0.08012962889372927,0.8651809710915782
+pooled,Best mix of single arms,0.08588776235799933,0.8659014793077728
+pooled,Best mix of single arms,0.09205967661035112,0.8666737634092195
+pooled,Best mix of single arms,0.09867510603288053,0.8675015440228794
+pooled,Best mix of single arms,0.10576592172718345,0.8683888091408147
+pooled,Best mix of single arms,0.11336628505950784,0.8693398333331127
+pooled,Best mix of single arms,0.12151281223969564,0.8703591983414436
+pooled,Best mix of single arms,0.1302447507268051,0.8714518151524824
+pooled,Best mix of single arms,0.13960416831128136,0.8726229476575295
+pooled,Best mix of single arms,0.14963615578461512,0.8738782380123203
+pooled,Best mix of single arms,0.16038904417288952,0.8752237338191899
+pooled,Best mix of single arms,0.17191463758077902,0.8766659172625627
+pooled,Best mix of single arms,0.18426846276777184,0.8782117363381171
+pooled,Best mix of single arms,0.19751003665899625,0.8798686383260913
+pooled,Best mix of single arms,0.21170315307943646,0.8816446056699859
+pooled,Best mix of single arms,0.2269161900929347,0.8835481944335163
+pooled,Best mix of single arms,0.2432224394266445,0.8855885755210949
+pooled,Best mix of single arms,0.26070045956800025,0.887775578860423
+pooled,Best mix of single arms,0.27943445423531554,0.8901197407600557
+pooled,Best mix of single arms,0.29951467804536636,0.892597935046751
+pooled,Best mix of single arms,0.3210378713323385,0.8947660839069732
+pooled,Best mix of single arms,0.34410772621296476,0.8967110601943599
+pooled,Best mix of single arms,0.3688353861432081,0.8983292914033091
+pooled,Best mix of single arms,0.39533998137320503,0.9000638090771497
+pooled,Best mix of single arms,0.42374920288012136,0.9019229695878543
+pooled,Best mix of single arms,0.45419991754395433,0.9039157297981947
+pooled,Best mix of single arms,0.4868388275300107,0.9060516902131511
+pooled,Best mix of single arms,0.5218231770547584,0.9083411412321892
+pooled,Best mix of single arms,0.5593215099400347,0.9107951127252337
+pooled,Best mix of single arms,0.5995144816052734,0.9134254271711845
+pooled,Best mix of single arms,0.6425957294096795,0.9162447566149825
+pooled,Best mix of single arms,0.6887728055373894,0.9192666837176143
+pooled,Best mix of single arms,0.7382681769199761,0.9225057671931949
+pooled,Best mix of single arms,0.7913202970136117,0.9259776119483637
+pooled,Best mix of single arms,0.8481847545943799,0.9296989442619247
+pooled,Best mix of single arms,0.909135505106289,0.9336876923668995
+pooled,Best mix of single arms,0.9744661904942288,0.93796307282324
+pooled,Best mix of single arms,1.0444915538804262,0.9396340601931503
+pooled,Best mix of single arms,1.1195489558998801,0.9396340601931503
+pooled,Best mix of single arms,1.2,0.9396340601931503
+pooled,"Category router, 5th percentile of splits",0.02,
+pooled,"Category router, 5th percentile of splits",0.021437204575577573,
+pooled,"Category router, 5th percentile of splits",0.022977687000758213,
+pooled,"Category router, 5th percentile of splits",0.024628868845442162,
+pooled,"Category router, 5th percentile of splits",0.02639870499524063,
+pooled,"Category router, 5th percentile of splits",0.028295721975664746,
+pooled,"Category router, 5th percentile of splits",0.030329059030299574,
+pooled,"Category router, 5th percentile of splits",0.03250851215086501,
+pooled,"Category router, 5th percentile of splits",0.034844581271287124,
+pooled,"Category router, 5th percentile of splits",0.037348520853146064,
+pooled,"Category router, 5th percentile of splits",0.040032394106205856,
+pooled,"Category router, 5th percentile of splits",0.04290913110524404,0.855054865452022
+pooled,"Category router, 5th percentile of splits",0.0459925910831698,0.856066499459933
+pooled,"Category router, 5th percentile of splits",0.04929762920053979,0.8573150397321098
+pooled,"Category router, 5th percentile of splits",0.0528401681131469,0.8586279125437156
+pooled,"Category router, 5th percentile of splits",0.056637274682472066,0.8594977339627696
+pooled,"Category router, 5th percentile of splits",0.0607072421985667,0.8604300609479937
+pooled,"Category router, 5th percentile of splits",0.0650696785114905,0.8614293851636725
+pooled,"Category router, 5th percentile of splits",0.06974560049589432,0.8625005210461144
+pooled,"Category router, 5th percentile of splits",0.07475753530384954,0.8636486289981218
+pooled,"Category router, 5th percentile of splits",0.08012962889372927,0.8648792402502233
+pooled,"Category router, 5th percentile of splits",0.08588776235799933,0.8661982835084387
+pooled,"Category router, 5th percentile of splits",0.09205967661035112,0.8675889037762113
+pooled,"Category router, 5th percentile of splits",0.09867510603288053,0.8690765217561367
+pooled,"Category router, 5th percentile of splits",0.10576592172718345,0.8706954842605075
+pooled,"Category router, 5th percentile of splits",0.11336628505950784,0.8720168293876545
+pooled,"Category router, 5th percentile of splits",0.12151281223969564,0.8730082541052031
+pooled,"Category router, 5th percentile of splits",0.1302447507268051,0.8740709228297717
+pooled,"Category router, 5th percentile of splits",0.13960416831128136,0.8752087404907589
+pooled,"Category router, 5th percentile of splits",0.14963615578461512,0.8764274673714806
+pooled,"Category router, 5th percentile of splits",0.16038904417288952,0.8777419825017262
+pooled,"Category router, 5th percentile of splits",0.17191463758077902,0.8791509589899643
+pooled,"Category router, 5th percentile of splits",0.18426846276777184,0.8806611848509914
+pooled,"Category router, 5th percentile of splits",0.19751003665899625,0.8822799358878997
+pooled,"Category router, 5th percentile of splits",0.21170315307943646,0.8840150107446563
+pooled,"Category router, 5th percentile of splits",0.2269161900929347,0.88584577782146
+pooled,"Category router, 5th percentile of splits",0.2432224394266445,0.8878425441865064
+pooled,"Category router, 5th percentile of splits",0.26070045956800025,0.8899529075649671
+pooled,"Category router, 5th percentile of splits",0.27943445423531554,0.8922149221386105
+pooled,"Category router, 5th percentile of splits",0.29951467804536636,0.8946394855970171
+pooled,"Category router, 5th percentile of splits",0.3210378713323385,0.8971744393367841
+pooled,"Category router, 5th percentile of splits",0.34410772621296476,0.899672075221138
+pooled,"Category router, 5th percentile of splits",0.3688353861432081,0.9023726333200198
+pooled,"Category router, 5th percentile of splits",0.39533998137320503,0.9052039850946926
+pooled,"Category router, 5th percentile of splits",0.42374920288012136,0.9079026040195559
+pooled,"Category router, 5th percentile of splits",0.45419991754395433,0.9107879049896114
+pooled,"Category router, 5th percentile of splits",0.4868388275300107,0.9133938368918972
+pooled,"Category router, 5th percentile of splits",0.5218231770547584,0.9156741472889113
+pooled,"Category router, 5th percentile of splits",0.5593215099400347,0.918097497976939
+pooled,"Category router, 5th percentile of splits",0.5995144816052734,0.9201649924649014
+pooled,"Category router, 5th percentile of splits",0.6425957294096795,0.9225232331682424
+pooled,"Category router, 5th percentile of splits",0.6887728055373894,0.9241874510148789
+pooled,"Category router, 5th percentile of splits",0.7382681769199761,0.9252286281649506
+pooled,"Category router, 5th percentile of splits",0.7913202970136117,0.9272835438367218
+pooled,"Category router, 5th percentile of splits",0.8481847545943799,0.9282952381989779
+pooled,"Category router, 5th percentile of splits",0.909135505106289,0.9294510307608
+pooled,"Category router, 5th percentile of splits",0.9744661904942288,0.9294510307608
+pooled,"Category router, 5th percentile of splits",1.0444915538804262,0.9294510307608
+pooled,"Category router, 5th percentile of splits",1.1195489558998801,0.9294510307608
+pooled,"Category router, 5th percentile of splits",1.2,0.9294510307608
+pooled,"Category router, 95th percentile of splits",0.02,
+pooled,"Category router, 95th percentile of splits",0.021437204575577573,
+pooled,"Category router, 95th percentile of splits",0.022977687000758213,
+pooled,"Category router, 95th percentile of splits",0.024628868845442162,
+pooled,"Category router, 95th percentile of splits",0.02639870499524063,
+pooled,"Category router, 95th percentile of splits",0.028295721975664746,
+pooled,"Category router, 95th percentile of splits",0.030329059030299574,
+pooled,"Category router, 95th percentile of splits",0.03250851215086501,
+pooled,"Category router, 95th percentile of splits",0.034844581271287124,
+pooled,"Category router, 95th percentile of splits",0.037348520853146064,
+pooled,"Category router, 95th percentile of splits",0.040032394106205856,
+pooled,"Category router, 95th percentile of splits",0.04290913110524404,0.8659336835729821
+pooled,"Category router, 95th percentile of splits",0.0459925910831698,0.8667806305592142
+pooled,"Category router, 95th percentile of splits",0.04929762920053979,0.8676709334808
+pooled,"Category router, 95th percentile of splits",0.0528401681131469,0.8686252137740136
+pooled,"Category router, 95th percentile of splits",0.056637274682472066,0.8696480688674165
+pooled,"Category router, 95th percentile of splits",0.0607072421985667,0.8707444265618391
+pooled,"Category router, 95th percentile of splits",0.0650696785114905,0.872408337648821
+pooled,"Category router, 95th percentile of splits",0.06974560049589432,0.8738797897705971
+pooled,"Category router, 95th percentile of splits",0.07475753530384954,0.8753672764559016
+pooled,"Category router, 95th percentile of splits",0.08012962889372927,0.8771469365279846
+pooled,"Category router, 95th percentile of splits",0.08588776235799933,0.8784815541331018
+pooled,"Category router, 95th percentile of splits",0.09205967661035112,0.8795842391102644
+pooled,"Category router, 95th percentile of splits",0.09867510603288053,0.8807024248058989
+pooled,"Category router, 95th percentile of splits",0.10576592172718345,0.8815824622017095
+pooled,"Category router, 95th percentile of splits",0.11336628505950784,0.8824187426932484
+pooled,"Category router, 95th percentile of splits",0.12151281223969564,0.8832768093510337
+pooled,"Category router, 95th percentile of splits",0.1302447507268051,0.884186001249572
+pooled,"Category router, 95th percentile of splits",0.13960416831128136,0.8851605278859432
+pooled,"Category router, 95th percentile of splits",0.14963615578461512,0.8866384203470261
+pooled,"Category router, 95th percentile of splits",0.16038904417288952,0.8878670022986984
+pooled,"Category router, 95th percentile of splits",0.17191463758077902,0.8895209665992194
+pooled,"Category router, 95th percentile of splits",0.18426846276777184,0.890833972539517
+pooled,"Category router, 95th percentile of splits",0.19751003665899625,0.8922585275828357
+pooled,"Category router, 95th percentile of splits",0.21170315307943646,0.894001702321132
+pooled,"Category router, 95th percentile of splits",0.2269161900929347,0.8957990519965401
+pooled,"Category router, 95th percentile of splits",0.2432224394266445,0.8978380161031919
+pooled,"Category router, 95th percentile of splits",0.26070045956800025,0.8998722252398984
+pooled,"Category router, 95th percentile of splits",0.27943445423531554,0.9016222390028925
+pooled,"Category router, 95th percentile of splits",0.29951467804536636,0.903662965109074
+pooled,"Category router, 95th percentile of splits",0.3210378713323385,0.9058413649925812
+pooled,"Category router, 95th percentile of splits",0.34410772621296476,0.9079597680942169
+pooled,"Category router, 95th percentile of splits",0.3688353861432081,0.9109059810514307
+pooled,"Category router, 95th percentile of splits",0.39533998137320503,0.9141390287681791
+pooled,"Category router, 95th percentile of splits",0.42374920288012136,0.9167170498161674
+pooled,"Category router, 95th percentile of splits",0.45419991754395433,0.9190208435532548
+pooled,"Category router, 95th percentile of splits",0.4868388275300107,0.9215371853481872
+pooled,"Category router, 95th percentile of splits",0.5218231770547584,0.924861384787485
+pooled,"Category router, 95th percentile of splits",0.5593215099400347,0.9272597539350946
+pooled,"Category router, 95th percentile of splits",0.5995144816052734,0.9296841029283989
+pooled,"Category router, 95th percentile of splits",0.6425957294096795,0.9323505204854337
+pooled,"Category router, 95th percentile of splits",0.6887728055373894,0.9346163453677702
+pooled,"Category router, 95th percentile of splits",0.7382681769199761,0.9365455804413982
+pooled,"Category router, 95th percentile of splits",0.7913202970136117,0.9376222936994165
+pooled,"Category router, 95th percentile of splits",0.8481847545943799,0.9384855207092363
+pooled,"Category router, 95th percentile of splits",0.909135505106289,0.9397522060132499
+pooled,"Category router, 95th percentile of splits",0.9744661904942288,0.9397522060132499
+pooled,"Category router, 95th percentile of splits",1.0444915538804262,0.9397522060132499
+pooled,"Category router, 95th percentile of splits",1.1195489558998801,0.9397522060132499
+pooled,"Category router, 95th percentile of splits",1.2,0.9397522060132499
+pooled,single arm: haiku-med,0.04151606202022836,0.8597448527697926
+pooled,single arm: haiku-high,0.051406373540996246,0.8605236578354438
+pooled,single arm: sonnet-low,0.2997591871688932,0.8915217154844224
+pooled,single arm: sonnet-med,0.3341621960355368,0.8956059358247221
+pooled,single arm: opus-xhigh,1.0,0.9391637013441068

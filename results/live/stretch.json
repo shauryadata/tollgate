@@ -1,0 +1,283 @@
+{
+ "meta": {
+  "script": "experiments/live/stretch.py",
+  "written_utc": "2026-12-24T02:43:02+00:00",
+  "seconds": 28.36,
+  "git_commit": "e0c9bc2",
+  "seeds": {
+   "splits": "0..59"
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "tasks": 4967,
+ "arms": [
+  "haiku-med",
+  "haiku-high",
+  "sonnet-low",
+  "sonnet-med",
+  "opus-xhigh"
+ ],
+ "reference": "opus-xhigh",
+ "text_router": {
+  "shortest_question": 83,
+  "longest_question": 3948,
+  "rows": [
+   {
+    "router": "text",
+    "budget": 0.25,
+    "gain": {
+     "mean": 0.0071197787654349734,
+     "sd": 0.002590940661555833,
+     "p5": 0.0024611549310582237,
+     "p95": 0.010516675761068421,
+     "splits": 60
+    },
+    "over_category": {
+     "mean": 1.4505196196518132e-05,
+     "sd": 0.002887288924705691,
+     "p5": -0.004525589546567938,
+     "p95": 0.004458769886187003,
+     "splits": 60
+    }
+   },
+   {
+    "router": "text",
+    "budget": 0.5,
+    "gain": {
+     "mean": 0.011328942595668834,
+     "sd": 0.002212548115014842,
+     "p5": 0.007161673707903044,
+     "p95": 0.014312689652035865,
+     "splits": 60
+    },
+    "over_category": {
+     "mean": -0.0003674556949314493,
+     "sd": 0.002669753402599368,
+     "p5": -0.005466622186053061,
+     "p95": 0.0030271302822780324,
+     "splits": 60
+    }
+   },
+   {
+    "router": "text and category",
+    "budget": 0.25,
+    "gain": {
+     "mean": 0.008315940148802277,
+     "sd": 0.0023010609937083215,
+     "p5": 0.004567091531820583,
+     "p95": 0.012372197904384341,
+     "splits": 60
+    },
+    "over_category": {
+     "mean": 0.001210666579563822,
+     "sd": 0.0023410243217729526,
+     "p5": -0.0030335851116477077,
+     "p95": 0.0042631435103422585,
+     "splits": 60
+    }
+   },
+   {
+    "router": "text and category",
+    "budget": 0.5,
+    "gain": {
+     "mean": 0.011989172876844366,
+     "sd": 0.002367790195727709,
+     "p5": 0.007947772343246095,
+     "p95": 0.015505833123908623,
+     "splits": 60
+    },
+    "over_category": {
+     "mean": 0.00029277458624408224,
+     "sd": 0.002739474495045251,
+     "p5": -0.004320344898733008,
+     "p95": 0.003155494132670916,
+     "splits": 60
+    }
+   },
+   {
+    "router": "category",
+    "budget": 0.25,
+    "gain": {
+     "mean": 0.0071052735692384555,
+     "sd": 0.0022352623845099356,
+     "p5": 0.003692583266357602,
+     "p95": 0.010442925943957354,
+     "splits": 60
+    },
+    "over_category": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "p5": 0.0,
+     "p95": 0.0,
+     "splits": 60
+    }
+   },
+   {
+    "router": "category",
+    "budget": 0.5,
+    "gain": {
+     "mean": 0.011696398290600284,
+     "sd": 0.0019896691339985335,
+     "p5": 0.00875605389296209,
+     "p95": 0.01467031728243413,
+     "splits": 60
+    },
+    "over_category": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "p5": 0.0,
+     "p95": 0.0,
+     "splits": 60
+    }
+   }
+  ]
+ },
+ "latency": {
+  "model": [
+   {
+    "model": "claude-haiku-5-5",
+    "start_seconds": 0.579220083,
+    "tokens_per_second": 264.9687228410837,
+    "requests": 30.0,
+    "median_error": 0.08688031585825441
+   },
+   {
+    "model": "claude-opus-5-6",
+    "start_seconds": 1.037295541,
+    "tokens_per_second": 138.00468025924843,
+    "requests": 30.0,
+    "median_error": 0.09784233019248534
+   },
+   {
+    "model": "claude-sonnet-5-6",
+    "start_seconds": 0.772134125,
+    "tokens_per_second": 165.71199568733812,
+    "requests": 60.0,
+    "median_error": 0.07403136564508145
+   }
+  ],
+  "seconds_per_task": {
+   "haiku-med": 2.8307684427419146,
+   "haiku-high": 3.4451900043931287,
+   "sonnet-low": 1.683680430459406,
+   "sonnet-med": 1.8154640806317157,
+   "opus-xhigh": 3.0345901042442263
+  },
+  "rows": [
+   {
+    "budget": 0.05,
+    "time_cap_share": null,
+    "feasible": true,
+    "quality": 0.8614750074590388,
+    "cost_usd": 0.0002791000508830499,
+    "seconds": 2.192794130427114
+   },
+   {
+    "budget": 0.05,
+    "time_cap_share": 0.75,
+    "feasible": false
+   },
+   {
+    "budget": 0.05,
+    "time_cap_share": 0.5,
+    "feasible": false
+   },
+   {
+    "budget": 0.1,
+    "time_cap_share": null,
+    "feasible": true,
+    "quality": 0.8738799417266125,
+    "cost_usd": 0.0005556132418753857,
+    "seconds": 2.1913597830654443
+   },
+   {
+    "budget": 0.1,
+    "time_cap_share": 0.75,
+    "feasible": true,
+    "quality": 0.870758240517961,
+    "cost_usd": 0.0005527854430055138,
+    "seconds": 1.924147826735892
+   },
+   {
+    "budget": 0.1,
+    "time_cap_share": 0.5,
+    "feasible": false
+   },
+   {
+    "budget": 0.25,
+    "time_cap_share": null,
+    "feasible": true,
+    "quality": 0.8921444248108442,
+    "cost_usd": 0.001384987502609941,
+    "seconds": 2.227977092525189
+   },
+   {
+    "budget": 0.25,
+    "time_cap_share": 0.75,
+    "feasible": true,
+    "quality": 0.8902643779975009,
+    "cost_usd": 0.001382761351448512,
+    "seconds": 1.9151960074810013
+   },
+   {
+    "budget": 0.25,
+    "time_cap_share": 0.5,
+    "feasible": false
+   },
+   {
+    "budget": 0.5,
+    "time_cap_share": null,
+    "feasible": true,
+    "quality": 0.9173867185103217,
+    "cost_usd": 0.002769955103421418,
+    "seconds": 2.39704677263143
+   },
+   {
+    "budget": 0.5,
+    "time_cap_share": 0.75,
+    "feasible": true,
+    "quality": 0.9147794976072815,
+    "cost_usd": 0.0027657245406180948,
+    "seconds": 1.9118646613268442
+   },
+   {
+    "budget": 0.5,
+    "time_cap_share": 0.5,
+    "feasible": false
+   },
+   {
+    "budget": 1.0,
+    "time_cap_share": null,
+    "feasible": true,
+    "quality": 0.9374496134034261,
+    "cost_usd": 0.00531640250706609,
+    "seconds": 2.4858753863554015
+   },
+   {
+    "budget": 1.0,
+    "time_cap_share": 0.75,
+    "feasible": true,
+    "quality": 0.9207192028180269,
+    "cost_usd": 0.0032014909443417662,
+    "seconds": 1.90479630264143
+   },
+   {
+    "budget": 1.0,
+    "time_cap_share": 0.5,
+    "feasible": false
+   }
+  ]
+ }
+}

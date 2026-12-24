@@ -1,0 +1,611 @@
+workload,series,cost_share_of_reference,quality
+mmlu_pro,Oracle: hindsight on each task,0.02,
+mmlu_pro,Oracle: hindsight on each task,0.021437204575577573,
+mmlu_pro,Oracle: hindsight on each task,0.022977687000758213,
+mmlu_pro,Oracle: hindsight on each task,0.024628868845442162,
+mmlu_pro,Oracle: hindsight on each task,0.02639870499524063,
+mmlu_pro,Oracle: hindsight on each task,0.028295721975664746,
+mmlu_pro,Oracle: hindsight on each task,0.030329059030299574,
+mmlu_pro,Oracle: hindsight on each task,0.03250851215086501,
+mmlu_pro,Oracle: hindsight on each task,0.034844581271287124,0.8882369325134348
+mmlu_pro,Oracle: hindsight on each task,0.037348520853146064,0.90189437446878
+mmlu_pro,Oracle: hindsight on each task,0.040032394106205856,0.9098379760440162
+mmlu_pro,Oracle: hindsight on each task,0.04290913110524404,0.9160871238638907
+mmlu_pro,Oracle: hindsight on each task,0.0459925910831698,0.9214714355695014
+mmlu_pro,Oracle: hindsight on each task,0.04929762920053979,0.926006440266183
+mmlu_pro,Oracle: hindsight on each task,0.0528401681131469,0.9299667446361877
+mmlu_pro,Oracle: hindsight on each task,0.056637274682472066,0.933330426867691
+mmlu_pro,Oracle: hindsight on each task,0.0607072421985667,0.9362367517093406
+mmlu_pro,Oracle: hindsight on each task,0.0650696785114905,0.9388394510718773
+mmlu_pro,Oracle: hindsight on each task,0.06974560049589432,0.9413901850874267
+mmlu_pro,Oracle: hindsight on each task,0.07475753530384954,0.9438317070271646
+mmlu_pro,Oracle: hindsight on each task,0.08012962889372927,0.9461506215905234
+mmlu_pro,Oracle: hindsight on each task,0.08588776235799933,0.948295778209753
+mmlu_pro,Oracle: hindsight on each task,0.09205967661035112,0.9503104066666889
+mmlu_pro,Oracle: hindsight on each task,0.09867510603288053,0.9521812824693955
+mmlu_pro,Oracle: hindsight on each task,0.10576592172718345,0.9538532925505574
+mmlu_pro,Oracle: hindsight on each task,0.11336628505950784,0.9552674526522739
+mmlu_pro,Oracle: hindsight on each task,0.12151281223969564,0.9560950272423585
+mmlu_pro,Oracle: hindsight on each task,0.1302447507268051,0.95640143386809
+mmlu_pro,Oracle: hindsight on each task,0.13960416831128136,0.9565147109409904
+mmlu_pro,Oracle: hindsight on each task,0.14963615578461512,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.16038904417288952,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.17191463758077902,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.18426846276777184,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.19751003665899625,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.21170315307943646,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.2269161900929347,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.2432224394266445,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.26070045956800025,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.27943445423531554,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.29951467804536636,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.3210378713323385,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.34410772621296476,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.3688353861432081,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.39533998137320503,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.42374920288012136,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.45419991754395433,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.4868388275300107,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.5218231770547584,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.5593215099400347,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.5995144816052734,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.6425957294096795,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.6887728055373894,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.7382681769199761,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.7913202970136117,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.8481847545943799,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.909135505106289,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,0.9744661904942288,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,1.0444915538804262,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,1.1195489558998801,0.9565238095237832
+mmlu_pro,Oracle: hindsight on each task,1.2,0.9565238095237832
+mmlu_pro,Category router,0.02,
+mmlu_pro,Category router,0.021437204575577573,
+mmlu_pro,Category router,0.022977687000758213,
+mmlu_pro,Category router,0.024628868845442162,
+mmlu_pro,Category router,0.02639870499524063,
+mmlu_pro,Category router,0.028295721975664746,
+mmlu_pro,Category router,0.030329059030299574,
+mmlu_pro,Category router,0.03250851215086501,
+mmlu_pro,Category router,0.034844581271287124,
+mmlu_pro,Category router,0.037348520853146064,0.8575706163548223
+mmlu_pro,Category router,0.040032394106205856,0.8583449846712363
+mmlu_pro,Category router,0.04290913110524404,0.8591120212328115
+mmlu_pro,Category router,0.0459925910831698,0.859929805404674
+mmlu_pro,Category router,0.04929762920053979,0.8607969382293884
+mmlu_pro,Category router,0.0528401681131469,0.8617040257045422
+mmlu_pro,Category router,0.056637274682472066,0.8626568311860817
+mmlu_pro,Category router,0.0607072421985667,0.8636271666492743
+mmlu_pro,Category router,0.0650696785114905,0.864641063354737
+mmlu_pro,Category router,0.06974560049589432,0.8656745741678401
+mmlu_pro,Category router,0.07475753530384954,0.866724600413337
+mmlu_pro,Category router,0.08012962889372927,0.867746313812471
+mmlu_pro,Category router,0.08588776235799933,0.8687611897652976
+mmlu_pro,Category router,0.09205967661035112,0.8697975139896837
+mmlu_pro,Category router,0.09867510603288053,0.8708154501664214
+mmlu_pro,Category router,0.10576592172718345,0.8718139567484929
+mmlu_pro,Category router,0.11336628505950784,0.8728068220149942
+mmlu_pro,Category router,0.12151281223969564,0.873799154280686
+mmlu_pro,Category router,0.1302447507268051,0.874813705101927
+mmlu_pro,Category router,0.13960416831128136,0.8758769945148398
+mmlu_pro,Category router,0.14963615578461512,0.876993414948151
+mmlu_pro,Category router,0.16038904417288952,0.8781740375881151
+mmlu_pro,Category router,0.17191463758077902,0.8793969004317007
+mmlu_pro,Category router,0.18426846276777184,0.8806660602728172
+mmlu_pro,Category router,0.19751003665899625,0.8819968818754708
+mmlu_pro,Category router,0.21170315307943646,0.8834130433631806
+mmlu_pro,Category router,0.2269161900929347,0.884928737433397
+mmlu_pro,Category router,0.2432224394266445,0.8865360809824927
+mmlu_pro,Category router,0.26070045956800025,0.8882294403418705
+mmlu_pro,Category router,0.27943445423531554,0.8900326251298538
+mmlu_pro,Category router,0.29951467804536636,0.8919424322929681
+mmlu_pro,Category router,0.3210378713323385,0.8939623997853935
+mmlu_pro,Category router,0.34410772621296476,0.8961070873339437
+mmlu_pro,Category router,0.3688353861432081,0.8983748494721432
+mmlu_pro,Category router,0.39533998137320503,0.9007913230215515
+mmlu_pro,Category router,0.42374920288012136,0.9033707220099241
+mmlu_pro,Category router,0.45419991754395433,0.9060942173730514
+mmlu_pro,Category router,0.4868388275300107,0.9089307120561083
+mmlu_pro,Category router,0.5218231770547584,0.911862789864845
+mmlu_pro,Category router,0.5593215099400347,0.9147867644762679
+mmlu_pro,Category router,0.5995144816052734,0.9177069155671816
+mmlu_pro,Category router,0.6425957294096795,0.9205310231194875
+mmlu_pro,Category router,0.6887728055373894,0.9233143571417747
+mmlu_pro,Category router,0.7382681769199761,0.9258820021845338
+mmlu_pro,Category router,0.7913202970136117,0.9284093178376954
+mmlu_pro,Category router,0.8481847545943799,0.9308475999958845
+mmlu_pro,Category router,0.909135505106289,0.9326855383980545
+mmlu_pro,Category router,0.9744661904942288,0.9333378762588149
+mmlu_pro,Category router,1.0444915538804262,0.9334107142856333
+mmlu_pro,Category router,1.1195489558998801,0.9334107142856333
+mmlu_pro,Category router,1.2,0.9334107142856333
+mmlu_pro,Best mix of single arms,0.02,
+mmlu_pro,Best mix of single arms,0.021437204575577573,
+mmlu_pro,Best mix of single arms,0.022977687000758213,
+mmlu_pro,Best mix of single arms,0.024628868845442162,
+mmlu_pro,Best mix of single arms,0.02639870499524063,
+mmlu_pro,Best mix of single arms,0.028295721975664746,
+mmlu_pro,Best mix of single arms,0.030329059030299574,
+mmlu_pro,Best mix of single arms,0.03250851215086501,
+mmlu_pro,Best mix of single arms,0.034844581271287124,
+mmlu_pro,Best mix of single arms,0.037348520853146064,0.8568001392567326
+mmlu_pro,Best mix of single arms,0.040032394106205856,0.8572704414771649
+mmlu_pro,Best mix of single arms,0.04290913110524404,0.8577708671812535
+mmlu_pro,Best mix of single arms,0.0459925910831698,0.8582152721245678
+mmlu_pro,Best mix of single arms,0.04929762920053979,0.858654623136277
+mmlu_pro,Best mix of single arms,0.0528401681131469,0.859125546012202
+mmlu_pro,Best mix of single arms,0.056637274682472066,0.8596303095137281
+mmlu_pro,Best mix of single arms,0.0607072421985667,0.8601713454359529
+mmlu_pro,Best mix of single arms,0.0650696785114905,0.8607512603233267
+mmlu_pro,Best mix of single arms,0.06974560049589432,0.8613728480271792
+mmlu_pro,Best mix of single arms,0.07475753530384954,0.8620391031656371
+mmlu_pro,Best mix of single arms,0.08012962889372927,0.8627532355507687
+mmlu_pro,Best mix of single arms,0.08588776235799933,0.8635186856524757
+mmlu_pro,Best mix of single arms,0.09205967661035112,0.8643391411736093
+mmlu_pro,Best mix of single arms,0.09867510603288053,0.8652185548161946
+mmlu_pro,Best mix of single arms,0.10576592172718345,0.8661611633243275
+mmlu_pro,Best mix of single arms,0.11336628505950784,0.8671715078955032
+mmlu_pro,Best mix of single arms,0.12151281223969564,0.8682544560587095
+mmlu_pro,Best mix of single arms,0.1302447507268051,0.8694152251246793
+mmlu_pro,Best mix of single arms,0.13960416831128136,0.8706594073212892
+mmlu_pro,Best mix of single arms,0.14963615578461512,0.8719929967351904
+mmlu_pro,Best mix of single arms,0.16038904417288952,0.8734224181894713
+mmlu_pro,Best mix of single arms,0.17191463758077902,0.8749545581964783
+mmlu_pro,Best mix of single arms,0.18426846276777184,0.8765967981349101
+mmlu_pro,Best mix of single arms,0.19751003665899625,0.8783570498110274
+mmlu_pro,Best mix of single arms,0.21170315307943646,0.8802437935752988
+mmlu_pro,Best mix of single arms,0.2269161900929347,0.8822661191781178
+mmlu_pro,Best mix of single arms,0.2432224394266445,0.8844337695614218
+mmlu_pro,Best mix of single arms,0.26070045956800025,0.8867571877971817
+mmlu_pro,Best mix of single arms,0.27943445423531554,0.8891332879543389
+mmlu_pro,Best mix of single arms,0.29951467804536636,0.8911911574597897
+mmlu_pro,Best mix of single arms,0.3210378713323385,0.8931378763539909
+mmlu_pro,Best mix of single arms,0.34410772621296476,0.8946704991342004
+mmlu_pro,Best mix of single arms,0.3688353861432081,0.8963132565380267
+mmlu_pro,Best mix of single arms,0.39533998137320503,0.8980740628647207
+mmlu_pro,Best mix of single arms,0.42374920288012136,0.8999614011368858
+mmlu_pro,Best mix of single arms,0.45419991754395433,0.9019843639690719
+mmlu_pro,Best mix of single arms,0.4868388275300107,0.9041526973731899
+mmlu_pro,Best mix of single arms,0.5218231770547584,0.9064768477117974
+mmlu_pro,Best mix of single arms,0.5593215099400347,0.9089680120254527
+mmlu_pro,Best mix of single arms,0.5995144816052734,0.9116381919766142
+mmlu_pro,Best mix of single arms,0.6425957294096795,0.9145002516699461
+mmlu_pro,Best mix of single arms,0.6887728055373894,0.91756797962762
+mmlu_pro,Best mix of single arms,0.7382681769199761,0.9208561552181632
+mmlu_pro,Best mix of single arms,0.7913202970136117,0.9243806198589087
+mmlu_pro,Best mix of single arms,0.8481847545943799,0.9281583533350607
+mmlu_pro,Best mix of single arms,0.909135505106289,0.9322075556030749
+mmlu_pro,Best mix of single arms,0.9744661904942288,0.9365477344724407
+mmlu_pro,Best mix of single arms,1.0444915538804262,0.9382440476189667
+mmlu_pro,Best mix of single arms,1.1195489558998801,0.9382440476189667
+mmlu_pro,Best mix of single arms,1.2,0.9382440476189667
+mmlu_pro,"Category router, 5th percentile of splits",0.02,
+mmlu_pro,"Category router, 5th percentile of splits",0.021437204575577573,
+mmlu_pro,"Category router, 5th percentile of splits",0.022977687000758213,
+mmlu_pro,"Category router, 5th percentile of splits",0.024628868845442162,
+mmlu_pro,"Category router, 5th percentile of splits",0.02639870499524063,
+mmlu_pro,"Category router, 5th percentile of splits",0.028295721975664746,
+mmlu_pro,"Category router, 5th percentile of splits",0.030329059030299574,
+mmlu_pro,"Category router, 5th percentile of splits",0.03250851215086501,
+mmlu_pro,"Category router, 5th percentile of splits",0.034844581271287124,
+mmlu_pro,"Category router, 5th percentile of splits",0.037348520853146064,0.8523601308658196
+mmlu_pro,"Category router, 5th percentile of splits",0.040032394106205856,0.8529760390192991
+mmlu_pro,"Category router, 5th percentile of splits",0.04290913110524404,0.8535484143463616
+mmlu_pro,"Category router, 5th percentile of splits",0.0459925910831698,0.8541611982209365
+mmlu_pro,"Category router, 5th percentile of splits",0.04929762920053979,0.8547994116344555
+mmlu_pro,"Category router, 5th percentile of splits",0.0528401681131469,0.8554834872098798
+mmlu_pro,"Category router, 5th percentile of splits",0.056637274682472066,0.856216720612656
+mmlu_pro,"Category router, 5th percentile of splits",0.0607072421985667,0.857002644335504
+mmlu_pro,"Category router, 5th percentile of splits",0.0650696785114905,0.8578450447168786
+mmlu_pro,"Category router, 5th percentile of splits",0.06974560049589432,0.8587479801823823
+mmlu_pro,"Category router, 5th percentile of splits",0.07475753530384954,0.8597158007970096
+mmlu_pro,"Category router, 5th percentile of splits",0.08012962889372927,0.8607531692224208
+mmlu_pro,"Category router, 5th percentile of splits",0.08588776235799933,0.8618650831802103
+mmlu_pro,"Category router, 5th percentile of splits",0.09205967661035112,0.8630568995293888
+mmlu_pro,"Category router, 5th percentile of splits",0.09867510603288053,0.8641212185732665
+mmlu_pro,"Category router, 5th percentile of splits",0.10576592172718345,0.8654911183744106
+mmlu_pro,"Category router, 5th percentile of splits",0.11336628505950784,0.867005426648277
+mmlu_pro,"Category router, 5th percentile of splits",0.12151281223969564,0.8683700224283734
+mmlu_pro,"Category router, 5th percentile of splits",0.1302447507268051,0.8697929237583994
+mmlu_pro,"Category router, 5th percentile of splits",0.13960416831128136,0.870805983261005
+mmlu_pro,"Category router, 5th percentile of splits",0.14963615578461512,0.8720136203844061
+mmlu_pro,"Category router, 5th percentile of splits",0.16038904417288952,0.8730772851442156
+mmlu_pro,"Category router, 5th percentile of splits",0.17191463758077902,0.8742173850970091
+mmlu_pro,"Category router, 5th percentile of splits",0.18426846276777184,0.875422028744988
+mmlu_pro,"Category router, 5th percentile of splits",0.19751003665899625,0.8767039510610659
+mmlu_pro,"Category router, 5th percentile of splits",0.21170315307943646,0.878077992608054
+mmlu_pro,"Category router, 5th percentile of splits",0.2269161900929347,0.8795507730949602
+mmlu_pro,"Category router, 5th percentile of splits",0.2432224394266445,0.8811293879245966
+mmlu_pro,"Category router, 5th percentile of splits",0.26070045956800025,0.882830621431305
+mmlu_pro,"Category router, 5th percentile of splits",0.27943445423531554,0.8846575283984528
+mmlu_pro,"Category router, 5th percentile of splits",0.29951467804536636,0.8866989953062631
+mmlu_pro,"Category router, 5th percentile of splits",0.3210378713323385,0.8889502435502852
+mmlu_pro,"Category router, 5th percentile of splits",0.34410772621296476,0.890937297773151
+mmlu_pro,"Category router, 5th percentile of splits",0.3688353861432081,0.8933155759718302
+mmlu_pro,"Category router, 5th percentile of splits",0.39533998137320503,0.895869252448084
+mmlu_pro,"Category router, 5th percentile of splits",0.42374920288012136,0.8985603137146372
+mmlu_pro,"Category router, 5th percentile of splits",0.45419991754395433,0.9013922849384058
+mmlu_pro,"Category router, 5th percentile of splits",0.4868388275300107,0.9044034440450893
+mmlu_pro,"Category router, 5th percentile of splits",0.5218231770547584,0.9075158087197198
+mmlu_pro,"Category router, 5th percentile of splits",0.5593215099400347,0.9098640931544154
+mmlu_pro,"Category router, 5th percentile of splits",0.5995144816052734,0.9126726991107321
+mmlu_pro,"Category router, 5th percentile of splits",0.6425957294096795,0.9150834957943369
+mmlu_pro,"Category router, 5th percentile of splits",0.6887728055373894,0.9169283715096114
+mmlu_pro,"Category router, 5th percentile of splits",0.7382681769199761,0.9203084155229754
+mmlu_pro,"Category router, 5th percentile of splits",0.7913202970136117,0.9231033115951914
+mmlu_pro,"Category router, 5th percentile of splits",0.8481847545943799,0.9250961125028041
+mmlu_pro,"Category router, 5th percentile of splits",0.909135505106289,0.9263900199911955
+mmlu_pro,"Category router, 5th percentile of splits",0.9744661904942288,0.92676785714315
+mmlu_pro,"Category router, 5th percentile of splits",1.0444915538804262,0.92676785714315
+mmlu_pro,"Category router, 5th percentile of splits",1.1195489558998801,0.92676785714315
+mmlu_pro,"Category router, 5th percentile of splits",1.2,0.92676785714315
+mmlu_pro,"Category router, 95th percentile of splits",0.02,
+mmlu_pro,"Category router, 95th percentile of splits",0.021437204575577573,
+mmlu_pro,"Category router, 95th percentile of splits",0.022977687000758213,
+mmlu_pro,"Category router, 95th percentile of splits",0.024628868845442162,
+mmlu_pro,"Category router, 95th percentile of splits",0.02639870499524063,
+mmlu_pro,"Category router, 95th percentile of splits",0.028295721975664746,
+mmlu_pro,"Category router, 95th percentile of splits",0.030329059030299574,
+mmlu_pro,"Category router, 95th percentile of splits",0.03250851215086501,
+mmlu_pro,"Category router, 95th percentile of splits",0.034844581271287124,
+mmlu_pro,"Category router, 95th percentile of splits",0.037348520853146064,0.8632515843057198
+mmlu_pro,"Category router, 95th percentile of splits",0.040032394106205856,0.8638879460204311
+mmlu_pro,"Category router, 95th percentile of splits",0.04290913110524404,0.8645574757446298
+mmlu_pro,"Category router, 95th percentile of splits",0.0459925910831698,0.8652585242406464
+mmlu_pro,"Category router, 95th percentile of splits",0.04929762920053979,0.8660142623256357
+mmlu_pro,"Category router, 95th percentile of splits",0.0528401681131469,0.866815373887663
+mmlu_pro,"Category router, 95th percentile of splits",0.056637274682472066,0.8676786754607975
+mmlu_pro,"Category router, 95th percentile of splits",0.0607072421985667,0.8686040140824824
+mmlu_pro,"Category router, 95th percentile of splits",0.0650696785114905,0.8695958477492196
+mmlu_pro,"Category router, 95th percentile of splits",0.06974560049589432,0.8708782218632936
+mmlu_pro,"Category router, 95th percentile of splits",0.07475753530384954,0.8725252868786919
+mmlu_pro,"Category router, 95th percentile of splits",0.08012962889372927,0.8738241765343279
+mmlu_pro,"Category router, 95th percentile of splits",0.08588776235799933,0.8751528750663707
+mmlu_pro,"Category router, 95th percentile of splits",0.09205967661035112,0.8763804170120586
+mmlu_pro,"Category router, 95th percentile of splits",0.09867510603288053,0.8773355659104297
+mmlu_pro,"Category router, 95th percentile of splits",0.10576592172718345,0.8780981615099178
+mmlu_pro,"Category router, 95th percentile of splits",0.11336628505950784,0.8790869114097797
+mmlu_pro,"Category router, 95th percentile of splits",0.12151281223969564,0.8798947579510905
+mmlu_pro,"Category router, 95th percentile of splits",0.1302447507268051,0.8806387640586718
+mmlu_pro,"Category router, 95th percentile of splits",0.13960416831128136,0.8814362346153568
+mmlu_pro,"Category router, 95th percentile of splits",0.14963615578461512,0.8822910115886895
+mmlu_pro,"Category router, 95th percentile of splits",0.16038904417288952,0.8835780399726187
+mmlu_pro,"Category router, 95th percentile of splits",0.17191463758077902,0.8855440185780307
+mmlu_pro,"Category router, 95th percentile of splits",0.18426846276777184,0.8867033961004686
+mmlu_pro,"Category router, 95th percentile of splits",0.19751003665899625,0.8879429784399251
+mmlu_pro,"Category router, 95th percentile of splits",0.21170315307943646,0.889262859777526
+mmlu_pro,"Category router, 95th percentile of splits",0.2269161900929347,0.8906775880900077
+mmlu_pro,"Category router, 95th percentile of splits",0.2432224394266445,0.8921939791026847
+mmlu_pro,"Category router, 95th percentile of splits",0.26070045956800025,0.8938193383204506
+mmlu_pro,"Category router, 95th percentile of splits",0.27943445423531554,0.8954335969104428
+mmlu_pro,"Category router, 95th percentile of splits",0.29951467804536636,0.8974841513889764
+mmlu_pro,"Category router, 95th percentile of splits",0.3210378713323385,0.899500547768066
+mmlu_pro,"Category router, 95th percentile of splits",0.34410772621296476,0.9016492687345612
+mmlu_pro,"Category router, 95th percentile of splits",0.3688353861432081,0.9037297515918425
+mmlu_pro,"Category router, 95th percentile of splits",0.39533998137320503,0.9057153958547745
+mmlu_pro,"Category router, 95th percentile of splits",0.42374920288012136,0.9079776855476763
+mmlu_pro,"Category router, 95th percentile of splits",0.45419991754395433,0.9106833697135405
+mmlu_pro,"Category router, 95th percentile of splits",0.4868388275300107,0.9136201488388184
+mmlu_pro,"Category router, 95th percentile of splits",0.5218231770547584,0.916508575569203
+mmlu_pro,"Category router, 95th percentile of splits",0.5593215099400347,0.9188528156211724
+mmlu_pro,"Category router, 95th percentile of splits",0.5995144816052734,0.9219203328364439
+mmlu_pro,"Category router, 95th percentile of splits",0.6425957294096795,0.924926288547077
+mmlu_pro,"Category router, 95th percentile of splits",0.6887728055373894,0.9279064484205193
+mmlu_pro,"Category router, 95th percentile of splits",0.7382681769199761,0.9308706683755813
+mmlu_pro,"Category router, 95th percentile of splits",0.7913202970136117,0.9330348973719607
+mmlu_pro,"Category router, 95th percentile of splits",0.8481847545943799,0.9357024019542435
+mmlu_pro,"Category router, 95th percentile of splits",0.909135505106289,0.9379106850883951
+mmlu_pro,"Category router, 95th percentile of splits",0.9744661904942288,0.939285714286
+mmlu_pro,"Category router, 95th percentile of splits",1.0444915538804262,0.939285714286
+mmlu_pro,"Category router, 95th percentile of splits",1.1195489558998801,0.939285714286
+mmlu_pro,"Category router, 95th percentile of splits",1.2,0.939285714286
+mmlu_pro,single arm: haiku-med,0.03550211985211619,0.8565
+mmlu_pro,single arm: haiku-high,0.04381349593196851,0.85625
+mmlu_pro,single arm: sonnet-low,0.2763759659877718,0.88775
+mmlu_pro,single arm: sonnet-med,0.3141992647850972,0.89225
+mmlu_pro,single arm: opus-xhigh,1.0,0.93775
+livecodebench,Oracle: hindsight on each task,0.02,
+livecodebench,Oracle: hindsight on each task,0.021437204575577573,
+livecodebench,Oracle: hindsight on each task,0.022977687000758213,
+livecodebench,Oracle: hindsight on each task,0.024628868845442162,
+livecodebench,Oracle: hindsight on each task,0.02639870499524063,
+livecodebench,Oracle: hindsight on each task,0.028295721975664746,
+livecodebench,Oracle: hindsight on each task,0.030329059030299574,
+livecodebench,Oracle: hindsight on each task,0.03250851215086501,
+livecodebench,Oracle: hindsight on each task,0.034844581271287124,
+livecodebench,Oracle: hindsight on each task,0.037348520853146064,
+livecodebench,Oracle: hindsight on each task,0.040032394106205856,
+livecodebench,Oracle: hindsight on each task,0.04290913110524404,
+livecodebench,Oracle: hindsight on each task,0.0459925910831698,
+livecodebench,Oracle: hindsight on each task,0.04929762920053979,
+livecodebench,Oracle: hindsight on each task,0.0528401681131469,
+livecodebench,Oracle: hindsight on each task,0.056637274682472066,
+livecodebench,Oracle: hindsight on each task,0.0607072421985667,
+livecodebench,Oracle: hindsight on each task,0.0650696785114905,0.9460272050050292
+livecodebench,Oracle: hindsight on each task,0.06974560049589432,0.9514414349354061
+livecodebench,Oracle: hindsight on each task,0.07475753530384954,0.95560475167502
+livecodebench,Oracle: hindsight on each task,0.08012962889372927,0.9590059155988672
+livecodebench,Oracle: hindsight on each task,0.08588776235799933,0.9615614310277277
+livecodebench,Oracle: hindsight on each task,0.09205967661035112,0.9632732064164055
+livecodebench,Oracle: hindsight on each task,0.09867510603288053,0.9642934701982586
+livecodebench,Oracle: hindsight on each task,0.10576592172718345,0.9647594686050491
+livecodebench,Oracle: hindsight on each task,0.11336628505950784,0.9648668898978987
+livecodebench,Oracle: hindsight on each task,0.12151281223969564,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.1302447507268051,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.13960416831128136,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.14963615578461512,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.16038904417288952,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.17191463758077902,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.18426846276777184,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.19751003665899625,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.21170315307943646,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.2269161900929347,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.2432224394266445,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.26070045956800025,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.27943445423531554,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.29951467804536636,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.3210378713323385,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.34410772621296476,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.3688353861432081,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.39533998137320503,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.42374920288012136,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.45419991754395433,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.4868388275300107,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.5218231770547584,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.5593215099400347,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.5995144816052734,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.6425957294096795,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.6887728055373894,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.7382681769199761,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.7913202970136117,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.8481847545943799,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.909135505106289,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,0.9744661904942288,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,1.0444915538804262,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,1.1195489558998801,0.9648695224028174
+livecodebench,Oracle: hindsight on each task,1.2,0.9648695224028174
+livecodebench,Category router,0.02,
+livecodebench,Category router,0.021437204575577573,
+livecodebench,Category router,0.022977687000758213,
+livecodebench,Category router,0.024628868845442162,
+livecodebench,Category router,0.02639870499524063,
+livecodebench,Category router,0.028295721975664746,
+livecodebench,Category router,0.030329059030299574,
+livecodebench,Category router,0.03250851215086501,
+livecodebench,Category router,0.034844581271287124,
+livecodebench,Category router,0.037348520853146064,
+livecodebench,Category router,0.040032394106205856,
+livecodebench,Category router,0.04290913110524404,
+livecodebench,Category router,0.0459925910831698,
+livecodebench,Category router,0.04929762920053979,
+livecodebench,Category router,0.0528401681131469,
+livecodebench,Category router,0.056637274682472066,
+livecodebench,Category router,0.0607072421985667,
+livecodebench,Category router,0.0650696785114905,0.9040119205058007
+livecodebench,Category router,0.06974560049589432,0.9059888931439838
+livecodebench,Category router,0.07475753530384954,0.9074123718701428
+livecodebench,Category router,0.08012962889372927,0.9082094096474232
+livecodebench,Category router,0.08588776235799933,0.9088465845581559
+livecodebench,Category router,0.09205967661035112,0.9095295470037462
+livecodebench,Category router,0.09867510603288053,0.9102615872869246
+livecodebench,Category router,0.10576592172718345,0.9110462321523268
+livecodebench,Category router,0.11336628505950784,0.9118872617772672
+livecodebench,Category router,0.12151281223969564,0.912788727983466
+livecodebench,Category router,0.1302447507268051,0.9137549737574783
+livecodebench,Category router,0.13960416831128136,0.9147906541738675
+livecodebench,Category router,0.14963615578461512,0.9159007588219207
+livecodebench,Category router,0.16038904417288952,0.9170906358439517
+livecodebench,Category router,0.17191463758077902,0.9183660177010039
+livecodebench,Category router,0.18426846276777184,0.9197181742130022
+livecodebench,Category router,0.19751003665899625,0.921165900611424
+livecodebench,Category router,0.21170315307943646,0.9227176236305984
+livecodebench,Category router,0.2269161900929347,0.9243459942374742
+livecodebench,Category router,0.2432224394266445,0.9257941794517964
+livecodebench,Category router,0.26070045956800025,0.9270708473645135
+livecodebench,Category router,0.27943445423531554,0.9283925429816937
+livecodebench,Category router,0.29951467804536636,0.9298092159483009
+livecodebench,Category router,0.3210378713323385,0.9313109033271301
+livecodebench,Category router,0.34410772621296476,0.9326935346262267
+livecodebench,Category router,0.3688353861432081,0.9340515192581795
+livecodebench,Category router,0.39533998137320503,0.9355024456575701
+livecodebench,Category router,0.42374920288012136,0.9370576359599626
+livecodebench,Category router,0.45419991754395433,0.9387245825932795
+livecodebench,Category router,0.4868388275300107,0.9405113163930282
+livecodebench,Category router,0.5218231770547584,0.942426445292395
+livecodebench,Category router,0.5593215099400347,0.9444774005743494
+livecodebench,Category router,0.5995144816052734,0.9466409626153205
+livecodebench,Category router,0.6425957294096795,0.9486596106048779
+livecodebench,Category router,0.6887728055373894,0.9507097372371186
+livecodebench,Category router,0.7382681769199761,0.9517244406096935
+livecodebench,Category router,0.7913202970136117,0.9521965151622228
+livecodebench,Category router,0.8481847545943799,0.9527025131000971
+livecodebench,Category router,0.909135505106289,0.9530280649925831
+livecodebench,Category router,0.9744661904942288,0.9530280649925831
+livecodebench,Category router,1.0444915538804262,0.9530280649925831
+livecodebench,Category router,1.1195489558998801,0.9530280649925831
+livecodebench,Category router,1.2,0.9530280649925831
+livecodebench,Best mix of single arms,0.02,
+livecodebench,Best mix of single arms,0.021437204575577573,
+livecodebench,Best mix of single arms,0.022977687000758213,
+livecodebench,Best mix of single arms,0.024628868845442162,
+livecodebench,Best mix of single arms,0.02639870499524063,
+livecodebench,Best mix of single arms,0.028295721975664746,
+livecodebench,Best mix of single arms,0.030329059030299574,
+livecodebench,Best mix of single arms,0.03250851215086501,
+livecodebench,Best mix of single arms,0.034844581271287124,
+livecodebench,Best mix of single arms,0.037348520853146064,
+livecodebench,Best mix of single arms,0.040032394106205856,
+livecodebench,Best mix of single arms,0.04290913110524404,
+livecodebench,Best mix of single arms,0.0459925910831698,
+livecodebench,Best mix of single arms,0.04929762920053979,
+livecodebench,Best mix of single arms,0.0528401681131469,
+livecodebench,Best mix of single arms,0.056637274682472066,
+livecodebench,Best mix of single arms,0.0607072421985667,
+livecodebench,Best mix of single arms,0.0650696785114905,0.9032832687073437
+livecodebench,Best mix of single arms,0.06974560049589432,0.9072578644561493
+livecodebench,Best mix of single arms,0.07475753530384954,0.9114141510296481
+livecodebench,Best mix of single arms,0.08012962889372927,0.9129122519857161
+livecodebench,Best mix of single arms,0.08588776235799933,0.9134180985239113
+livecodebench,Best mix of single arms,0.09205967661035112,0.9139602953100684
+livecodebench,Best mix of single arms,0.09867510603288053,0.914541454481321
+livecodebench,Best mix of single arms,0.10576592172718345,0.9151643758835777
+livecodebench,Best mix of single arms,0.11336628505950784,0.9158320605603116
+livecodebench,Best mix of single arms,0.12151281223969564,0.9165477252106674
+livecodebench,Best mix of single arms,0.1302447507268051,0.9173148176865265
+livecodebench,Best mix of single arms,0.13960416831128136,0.9181370336031959
+livecodebench,Best mix of single arms,0.14963615578461512,0.919018334143743
+livecodebench,Best mix of single arms,0.16038904417288952,0.9199629651427564
+livecodebench,Best mix of single arms,0.17191463758077902,0.9209754775414705
+livecodebench,Best mix of single arms,0.18426846276777184,0.9220607493127981
+livecodebench,Best mix of single arms,0.19751003665899625,0.9232240089618998
+livecodebench,Best mix of single arms,0.21170315307943646,0.9244708607155158
+livecodebench,Best mix of single arms,0.2269161900929347,0.9258073115214002
+livecodebench,Best mix of single arms,0.2432224394266445,0.9272397999879465
+livecodebench,Best mix of single arms,0.26070045956800025,0.9287752274034221
+livecodebench,Best mix of single arms,0.27943445423531554,0.9304209909842475
+livecodebench,Best mix of single arms,0.29951467804536636,0.9321850195125067
+livecodebench,Best mix of single arms,0.3210378713323385,0.9340758115343792
+livecodebench,Best mix of single arms,0.34410772621296476,0.9361024763035165
+livecodebench,Best mix of single arms,0.3688353861432081,0.9382721422614655
+livecodebench,Best mix of single arms,0.39533998137320503,0.9395152045567046
+livecodebench,Best mix of single arms,0.42374920288012136,0.9403382817147212
+livecodebench,Best mix of single arms,0.45419991754395433,0.9412052824515692
+livecodebench,Best mix of single arms,0.4868388275300107,0.9421345860597181
+livecodebench,Best mix of single arms,0.5218231770547584,0.943130669637753
+livecodebench,Best mix of single arms,0.5593215099400347,0.9441983320095895
+livecodebench,Best mix of single arms,0.5995144816052734,0.9453427168437242
+livecodebench,Best mix of single arms,0.6425957294096795,0.9465693374338506
+livecodebench,Best mix of single arms,0.6887728055373894,0.9478841032602089
+livecodebench,Best mix of single arms,0.7382681769199761,0.94929334845964
+livecodebench,Best mix of single arms,0.7913202970136117,0.9508038623415069
+livecodebench,Best mix of single arms,0.8481847545943799,0.9524229220964993
+livecodebench,Best mix of single arms,0.909135505106289,0.9541583278558919
+livecodebench,Best mix of single arms,0.9744661904942288,0.9560184402701786
+livecodebench,Best mix of single arms,1.0444915538804262,0.9567454455933163
+livecodebench,Best mix of single arms,1.1195489558998801,0.9567454455933163
+livecodebench,Best mix of single arms,1.2,0.9567454455933163
+livecodebench,"Category router, 5th percentile of splits",0.02,
+livecodebench,"Category router, 5th percentile of splits",0.021437204575577573,
+livecodebench,"Category router, 5th percentile of splits",0.022977687000758213,
+livecodebench,"Category router, 5th percentile of splits",0.024628868845442162,
+livecodebench,"Category router, 5th percentile of splits",0.02639870499524063,
+livecodebench,"Category router, 5th percentile of splits",0.028295721975664746,
+livecodebench,"Category router, 5th percentile of splits",0.030329059030299574,
+livecodebench,"Category router, 5th percentile of splits",0.03250851215086501,
+livecodebench,"Category router, 5th percentile of splits",0.034844581271287124,
+livecodebench,"Category router, 5th percentile of splits",0.037348520853146064,
+livecodebench,"Category router, 5th percentile of splits",0.040032394106205856,
+livecodebench,"Category router, 5th percentile of splits",0.04290913110524404,
+livecodebench,"Category router, 5th percentile of splits",0.0459925910831698,
+livecodebench,"Category router, 5th percentile of splits",0.04929762920053979,
+livecodebench,"Category router, 5th percentile of splits",0.0528401681131469,
+livecodebench,"Category router, 5th percentile of splits",0.056637274682472066,
+livecodebench,"Category router, 5th percentile of splits",0.0607072421985667,
+livecodebench,"Category router, 5th percentile of splits",0.0650696785114905,0.8956208718832003
+livecodebench,"Category router, 5th percentile of splits",0.06974560049589432,0.8971579163667428
+livecodebench,"Category router, 5th percentile of splits",0.07475753530384954,0.8978635841637838
+livecodebench,"Category router, 5th percentile of splits",0.08012962889372927,0.898619961410162
+livecodebench,"Category router, 5th percentile of splits",0.08588776235799933,0.8994306920985081
+livecodebench,"Category router, 5th percentile of splits",0.09205967661035112,0.900299682079597
+livecodebench,"Category router, 5th percentile of splits",0.09867510603288053,0.9012311178795334
+livecodebench,"Category router, 5th percentile of splits",0.10576592172718345,0.9022763697279473
+livecodebench,"Category router, 5th percentile of splits",0.11336628505950784,0.9033898092761184
+livecodebench,"Category router, 5th percentile of splits",0.12151281223969564,0.9042874999031739
+livecodebench,"Category router, 5th percentile of splits",0.1302447507268051,0.9053525449047995
+livecodebench,"Category router, 5th percentile of splits",0.13960416831128136,0.9066995009407194
+livecodebench,"Category router, 5th percentile of splits",0.14963615578461512,0.907513160628554
+livecodebench,"Category router, 5th percentile of splits",0.16038904417288952,0.9083852900877046
+livecodebench,"Category router, 5th percentile of splits",0.17191463758077902,0.9093200909693148
+livecodebench,"Category router, 5th percentile of splits",0.18426846276777184,0.91032206685614
+livecodebench,"Category router, 5th percentile of splits",0.19751003665899625,0.9113960449594233
+livecodebench,"Category router, 5th percentile of splits",0.21170315307943646,0.9125471993749122
+livecodebench,"Category router, 5th percentile of splits",0.2269161900929347,0.913781076010058
+livecodebench,"Category router, 5th percentile of splits",0.2432224394266445,0.9151036193024902
+livecodebench,"Category router, 5th percentile of splits",0.26070045956800025,0.9165212008584865
+livecodebench,"Category router, 5th percentile of splits",0.27943445423531554,0.9180406501494095
+livecodebench,"Category router, 5th percentile of splits",0.29951467804536636,0.919669287413996
+livecodebench,"Category router, 5th percentile of splits",0.3210378713323385,0.9214149589250137
+livecodebench,"Category router, 5th percentile of splits",0.34410772621296476,0.9232860747901858
+livecodebench,"Category router, 5th percentile of splits",0.3688353861432081,0.9252648108827187
+livecodebench,"Category router, 5th percentile of splits",0.39533998137320503,0.9273836789294625
+livecodebench,"Category router, 5th percentile of splits",0.42374920288012136,0.9294818175870666
+livecodebench,"Category router, 5th percentile of splits",0.45419991754395433,0.9309232736798366
+livecodebench,"Category router, 5th percentile of splits",0.4868388275300107,0.9332816194761834
+livecodebench,"Category router, 5th percentile of splits",0.5218231770547584,0.9353629908851074
+livecodebench,"Category router, 5th percentile of splits",0.5593215099400347,0.9373380071740626
+livecodebench,"Category router, 5th percentile of splits",0.5995144816052734,0.9393113672715787
+livecodebench,"Category router, 5th percentile of splits",0.6425957294096795,0.9412073648245741
+livecodebench,"Category router, 5th percentile of splits",0.6887728055373894,0.9431854743868956
+livecodebench,"Category router, 5th percentile of splits",0.7382681769199761,0.943870014771
+livecodebench,"Category router, 5th percentile of splits",0.7913202970136117,0.9452732644013
+livecodebench,"Category router, 5th percentile of splits",0.8481847545943799,0.9452732644013
+livecodebench,"Category router, 5th percentile of splits",0.909135505106289,0.9452732644013
+livecodebench,"Category router, 5th percentile of splits",0.9744661904942288,0.9452732644013
+livecodebench,"Category router, 5th percentile of splits",1.0444915538804262,0.9452732644013
+livecodebench,"Category router, 5th percentile of splits",1.1195489558998801,0.9452732644013
+livecodebench,"Category router, 5th percentile of splits",1.2,0.9452732644013
+livecodebench,"Category router, 95th percentile of splits",0.02,
+livecodebench,"Category router, 95th percentile of splits",0.021437204575577573,
+livecodebench,"Category router, 95th percentile of splits",0.022977687000758213,
+livecodebench,"Category router, 95th percentile of splits",0.024628868845442162,
+livecodebench,"Category router, 95th percentile of splits",0.02639870499524063,
+livecodebench,"Category router, 95th percentile of splits",0.028295721975664746,
+livecodebench,"Category router, 95th percentile of splits",0.030329059030299574,
+livecodebench,"Category router, 95th percentile of splits",0.03250851215086501,
+livecodebench,"Category router, 95th percentile of splits",0.034844581271287124,
+livecodebench,"Category router, 95th percentile of splits",0.037348520853146064,
+livecodebench,"Category router, 95th percentile of splits",0.040032394106205856,
+livecodebench,"Category router, 95th percentile of splits",0.04290913110524404,
+livecodebench,"Category router, 95th percentile of splits",0.0459925910831698,
+livecodebench,"Category router, 95th percentile of splits",0.04929762920053979,
+livecodebench,"Category router, 95th percentile of splits",0.0528401681131469,
+livecodebench,"Category router, 95th percentile of splits",0.056637274682472066,
+livecodebench,"Category router, 95th percentile of splits",0.0607072421985667,
+livecodebench,"Category router, 95th percentile of splits",0.0650696785114905,0.9146370789927363
+livecodebench,"Category router, 95th percentile of splits",0.06974560049589432,0.9172442877267413
+livecodebench,"Category router, 95th percentile of splits",0.07475753530384954,0.9189004138910523
+livecodebench,"Category router, 95th percentile of splits",0.08012962889372927,0.9193485568212169
+livecodebench,"Category router, 95th percentile of splits",0.08588776235799933,0.9198712289678916
+livecodebench,"Category router, 95th percentile of splits",0.09205967661035112,0.9204314604546029
+livecodebench,"Category router, 95th percentile of splits",0.09867510603288053,0.9210319503041183
+livecodebench,"Category router, 95th percentile of splits",0.10576592172718345,0.9216755914915993
+livecodebench,"Category router, 95th percentile of splits",0.11336628505950784,0.9222000718501843
+livecodebench,"Category router, 95th percentile of splits",0.12151281223969564,0.9227596294915885
+livecodebench,"Category router, 95th percentile of splits",0.1302447507268051,0.9237979680404315
+livecodebench,"Category router, 95th percentile of splits",0.13960416831128136,0.9248180451575747
+livecodebench,"Category router, 95th percentile of splits",0.14963615578461512,0.9257640092122108
+livecodebench,"Category router, 95th percentile of splits",0.16038904417288952,0.9267779504602296
+livecodebench,"Category router, 95th percentile of splits",0.17191463758077902,0.9278647537582992
+livecodebench,"Category router, 95th percentile of splits",0.18426846276777184,0.9290257480462261
+livecodebench,"Category router, 95th percentile of splits",0.19751003665899625,0.9302467525241497
+livecodebench,"Category router, 95th percentile of splits",0.21170315307943646,0.9315554986631969
+livecodebench,"Category router, 95th percentile of splits",0.2269161900929347,0.9332088012790564
+livecodebench,"Category router, 95th percentile of splits",0.2432224394266445,0.9348701394893836
+livecodebench,"Category router, 95th percentile of splits",0.26070045956800025,0.9365447724016688
+livecodebench,"Category router, 95th percentile of splits",0.27943445423531554,0.9378394884632887
+livecodebench,"Category router, 95th percentile of splits",0.29951467804536636,0.9393818366862499
+livecodebench,"Category router, 95th percentile of splits",0.3210378713323385,0.9404893702624814
+livecodebench,"Category router, 95th percentile of splits",0.34410772621296476,0.9417576965177249
+livecodebench,"Category router, 95th percentile of splits",0.3688353861432081,0.9429818717001786
+livecodebench,"Category router, 95th percentile of splits",0.39533998137320503,0.9442940163913089
+livecodebench,"Category router, 95th percentile of splits",0.42374920288012136,0.9457004521001348
+livecodebench,"Category router, 95th percentile of splits",0.45419991754395433,0.9472079546007597
+livecodebench,"Category router, 95th percentile of splits",0.4868388275300107,0.9488237865759642
+livecodebench,"Category router, 95th percentile of splits",0.5218231770547584,0.9505557326065751
+livecodebench,"Category router, 95th percentile of splits",0.5593215099400347,0.9524083635071535
+livecodebench,"Category router, 95th percentile of splits",0.5995144816052734,0.9543938091456743
+livecodebench,"Category router, 95th percentile of splits",0.6425957294096795,0.9565164312587808
+livecodebench,"Category router, 95th percentile of splits",0.6887728055373894,0.958772973799891
+livecodebench,"Category router, 95th percentile of splits",0.7382681769199761,0.9603518234103687
+livecodebench,"Category router, 95th percentile of splits",0.7913202970136117,0.9607884928536392
+livecodebench,"Category router, 95th percentile of splits",0.8481847545943799,0.961595273264
+livecodebench,"Category router, 95th percentile of splits",0.909135505106289,0.961595273264
+livecodebench,"Category router, 95th percentile of splits",0.9744661904942288,0.961595273264
+livecodebench,"Category router, 95th percentile of splits",1.0444915538804262,0.961595273264
+livecodebench,"Category router, 95th percentile of splits",1.1195489558998801,0.961595273264
+livecodebench,"Category router, 95th percentile of splits",1.2,0.961595273264
+livecodebench,single arm: haiku-med,0.060918361509298316,0.8996897621509824
+livecodebench,single arm: haiku-high,0.075902665862419,0.9131334022750776
+livecodebench,single arm: sonnet-low,0.3751985990709371,0.937952430196484
+livecodebench,single arm: sonnet-med,0.3985670007332702,0.9369183040330921
+livecodebench,single arm: opus-xhigh,1.0,0.9565667011375388
