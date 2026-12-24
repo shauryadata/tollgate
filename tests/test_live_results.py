@@ -289,3 +289,37 @@ def test_every_time_out_of_the_gate_had_its_second_try():
     late = t[t["outcome"] == "time_limit"]
     failed_twice = sorted((r["task_id"], r["arm"], r["run"]) for r in again if not r["passed_the_second_time"])
     assert failed_twice == sorted(late[["task_id", "arm", "run"]].itertuples(index=False, name=None))
+
+
+# Gate 2C
+
+
+def test_the_code_of_gate_2c_was_checked_on_made_up_data():
+    found = stored("escalation_check")
+    worlds = {(r["world"], r["budget"]): r for r in found["worlds"]}
+    assert found["made_up"] and len(worlds) == 4
+    for budget in (0.25, 0.50):
+        nothing, something = worlds["nothing", budget], worlds["something", budget]
+        assert nothing["mean_gain_over_category"] < 0 and nothing["claims_a_gain"] == 0
+        assert abs(nothing["escalation_minus_category_with_probe_paid"]) < 0.002
+        assert something["mean_gain_over_category"] > 0.003 and something["claims_a_gain"] >= 0.8
+        for world in (nothing, something):  # the interval is not too narrow
+            assert world["covers_the_truth"] >= 0.9 and world["sd_of_the_resamples"] >= world["sd_of_the_estimate"]
+            control = world["quality_on_six_splits"]
+            assert abs(control["shuffled"] - control["category_probe"]) < 0.002  # what the envelope's hindsight adds
+            assert control["random"] < control["category_probe"]
+    assert all(abs(g["found"] - g["closed_form"]) < 0.002 for g in found["known"]["gain"])
+    assert found["known"]["random_escalation_largest_distance_from_the_line"] < 1e-12
+    same = found["saving"]["router_equals_mix"]
+    assert max(map(abs, same["saving"])) < 1e-9 and same["gain"] == [0] * 5
+    assert found["saving"]["one_plan_at_half_the_price"]["saving"] == pytest.approx(0.5)
+
+
+def test_the_public_tests_are_a_signal_and_hold_no_grade():
+    table = pd.read_csv(LIVE_RESULTS / "public_tests.csv")
+    assert set(table["arm"]) == {"haiku-med", "haiku-high"} and "quality" not in table.columns
+    assert not table.duplicated(["task_id", "arm", "sample_index"]).any()
+    ran = table[table["ran"]]
+    assert (ran["tests_passed"] <= ran["public_tests"]).all() and (table.loc[~table["ran"], "tests_passed"] == 0).all()
+    assert (ran["all_passed"] == (ran["tests_passed"] == ran["public_tests"])).all()
+    assert not (table["timed_out"] & table["all_passed"]).any()

@@ -1,0 +1,170 @@
+{
+ "meta": {
+  "script": "experiments/live/escalation_check.py",
+  "written_utc": "2026-12-24T21:46:55+00:00",
+  "seconds": 1313.76,
+  "git_commit": "aa0a105+uncommitted-src",
+  "seeds": {
+   "datasets": "0..19",
+   "categories": 7
+  },
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "made_up": true,
+ "datasets_per_world": 20,
+ "resamples": 40,
+ "splits_per_resample": 10,
+ "worlds": [
+  {
+   "world": "nothing",
+   "signal": 0.0,
+   "budget": 0.25,
+   "mean_gain_over_category": -0.0031154949299379677,
+   "sd_of_the_estimate": 0.0007965357082059188,
+   "sd_of_the_resamples": 0.0013498237003854252,
+   "shift": 0.0002902622985875516,
+   "covers_the_truth": 1.0,
+   "claims_a_gain": 0.0,
+   "quality_on_six_splits": {
+    "logistic": 0.8672261167146571,
+    "random": 0.8620917408062256,
+    "category_probe": 0.8674728569253033,
+    "shuffled": 0.8679960069519144,
+    "boosted": 0.8641052352275441,
+    "levels": 0.8655466321401081,
+    "two_probes": 0.8634367925563481,
+    "category": 0.8704724997274749
+   },
+   "escalation_minus_category_with_probe_paid": -0.00024674021064619023
+  },
+  {
+   "world": "nothing",
+   "signal": 0.0,
+   "budget": 0.5,
+   "mean_gain_over_category": -0.00242474242028215,
+   "sd_of_the_estimate": 0.0006370382028791108,
+   "sd_of_the_resamples": 0.0012313170775544822,
+   "shift": 0.00017922994658983233,
+   "covers_the_truth": 1.0,
+   "claims_a_gain": 0.0,
+   "quality_on_six_splits": {
+    "logistic": 0.8968449112384546,
+    "random": 0.888279483908502,
+    "category_probe": 0.896682684990976,
+    "shuffled": 0.8969849675526329,
+    "boosted": 0.8932992908141296,
+    "levels": 0.8943379839669805,
+    "two_probes": 0.8925975631884532,
+    "category": 0.899229694566735
+   },
+   "escalation_minus_category_with_probe_paid": 0.0001622262474785252
+  },
+  {
+   "world": "something",
+   "signal": 0.8,
+   "budget": 0.25,
+   "mean_gain_over_category": 0.004607344612496611,
+   "sd_of_the_estimate": 0.0013010226096521514,
+   "sd_of_the_resamples": 0.001858707061694968,
+   "shift": 0.0002894047713221933,
+   "covers_the_truth": 1.0,
+   "claims_a_gain": 0.85,
+   "quality_on_six_splits": {
+    "logistic": 0.8793181160627505,
+    "random": 0.8628875456061724,
+    "category_probe": 0.8714000873194977,
+    "shuffled": 0.8717397906684519,
+    "boosted": 0.875571041510638,
+    "levels": 0.8764056097392375,
+    "two_probes": 0.8754742166613116,
+    "category": 0.8747511324312195
+   },
+   "escalation_minus_category_with_probe_paid": 0.007918028743252759
+  },
+  {
+   "world": "something",
+   "signal": 0.8,
+   "budget": 0.5,
+   "mean_gain_over_category": 0.010146937481453455,
+   "sd_of_the_estimate": 0.0016719173494764768,
+   "sd_of_the_resamples": 0.0020477685599200666,
+   "shift": -0.0011393852643225995,
+   "covers_the_truth": 0.95,
+   "claims_a_gain": 1.0,
+   "quality_on_six_splits": {
+    "logistic": 0.9127824019670108,
+    "random": 0.8899774701607043,
+    "category_probe": 0.8982783105812256,
+    "shuffled": 0.8993142561845374,
+    "boosted": 0.907122336718155,
+    "levels": 0.9069608300105684,
+    "two_probes": 0.9089262106251114,
+    "category": 0.9008331078116439
+   },
+   "escalation_minus_category_with_probe_paid": 0.014504091385785123
+  }
+ ],
+ "known": {
+  "world": {
+   "right": [
+    0.7,
+    0.95
+   ],
+   "cost": [
+    1.0,
+    10.0
+   ],
+   "tasks": 6000
+  },
+  "datasets": 5,
+  "splits": 10,
+  "gain": [
+   {
+    "budget": 0.25,
+    "closed_form": 0.10083333333333333,
+    "found": 0.1002268803228393
+   },
+   {
+    "budget": 0.5,
+    "closed_form": 0.17388888888888887,
+    "found": 0.17440705467371334
+   }
+  ],
+  "random_escalation_largest_distance_from_the_line": 1.1102230246251565e-16
+ },
+ "saving": {
+  "router_equals_mix": {
+   "gain": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "saving": [
+    3.1086244689504383e-15,
+    0.0,
+    0.0,
+    0.0,
+    1.1102230246251565e-16
+   ]
+  },
+  "one_plan_at_half_the_price": {
+   "budget": 0.25,
+   "saving": 0.49999999999824996,
+   "mix_needs": 0.4999999999982493
+  }
+ }
+}
