@@ -1,9 +1,10 @@
 """Compare what the docs say, what configs/live.toml says, and what the API did.
 
 Each run of single requests has a file of its own: results/live/api_check.json for Gate 2A, api_check_2b.json for the
-new arm of Gate 2B, and api_check_2b_probe.json for the probe after the refusals of Dec 23. Run it before the probe for
-the prices, and after it for the accounting. Needs the free preflight report and the raw answers, both under data/live,
-and one public page: the pricing page. It sends nothing to the API and needs no key.
+new arm of Gate 2B, api_check_2b_probe.json for the probe after the refusals of Dec 23, and api_check_2c.json for the
+two Opus arms of Gate 2C. Run it before the single requests for the prices, and after them for the accounting. Needs
+the free preflight report and the raw answers, both under data/live, and one public page: the pricing page. It sends
+nothing to the API and needs no key.
 """
 
 import urllib.request
@@ -19,7 +20,8 @@ from tollgate.live.store import Store
 from tollgate.results import Run
 
 PAGE = "https://platform.claude.com/docs/en/about-claude/pricing.md"
-RUN, OUT = "cprobe", "live/api_check_2b_probe"  # earlier: smoke and bsmoke, whose files are finished
+# The single requests of the active gate and their file. Earlier: smoke and bsmoke, whose files are finished.
+RUNS = {"2B": ("cprobe", "live/api_check_2b_probe"), "2C": ("dsmoke", "live/api_check_2c")}
 NAMES = {"claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-6": "Claude Sonnet 5.6",
          "claude-opus-5-6": "Claude Opus 5.6"}
 
@@ -67,8 +69,9 @@ def smoke(config, store: Store, report: dict, run: str) -> list[dict]:
 def main() -> None:
     run = Run(__file__)
     config, report = load_config(), load_report()
+    name, out = RUNS[config.caps["gate"]]
     page = prices(config)
-    rows = smoke(config, Store(config.caps["gate"]), report, RUN)
+    rows = smoke(config, Store(config.caps["gate"]), report, name)
     t = pd.DataFrame(rows)
     checks = {"models_accept_every_arm": not report["problems"],
               "prices_equal_the_page": all(m["equal"] for m in page["models"].values())}
@@ -76,7 +79,7 @@ def main() -> None:
         off = t["arm"].map(lambda a: config.arms[a].thinking == "disabled")
         gap = (t["count_tokens_said"] - t["input_tokens"]).abs() / t["input_tokens"]
         checks |= {
-            "every_arm_answered": set(t["arm"]) == set(config.runs[RUN].arms),
+            "every_arm_answered": set(t["arm"]) == set(config.runs[name].arms),
             "no_thinking_when_disabled": bool((t.loc[off, "thinking_tokens"].fillna(0) == 0).all()),
             "cache_fields_are_zero": bool((t["cache_tokens"] == 0).all()),
             "count_tokens_within_5_percent": bool((gap <= 0.05).all()),
@@ -84,9 +87,9 @@ def main() -> None:
         }
         print(t.drop(columns=["task_id", "service_tier"]).to_string(index=False))
         print(f"largest gap between count_tokens and the bill: {gap.max():.2%}, total ${t['ledger_usd'].sum():.4f}")
-    for name, ok in checks.items():
-        print(f"{'ok  ' if ok else 'FAIL'} {name}")
-    run.write(OUT, {
+    for check, ok in checks.items():
+        print(f"{'ok  ' if ok else 'FAIL'} {check}")
+    run.write(out, {
         "api_version": report["api_version"], "preflight_utc": report["checked_at"], "all_ok": all(checks.values()),
         "checks": checks, "models": report["models"], "prices": page, "smoke": rows,
         "largest_count_tokens_gap": float(gap.max()) if len(t) else None})

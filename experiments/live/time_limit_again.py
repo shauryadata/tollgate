@@ -5,9 +5,14 @@ Claude's. A machine that swaps can turn a pass into a time-out, and never a time
 was stopped by the limit since Gate 2A is graded again with the same grader and the same 6 seconds, one container at a
 time. The rule is the same for the bank and for every arm. The new result is appended to the record, where the last one
 counts. The first one stays in the file. Writes results/live/time_limit_again.json.
+
+    python experiments/live/time_limit_again.py        Gate 2B: the bank's answers and Claude's
+    python experiments/live/time_limit_again.py 2C     the answers of Gate 2C, by the same rule, into
+                                                       results/live/time_limit_again_2c.json
 """
 
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -58,13 +63,13 @@ def of_the_bank() -> dict:
                      "seconds": r["solution_seconds"], "bank": int(bank[t, m])} for (t, m), r in done.items()])
 
 
-def of_claude() -> dict:
-    """The same for Claude's answers. The grades table is brought in line with the record afterwards."""
-    store, config = Store("2B"), load_config()
+def of_claude(gate: str = "2B") -> dict:
+    """The same for Claude's answers of one gate. The grades table is brought in line with the record afterwards."""
+    store, config = Store(gate), load_config()
     built = tables.build(config, store)
     finals = final_answers(config, built["requests"], built["responses"]).set_index("request_id", drop=False)
     stopped = [(t, a) for t, a in stopped_by_the_limit([json.loads(x) for x in record_file(
-        store).read_text().splitlines()]) if finals.at[a, "gate"] == "2B"]
+        store).read_text().splitlines()]) if a in finals.index and finals.at[a, "gate"] == gate]
     texts = answer_texts(store, finals[finals["request_id"].isin([a for _, a in stopped])].reset_index(drop=True))
     done = repeat(record_file(store), stopped, {(t, a): texts[a] for t, a in stopped})
     outcome = {a: to_grade(r).outcome for (_, a), r in done.items()}
@@ -78,13 +83,17 @@ def of_claude() -> dict:
                      "seconds": r["solution_seconds"]} for (t, a), r in done.items()])
 
 
-def main() -> None:
+def main(gate: str = "2B") -> None:
     run = Run(__file__)
-    found = {"seconds_per_test": TIMEOUT_SECONDS, "bank": of_the_bank(), "claude": of_claude()}
-    run.write("live/time_limit_again", found)
-    for name in ("bank", "claude"):
+    if gate == "2B":
+        found = {"seconds_per_test": TIMEOUT_SECONDS, "bank": of_the_bank(), "claude": of_claude()}
+        run.write("live/time_limit_again", found)
+    else:
+        found = {"seconds_per_test": TIMEOUT_SECONDS, "gate": gate, "claude": of_claude(gate)}
+        run.write(f"live/time_limit_again_{gate.lower()}", found)
+    for name in (n for n in ("bank", "claude") if n in found):
         print(f"{name}: {found[name]['passed_the_second_time']} of {found[name]['answers']} passed the second time")
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])
