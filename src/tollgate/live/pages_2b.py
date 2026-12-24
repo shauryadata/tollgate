@@ -178,13 +178,16 @@ def learning() -> Table:
 
 
 def precision() -> Table:
-    found = results.read(R)["precision"]
+    found, rest = results.read(R)["precision"], results.read(E)["price_of_the_rest"]
     cell = {(r["mmlu_pro_tasks"], r["budget"]): r for r in found}
     rows = [[f"{integer(n)}{', expected' if cell[n, 0.25]['expected'] else ''}",
-             *(f"{points(cell[n, b]['half_width'], '')} points" for b in (0.25, 0.5))]
-            for n in sorted({r["mmlu_pro_tasks"] for r in found})]
+             *(f"{points(cell[n, b]['half_width'], '')} points" for b in (0.25, 0.5)),
+             f"{cents(rest['usd_for_the_rest'])} for {integer(rest['tasks_left'])} more tasks on five arms"
+             if cell[n, 0.25]["expected"] else "nothing, they are bought"] for n in sorted(
+                 {r["mmlu_pro_tasks"] for r in found})]
     return ("Half the width of the headline's interval, by the number of MMLU-Pro tasks", rows_table(
-        ["MMLU-Pro tasks", "At 25%", "At 50%"], rows), f"`{R}` `precision`. All coding tasks are in every row")
+        ["MMLU-Pro tasks", "At 25%", "At 50%", "What it would still cost"], rows),
+        f"`{R}` `precision`, `{E}` `price_of_the_rest`. All coding tasks are in every row")
 
 
 def curse(workload: str = "pooled") -> Table:
@@ -274,6 +277,18 @@ def refused_by_category() -> Table:
             for c in dict.fromkeys(r["category"] for r in found)]
     return ("Refused in block 1 by subject, the bank's MMLU-Pro prompt", rows_table(
         ["Subject", "Questions", *(f"`{a}`" for a in order)], rows), f"`{file}` `block_1_by_category`")
+
+
+def refused_since() -> Table:
+    file = "live/refusals_since"
+    rows = []
+    for r in results.read(file)["tasks"]:
+        refused, answered = ([f"`{a}`" for a in dict.fromkeys(x["arm"] for x in r[k])] for k in ("refused", "answered"))
+        nobody = "no arm" if len(refused) > 1 else "no other arm was asked"
+        rows.append([f"`{r['task_id']}`", r["subset"], ", ".join(f"`{c}`" for c in r["categories"]),
+                     ", ".join(refused), ", ".join(answered) or nobody])
+    return ("Refused since the new prompt, task by task", rows_table(
+        ["Task", "Subject or level", "The API's category", "Refused", "Answered"], rows), f"`{file}` `tasks`")
 
 
 def prompts() -> Table:
@@ -402,8 +417,8 @@ def calibration() -> Table:
 # In the order of the page. The report takes some of them by name.
 TABLES = {
     "headline": headline, "spend": spend, "stop rule": stop_rule, "checks": checks, "parity": parity,
-    "refusals": refusals, "refused by category": refused_by_category, "prompts": prompts, "retired arms": retired_arms,
-    "without thinking": without_thinking,
+    "refusals": refusals, "refused by category": refused_by_category, "refused since": refused_since,
+    "prompts": prompts, "retired arms": retired_arms, "without thinking": without_thinking,
     "calibration": calibration, "pooled arms": lambda: single_arms("pooled"),
     "mmlu arms": lambda: single_arms("mmlu_pro"), "code arms": lambda: single_arms("livecodebench"),
     "bank models": bank_models, "claude5": lambda: frontier("claude5", "60_splits"),

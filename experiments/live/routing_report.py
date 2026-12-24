@@ -15,7 +15,7 @@ from tollgate.live import analysis as A
 from tollgate.live import evaluation as E
 from tollgate.live.config import LIVE_RESULTS, load_config
 from tollgate.live.report import arm_row, spend_summary
-from tollgate.live.routing import RESAMPLE_SPLITS, Question
+from tollgate.live.routing import RESAMPLE_SPLITS, WORKLOADS, Question
 from tollgate.results import Run
 
 BANK_AT = 0.5  # Gate 1 gives the bank's gain at half the reference's cost
@@ -42,6 +42,7 @@ def evaluation(data: dict, cap: float) -> dict:
         "noise": E.noise(answers), "by_category": E.by_category(t),
         "token_limit": None if data["again"] is None else E.token_limit(first, data["again"], planned),
         "calibration": calibration(answers), "spend": spend_summary(data["spend"], data["plans"], cap),
+        "price_of_the_rest": E.price_of_the_rest(data["spend"], planned["mmlu_pro"]),
         "refusals": E.refusals(data["scores"]), "prompts": E.prompts_compared(data["scores"]),
         "retired_arms": E.retired_arms(data["scores"]),
         "refused_without_thinking": E.refused_without_thinking(data["scores"]),
@@ -92,8 +93,9 @@ def routing(data: dict, resamples: int = A.RESAMPLES, workers: int = 5) -> dict:
         q = Question(menu, "category", E.workloads(menu)[0])
         sensitivity += [{"variant": "the_banks_own_scores", "menu": menu, "workload": q.workload,
                          "protocol": "60_splits", **r} for r in A.headline_of(theirs["eval"], q, **options)]
-    sensitivity += [{"variant": "shuffled_categories", "menu": "claude5", "workload": "pooled",
-                     "protocol": "60_splits", **r} for r in A.shuffled_control(ev)]
+    # On the pooled workload the shuffled labels still tell the families apart. With one family they tell nothing.
+    sensitivity += [{"variant": "shuffled_categories", "menu": "claude5", "workload": w, "protocol": "60_splits", **r}
+                    for w in WORKLOADS for r in A.shuffled_control(ev, Question("claude5", "category", w))]
 
     first, second, counts = E.two_answers(answers, bank)
     gate_1 = json.loads((results.RESULTS / "bank.json").read_text())["sixty_splits"]

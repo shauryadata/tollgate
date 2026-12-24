@@ -23,8 +23,10 @@ FAMILY_ROUTER, ROUTER, ORACLE, MIX = *S.SERIES[:3], S.INK_2
 REFERENCE = "opus-xhigh"
 HALO = {"path_effects": [withStroke(linewidth=2.6, foreground="white")], "zorder": 6}  # a name may cross a line
 # Where the name of an arm sits next to its point: offset in points, then alignment.
-BESIDE = {"haiku-med": (8, -7, "left"), "haiku-high": (8, -7, "left"),
+BESIDE = {"haiku-med": (-8, 0, "right"), "haiku-high": (7, -10, "left"),
           "sonnet-low": (-7, 9, "right"), "sonnet-med": (8, -9, "left"), "opus-xhigh": (-2, 10, "center")}
+# Where that place is taken by a line in one panel.
+ELSEWHERE = {("pooled", "sonnet-low"): (5, -20, "left"), ("livecodebench", "haiku-high"): (-7, 8, "right")}
 
 
 def ticks(ax, values, fmt, axis="x"):
@@ -69,7 +71,7 @@ def frontier_panel(ax, routing: dict, evaluation: dict, workload: str) -> list[d
         if a["option"] in BESIDE:
             x, y = a["cost_share_of_reference"], a["quality"]["share"]
             S.dot(ax, x, y, S.CONTEXT, size=46, zorder=5)
-            dx, dy, ha = BESIDE[a["option"]]
+            dx, dy, ha = ELSEWHERE.get((workload, a["option"]), BESIDE[a["option"]])
             S.note(ax, x, y, a["option"], xytext=(dx, dy), textcoords="offset points", ha=ha, fontsize=10, **HALO)
             rows.append({"workload": workload, "series": f"single arm: {a['option']}", "cost_share_of_reference": x,
                          "quality": y})
@@ -96,7 +98,7 @@ def frontier_pooled(evaluation: dict, routing: dict) -> None:
     gain, i = head["gain"], head["gain_interval"]
     ax.plot([0.25, 0.25], [head["mix"], head["quality"]], color=S.INK, lw=1.6, solid_capstyle="butt", zorder=4)
     S.note(ax, 0.25, head["mix"], f"at 25%: {100 * gain:+.1f} points\n[{100 * i['low']:.1f}, {100 * i['high']:.1f}]",
-           xytext=(6, -20), textcoords="offset points", va="top", color=S.INK, **HALO)
+           xytext=(6, -27), textcoords="offset points", va="top", color=S.INK, **HALO)
     ax.set_ylabel("Quality (share correct) on held-out tasks")
     ax.set_title("Pooled workload: router against the best mix, five Claude arms")
     frontier_legend(fig, ax, routing)
@@ -128,14 +130,14 @@ def effort(evaluation: dict, routing: dict) -> None:
                 q = a["quality"]
                 ax.plot([a["cost_usd"]] * 2, [q["low"], q["high"]], color=S.SERIES[index], lw=1.1, alpha=0.7, zorder=2)
                 S.dot(ax, a["cost_usd"], q["share"], S.SERIES[index], S.MARKERS[index], size=70)
-                left = a["option"] == "sonnet-low"
-                S.note(ax, a["cost_usd"], q["share"], a["option"], xytext=(-9 if left else 9, 0 if index else -9),
+                left = a is mine[0] and len(mine) > 1  # the cheaper arm of a model
+                S.note(ax, a["cost_usd"], q["share"], a["option"], xytext=(-9 if left else 9, 0),
                        textcoords="offset points", ha="right" if left else "left", color=S.INK, **HALO)
                 rows.append({"family": family, "model": model, "arm": a["option"], "mean_cost_usd": a["cost_usd"],
                              "quality": q["share"], "quality_low": q["low"], "quality_high": q["high"]})
         ax.set_xscale("log")
         costs = [r["mean_cost_usd"] for r in rows if r["family"] == family]
-        ax.set_xlim(min(costs) / 1.6, max(costs) * 3.2)
+        ax.set_xlim(min(costs) / 2.4, max(costs) * 3.2)
         ticks(ax, [3e-4, 1e-3, 3e-3, 0.01, 0.03], lambda v, _: f"${v:g}")
         quality_axis(ax)
         ax.set_xlabel("Mean list cost per task, log scale")
@@ -149,7 +151,7 @@ def effort(evaluation: dict, routing: dict) -> None:
 
 
 def category_heatmap(evaluation: dict, routing: dict) -> None:
-    """Quality of every arm in each category, and which arm the router sends most of the category to at 25%."""
+    """Quality of every arm in each category, and which arm gets the largest part of it from the router at 25%."""
     table = pd.DataFrame([{"category": r["category"], "arm": r["arm"], "tasks": r["tasks"],
                            "quality": r["quality"]["share"], "mean_cost_usd": r["cost_usd"]}
                           for r in evaluation["by_category"]])
@@ -184,7 +186,7 @@ def category_heatmap(evaluation: dict, routing: dict) -> None:
     bar.outline.set_visible(False)
     S.percent_axis(bar.ax)
     fig.legend(handles=[Patch(fill=False, edgecolor=ROUTER, lw=2,
-                              label="Where the router sends most of the category at 25% of the reference's cost")],
+                              label="Gets the largest part of the category at 25% of the reference's cost")],
                loc="outside lower center")
     table["router_pick_at_25pct"] = [chosen.get(c, {}).get("arm") == a
                                      for c, a in zip(table["category"], table["arm"], strict=True)]
@@ -228,8 +230,9 @@ def oracle_two_samples(evaluation: dict, routing: dict) -> None:
     for policy, scored, label, color, style, marker in lines:
         r = pick(mine, policy=policy)
         x, y = [v["budget"] for v in r], [v[scored] for v in r]
-        ax.plot(x, y, color=color, ls=style, marker=marker, markeredgecolor="white", label=label,
-                lw=2.2 if policy != "mix" else 1.6, zorder=3)
+        face = {"markerfacecolor": "white", "markeredgecolor": color} if style == "--" else {"markeredgecolor": "white"}
+        ax.plot(x, y, color=color, ls=style, marker=marker, label=label, lw=2.2 if policy != "mix" else 1.6, zorder=3,
+                **face)
         rows += [{"policy": policy, "scored_on": scored, "budget": a, "quality": b} for a, b in zip(x, y, strict=True)]
     ax.set_xscale("log")
     ticks(ax, sorted({r["budget"] for r in mine}), share)
@@ -238,7 +241,7 @@ def oracle_two_samples(evaluation: dict, routing: dict) -> None:
     ax.set_ylabel("Quality (share correct)")
     n = routing["two_samples"]["tasks"]
     ax.set_title(f"The oracle's luck: {n['cal'] + n['eval']:,} tasks that every arm answered twice")
-    fig.legend(loc="outside lower center", ncols=2, fontsize=10.5)
+    fig.legend(loc="outside lower center", ncols=2, fontsize=10.5, handlelength=3.4)
     S.save(fig, "live/oracle_two_samples", pd.DataFrame(rows))
 
 

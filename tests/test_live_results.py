@@ -268,3 +268,24 @@ def test_the_refusals_of_block_1_are_counted_and_our_requests_had_not_changed():
         r["refused"] for r in b1 if r["family"] == "mmlu_pro")
     # What the API says about a refusal is Anthropic's own text. No model answer is stored.
     assert all("Terms of Service" in x for x in found["what_the_api_says"])
+
+
+def test_what_was_refused_since_the_new_prompt_agrees_with_the_score_tables():
+    found, t = stored("refusals_since"), pd.concat([built("eval_scores"), built("eval_token_limit")])
+    t = t[t["run"].isin(found["runs"])]
+    refused = t[t["outcome"] == "refused"]
+    for r in found["by_prompt"]:
+        mine = t[(t["family"] == r["family"]) & (t["prompt"] == r["prompt"])]
+        assert (r["requests"], r["refused"]) == (len(mine), (mine["outcome"] == "refused").sum())
+        assert sum(r["categories"].values()) == r["refused"]
+    assert sorted((r["task_id"], x["arm"], x["run"]) for r in found["tasks"] for x in r["refused"]) == sorted(
+        refused[["task_id", "arm", "run"]].itertuples(index=False, name=None))
+    assert found["billed_usd"] == pytest.approx(refused["billed_cost_usd"].sum())
+
+
+def test_every_time_out_of_the_gate_had_its_second_try():
+    again = stored("time_limit_again")["claude"]["rows"]
+    t = pd.concat([built("eval_scores"), built("eval_token_limit")])
+    late = t[t["outcome"] == "time_limit"]
+    failed_twice = sorted((r["task_id"], r["arm"], r["run"]) for r in again if not r["passed_the_second_time"])
+    assert failed_twice == sorted(late[["task_id", "arm", "run"]].itertuples(index=False, name=None))

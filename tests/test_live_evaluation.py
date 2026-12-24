@@ -241,3 +241,11 @@ def test_the_committed_flags_split_into_text_rules_and_gate_2a_findings():
     by_text, from_answers = E.load_flags()
     assert from_answers == {"mmlu_pro:3725", "livecodebench:arc188_c"} and len(by_text) == 24
     assert not by_text & from_answers
+
+
+def test_the_rest_of_mmlu_pro_is_priced_from_what_the_main_run_paid():
+    spend = pd.DataFrame({"run": ["c1", "c1", "c1", "c2"], "billed_usd": [3.0, 1.0, 100.0, 50.0],
+                          "family": ["mmlu_pro", "mmlu_pro", "livecodebench", "mmlu_pro"]})
+    found = E.price_of_the_rest(spend, 4000)
+    assert (found["tasks_bought"], found["tasks_left"], found["billed_usd"]) == (4000, 11904 - 4000, 4)
+    assert found["usd_for_the_rest"] == pytest.approx(4 / 4000 * 7904)

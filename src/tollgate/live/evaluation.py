@@ -294,3 +294,11 @@ def token_limit(first: pd.DataFrame, again: pd.DataFrame, planned: dict[str, int
                         "output_tokens_mean": float(mine["output_tokens"].mean()) if len(mine) else None,
                         "list_cost_usd": float(mine["list_cost_usd"].sum())})
     return out
+
+
+def price_of_the_rest(spend: pd.DataFrame, bought: int, run: str = "c1", family: str = "mmlu_pro") -> dict:
+    """What the bank's other tasks of a family would cost on the same arms, at the mean price paid in this run."""
+    paid = float(spend.loc[(spend["run"] == run) & (spend["family"] == family), "billed_usd"].sum())
+    left = FAMILY_SIZE[family] - bought
+    return {"family": family, "tasks_bought": bought, "tasks_left": left, "billed_usd": paid,
+            "usd_for_the_rest": paid / bought * left}
