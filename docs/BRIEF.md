@@ -1,6 +1,6 @@
 # Tollgate: project brief
 
-Working name, easy to change. Owner: Shauryaditya Singh (GitHub `shauryadata`). Written Dec 12, 2026. Updated Dec 23, 2026, during Gate 2B.
+Working name, easy to change. Owner: Shauryaditya Singh (GitHub `shauryadata`). Written Dec 12, 2026. Updated Dec 24, 2026, after Gate 2B.
 
 This brief is the source of truth for every Claude Code session on this project. Each session runs one gate from a separate gate prompt. Read this brief in full before starting any gate.
 
@@ -53,6 +53,22 @@ Gate 2A built the live harness and ran a pilot on the bank's calibration tasks (
 
 The bank's MMLU-Pro prompt shows five worked examples and ends with "Let's think step by step". On Dec 22 Claude answered it (2 refusals in 1,280 requests). On Dec 23 Anthropic's safeguards refused 759 of 2,250 such requests with the category `reasoning_extraction`: 76% on Opus 5.6, 44% to 70% on Sonnet 5.6. The requests had not changed. The record is `results/live/refusal_check.json`. The rule that came out of it is under "Requests to a model" below.
 
+### Evidence after Gate 2B (Dec 23, 2026)
+
+Gate 2B ran five Claude arms on 4,000 MMLU-Pro and 967 LiveCodeBench evaluation tasks and did the routing analysis (commit `905f14b`). Every value and its results key is in `docs/live/NUMBERS.md`. The full account is in `docs/gates/GATE-2B-REPORT.md`. An independent review on Dec 24 rebuilt the single-arm table exactly and derived the headline again with separate code.
+
+- Spend: 27,187 answers for $42.24, under a $70 cap. 10 refusals after the prompt change.
+- Single arms, pooled quality and list cost per task: `haiku-med` 86.0% at $0.000230, `haiku-high` 86.1% at $0.000284, `sonnet-low` 89.2% at $0.00166, `sonnet-med` 89.6% at $0.00185, `opus-xhigh` 93.9% at $0.00553.
+- **The headline.** The category router beats the best mix of single arms by 0.7 points at 25% of Opus's cost (95% interval 0.2 to 1.2) and by 1.2 points at 50% (0.6 to 1.7). At 100% it loses 0.5 points. The family router alone gains 0.5 and 0.6. Lead with the first number and its interval.
+- The gain comes from sending the two families to different arms. Inside MMLU-Pro alone it is 0.2 points (-0.3 to 0.7). Inside LiveCodeBench the router never beats the mix.
+- Effort changed the price of Haiku and Sonnet by 6% to 25% and not their quality.
+- The answer-only prompt cut cost to 15% to 34% of the old prompt's cost on the calibration tasks. Quality moved by 0.4 to 2.3 points, inside the noise.
+- The oracle reaches 96.1% on its own answers and 91.0% on second answers. Scored on second answers it still beats the best mix by 5.9 points at 10% and 3.1 points at 25%.
+- Asked twice, an arm changed between right and wrong on 5.3% (`haiku-med`) down to 1.8% (`opus-xhigh`) of the MMLU-Pro tasks.
+- A router that reads the question's text does no better than the category router. A cap on latency costs almost nothing up to a 50% budget.
+
+What this means. Routing among current Claude arms on these two benchmarks gives a real and small gain. The prompt and the effort level moved cost far more. Never present the routing gain as larger than it is.
+
 ### Optimizer checks from the feasibility test
 
 Optimizer checks on 3,000 queries by 11 models: the LP optimum equals the dual bound, the budget's shadow price equals the bisection price, at most one query is split, and a projected subgradient method reaches the optimum within 1e-8 in 400 iterations. With ridge predictions the plan promised quality 0.78 and delivered 0.67 (the optimizer's curse).
@@ -104,6 +120,8 @@ Course vocabulary to keep in view for the slide deck: modeling, feasible set, co
 - Results files are the only source of numbers. Keep a provenance trail: every reported number names its file and key.
 - Fit on training data only. Score on held-out data only. Fixed seeds, recorded in results.
 - State uncertainty (bootstrap intervals or spread across splits) next to headline numbers.
+- A number, a metric, or a check that is added after its results were known is marked as such wherever it appears.
+- Do not pick the best of several variants after seeing their results and report it as the result. Name the primary variant in the plan.
 
 **Data safety**
 - Datasets never go into git. Download scripts fetch them, with checksums where files are fixed.
@@ -171,7 +189,7 @@ tollgate/
   figures/     committed PNG plus the CSV behind each figure
 ```
 
-Gate 2 adds `configs/`, `src/tollgate/live/`, `experiments/live/`, `results/live/`, and `infra/`. Later gates add `pipelines/` (Airflow), `warehouse/` (dbt), `service/` (FastAPI), and `dashboards/`.
+Gate 2 adds `configs/`, `src/tollgate/live/`, `experiments/live/`, `results/live/`, and `infra/`. Gate 2C adds `mlruns/`, which is git-ignored. Later gates add `pipelines/` (Airflow), `warehouse/` (dbt), `service/` (FastAPI), and `dashboards/`.
 
 ## 6. Gate roadmap
 
@@ -181,9 +199,10 @@ Each later gate gets its own prompt, written after the previous gate's report is
 |---|---|---|
 | 1 | Done (commit `7578971`). Optimization core, validation, figures, EE 608 code package | NumPy, SciPy (HiGHS), CVXPY, pytest |
 | 2A | Done (commit `9f8da8a`). Live evaluation harness on the Anthropic API. Arms are (model, effort) pairs on Haiku 5.5, Sonnet 5.6, and Opus 5.6. Spend guard, graders verified against the response bank, a pilot on the calibration tasks, and a costed plan | Anthropic API, Batch API, LLM evaluation, Docker |
-| 2B | Full live run on 1,500 MMLU-Pro and all 967 LiveCodeBench evaluation tasks, then the routing analysis on live data. Since Dec 23 the MMLU-Pro questions use this project's own answer-only prompt, so the bank's models are compared on coding only | The same, plus the Gate 1 optimizer on new data |
+| 2B | Done (commit `905f14b`). Full live run of five arms on 4,000 MMLU-Pro and all 967 LiveCodeBench evaluation tasks, then the routing analysis on live data. Since Dec 23 the MMLU-Pro questions use this project's own answer-only prompt, so the bank's models are compared on coding only | The same, plus the Gate 1 optimizer on new data |
+| 2C | Opus at lower effort on the same tasks, the routing gain restated as cost at equal quality, and a test of escalation from the cheap call's own signals. It takes over the predictor work that was planned for Gate 4 | The same, plus scikit-learn, MLflow, calibration |
 | 3 | Warehouse and data models: DuckDB locally, Databricks Free Edition as primary, Snowflake trial as second target | dbt, Databricks, Snowflake, SQL tests |
-| 4 | Better quality predictor with tracked experiments and conformal lower bounds, to close the oracle gap | MLflow, embeddings, calibration |
+| 4 | Moved into Gate 2C. What is left here, if anything, is decided from 2C's report | MLflow, embeddings, calibration |
 | 5 | Scheduled daily pipeline: evaluate, load, model, retrain, re-solve, publish policy | Airflow, Docker |
 | 6 | Routing API with a latency constraint, container, CI/CD, deployment | FastAPI, Docker, GitHub Actions, AWS |
 | 7 | Randomized test of optimized policy against baseline, plus dashboard | A/B testing, Power BI |
