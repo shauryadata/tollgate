@@ -21,3 +21,6 @@ dist/
 EE608_FinalProject_*.zip
 
 .DS_Store
+
+# MLflow runs of Gate 2C, part C. A small export is in results/live/escalation_runs.csv
+mlruns/

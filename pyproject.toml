@@ -19,6 +19,13 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest==9.2.0", "ruff==0.17.7"]
+tracking = [
+    "mlflow==3.18.2",
+]
+
+# `make setup` installs both groups, so the tracking of Gate 2C, part C, runs without a second step.
+[tool.uv]
+default-groups = ["dev", "tracking"]
 
 [build-system]
 requires = ["hatchling"]
