@@ -52,6 +52,19 @@ def _check(tests) -> list[dict]:
     return tests
 
 
+def public_sample(evaluation: dict) -> tuple[str, int]:
+    """The same for the public tests alone, which the task's own prompt shows. The private field is not decoded.
+
+    Gate 2C runs them on a probe's code as a signal. They are never a grade.
+    """
+    tests = _check(json.loads(evaluation["public_test_cases"]))
+    if not tests:
+        raise BadTestCases("the task shows no public test")
+    sample = {"inputs": [t["input"] for t in tests], "outputs": [t["output"] for t in tests],
+              "fn_name": json.loads(evaluation["metadata"]).get("func_name")}
+    return json.dumps(sample), len(tests)
+
+
 def evaluation_sample(evaluation: dict) -> tuple[str, int]:
     """The `input_output` string LiveCodeBench's metric takes, and the number of tests.
 

@@ -136,6 +136,19 @@ One row per calibration task and bank model, with the bank's own scores. Used by
 | `model_id` | The bank's name for the model. |
 | `cost_usd` | What the bank's provider billed. |
 
+### `results/live/public_tests.csv`
+
+One row per coding answer of a probe arm (`haiku-med`, `haiku-high`) that the analysis reads: what the task's public tests say about its code. A signal for the escalation router of Gate 2C, never a grade. The hidden tests are not run for it.
+
+| Column | Meaning |
+|---|---|
+| `public_tests` | How many public tests the task shows. Empty if the answer was not run. |
+| `ran` | Whether the code was run. A cut-off or refused answer, or one without code, is not. |
+| `all_passed` | Whether every public test passed. |
+| `tests_passed` | How many public tests passed before the first one that failed. The grader stops there. |
+| `share_passed` | `tests_passed` over `public_tests`. 0 if the code was not run. |
+| `timed_out` | Whether the first failure was the 6-second limit. |
+
 ### `configs/live_manifest.csv`
 
 One row per task that a run may ask, fixed before any answer existed.
