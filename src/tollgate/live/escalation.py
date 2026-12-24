@@ -48,10 +48,14 @@ TENTHS = 10
 
 def signals(answers: pd.DataFrame, public: pd.DataFrame, tasks: np.ndarray, arm: str = PROBE,
             sample: int = 0) -> np.ndarray:
-    """One line per task, in the order of `tasks`: the columns of SIGNALS for this arm's answer."""
+    """One line per task, in the order of `tasks`: the columns of SIGNALS for this arm's answer.
+
+    A refused answer comes without a count of thinking tokens. It counts as none.
+    """
     rows = answers[(answers["arm"] == arm) & (answers["sample_index"] == sample)].set_index("task_id").loc[tasks]
-    counts = np.log1p(rows[["thinking_tokens", "output_tokens", "input_tokens"]].to_numpy(float))
-    flags = np.c_[rows["thinking_tokens"].to_numpy() > 0, rows["stop_reason"].isin(CUT_OFF).to_numpy(),
+    tokens = np.nan_to_num(rows[["thinking_tokens", "output_tokens", "input_tokens"]].to_numpy(float), nan=0.0)
+    counts = np.log1p(tokens)
+    flags = np.c_[tokens[:, 0] > 0, rows["stop_reason"].isin(CUT_OFF).to_numpy(),
                   rows["parse_ok"].to_numpy().astype(bool)].astype(float)
     mine = public[(public["arm"] == arm) & (public["sample_index"] == sample)].set_index("task_id")
     missing = set(rows.index[rows["family"].to_numpy() == "livecodebench"]) - set(mine.index)

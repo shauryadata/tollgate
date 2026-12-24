@@ -216,6 +216,9 @@ def test_signals_come_from_the_answer_and_the_public_tests_only(rows):
     assert S[:, 3:].tolist() == [[1, 1, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0], [1, 0, 1, 1, 1, 0]]
     with pytest.raises(ValueError, match="no public-test row"):
         X.signals(answers, public[public["task_id"] != "c:2"], np.array(["c:2", "m:1", "c:1"]))
+    refused = answers.astype({"thinking_tokens": float})
+    refused.loc[0, ["thinking_tokens", "stop_reason", "parse_ok"]] = [np.nan, "refusal", False]
+    assert X.signals(refused, public, np.array(["m:1"]))[0, [0, 3, 5]].tolist() == [0, 0, 0]  # no count is no thinking
 
 
 def test_two_answers_agree_without_a_grade(rows):

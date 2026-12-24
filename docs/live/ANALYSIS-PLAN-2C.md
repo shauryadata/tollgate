@@ -164,3 +164,4 @@ No change to either grader, to the prompts, to the flags, to `claude5`, or to an
 Each is also listed in the gate report under "Deviations".
 
 - **24 Dec, the public tests.** One evaluation coding task, `abc350_c`, shows no public test. There is nothing to run for it. Its answers are not run and get the zeros of an answer that was not run, and its row says 0 public tests. The first run of the public tests on evaluation answers stopped at this task with an error. The rule was written then, before any outcome of that run was read and before part C read a row.
+- **24 Dec, a refused answer.** The API reports no count of thinking tokens for an answer it refused. The signals "thinking tokens" and "thought" are 0 for it. One evaluation answer of each probe is refused. The first run of part C stopped on the missing value before it scored anything, and the rule was written then.
