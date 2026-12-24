@@ -7,6 +7,10 @@ the same file. They stay encoded and never reach the container.
 
 The grader stops at the first test that fails. So what is known of an answer is whether all public tests passed, how
 many passed before the first failure, and whether that failure was the time limit.
+
+One evaluation task shows no public test. There is nothing to run for it, so its answers are not run and get the
+zeros of an answer that was not run. That was found when the evaluation answers were first run, and decided before
+any outcome was read.
 """
 
 from __future__ import annotations
@@ -28,7 +32,7 @@ from tollgate.live.evaluation import RUNS, WORDING
 from tollgate.live.grade import answer_texts, final_answers
 from tollgate.live.grading import unfinished_outcome
 from tollgate.live.store import Store
-from tollgate.live.testcases import public_sample
+from tollgate.live.testcases import BadTestCases, public_sample
 
 COLUMNS = ["task_id", "arm", "run", "sample_index", "public_tests", "ran", "all_passed", "tests_passed",
            "share_passed", "timed_out"]
@@ -54,6 +58,17 @@ def wanted(config: Config, store: Store, arms: tuple[str, ...], split: str) -> p
         "split == @split").reset_index(drop=True)
 
 
+def without_tests(tasks, sample_of: Callable = load_public_sample) -> set[str]:
+    """The tasks among these that show no public test."""
+    out = set()
+    for task in tasks:
+        try:
+            sample_of(task)
+        except BadTestCases:
+            out.add(task)
+    return out
+
+
 def outcome(result: dict | None) -> dict:
     """What one run of the public tests says. None is an answer that was not run: cut off, refused, or without code."""
     if result is None or not result["code_chars"]:
@@ -74,13 +89,17 @@ def run(config: Config, store: Store, arms: tuple[str, ...], split: str, *, cont
     texts, jobs = answer_texts(store, finished), defaultdict(list)
     for row in finished.itertuples():
         jobs[row.task_id].append(Answer(row.request_id, texts[row.request_id]))
-    done = grade_many(jobs.items(), record_file(store), workers=1, sample_of=sample_of, container=container, say=say)
-    return table(answers, done)
+    none = without_tests(jobs, sample_of)
+    done = grade_many([(task, mine) for task, mine in jobs.items() if task not in none], record_file(store),
+                      workers=1, sample_of=sample_of, container=container, say=say)
+    return table(answers, done, none)
 
 
-def table(answers: pd.DataFrame, done: dict[tuple[str, str], dict]) -> pd.DataFrame:
+def table(answers: pd.DataFrame, done: dict[tuple[str, str], dict], none: set[str] = frozenset()) -> pd.DataFrame:
+    """One row per answer. `none` are the tasks that show no public test: their answers are not run."""
     rows = [{"task_id": a.task_id, "arm": a.arm, "run": a.run, "sample_index": a.sample_index,
-             **outcome(done.get((a.task_id, a.request_id)))} for a in answers.itertuples()]
+             **outcome(done.get((a.task_id, a.request_id))), **({"public_tests": 0} if a.task_id in none else {})}
+            for a in answers.itertuples()]
     out = pd.DataFrame(rows, columns=COLUMNS).sort_values(["arm", "run", "sample_index", "task_id"])
     return out.astype({"public_tests": "Int64"}).reset_index(drop=True)
 
@@ -91,4 +110,5 @@ def from_record(config: Config, store: Store, arms: tuple[str, ...], splits: tup
     answers = pd.concat([wanted(config, store, arms, s) for s in splits], ignore_index=True)
     finished = answers["stop_reason"].map(unfinished_outcome).isna()
     have = np.array([(t, r) in done for t, r in zip(answers["task_id"], answers["request_id"], strict=True)], bool)
-    return table(answers[~finished.to_numpy() | have], done)
+    none = without_tests(sorted(set(answers["task_id"][finished.to_numpy() & ~have])))
+    return table(answers[~finished.to_numpy() | have | answers["task_id"].isin(none).to_numpy()], done, none)

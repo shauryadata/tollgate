@@ -51,3 +51,18 @@ def test_the_table_has_a_row_for_every_answer_and_no_grade():
                                                             ["haiku-med", "c:2"]]
     assert table["ran"].tolist() == [True, True, False] and table["all_passed"].tolist() == [False, True, False]
     assert table["public_tests"].isna().tolist() == [False, False, True]
+
+
+def test_a_task_that_shows_no_public_test_is_not_run():
+    def sample_of(task):
+        if task == "c:2":
+            raise BadTestCases("the task shows no public test")
+        return "{}", 3
+
+    assert P.without_tests(["c:1", "c:2"], sample_of) == {"c:2"}
+    answers = pd.DataFrame({"task_id": ["c:1", "c:2"], "arm": "haiku-med", "run": "c1", "sample_index": 0,
+                            "request_id": ["r1", "r2"]})
+    table = P.table(answers, {("c:1", "r1"): result(True, 3, None)}, {"c:2"}).set_index("task_id")
+    assert table.loc["c:2", ["ran", "all_passed", "tests_passed", "share_passed", "timed_out"]].tolist() == [
+        False, False, 0, 0.0, False]
+    assert table["public_tests"].tolist() == [3, 0]

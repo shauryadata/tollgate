@@ -142,7 +142,7 @@ One row per coding answer of a probe arm (`haiku-med`, `haiku-high`) that the an
 
 | Column | Meaning |
 |---|---|
-| `public_tests` | How many public tests the task shows. Empty if the answer was not run. |
+| `public_tests` | How many public tests the task shows. Empty if the answer was not run. 0 for the one task that shows none: its answers are not run either. |
 | `ran` | Whether the code was run. A cut-off or refused answer, or one without code, is not. |
 | `all_passed` | Whether every public test passed. |
 | `tests_passed` | How many public tests passed before the first one that failed. The grader stops there. |

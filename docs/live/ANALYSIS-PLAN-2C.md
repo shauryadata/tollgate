@@ -158,3 +158,9 @@ The other unit tests of this gate are in `tests/test_live_effort.py`, `test_live
 ## Not in this gate
 
 No change to either grader, to the prompts, to the flags, to `claude5`, or to any number of Gate 2B. No MMLU-Pro task beyond the 4,000. No `opus-high`, no Opus with thinking off, no other provider. No request for part B or C. Nothing is made public.
+
+## Changes after the commit
+
+Each is also listed in the gate report under "Deviations".
+
+- **24 Dec, the public tests.** One evaluation coding task, `abc350_c`, shows no public test. There is nothing to run for it. Its answers are not run and get the zeros of an answer that was not run, and its row says 0 public tests. The first run of the public tests on evaluation answers stopped at this task with an error. The rule was written then, before any outcome of that run was read and before part C read a row.
