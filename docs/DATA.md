@@ -139,6 +139,9 @@ Rules cover all 1,055 coding tasks and the 4,128 MMLU-Pro tasks in use. They fla
 | `results/live/eval_scores.csv`, `eval_spend.csv`, `eval_plans.csv` | Committed. The same three tables for Gate 2B. |
 | `results/live/eval_token_limit.csv` | Committed. The answers that were cut off and asked again with more room. They are in no other table. |
 | `results/live/refusal_check.json`, `probe_check.json`, `calibration_check.json`, `stop_rule.json` | Committed. The checks that decided whether the run went on: refusals, readable answers, and cost. |
+| `results/live/refusals_since.json` | Committed. What was still refused after the MMLU-Pro prompt was changed, task by task. |
+| `results/live/time_limit_again.json` | Committed. Every coding answer that the 6-second limit stopped since Gate 2A, the bank's and Claude's, graded once more on a quiet machine. |
+| `results/live/stretch.json` | Committed. The two extras: a router that reads the question, and a cap on the mean time per answer. Neither is in the analysis plan. |
 | `results/live/bank_scores.csv` | Committed. The bank's five models on every task in use, under our graders and with the bank's own score beside it. ODC-BY-4.0 terms. |
 
 Our graders also score the bank's answers wherever the two share an analysis. One rule is stricter than the bank's: an answer that was cut off at its token limit is 0, as it is for Claude. The agreement is in `results/live/grader_parity.json`, key `gate_2b`.

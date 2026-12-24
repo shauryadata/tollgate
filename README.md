@@ -16,11 +16,16 @@ make submission   # the course archive EE608_FinalProject_ssingh88_code.zip
 
 ## Live runs with Claude
 
-Gate 2 collects answers from current Claude models on the bank's own tasks and prompts. An arm is a model at one effort level. `configs/live.toml` holds the arms, the runs, the prices, and the spending cap. The pilot on 216 calibration tasks is done (`docs/gates/GATE-2A-REPORT.md`). It prices the arms and plans the full run. It makes no claim about routing.
+Gate 2 collects answers from current Claude models on the bank's own tasks. An arm is a model at one effort level. `configs/live.toml` holds the arms, the runs, the prices, and the spending cap.
+
+- **Gate 2A, the pilot** (`docs/gates/GATE-2A-REPORT.md`): 216 calibration tasks, to check the graders and price the arms.
+- **Gate 2B, the full run** (`docs/gates/GATE-2B-REPORT.md`): five arms on 4,000 MMLU-Pro and 967 LiveCodeBench evaluation tasks, and the routing analysis on held-out tasks. At 25% of the cost of sending every task to Opus, a router on task categories beats the best mix of single arms by 0.7 points [0.2, 1.2].
+
+MMLU-Pro is asked with this project's own prompt, which wants the letter and nothing else. Anthropic's safeguards refused the bank's step-by-step prompt, so Claude and the bank's models are compared on LiveCodeBench only (`docs/DATA.md`).
 
 ```
 make live-status  # key, Docker, spend, and progress. Sends nothing.
-make live-report  # pilot results, figures, and docs/live/NUMBERS.md, rebuilt from the tables in git
+make live-report  # results, figures, and docs/live/NUMBERS.md of both gates, rebuilt from the tables in git
 ```
 
 Commands that can spend are not Makefile targets. `uv run python -m tollgate.live run <name>` prints the projected cost and stops. It sends requests only with `--execute`, and it refuses anything that could cross the cap. Code written by a model is graded only inside a container with no network.
