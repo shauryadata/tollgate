@@ -185,6 +185,22 @@ def before_dec_23(config):
                    runs={k: replace(r, closed=None) for k, r in config.runs.items()})
 
 
+def during_gate_2b(config):
+    """The caps and the runs while Gate 2B was the active gate. Gate 2C has finished it."""
+    caps = {**config.caps, "gate": "2B", "usd": config.caps["finished"]["2B"],
+            "finished": {g: usd for g, usd in config.caps["finished"].items() if g != "2B"}}
+    return replace(config, caps=caps, runs={k: r for k, r in config.runs.items() if r.gate in ("2A", "2B")})
+
+
+def small_gate_2c(config, tasks=(30, 21), block=(8, 6), again=(5, 3)):
+    """Gate 2C with its real arms and rules, on as few tasks as `small_gate_2b`."""
+    names = ("mmlu_pro", "livecodebench")
+    runs = {**config.runs, "d1": replace(config.runs["d1"], tasks=dict(zip(names, tasks, strict=True)),
+                                         block=dict(zip(names, block, strict=True))),
+            "d2": replace(config.runs["d2"], tasks=dict(zip(names, again, strict=True)))}
+    return replace(config, runs=runs)
+
+
 def small_gate_2b(config, tasks=(30, 21), block=(8, 6), again=(5, 3)):
     """Gate 2B with its real arms and rules, on few tasks. The last block of coding takes the three that are left.
 
@@ -206,8 +222,8 @@ class Bench:
         self.folder, self.cap, self.server, self.said, self.slept = folder, cap, FakeAnthropic(), [], []
         self.gate, self.config = gate, load_config()
         self.manifest = manifest()
-        if gate == "2B":
-            self.config = small_gate_2b(self.config)
+        if gate in ("2B", "2C"):
+            self.config = small_gate_2b(during_gate_2b(self.config)) if gate == "2B" else small_gate_2c(self.config)
             both = pd.concat([manifest(subsets=SUBSETS), manifest(40, 30, "eval", "e", SUBSETS)], ignore_index=True)
             self.manifest = both.assign(task_index=range(len(both)))
         if gate == "2A" if old is None else old:

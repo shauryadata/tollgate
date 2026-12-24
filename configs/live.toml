@@ -6,13 +6,14 @@ version = "2026-10-21"
 facts_checked = 2026-12-23
 
 [caps]
-gate = "2B"
-usd = 70.00
+gate = "2C"
+usd = 50.00  # the gate prompt's cap, separate from the gates before it
 # Once an arm has data, its projection is the measured mean output times this.
 measured_multiplier = 1.5
 
 [caps.finished]  # gates that are done. Nothing can be sent for them any more.
 2A = 30.00  # its prompt says 25. Shaurya raised it to 30 on 2026-12-22, before anything was spent.
+2B = 70.00  # finished on 2026-12-24 with 42.24 spent
 
 [code_family]
 # On only if Docker answers and at least `min_free_gb` are free on the internal disk. Gate 2A asked for 15 GB and
@@ -150,13 +151,23 @@ effort = "xhigh"
 full_coverage = true
 guess_output_tokens = { mmlu_pro = 3000, livecodebench = 12000 }
 
+# Gate 2A priced it on 30 tasks of each family (run p3). Gate 2C asks it everything, so it is a full arm since then.
 [[arms]]
 id = "opus-med"
 model = "claude-opus-5-6"
 thinking = "adaptive"
 effort = "medium"
-full_coverage = false
+full_coverage = true
 guess_output_tokens = { mmlu_pro = 1000, livecodebench = 5000 }
+
+# New in Gate 2C. With opus-med it gives Opus three effort levels, as Haiku and Sonnet have two each.
+[[arms]]
+id = "opus-low"
+model = "claude-opus-5-6"
+thinking = "adaptive"
+effort = "low"
+full_coverage = true
+guess_output_tokens = { mmlu_pro = 600, livecodebench = 3000 }
 
 # The stretch of Gate 2A. One arm reads finished multiple-choice answers and says whether the final letter is the
 # reference letter. The deterministic grader already knows, so this tests the judge. A verdict is never a score.
@@ -332,3 +343,48 @@ tasks = {}
 cut_off_in = ["b1", "c1"]
 max_tokens = 64000
 guess_output_tokens = 40000
+
+# Gate 2C. Two more effort levels of Opus on the requests of c0, c1, and c2. Nothing in a request differs but the arm:
+# the same prompts, the same token limits, the same tasks in the same blocks.
+
+[runs.dsmoke]
+gate = "2C"
+purpose = "Check that both new Opus arms are accepted and that the accounting is right"
+mode = "sync"
+prompt = { mmlu_pro = "answer_only" }
+arms = ["opus-low", "opus-med"]
+sample_index = 0
+tasks = { mmlu_pro = 2, livecodebench = 1 }
+
+# opus-med answered 30 of these coding tasks in p3. They are bought again, so that every answer of this gate was
+# asked and stored in the same way. Their MMLU-Pro answers in p3 were to the bank's prompt, which is another request.
+[runs.d0]
+gate = "2C"
+purpose = "Both new Opus arms on the calibration tasks: MMLU-Pro twice, coding once"
+mode = "batch"
+prompt = { mmlu_pro = "answer_only" }
+arms = ["opus-low", "opus-med"]
+sample_index = 0
+tasks = { mmlu_pro = 128, livecodebench = 88 }
+repeat = { mmlu_pro = 128 }
+
+[runs.d1]
+gate = "2C"
+purpose = "The main run of Gate 2B again, for both new Opus arms"
+mode = "batch"
+split = "eval"
+prompt = { mmlu_pro = "answer_only" }
+arms = ["opus-low", "opus-med"]
+sample_index = 0
+tasks = { mmlu_pro = 4000, livecodebench = 967 }
+block = { mmlu_pro = 1000, livecodebench = 242 }  # the four blocks of c1
+
+[runs.d2]
+gate = "2C"
+purpose = "A second answer on the tasks of c2, for both new Opus arms"
+mode = "batch"
+split = "eval"
+prompt = { mmlu_pro = "answer_only" }
+arms = ["opus-low", "opus-med"]
+sample_index = 1
+tasks = { mmlu_pro = 500, livecodebench = 200 }

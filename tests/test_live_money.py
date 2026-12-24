@@ -15,6 +15,10 @@ from tollgate.live.ledger import CapExceeded, Ledger
 CONFIG = cfg.load_config()
 
 
+# The runs that were open while Gate 2B ran. A finished gate has no open runs, so they are picked by name.
+GATE_2B_OPEN = [r for r in CONFIG.runs.values() if r.gate == "2B" and not r.closed]
+
+
 # Arms and prices
 
 
@@ -28,7 +32,8 @@ def test_arms_are_the_corrected_table():
         "sonnet-low": ("claude-sonnet-5-6", "adaptive", "low", True),
         "sonnet-med": ("claude-sonnet-5-6", "adaptive", "medium", True),
         "opus-xhigh": ("claude-opus-5-6", "adaptive", "xhigh", True),
-        "opus-med": ("claude-opus-5-6", "adaptive", "medium", False),
+        "opus-med": ("claude-opus-5-6", "adaptive", "medium", True),
+        "opus-low": ("claude-opus-5-6", "adaptive", "low", True),
     }
     assert tuple(a.id for a in CONFIG.arms.values() if a.retired) == RETIRED == ("haiku-off", "haiku-low")
 
@@ -36,26 +41,29 @@ def test_arms_are_the_corrected_table():
 def test_the_config_states_where_prices_come_from_and_the_cap():
     assert CONFIG.price_source["source"].startswith("https://platform.claude.com/docs/")
     assert CONFIG.price_source["checked"].isoformat() == "2026-12-23"
-    assert CONFIG.caps == {"gate": "2B", "usd": 70.0, "measured_multiplier": 1.5, "finished": {"2A": 30.0}}
-    assert (CONFIG.cap("2A"), CONFIG.cap("2B")) == (30.0, 70.0) and CONFIG.gates == ["2A", "2B"]
+    assert CONFIG.caps == {"gate": "2C", "usd": 50.0, "measured_multiplier": 1.5,
+                           "finished": {"2A": 30.0, "2B": 70.0}}
+    assert [CONFIG.cap(g) for g in CONFIG.gates] == [30.0, 70.0, 50.0] and CONFIG.gates == ["2A", "2B", "2C"]
 
 
 def test_full_coverage_runs_use_exactly_the_full_coverage_arms():
-    full = {a.id for a in CONFIG.arms.values() if a.full_coverage}
+    opus = {"opus-low", "opus-med"}  # full arms since Gate 2C. Before it, opus-med had only the 60 tasks of p3
+    full = {a.id for a in CONFIG.arms.values() if a.full_coverage} - opus
     new = {"haiku-high", "haiku-low"}  # the first came with Gate 2B, the second with its amendment of Dec 23
     assert all(set(CONFIG.runs[r].arms) == full - new for r in ("p1", "p2", "p4"))
-    assert set(CONFIG.runs["p3"].arms) == set(CONFIG.arms) - full
-    assert set(CONFIG.runs["smoke"].arms) == set(CONFIG.arms) - new
+    assert set(CONFIG.runs["p3"].arms) == {"opus-med"} and set(CONFIG.arms) == full | opus
+    assert set(CONFIG.runs["smoke"].arms) == set(CONFIG.arms) - new - {"opus-low"}
     assert set(CONFIG.runs["b1"].arms) == full - {"haiku-low"} and set(CONFIG.runs["b0"].arms) == {"haiku-high"}
     assert set(CONFIG.runs["cprobe"].arms) == full - {"haiku-off"}
-    assert all(set(r.arms) == full - set(RETIRED) == set(CLAUDE5) for r in CONFIG.open_runs)
+    assert all(set(r.arms) == full - set(RETIRED) == set(CLAUDE5) for r in GATE_2B_OPEN)
+    assert all(set(r.arms) == opus for r in CONFIG.open_runs)
 
 
 def test_the_runs_of_gate_2b_are_the_table_in_its_resume_prompt():
     """docs/gates/GATE-2B-RESUME-PROMPT.md, steps B, C, and E."""
     assert [r.id for r in CONFIG.runs.values() if r.gate == "2B" and r.closed] == ["bsmoke", "b0", "b1", "cprobe"]
-    assert [r.id for r in CONFIG.open_runs] == ["c0", "c1", "c2", "c4"]
-    probe, (c0, c1, c2, c4) = CONFIG.runs["cprobe"], CONFIG.open_runs
+    assert [r.id for r in GATE_2B_OPEN] == ["c0", "c1", "c2", "c4"]
+    probe, (c0, c1, c2, c4) = CONFIG.runs["cprobe"], GATE_2B_OPEN
     assert probe.mode == "sync" and set(probe.pick["mmlu_pro"]) == {
         "biology", "economics", "law", "math", "health", "chemistry", "philosophy", "computer science", "psychology",
         "physics"} and set(probe.pick["mmlu_pro"].values()) == {1}
@@ -81,7 +89,7 @@ def test_the_runs_of_gate_2b_are_the_table_in_its_resume_prompt():
 
 
 def test_no_open_run_sends_the_banks_mmlu_pro_prompt():
-    for run in CONFIG.open_runs:
+    for run in [*GATE_2B_OPEN, *CONFIG.open_runs]:
         assert CONFIG.prompt_of(run.id, "mmlu_pro") == "answer_only"
         assert CONFIG.prompt_of(run.id, "livecodebench") == "bank"
     assert {CONFIG.prompt_of(r, "mmlu_pro") for r in ("p1", "p2", "b0", "b1")} == {"bank"}
@@ -124,13 +132,14 @@ def test_config_rejects_settings_the_api_would_reject(tmp_path):
     bad.write_text(text.replace("livecodebench = 20000", "livecodebench = 30000"))
     with pytest.raises(cfg.ConfigError, match="not streamed"):
         cfg.load_config(bad)
-    main = text.index("[runs.c1]")
-    for old, new, why in (('gate = "2B"\npurpose = "The main run: ', 'gate = "2C"\npurpose = "The main run: ',
+    main = text.index("[runs.d1]")  # the main run of the active gate. A finished gate sends nothing anyway
+    for old, new, why in (('gate = "2B"\npurpose = "The main run: ', 'gate = "2D"\npurpose = "The main run: ',
                            "unknown gate"),
-                          ("block = { mmlu_pro = 1000, ", "block = { ", "a size for each family"),
+                          ("block = { mmlu_pro = 1000, livecodebench = 242 }\n", "block = { livecodebench = 242 }\n",
+                           "a size for each family"),
                           ("max_tokens = 64000\n", "", "known runs, a limit"),
                           ('cut_off_in = ["b1", "c1"]', 'cut_off_in = ["b1", "b9"]', "known runs, a limit"),
-                          ("2A = 30.00", "2B = 30.00", "cannot be a finished one|unknown gate"),
+                          ("2A = 30.00", "2C = 30.00", "cannot be a finished one|unknown gate"),
                           ("hard = 5\n", "hard = 4\n", "do not add up"),
                           ('answered_in = "b1"', 'answered_in = "b9"', "unknown run"),
                           ("first_chunk = 50", "first_chunk = 251", "the first one is not the largest")):
@@ -139,15 +148,15 @@ def test_config_rejects_settings_the_api_would_reject(tmp_path):
         with pytest.raises(cfg.ConfigError, match=why):
             cfg.load_config(bad)
     # An open run can neither send the bank's MMLU-Pro prompt nor ask the retired arm.
-    for old, new, why in (('prompt = { mmlu_pro = "answer_only" }\n', "", "run c1: the bank prompt of mmlu_pro is"),
-                          ('arms = [', 'arms = ["haiku-low", ', "run c1: haiku-low is retired"),
+    for old, new, why in (('prompt = { mmlu_pro = "answer_only" }\n', "", "run d1: the bank prompt of mmlu_pro is"),
+                          ('arms = [', 'arms = ["haiku-low", ', "run d1: haiku-low is retired"),
                           ('"answer_only"', '"other"', "no wording other for mmlu_pro")):
         bad.write_text(text[:main] + text[main:].replace(old, new, 1))
         with pytest.raises(cfg.ConfigError, match=why):
             cfg.load_config(bad)
+    # Gate 2B is finished, so its runs are open to nothing, with or without the date that closed them.
     bad.write_text(text.replace("closed = 2026-12-23\n", ""))
-    with pytest.raises(cfg.ConfigError, match="run bsmoke: the bank prompt of mmlu_pro is never sent again"):
-        cfg.load_config(bad)
+    assert {r.gate for r in cfg.load_config(bad).open_runs} == {"2C"}
 
 
 # The key
