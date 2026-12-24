@@ -46,13 +46,15 @@ class Jobs:
     table: Table
     masks: np.ndarray
     menus: dict[str, tuple[tuple[str, ...], str]]
+    fractions: tuple[float, ...] = FRACTIONS
+    curves: tuple[str, ...] = ("claude5",)  # the menus whose whole frontier is kept, for the figures
 
     def score(self, job: tuple[Question, int]) -> dict:
         q, k = job
         keep, fit = R.of_workload(self.table.family, q.workload), self.masks[k]
         t = self.table.menu(*self.menus[q.menu])
-        grid = GRID if q.menu == "claude5" else None
-        return R.score_policy(q.router, t.rows(fit & keep), t.rows(~fit & keep), q.workload, grid)
+        grid = GRID if q.menu in self.curves else None
+        return R.score_policy(q.router, t.rows(fit & keep), t.rows(~fit & keep), q.workload, grid, self.fractions)
 
 
 _jobs: Jobs | None = None
@@ -67,13 +69,15 @@ def _score(job: tuple[Question, int]) -> dict:
     return _jobs.score(job)
 
 
-def score_splits(t: Table, masks: np.ndarray, questions, menus=MENUS, workers: int = 5) -> dict[Question, list[dict]]:
+def score_splits(t: Table, masks: np.ndarray, questions, menus=MENUS, workers: int = 5,
+                 **options) -> dict[Question, list[dict]]:
+    """Every question on every split. `options` are the budgets and the menus with curves, if not Gate 2B's."""
     jobs = [(q, k) for q in questions for k in range(len(masks))]
     if workers == 1:
-        mine = Jobs(t, masks, menus)
+        mine = Jobs(t, masks, menus, **options)
         found = [mine.score(j) for j in jobs]
     else:
-        with ProcessPoolExecutor(workers, initializer=_start, initargs=(Jobs(t, masks, menus),)) as pool:
+        with ProcessPoolExecutor(workers, initializer=_start, initargs=(Jobs(t, masks, menus, **options),)) as pool:
             found = list(pool.map(_score, jobs, chunksize=8))
     out: dict[Question, list[dict]] = {q: [] for q in questions}
     for (q, _), r in zip(jobs, found, strict=True):
@@ -81,7 +85,8 @@ def score_splits(t: Table, masks: np.ndarray, questions, menus=MENUS, workers: i
     return out
 
 
-def check_paths(t: Table, masks: np.ndarray, scored: dict[Question, list[dict]], menus=MENUS) -> float:
+def check_paths(t: Table, masks: np.ndarray, scored: dict[Question, list[dict]], menus=MENUS,
+                fractions: tuple[float, ...] = FRACTIONS, keys: tuple[str, ...] = ("router", "mix", "gain")) -> float:
     """The largest difference between the reported values and the fast sums that the bootstrap uses."""
     codes, family = R.category_codes(t)
     s, worst = R.sums(codes, family, t.Q, t.C, masks.astype(float), (~masks).astype(float)), 0.0
@@ -89,9 +94,10 @@ def check_paths(t: Table, masks: np.ndarray, scored: dict[Question, list[dict]],
         if q.router == "oracle":
             continue
         names, ref = menus[q.menu]
-        fast = R.score_sums(s.menu([t.names.index(n) for n in names]), q.router, q.workload, names.index(ref))
+        fast = R.score_sums(s.menu([t.names.index(n) for n in names]), q.router, q.workload, names.index(ref),
+                            fractions)
         for a, b in zip(rows, fast, strict=True):
-            for k in ("router", "mix", "gain"):
+            for k in keys:
                 x, y = np.array(a[k], float), np.array(b[k], float)
                 if (np.isnan(x) != np.isnan(y)).any():
                     raise ValueError(f"{q}: the two paths disagree on which budgets can be met")
@@ -302,13 +308,14 @@ def planned_and_delivered(cal: Table, ev: Table, menu: str = "claude5", menus=ME
     return rows, picks
 
 
-def shadow_prices(ev: Table, menus=MENUS) -> list[dict]:
+def shadow_prices(ev: Table, menus=MENUS, menu: str = "claude5",
+                  fractions: tuple[float, ...] = FRACTIONS) -> list[dict]:
     """What a little more budget buys at each budget: the LP's price for the category router, fitted on every task."""
     out = []
-    for menu, workload in (("claude5", w) for w in WORKLOADS):
+    for workload in WORKLOADS:
         t = ev.menu(*menus[menu])
         t = t.rows(R.of_workload(t.family, workload))
-        for fraction in FRACTIONS:
+        for fraction in fractions:
             p = plan("category", t, t, workload, fraction)
             row = {"workload": workload, "budget": fraction, "feasible": p is not None}
             if p is not None:

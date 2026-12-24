@@ -85,30 +85,59 @@ def predict(router: str, fit: Table, score: Table) -> tuple[np.ndarray, np.ndarr
     return GroupMean().fit(fit.keys(router), fit.Q, fit.C).predict(score.keys(router))
 
 
-def summarize(points: np.ndarray, single: np.ndarray, ref: int, grid: np.ndarray | None = None) -> dict:
+def saving(hull: np.ndarray, mix: np.ndarray, budget: float) -> tuple[float, bool | None]:
+    """How much less the policy pays than the best mix of single options, for the quality it delivers at a budget.
+
+    That quality is read off the policy's frontier at the budget. The policy pays the budget for it, or less where its
+    frontier is flat at the end. The mix pays the lowest cost at which it reaches the same quality. The saving is 1
+    minus the first over the second. Also says whether the mix reaches that quality at any cost. If it does not, or if
+    the budget buys no plan at all, the saving is not a number.
+    """
+    quality = frontier.q_at_cost(hull, budget)
+    if np.isnan(quality):
+        return float("nan"), None
+    needed = frontier.cost_for_q(mix, quality)
+    if not np.isfinite(needed):
+        return float("nan"), False
+    return 1 - frontier.cost_for_q(hull, quality) / needed, True
+
+
+def summarize(points: np.ndarray, single: np.ndarray, ref: int, grid: np.ndarray | None = None,
+              fractions: tuple[float, ...] = FRACTIONS) -> dict:
     """What a policy delivers at each budget, next to the best mix of single options. None means not feasible.
 
     `grid` adds both curves at these shares of the reference's cost, for the figures.
     """
     hull = frontier.upper_envelope(points)
-    s = frontier.summary(hull, single, ref, fractions=FRACTIONS, below_ref=())
-    out = {"router": [s[f"quality_at_{f * 100:g}pct"] for f in FRACTIONS],
-           "mix": [s[f"single_mix_quality_at_{f * 100:g}pct"] for f in FRACTIONS],
-           "gain": [s[f"gain_over_single_mix_at_{f * 100:g}pct"] for f in FRACTIONS]}
+    s = frontier.summary(hull, single, ref, fractions=fractions, below_ref=())
+    mix = frontier.upper_envelope(single)
+    saved = [saving(hull, mix, f * single[ref, 0]) for f in fractions]
+    out = {"router": [s[f"quality_at_{f * 100:g}pct"] for f in fractions],
+           "mix": [s[f"single_mix_quality_at_{f * 100:g}pct"] for f in fractions],
+           "gain": [s[f"gain_over_single_mix_at_{f * 100:g}pct"] for f in fractions],
+           "saving": [v for v, _ in saved], "mix_reaches": [r for _, r in saved]}
     if grid is not None:
-        mix = frontier.upper_envelope(single)
         out |= {"router_curve": [frontier.q_at_cost(hull, g * single[ref, 0]) for g in grid],
                 "mix_curve": [frontier.q_at_cost(mix, g * single[ref, 0]) for g in grid]}
     return out
 
 
-def score_policy(router: str, fit: Table | None, score: Table, workload: str, grid: np.ndarray | None = None) -> dict:
-    """Fit on some tasks, then sweep the price and score every plan on the others."""
+def policy_points(Qh: np.ndarray, Ch: np.ndarray, score: Table, workload: str) -> tuple[np.ndarray, np.ndarray]:
+    """Sweep the price on these predictions and score every plan on the table's own values.
+
+    Returns the plans as (mean cost, mean quality), and the same for each single option.
+    """
     w = weights(score.family, workload)[:, None]
-    Qh, Ch = predict(router, fit, score)
     A = frontier.assignments(Qh * w, Ch * w, score.ref)
     single = np.c_[(score.C * w).mean(0), (score.Q * w).mean(0)]
-    return summarize(frontier.points(A, score.Q * w, score.C * w), single, score.ref, grid)
+    return frontier.points(A, score.Q * w, score.C * w), single
+
+
+def score_policy(router: str, fit: Table | None, score: Table, workload: str, grid: np.ndarray | None = None,
+                 fractions: tuple[float, ...] = FRACTIONS) -> dict:
+    """Fit on some tasks, then sweep the price and score every plan on the others."""
+    points, single = policy_points(*predict(router, fit, score), score, workload)
+    return summarize(points, single, score.ref, grid, fractions)
 
 
 # The same, one row per category, for many splits at once
@@ -170,7 +199,7 @@ def assign_at_every_price(Qh: np.ndarray, Cn: np.ndarray) -> np.ndarray:
     return np.concatenate([free.reshape(splits, 1, groups), rest.reshape(splits, -1, groups)], axis=1)
 
 
-def score_sums(s: Sums, router: str, workload: str, ref: int) -> list[dict]:
+def score_sums(s: Sums, router: str, workload: str, ref: int, fractions: tuple[float, ...] = FRACTIONS) -> list[dict]:
     """`score_policy` for every split of `s`."""
     s = s.only(workload)
     member = (np.unique(s.family)[:, None] == s.family).astype(float)  # (families, categories)
@@ -194,7 +223,7 @@ def score_sums(s: Sums, router: str, workload: str, ref: int) -> list[dict]:
     split, group = np.arange(len(A))[:, None, None], np.arange(A.shape[2])
     cost, quality = out_c[split, group, A].sum(2), out_q[split, group, A].sum(2)
     single = np.stack([out_c.sum(1), out_q.sum(1)], axis=2)
-    return [summarize(np.c_[cost[k], quality[k]], single[k], ref) for k in range(len(A))]
+    return [summarize(np.c_[cost[k], quality[k]], single[k], ref, fractions=fractions) for k in range(len(A))]
 
 
 # Protocols
@@ -253,6 +282,7 @@ class Pipeline:
     share: float = BANK_FIT_FRACTION
     together: bool = True
     calibration: np.ndarray | None = None  # for the cold start: the rows to fit on. The others are scored
+    fractions: tuple[float, ...] = FRACTIONS  # the budgets, as shares of the reference's cost
 
     def once(self, number: int) -> np.ndarray:
         """Resample, split ten times, fit, solve, score. Returns (questions, [router, mix, gain], budgets)."""
@@ -271,7 +301,11 @@ class Pipeline:
     def answer(self, s: Sums, q: Question) -> np.ndarray:
         """The mean over the splits. A budget that some split cannot meet is not a number."""
         names, ref = self.menus[q.menu]
-        found = score_sums(s.menu([self.table.names.index(n) for n in names]), q.router, q.workload, names.index(ref))
+        found = score_sums(s.menu([self.table.names.index(n) for n in names]), q.router, q.workload, names.index(ref),
+                           self.fractions)
+        return self.mean_of_splits(found)
+
+    def mean_of_splits(self, found: list[dict]) -> np.ndarray:
         return np.array([[r[k] for k in ("router", "mix", "gain")] for r in found], float).mean(0)
 
 
