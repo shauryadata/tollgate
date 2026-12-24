@@ -1,9 +1,9 @@
 {
  "meta": {
   "script": "experiments/live/api_check.py",
-  "written_utc": "2026-12-24T21:52:11+00:00",
-  "seconds": 0.66,
-  "git_commit": "df95481",
+  "written_utc": "2026-12-24T23:06:12+00:00",
+  "seconds": 0.73,
+  "git_commit": "cce860b",
   "seeds": {},
   "environment": {
    "python": "3.13.16",
@@ -24,7 +24,12 @@
  "all_ok": true,
  "checks": {
   "models_accept_every_arm": true,
-  "prices_equal_the_page": true
+  "prices_equal_the_page": true,
+  "every_arm_answered": true,
+  "no_thinking_when_disabled": true,
+  "cache_fields_are_zero": true,
+  "count_tokens_within_5_percent": true,
+  "ledger_equals_usage": true
  },
  "models": {
   "claude-haiku-5-5": {
@@ -84,7 +89,7 @@
  },
  "prices": {
   "source": "https://platform.claude.com/docs/en/about-claude/pricing.md",
-  "read_utc": "2026-12-24T21:52:11+00:00",
+  "read_utc": "2026-12-24T23:06:12+00:00",
   "models": {
    "claude-haiku-5-5": {
     "page": {
@@ -133,6 +138,97 @@
    }
   }
  },
- "smoke": [],
- "largest_count_tokens_gap": null
+ "smoke": [
+  {
+   "arm": "opus-low",
+   "family": "mmlu_pro",
+   "task_id": "mmlu_pro:10192",
+   "stop_reason": "end_turn",
+   "service_tier": "standard",
+   "input_tokens": 237,
+   "count_tokens_said": 237,
+   "output_tokens": 9,
+   "thinking_tokens": 0,
+   "cache_tokens": 0,
+   "text_blocks": 1,
+   "cost_by_hand_usd": 0.001128,
+   "ledger_usd": 0.001128
+  },
+  {
+   "arm": "opus-low",
+   "family": "mmlu_pro",
+   "task_id": "mmlu_pro:3860",
+   "stop_reason": "end_turn",
+   "service_tier": "standard",
+   "input_tokens": 211,
+   "count_tokens_said": 211,
+   "output_tokens": 9,
+   "thinking_tokens": 0,
+   "cache_tokens": 0,
+   "text_blocks": 1,
+   "cost_by_hand_usd": 0.001024,
+   "ledger_usd": 0.001024
+  },
+  {
+   "arm": "opus-med",
+   "family": "livecodebench",
+   "task_id": "livecodebench:3375",
+   "stop_reason": "end_turn",
+   "service_tier": "standard",
+   "input_tokens": 569,
+   "count_tokens_said": 569,
+   "output_tokens": 730,
+   "thinking_tokens": 0,
+   "cache_tokens": 0,
+   "text_blocks": 1,
+   "cost_by_hand_usd": 0.016876,
+   "ledger_usd": 0.016876
+  },
+  {
+   "arm": "opus-med",
+   "family": "mmlu_pro",
+   "task_id": "mmlu_pro:10192",
+   "stop_reason": "end_turn",
+   "service_tier": "standard",
+   "input_tokens": 237,
+   "count_tokens_said": 237,
+   "output_tokens": 9,
+   "thinking_tokens": 0,
+   "cache_tokens": 0,
+   "text_blocks": 1,
+   "cost_by_hand_usd": 0.001128,
+   "ledger_usd": 0.001128
+  },
+  {
+   "arm": "opus-med",
+   "family": "mmlu_pro",
+   "task_id": "mmlu_pro:3860",
+   "stop_reason": "end_turn",
+   "service_tier": "standard",
+   "input_tokens": 211,
+   "count_tokens_said": 211,
+   "output_tokens": 9,
+   "thinking_tokens": 0,
+   "cache_tokens": 0,
+   "text_blocks": 1,
+   "cost_by_hand_usd": 0.001024,
+   "ledger_usd": 0.001024
+  },
+  {
+   "arm": "opus-low",
+   "family": "livecodebench",
+   "task_id": "livecodebench:3375",
+   "stop_reason": "end_turn",
+   "service_tier": "standard",
+   "input_tokens": 569,
+   "count_tokens_said": 569,
+   "output_tokens": 777,
+   "thinking_tokens": 0,
+   "cache_tokens": 0,
+   "text_blocks": 1,
+   "cost_by_hand_usd": 0.017816,
+   "ledger_usd": 0.017816
+  }
+ ],
+ "largest_count_tokens_gap": 0.0
 }

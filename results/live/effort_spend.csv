@@ -1,0 +1,19 @@
+run,chunk_id,arm,family,mode,requests,projected_usd,worst_case_usd,billed_usd,basis,sent_at
+dsmoke,dsmoke-opus-low-000000-s0-00,opus-low,mmlu_pro,sync,1,0.01274483721,0.1608193209,0.001128,guess,2026-12-24T23:05:49Z
+dsmoke,dsmoke-opus-low-000001-s0-00,opus-low,mmlu_pro,sync,1,0.0009847906977,0.1607862698,0.001024,measured mean of 1 x 1.5,2026-12-24T23:05:50Z
+dsmoke,dsmoke-opus-med-000128-s0-00,opus-med,livecodebench,sync,1,0.02039909799,0.4023271046,0.016876,measured mean of 31 x 1.5,2026-12-24T23:05:51Z
+dsmoke,dsmoke-opus-med-000000-s0-00,opus-med,mmlu_pro,sync,1,0.02074483721,0.1608193209,0.001128,guess,2026-12-24T23:05:57Z
+dsmoke,dsmoke-opus-med-000001-s0-00,opus-med,mmlu_pro,sync,1,0.0009847906977,0.1607862698,0.001024,measured mean of 1 x 1.5,2026-12-24T23:05:59Z
+dsmoke,dsmoke-opus-low-000128-s0-00,opus-low,livecodebench,sync,1,0.0621155496,0.4023271046,0.017816,guess,2026-12-24T23:06:00Z
+d0,d0-opus-low-mmlu-00,opus-low,mmlu_pro,batch,50,0.04090339535,4.037568735,0.06427,measured mean of 2 x 1.5,2026-12-24T23:06:27Z
+d0,d0-opus-med-mmlu-00,opus-med,mmlu_pro,batch,50,0.04090339535,4.037568735,0.06306,measured mean of 2 x 1.5,2026-12-24T23:08:33Z
+d0,d0-opus-low-mmlu-01,opus-low,mmlu_pro,batch,78,0.1190833488,6.294365684,0.10871,measured mean of 52 x 1.5,2026-12-24T23:08:34Z
+d0,d0-opus-med-code-00,opus-med,livecodebench,batch,50,0.5300890056,10.07719244,0.377642,measured mean of 32 x 1.5,2026-12-24T23:08:35Z
+d0,d0-opus-low-code-00,opus-low,livecodebench,batch,50,0.6529249431,10.07719244,0.372712,measured mean of 1 x 1.5,2026-12-24T23:08:35Z
+d0,d0-opus-med-mmlu-01,opus-med,mmlu_pro,batch,78,0.1163608488,6.294365684,0.12231,measured mean of 52 x 1.5,2026-12-24T23:10:46Z
+d0,d0-opus-low-code-01,opus-low,livecodebench,batch,38,0.3916969557,7.650560416,0.338428,measured mean of 51 x 1.5,2026-12-24T23:10:47Z
+d0,d0-opus-med-code-01,opus-med,livecodebench,batch,38,0.3954226731,7.650560416,0.361358,measured mean of 82 x 1.5,2026-12-24T23:10:47Z
+d0,d0-opus-low-mmlu-02,opus-low,mmlu_pro,batch,50,0.08599570304,4.037568735,0.06036,measured mean of 130 x 1.5,2026-12-24T23:14:16Z
+d0,d0-opus-med-mmlu-02,opus-med,mmlu_pro,batch,50,0.09314377996,4.037568735,0.06577,measured mean of 130 x 1.5,2026-12-24T23:14:17Z
+d0,d0-opus-low-mmlu-03,opus-low,mmlu_pro,batch,78,0.1252978488,6.294365684,0.10755,measured mean of 180 x 1.5,2026-12-24T23:16:24Z
+d0,d0-opus-med-mmlu-03,opus-med,mmlu_pro,batch,78,0.1368678488,6.294365684,0.11582,measured mean of 180 x 1.5,2026-12-24T23:16:24Z

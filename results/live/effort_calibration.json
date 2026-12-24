@@ -1,0 +1,165 @@
+{
+ "meta": {
+  "script": "experiments/live/effort_calibration.py",
+  "written_utc": "2026-12-24T23:20:24+00:00",
+  "seconds": 0.58,
+  "git_commit": "cce860b",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "stage": "calibration",
+ "run": "d0",
+ "limit": 0.02,
+ "leaves_the_wide_menu": [],
+ "both_arms_fit": true,
+ "arms": [
+  {
+   "arm": "opus-med",
+   "family": "mmlu_pro",
+   "answers": 256,
+   "right": {
+    "count": 244,
+    "of": 256,
+    "share": 0.953125,
+    "low": 0.9198669811156821,
+    "high": 0.9729851489983719
+   },
+   "refused": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "cut_off": 0,
+   "complete": 256,
+   "unreadable": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "thinking_tokens_mean": 55.30859375,
+   "billed_usd_mean": 0.0014334375
+  },
+  {
+   "arm": "opus-low",
+   "family": "mmlu_pro",
+   "answers": 256,
+   "right": {
+    "count": 243,
+    "of": 256,
+    "share": 0.94921875,
+    "low": 0.9150689403789347,
+    "high": 0.9700861886134464
+   },
+   "refused": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "cut_off": 0,
+   "complete": 256,
+   "unreadable": {
+    "count": 0,
+    "of": 256,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.01478385642587143
+   },
+   "thinking_tokens_mean": 45.82421875,
+   "billed_usd_mean": 0.0013316015625
+  },
+  {
+   "arm": "opus-med",
+   "family": "livecodebench",
+   "answers": 88,
+   "right": {
+    "count": 84,
+    "of": 88,
+    "share": 0.9545454545454546,
+    "low": 0.8888825522678235,
+    "high": 0.9821837507640928
+   },
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "cut_off": 0,
+   "complete": 88,
+   "unreadable": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "thinking_tokens_mean": 102.29545454545455,
+   "billed_usd_mean": 0.008397727272727272
+  },
+  {
+   "arm": "opus-low",
+   "family": "livecodebench",
+   "answers": 88,
+   "right": {
+    "count": 84,
+    "of": 88,
+    "share": 0.9545454545454546,
+    "low": 0.8888825522678235,
+    "high": 0.9821837507640928
+   },
+   "refused": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "cut_off": 0,
+   "complete": 88,
+   "unreadable": {
+    "count": 0,
+    "of": 88,
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0418270666648922
+   },
+   "thinking_tokens_mean": 68.27272727272727,
+   "billed_usd_mean": 0.008081136363636363
+  }
+ ],
+ "requests_left": {
+  "dsmoke": 0,
+  "d0": 0,
+  "d1": 9934,
+  "d2": 1400
+ },
+ "spent_usd": 2.196986,
+ "rest_usd": {
+  "d0": 0,
+  "d1": 26.715373233445952,
+  "d2": 4.581427934044971
+ },
+ "total_usd": 33.49378716749092,
+ "safety_factor": 1.5,
+ "total_with_the_safety_factor_usd": 44.676307836193565,
+ "cap_usd": 50.0
+}

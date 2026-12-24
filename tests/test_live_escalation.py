@@ -177,6 +177,12 @@ def test_the_exact_bound():
     assert X.upper_bound(0, 59, 0.95) == pytest.approx(1 - 0.05 ** (1 / 59))
     assert X.upper_bound(0, 59, 0.95) < 0.05 < X.upper_bound(0, 58, 0.95)  # 59 right in a row are needed for 5%
     assert X.upper_bound(3, 3, 0.95) == 1.0 and X.upper_bound(5, 100, 0.95) > 0.05
+    # At the 99.5% of one size among ten: what the walkthrough says about how little can pass.
+    level = 1 - (1 - X.CONFIDENCE) / X.SIZES
+    assert level == pytest.approx(0.995) and X.upper_bound(0, 100, level) > 0.05
+    assert X.upper_bound(0, 104, level) < 0.05 < X.upper_bound(0, 103, level)
+    assert X.upper_bound(0, 145, level) < 0.05 < X.upper_bound(1, 145, level)
+    assert X.upper_bound(16, 600, level) < 0.05 < X.upper_bound(17, 600, level)
 
 
 def test_the_guarantee_keeps_what_it_can_stand_for_and_nothing_else():

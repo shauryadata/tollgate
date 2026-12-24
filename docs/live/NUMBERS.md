@@ -1000,6 +1000,17 @@ How to read it:
 | **C. Escalation router minus category router at 25%, `claude5`, points, 95% interval** | +0.4 [0.0, 0.7] | `live/escalation` `number` |
 | C. The same at 50% | +0.1 [-0.2, 0.4] | `live/escalation` `at_50pct` |
 
+## The money rule after the calibration
+
+| Number | Value | Source |
+|---|---|---|
+| Spent | $2.20 | `live/effort_calibration` `spent_usd` |
+| Gate total at the measured means | $33.49 | `live/effort_calibration` `total_usd` |
+| Gate total with the safety factor of 1.5 | $44.68 | `live/effort_calibration` `total_with_the_safety_factor_usd` |
+| Cap | $50.00 | `live/effort_calibration` `cap_usd` |
+| Both arms fit | yes | `live/effort_calibration` `both_arms_fit` |
+| Arms that the refusal rule takes out | none | `live/effort_calibration` `leaves_the_wide_menu` |
+
 ## The saving at equal quality, the five arms of Gate 2B
 
 | Workload | Router | Budget | Saving, 95% interval | The mix pays, share of `opus-xhigh` | Splits where the mix reaches the quality | The same in points at equal cost |

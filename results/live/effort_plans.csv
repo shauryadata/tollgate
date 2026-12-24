@@ -1,0 +1,9 @@
+run,arm,family,requests,usd,basis,time
+dsmoke,opus-low,mmlu_pro,2,0.02545962791,guess,2026-12-24T23:05:49+00:00
+dsmoke,opus-med,livecodebench,1,0.02039909799,measured mean of 31 x 1.5,2026-12-24T23:05:49+00:00
+dsmoke,opus-med,mmlu_pro,2,0.04145962791,guess,2026-12-24T23:05:49+00:00
+dsmoke,opus-low,livecodebench,1,0.0621155496,guess,2026-12-24T23:05:49+00:00
+d0,opus-low,mmlu_pro,256,0.2017134884,measured mean of 2 x 1.5,2026-12-24T23:06:27+00:00
+d0,opus-med,mmlu_pro,256,0.2017134884,measured mean of 2 x 1.5,2026-12-24T23:06:27+00:00
+d0,opus-med,livecodebench,88,0.9255877076,measured mean of 32 x 1.5,2026-12-24T23:06:27+00:00
+d0,opus-low,livecodebench,88,1.141778958,measured mean of 1 x 1.5,2026-12-24T23:06:27+00:00

@@ -133,6 +133,9 @@ def test_live_figures_come_with_their_data(name):
 # Gate 2B
 
 
+GATE_2C_RUNS = ("dsmoke", "d0", "d1", "d2")
+
+
 def built(name):
     file = LIVE_RESULTS / f"{name}.csv"
     if not file.exists():
@@ -153,7 +156,8 @@ def test_every_task_and_arm_of_the_gate_has_exactly_one_row():
             wanted), name
         given_up = mine[mine["status"] != "succeeded"]
         assert (given_up["attempts"] == config.batch["max_attempts"]).all() and (given_up["quality"] == 0).all()
-    assert set(rows["run"]) == {"bsmoke", "b0", "b1", "cprobe", "c0", "c1", "c2"}
+    # Gate 2C's answers are appended to this table. Its runs have a test of their own.
+    assert set(rows["run"]) - set(GATE_2C_RUNS) == {"bsmoke", "b0", "b1", "cprobe", "c0", "c1", "c2"}
 
     from tollgate.live.evaluation import CLAUDE5, load_answers
 
@@ -177,6 +181,7 @@ def test_the_banks_mmlu_pro_prompt_was_never_sent_after_the_stop():
 
 def test_gate_2b_kept_to_its_cap_and_batches_cost_half():
     rows, spend, config = built("eval_scores"), built("eval_spend"), load_config()
+    rows = rows[~rows["run"].isin(GATE_2C_RUNS)]
     limit = LIVE_RESULTS / "eval_token_limit.csv"
     everything = pd.concat([rows, pd.read_csv(limit)]) if limit.exists() else rows
     assert spend["billed_usd"].notna().all() and spend["billed_usd"].sum() <= config.cap("2B") == 70
@@ -325,6 +330,29 @@ def test_the_public_tests_are_a_signal_and_hold_no_grade():
     assert (ran["tests_passed"] <= ran["public_tests"]).all() and (table.loc[~table["ran"], "tests_passed"] == 0).all()
     assert (ran["all_passed"] == (ran["tests_passed"] == ran["public_tests"])).all()
     assert not (table["timed_out"] & table["all_passed"]).any()
+
+
+def test_gate_2c_asked_what_gate_2b_asked_with_another_arm_and_kept_to_its_cap():
+    rows, spend, config, m = built("eval_scores"), built("effort_spend"), load_config(), load_manifest()
+    assert {config.runs[r].gate for r in GATE_2C_RUNS} == {"2C"} and set(spend["run"]) <= set(GATE_2C_RUNS)
+    mine = rows[rows["run"].isin(GATE_2C_RUNS)]
+    assert set(mine["arm"]) == {"opus-low", "opus-med"} and set(mine["prompt"]) == {"answer_only", "bank"}
+    assert set(mine.loc[mine["family"] == "mmlu_pro", "prompt"]) == {"answer_only"}
+    key = ["arm", "task_id", "sample_index", "prompt"]
+    whole = stored("effort")["finished"] if (LIVE_RESULTS / "effort.json").exists() else {}
+    for name in GATE_2C_RUNS[1:]:
+        got = list(mine.loc[mine["run"] == name, key].itertuples(index=False, name=None))
+        wanted = {(s.arm, s.task_id, s.sample_index, s.prompt) for s in run_specs(config, name, m)}
+        assert len(got) == len(set(got)) and set(got) <= wanted, name
+        for arm, done in whole.items():  # an arm that finished has every answer of every run
+            if done:
+                assert {g for g in got if g[0] == arm} == {w for w in wanted if w[0] == arm}, (name, arm)
+    # The same checks on the money as for Gate 2B: under the cap, batches at half price, the ledger to the cent.
+    assert spend["billed_usd"].notna().all() and spend["billed_usd"].sum() <= config.cap("2C") == 50
+    batch, done = mine["run"].map(lambda r: config.runs[r].mode == "batch"), mine["status"] == "succeeded"
+    for part, share in ((mine[batch & done], 0.5), (mine[~batch & done], 1.0)):
+        pd.testing.assert_series_equal(part["billed_cost_usd"], part["list_cost_usd"] * share, check_names=False)
+    assert mine["billed_cost_usd"].sum() == pytest.approx(spend["billed_usd"].sum(), abs=1e-6)
 
 
 def test_part_b_is_the_gain_of_gate_2b_in_other_units():
