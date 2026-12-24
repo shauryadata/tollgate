@@ -1011,6 +1011,17 @@ How to read it:
 | Both arms fit | yes | `live/effort_calibration` `both_arms_fit` |
 | Arms that the refusal rule takes out | none | `live/effort_calibration` `leaves_the_wide_menu` |
 
+## The money rule after block 1 of the main run
+
+| Number | Value | Source |
+|---|---|---|
+| Spent | $8.51 | `live/effort_after_block_1` `spent_usd` |
+| Gate total at the measured means | $32.39 | `live/effort_after_block_1` `total_usd` |
+| Gate total with the safety factor of 1.5 | $40.82 | `live/effort_after_block_1` `total_with_the_safety_factor_usd` |
+| Cap | $50.00 | `live/effort_after_block_1` `cap_usd` |
+| Both arms fit | yes | `live/effort_after_block_1` `both_arms_fit` |
+| Arms that the refusal rule takes out | none | `live/effort_after_block_1` `leaves_the_wide_menu` |
+
 ## The saving at equal quality, the five arms of Gate 2B
 
 | Workload | Router | Budget | Saving, 95% interval | The mix pays, share of `opus-xhigh` | Splits where the mix reaches the quality | The same in points at equal cost |

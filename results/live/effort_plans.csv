@@ -7,3 +7,7 @@ d0,opus-low,mmlu_pro,256,0.2017134884,measured mean of 2 x 1.5,2026-12-24T23:06:
 d0,opus-med,mmlu_pro,256,0.2017134884,measured mean of 2 x 1.5,2026-12-24T23:06:27+00:00
 d0,opus-med,livecodebench,88,0.9255877076,measured mean of 32 x 1.5,2026-12-24T23:06:27+00:00
 d0,opus-low,livecodebench,88,1.141778958,measured mean of 1 x 1.5,2026-12-24T23:06:27+00:00
+d1,opus-low,mmlu_pro,4000,6.698432977,measured mean of 258 x 1.5,2026-12-24T23:24:47+00:00
+d1,opus-med,mmlu_pro,4000,7.304712047,measured mean of 258 x 1.5,2026-12-24T23:24:47+00:00
+d1,opus-low,livecodebench,967,11.04505347,measured mean of 89 x 1.5,2026-12-24T23:24:47+00:00
+d1,opus-med,livecodebench,967,11.13034368,measured mean of 120 x 1.5,2026-12-24T23:24:47+00:00
