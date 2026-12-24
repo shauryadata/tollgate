@@ -4,6 +4,7 @@ What the container itself allows is checked by experiments/live/sandbox_check.py
 """
 
 import base64
+import importlib.util
 import json
 import os
 import pickle
@@ -14,8 +15,9 @@ from pathlib import Path
 import pytest
 
 from tollgate.live import code_grader, testcases
-from tollgate.live.code_grader import Answer, grade_many, grade_task, run_flags, to_grade
+from tollgate.live.code_grader import Answer, grade_many, grade_task, read_record, run_flags, to_grade
 from tollgate.live.testcases import BadTestCases, decode_private, evaluation_sample
+from tollgate.paths import ROOT
 
 TESTS = [{"input": "1\n", "output": "2\n", "testtype": "stdin"}, {"input": "3\n", "output": "4\n", "testtype": "stdin"}]
 
@@ -171,6 +173,27 @@ def test_results_are_recorded_at_once_and_never_graded_twice(tmp_path):
     assert {k: v["passed"] for k, v in first.items()} == {("t1", "a"): True, ("t1", "b"): False, ("t2", "a"): True}
     again = grade_many([*jobs, ("t2", [Answer("a", "right"), Answer("new", "no")])], record, **options)
     assert len(seen) == 3 and [a["answer_id"] for a in seen[2][3]["answers"]] == ["new"] and len(again) == 4
+
+
+def test_a_time_out_gets_one_second_try_and_both_results_stay_on_record(tmp_path):
+    spec = importlib.util.spec_from_file_location("again", ROOT / "experiments" / "live" / "time_limit_again.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    record, seen = tmp_path / "cells.jsonl", []
+    first = [{"task_id": t, "answer_id": a, "passed": code == 0, "error_code": code, "code_chars": 5}
+             for t, a, code in (("t1", "slow", -3), ("t1", "wrong", -2), ("t2", "too slow", -3), ("t2", "right", 0))]
+    record.write_text("".join(json.dumps(r) + "\n" for r in first))
+    text = {("t1", "slow"): "right", ("t2", "too slow"): "no"}
+    for _ in range(2):  # a second call grades nothing and adds nothing
+        rows = [json.loads(line) for line in record.read_text().splitlines()]
+        assert script.stopped_by_the_limit(rows) == list(text)
+        done = script.repeat(record, list(text), text, sample_of=lambda task: ("{}", 1),
+                             container=fake_container(seen=seen), say=lambda line: None)
+        assert {k: r["passed"] for k, r in done.items()} == {("t1", "slow"): True, ("t2", "too slow"): False}
+        rows = [json.loads(line) for line in record.read_text().splitlines()]
+        assert rows[:4] == first and [r["again"] for r in rows[4:]] == [True, True] and len(seen) == 2
+    assert {k: r["passed"] for k, r in read_record(record).items()} == {
+        ("t1", "slow"): True, ("t1", "wrong"): False, ("t2", "too slow"): False, ("t2", "right"): True}
 
 
 def test_a_killed_run_leaves_no_decoded_tests_behind(tmp_path, monkeypatch):
