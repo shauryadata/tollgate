@@ -7,7 +7,7 @@ cannot drift from the results. tests/test_live_results.py fails if a committed p
 import re
 
 from tollgate import results
-from tollgate.live import pages_2b
+from tollgate.live import pages_2b, pages_2c
 from tollgate.live.pages import (
     cents,
     exact_usd,
@@ -31,6 +31,7 @@ from tollgate.paths import ROOT
 OUT = ROOT / "docs" / "live" / "NUMBERS.md"
 REPORT = ROOT / "docs" / "gates" / "GATE-2A-REPORT.md"
 REPORT_2B = ROOT / "docs" / "gates" / "GATE-2B-REPORT.md"
+REPORT_2C = ROOT / "docs" / "gates" / "GATE-2C-REPORT.md"
 ALL = "difficulty=all"
 
 
@@ -277,6 +278,8 @@ def render() -> str:
                 "## Recommended plan for Part B", "", *recommended_table(), "", plan["recommended"]["reason"], ""]
     if (ROOT / "results" / f"{pages_2b.R}.json").exists():
         out += pages_2b.page()
+    if any(pages_2c.built(f) for f in (pages_2c.A, pages_2c.B, pages_2c.C)):
+        out += ["", *pages_2c.page()]
     return "\n".join(out)
 
 
@@ -304,10 +307,17 @@ def report_2b_with_tables(report: str) -> str:
     return report
 
 
+def report_2c_with_tables(report: str) -> str:
+    for name in re.findall(r"<!-- ([\w ]+) start -->", report):
+        report = fill(report, name, pages_2c.for_report(name))
+    return report
+
+
 if __name__ == "__main__":
     OUT.write_text(render())
     print(f"wrote {OUT.relative_to(ROOT)}")
-    for file, tables in ((REPORT, report_with_tables), (REPORT_2B, report_2b_with_tables)):
+    for file, tables in ((REPORT, report_with_tables), (REPORT_2B, report_2b_with_tables),
+                         (REPORT_2C, report_2c_with_tables)):
         if file.exists():
             file.write_text(tables(file.read_text()))
             print(f"updated the generated tables in {file.relative_to(ROOT)}")

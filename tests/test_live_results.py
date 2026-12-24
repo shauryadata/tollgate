@@ -111,14 +111,16 @@ def test_pages_are_current():
     stored("pilot")
     numbers = module("live_numbers")
     assert numbers.render() == numbers.OUT.read_text(), "stale, run `make live-report`"
-    for file, tables in ((numbers.REPORT, numbers.report_with_tables), (numbers.REPORT_2B,
-                                                                        numbers.report_2b_with_tables)):
+    for file, tables in ((numbers.REPORT, numbers.report_with_tables),
+                         (numbers.REPORT_2B, numbers.report_2b_with_tables),
+                         (numbers.REPORT_2C, numbers.report_2c_with_tables)):
         if file.exists():
             assert tables(file.read_text()) == file.read_text(), f"{file.name} is stale, run `make live-report`"
 
 
 @pytest.mark.parametrize("name", ["quality_cost", "token_breakdown", "frontier_pooled", "frontier_by_family", "effort",
-                                  "category_heatmap", "learning_curve", "oracle_two_samples"])
+                                  "category_heatmap", "learning_curve", "oracle_two_samples", "effort_frontier",
+                                  "effort_steps", "saving", "escalation", "escalation_why"])
 def test_live_figures_come_with_their_data(name):
     png, csv = FIGURES / "live" / f"{name}.png", FIGURES / "live" / f"{name}.csv"
     if not png.exists():
@@ -323,3 +325,47 @@ def test_the_public_tests_are_a_signal_and_hold_no_grade():
     assert (ran["tests_passed"] <= ran["public_tests"]).all() and (table.loc[~table["ran"], "tests_passed"] == 0).all()
     assert (ran["all_passed"] == (ran["tests_passed"] == ran["public_tests"])).all()
     assert not (table["timed_out"] & table["all_passed"]).any()
+
+
+def test_part_b_is_the_gain_of_gate_2b_in_other_units():
+    found, headline = stored("saving"), stored("routing")["headline"]
+    assert found["added_after_the_results_were_known"] and found["menu"] == "claude5"
+    assert found["resamples"] == 1000 and found["largest_difference_from_gate_2b"] < 1e-9
+    for name, budget in (("number", 0.25), ("at_50pct", 0.50)):
+        row, known = found[name], headline[f"at_{100 * budget:.0f}pct"]
+        assert (row["workload"], row["router"], row["budget"]) == ("pooled", "category", budget)
+        assert row["gain"] == known["gain"] and row["gain_interval"] == known["gain_interval"]
+        # The router spends the budget, so what the mix pays for the same quality gives the saving.
+        assert row["mix_reaches_in_splits"] == row["splits"] == 60 and row["mix_needs"] > budget
+        assert row["saving_interval"]["low"] < row["saving"] < row["saving_interval"]["high"]
+
+
+def test_part_c_scores_the_category_router_exactly_as_gate_2b_did():
+    found, headline = stored("escalation"), stored("routing")["headline"]
+    assert (found["menu"], found["probe"], found["primary"]) == ("claude5", "haiku-med", "logistic")
+    assert found["resamples"] == 1000 and found["largest_difference_from_gate_2b"] < 1e-9
+    assert found["largest_difference_between_the_two_paths"] < 1e-9
+    for name, budget in (("number", 0.25), ("at_50pct", 0.50)):
+        row, known = found[name], headline[f"at_{100 * budget:.0f}pct"]
+        assert (row["workload"], row["policy"], row["budget"]) == ("pooled", "logistic", budget)
+        assert row["category"] == pytest.approx(known["quality"]) and row["mix"] == pytest.approx(known["mix"])
+        assert row["gain_over_category"]["mean"] == pytest.approx(row["quality"] - row["category"])
+    cell = {(r["workload"], r["policy"], r["budget"]): r for r in found["policies"]}
+    for budget in (0.25, 0.50):  # a probe that is paid for and not used costs quality, and random escalation more
+        paid, random = (cell["pooled", p, budget]["gain_over_category"]["mean"] for p in ("category_probe", "random"))
+        assert random < paid < 0
+    # One primary variant: nothing else has an interval that could be picked afterwards.
+    assert {r["policy"] for r in found["policies"] if "gain_over_category_interval" in r} == {"logistic"}
+
+
+def test_the_table_of_mlflow_runs_holds_no_number_of_its_own():
+    file = LIVE_RESULTS / "escalation_runs.csv"
+    if not file.exists():
+        pytest.skip("results/live/escalation_runs.csv not built yet")
+    runs, found = pd.read_csv(file), stored("escalation")
+    assert not runs.duplicated(["menu", "predictor", "fit_share"]).any()
+    primary = runs[(runs["menu"] == "claude5") & (runs["predictor"] == "logistic") & (runs["fit_share"] == 0.3)].iloc[0]
+    number = found["number"]
+    assert primary["gain_over_category_25"] == pytest.approx(number["gain_over_category"]["mean"])
+    assert primary["gain_over_category_25_low"] == pytest.approx(number["gain_over_category_interval"]["low"])
+    assert primary["quality_25"] == pytest.approx(number["quality"]) and primary["resamples"] == 1000
