@@ -212,6 +212,15 @@ def categories() -> Table:
         f"`{E}` `by_category`, `{R}` `picks`")
 
 
+def category_costs() -> Table:
+    found = results.read(E)["by_category"]
+    cell = {(r["category"], r["arm"]): r["cost_usd"] for r in found}
+    rows = [[f"{FAMILY[c.split(':')[0]]}, {c.split(':')[1]}", *(usd(cell[c, a]) for a in arms())]
+            for c in dict.fromkeys(r["category"] for r in found)]
+    return ("List cost per task by category", rows_table(["Category", *(f"`{a}`" for a in arms())], rows),
+            f"`{E}` `by_category`")
+
+
 def bank_check() -> Table:
     rows = [[f"{r['router'].capitalize()} router", gain(r["here"]), points(r["gate_1"]["mean"]),
              bracket(r["gate_1"], "p5", "p95")] for r in results.read(R)["bank_check"]]
@@ -406,7 +415,7 @@ TABLES = {
     "two samples code": lambda: two_samples("livecodebench"), "learning": learning, "precision": precision,
     "curse": curse,
     "curse mmlu": lambda: curse("mmlu_pro"), "curse code": lambda: curse("livecodebench"), "categories": categories,
-    "bank check": bank_check, "sensitivity": sensitivity, "token limit": token_limit,
+    "category costs": category_costs, "bank check": bank_check, "sensitivity": sensitivity, "token limit": token_limit,
     "shadow prices": shadow_prices,
 }
 
