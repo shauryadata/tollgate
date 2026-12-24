@@ -273,14 +273,15 @@ def plan(router: str, fit: Table, score: Table, workload: str, fraction: float) 
             "planned_cost": value(Ch), "delivered_cost": value(score.C), "price_per_dollar": s.lam_raw(problem)}
 
 
-def planned_and_delivered(cal: Table, ev: Table, menu: str = "claude5", menus=MENUS) -> tuple[list[dict], list[dict]]:
+def planned_and_delivered(cal: Table, ev: Table, menu: str = "claude5", menus=MENUS,
+                          fractions: tuple[float, ...] = FRACTIONS) -> tuple[list[dict], list[dict]]:
     """The optimizer's curse at every budget, and which arm the category router sends each category to."""
     masks, cal, ev = R.split_masks(ev.family), cal.menu(*menus[menu]), ev.menu(*menus[menu])
     rows, sent = [], {}
     for workload in WORKLOADS:
         keep, keep_cal = R.of_workload(ev.family, workload), R.of_workload(cal.family, workload)
         for router in ROUTERS:
-            for fraction in FRACTIONS:
+            for fraction in fractions:
                 pairs = [(ev.rows(m & keep), ev.rows(~m & keep)) for m in masks]
                 plans = {"60_splits": [plan(router, a, b, workload, fraction) for a, b in pairs],
                          "cold_start": [plan(router, cal.rows(keep_cal), ev.rows(keep), workload, fraction)]}
@@ -365,12 +366,12 @@ def on_two_samples(first: Table, second: Table, workload: str, fraction: float) 
     return out
 
 
-_pair: tuple[Table, Table] | None = None
+_pair: tuple[Table, Table, tuple[float, ...]] | None = None
 
 
-def _start_pair(first: Table, second: Table) -> None:
+def _start_pair(first: Table, second: Table, fractions: tuple[float, ...] = FRACTIONS) -> None:
     global _pair
-    _pair = first, second
+    _pair = first, second, fractions
 
 
 PARTS = ("oracle", "category", "mix")
@@ -378,29 +379,30 @@ PARTS = ("oracle", "category", "mix")
 
 def _two_sample_draw(number: int) -> np.ndarray:
     """(workloads, budgets, policies, [drop, gain over the mix on the second sample])"""
-    first, second = _pair
+    first, second, fractions = _pair
     drawn = R.resample(first.family, np.random.default_rng([SEED, number]))
     a, b = first.rows(drawn), second.rows(drawn)
-    out = np.full((len(WORKLOADS), len(FRACTIONS), len(PARTS), 2), np.nan)
+    out = np.full((len(WORKLOADS), len(fractions), len(PARTS), 2), np.nan)
     for i, w in enumerate(WORKLOADS):
-        for j, f in enumerate(FRACTIONS):
+        for j, f in enumerate(fractions):
             found = on_two_samples(a, b, w, f)
             if found:
                 out[i, j] = [[found[p]["drop"], found[p]["second"] - found["mix"]["second"]] for p in PARTS]
     return out
 
 
-def two_samples(first: Table, second: Table, *, resamples: int = RESAMPLES, workers: int = 5) -> list[dict]:
+def two_samples(first: Table, second: Table, *, resamples: int = RESAMPLES, workers: int = 5,
+                fractions: tuple[float, ...] = FRACTIONS) -> list[dict]:
     """How much of the oracle was luck: built on one answer per task, scored on that answer and on another one."""
     if workers == 1:
-        _start_pair(first, second)
+        _start_pair(first, second, fractions)
         draws = np.array([_two_sample_draw(n) for n in range(resamples)])
     else:
-        with ProcessPoolExecutor(workers, initializer=_start_pair, initargs=(first, second)) as pool:
+        with ProcessPoolExecutor(workers, initializer=_start_pair, initargs=(first, second, fractions)) as pool:
             draws = np.array(list(pool.map(_two_sample_draw, range(resamples), chunksize=20)))
     rows = []
     for i, w in enumerate(WORKLOADS):
-        for j, f in enumerate(FRACTIONS):
+        for j, f in enumerate(fractions):
             found = on_two_samples(first, second, w, f)
             for k, policy in enumerate(PARTS):
                 row = {"workload": w, "budget": f, "policy": policy, "feasible": found is not None}

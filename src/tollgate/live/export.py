@@ -24,7 +24,10 @@ SPEND = ["run", "chunk_id", "arm", "family", "mode", "requests", "projected_usd"
          "basis", "sent_at"]
 PLANS = ["run", "arm", "family", "requests", "usd", "basis", "time"]
 BANK = ["task_id", "family", "model_id", "quality", "cost_usd", "input_tokens", "output_tokens"]
-PREFIX = {"2A": "pilot", "2B": "eval"}  # the names of each gate's tables
+PREFIX = {"2A": "pilot", "2B": "eval", "2C": "effort"}  # the names of each gate's tables
+# Gate 2C asked the tasks of Gate 2B again with other arms. Its scores go under Gate 2B's in the same table, as its
+# prompt says. Its spend and its plans have tables of their own, because every gate has its own cap.
+SCORES_UNDER = {"2C": "2B"}
 
 
 class NotGraded(ValueError):
@@ -88,8 +91,11 @@ def export(config: Config, store: Store, manifest: pd.DataFrame, folder: Path = 
     """The tables of the store's gate. Answers that were asked again with more room go into a table of their own."""
     prefix, scores = PREFIX[store.gate], scores_table(config, store)
     again = scores["run"].isin([r.id for r in config.runs.values() if r.cut_off_in]).astype(bool)
-    named = {f"{prefix}_scores": scores[~again], f"{prefix}_spend": spend_table(config, store),
-             f"{prefix}_plans": plans_table(store)}
+    named = {f"{prefix}_spend": spend_table(config, store), f"{prefix}_plans": plans_table(store)}
+    if store.gate not in SCORES_UNDER:
+        # The table is always written whole from the stores, the earlier gate first. No row of it is ever edited.
+        later = [scores_table(config, Store(g, store.root)) for g, under in SCORES_UNDER.items() if under == store.gate]
+        named = {f"{prefix}_scores": pd.concat([scores[~again], *[x for x in later if len(x)]]), **named}
     if store.gate == "2A":
         named["pilot_bank"] = bank_table(manifest.loc[manifest["split"] == "cal", "task_id"].tolist())
     if again.any():

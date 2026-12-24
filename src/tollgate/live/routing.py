@@ -85,21 +85,21 @@ def predict(router: str, fit: Table, score: Table) -> tuple[np.ndarray, np.ndarr
     return GroupMean().fit(fit.keys(router), fit.Q, fit.C).predict(score.keys(router))
 
 
-def saving(hull: np.ndarray, mix: np.ndarray, budget: float) -> tuple[float, bool | None]:
+def saving(hull: np.ndarray, mix: np.ndarray, budget: float) -> tuple[float, float, bool | None]:
     """How much less the policy pays than the best mix of single options, for the quality it delivers at a budget.
 
     That quality is read off the policy's frontier at the budget. The policy pays the budget for it, or less where its
-    frontier is flat at the end. The mix pays the lowest cost at which it reaches the same quality. The saving is 1
-    minus the first over the second. Also says whether the mix reaches that quality at any cost. If it does not, or if
-    the budget buys no plan at all, the saving is not a number.
+    frontier has ended below the budget. The mix pays the lowest cost at which it reaches the same quality. The saving
+    is 1 minus the first over the second. Returns the saving, what the mix pays, and whether the mix reaches that
+    quality at any cost. If it does not, or if the budget buys no plan at all, the first two are not numbers.
     """
     quality = frontier.q_at_cost(hull, budget)
     if np.isnan(quality):
-        return float("nan"), None
+        return float("nan"), float("nan"), None
     needed = frontier.cost_for_q(mix, quality)
     if not np.isfinite(needed):
-        return float("nan"), False
-    return 1 - frontier.cost_for_q(hull, quality) / needed, True
+        return float("nan"), float("nan"), False
+    return 1 - min(budget, frontier.cost_for_q(hull, quality)) / needed, needed, True
 
 
 def summarize(points: np.ndarray, single: np.ndarray, ref: int, grid: np.ndarray | None = None,
@@ -115,7 +115,9 @@ def summarize(points: np.ndarray, single: np.ndarray, ref: int, grid: np.ndarray
     out = {"router": [s[f"quality_at_{f * 100:g}pct"] for f in fractions],
            "mix": [s[f"single_mix_quality_at_{f * 100:g}pct"] for f in fractions],
            "gain": [s[f"gain_over_single_mix_at_{f * 100:g}pct"] for f in fractions],
-           "saving": [v for v, _ in saved], "mix_reaches": [r for _, r in saved]}
+           "saving": [v for v, _, _ in saved], "mix_reaches": [r for _, _, r in saved],
+           # what the mix pays for the policy's quality, as a share of the reference's cost
+           "needed": [c / single[ref, 0] for _, c, _ in saved]}
     if grid is not None:
         out |= {"router_curve": [frontier.q_at_cost(hull, g * single[ref, 0]) for g in grid],
                 "mix_curve": [frontier.q_at_cost(mix, g * single[ref, 0]) for g in grid]}
@@ -283,9 +285,10 @@ class Pipeline:
     together: bool = True
     calibration: np.ndarray | None = None  # for the cold start: the rows to fit on. The others are scored
     fractions: tuple[float, ...] = FRACTIONS  # the budgets, as shares of the reference's cost
+    keys: tuple[str, ...] = ("router", "mix", "gain")  # what is kept of every split
 
     def once(self, number: int) -> np.ndarray:
-        """Resample, split ten times, fit, solve, score. Returns (questions, [router, mix, gain], budgets)."""
+        """Resample, split ten times, fit, solve, score. Returns (questions, keys, budgets)."""
         t = self.table
         codes, family = category_codes(t)
         rng = np.random.default_rng([self.seed, number])
@@ -306,7 +309,22 @@ class Pipeline:
         return self.mean_of_splits(found)
 
     def mean_of_splits(self, found: list[dict]) -> np.ndarray:
-        return np.array([[r[k] for k in ("router", "mix", "gain")] for r in found], float).mean(0)
+        return mean_of_splits(found, self.keys)
+
+
+AMONG_REACHED = ("saving", "needed")  # exist only in the splits where the mix reaches the policy's quality
+
+
+def mean_of_splits(found: list[dict], keys: tuple[str, ...]) -> np.ndarray:
+    """(keys, budgets). A budget that some split cannot meet is not a number. A saving is the mean of the splits
+    that have one."""
+    values = np.array([[r[k] for k in keys] for r in found], float)
+    out = values.mean(0)
+    for i, key in enumerate(keys):
+        if key in AMONG_REACHED:
+            have = np.isfinite(values[:, i])
+            out[i] = np.where(have.any(0), np.where(have, values[:, i], 0).sum(0) / np.maximum(have.sum(0), 1), np.nan)
+    return out
 
 
 _pipeline: Pipeline | None = None

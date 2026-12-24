@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from tollgate.live.bank import load_manifest
-from tollgate.live.config import FLAGS_FILE, LIVE_RESULTS, MMLU_IN_USE
+from tollgate.live.config import FLAGS_FILE, LIVE_RESULTS, MMLU_IN_USE, load_config
 from tollgate.live.flags import FROM_ANSWERS
 from tollgate.live.report import share, wilson
 from tollgate.live.routing import FAMILY_SIZE, WORKLOADS, Table, of_workload, stack, weights
@@ -34,19 +34,26 @@ def workloads(menu: str) -> tuple[str, ...]:
     return ONLY_ON.get(menu, tuple(WORKLOADS))
 
 
-def load_scores(folder: Path = LIVE_RESULTS) -> pd.DataFrame:
-    """Every answer of both gates, to either wording and from every arm."""
-    return pd.concat([pd.read_csv(folder / f"{name}.csv") for name in ("pilot_scores", "eval_scores")],
-                     ignore_index=True)
+def load_scores(folder: Path = LIVE_RESULTS, gates: tuple[str, ...] = ("2A", "2B")) -> pd.DataFrame:
+    """Every answer of these gates, to either wording and from every arm.
+
+    Gate 2C wrote its answers under Gate 2B's in the same file. They are left out unless they are asked for, so that
+    no table of Gate 2B can change.
+    """
+    scores = pd.concat([pd.read_csv(folder / f"{name}.csv") for name in ("pilot_scores", "eval_scores")],
+                       ignore_index=True)
+    runs = {r.id for r in load_config().runs.values() if r.gate in gates}
+    return scores[scores["run"].isin(runs)].reset_index(drop=True)
 
 
-def load_answers(folder: Path = LIVE_RESULTS) -> pd.DataFrame:
+def load_answers(folder: Path = LIVE_RESULTS, runs: tuple[str, ...] = RUNS, arms: tuple[str, ...] = CLAUDE5,
+                 gates: tuple[str, ...] = ("2A", "2B")) -> pd.DataFrame:
     """One row per arm of the menu, task, and sample, with the task's place in the manifest.
 
     An answer to another wording is another experiment, so it is left out here. The side tables read `load_scores`.
     """
-    scores = load_scores(folder)
-    scores = scores[scores["run"].isin(RUNS) & scores["arm"].isin(CLAUDE5)
+    scores = load_scores(folder, gates)
+    scores = scores[scores["run"].isin(runs) & scores["arm"].isin(arms)
                     & (scores["prompt"] == scores["family"].map(WORDING))]
     a = scores.merge(load_manifest()[["task_id", "split", "subset", "task_index"]], on="task_id",
                      validate="many_to_one")
@@ -162,14 +169,14 @@ def effort_steps(t: Table, kept: pd.DataFrame, answers: pd.DataFrame) -> list[di
     return out
 
 
-def noise(answers: pd.DataFrame) -> list[dict]:
+def noise(answers: pd.DataFrame, arms: tuple[str, ...] = CLAUDE5) -> list[dict]:
     """How often the same arm, asked the same task twice, moves between right and wrong."""
     done = answers[answers["answered"]]
     two = done[done["sample_index"] == 0].merge(done[done["sample_index"] == 1], on=["arm", "family", "task_id"],
                                                 suffixes=("_0", "_1"), validate="one_to_one")
     out = []
     for family in FAMILY_SIZE:
-        for arm in CLAUDE5:
+        for arm in arms:
             mine = two[(two["arm"] == arm) & (two["family"] == family)]
             if len(mine):
                 out.append({"arm": arm, "family": family, "tasks": len(mine),
@@ -179,7 +186,7 @@ def noise(answers: pd.DataFrame) -> list[dict]:
     return out
 
 
-def by_category(t: Table) -> list[dict]:
+def by_category(t: Table, arms: tuple[str, ...] = CLAUDE5) -> list[dict]:
     """Quality and cost of every Claude arm in each group that the category router sees."""
     out, levels = [], {"easy": 0, "medium": 1, "hard": 2}
     for category in dict.fromkeys(sorted(t.category, key=lambda c: (
@@ -187,7 +194,7 @@ def by_category(t: Table) -> list[dict]:
         rows = t.rows(t.category == category)
         out += [{"category": category, "tasks": len(rows.Q), "arm": arm, "quality": share(int(q), len(rows.Q)),
                  "cost_usd": float(c)} for arm, q, c in zip(t.names, rows.Q.sum(0), rows.C.mean(0), strict=True)
-                if arm in CLAUDE5]
+                if arm in arms]
     return out
 
 
