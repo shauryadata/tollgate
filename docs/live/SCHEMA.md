@@ -85,15 +85,15 @@ Small enough to commit, and without any text. The analysis is rebuilt from them 
 
 ### `results/live/pilot_scores.csv`, `results/live/eval_scores.csv`, `results/live/eval_token_limit.csv`
 
-One row per answer that a run wanted, from its last attempt. `pilot` is Gate 2A and `eval` is Gate 2B. The third file holds the cut-off answers that were asked again with more room (run `c4`). They enter no other table.
+One row per answer that a run wanted, from its last attempt. `pilot` is Gate 2A and `eval` is Gate 2B. Gate 2C asked the same tasks with two more arms, so its answers are appended to `eval_scores.csv` with the same columns (runs `dsmoke`, `d0`, `d1`, `d2`). No row of Gate 2B changed. The third file holds the cut-off answers that were asked again with more room (run `c4`). They enter no other table.
 
 | Column | Meaning |
 |---|---|
 | `attempts` | How many requests the answer took. Failed ones are not billed. |
 
-### `results/live/pilot_spend.csv`, `results/live/eval_spend.csv`
+### `results/live/pilot_spend.csv`, `results/live/eval_spend.csv`, `results/live/effort_spend.csv`
 
-One row per chunk that was sent. A chunk is one batch, or one single request.
+One row per chunk that was sent. A chunk is one batch, or one single request. Each gate has a file of its own, because each has a cap of its own. `effort` is Gate 2C.
 
 | Column | Meaning |
 |---|---|
@@ -103,7 +103,7 @@ One row per chunk that was sent. A chunk is one batch, or one single request.
 | `billed_usd` | What the chunk cost. |
 | `basis` | What the projected output tokens rest on. |
 
-### `results/live/pilot_plans.csv`, `results/live/eval_plans.csv`
+### `results/live/pilot_plans.csv`, `results/live/eval_plans.csv`, `results/live/effort_plans.csv`
 
 One row per run, arm, and family: what it was projected to cost just before its first request.
 

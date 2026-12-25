@@ -1,0 +1,29 @@
+{
+ "meta": {
+  "script": "experiments/live/time_limit_again.py",
+  "written_utc": "2026-12-25T01:52:41+00:00",
+  "seconds": 2.58,
+  "git_commit": "c0c2938+uncommitted-src",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "seconds_per_test": 6,
+ "gate": "2C",
+ "claude": {
+  "answers": 0,
+  "passed_the_second_time": 0,
+  "rows": []
+ }
+}
