@@ -2,10 +2,14 @@
 # Python runs in isolated mode (-I) because it reads downloaded files.
 PY := uv run --frozen python -I
 
-.PHONY: setup data test ee608 submission live-status live-report gate-2c mlflow
+.PHONY: setup data test ee608 submission live-status live-report gate-2c mlflow \
+	warehouse warehouse-report warehouse-docs warehouse-sql
 
+# The second line installs dbt for the warehouse. It has its own locked environment in warehouse/.venv, because dbt
+# cannot be installed beside the pins of the analysis.
 setup:
 	uv sync --frozen
+	env -u VIRTUAL_ENV uv sync --frozen --project warehouse
 
 data:
 	$(PY) -m tollgate.data.prepare
@@ -49,3 +53,34 @@ gate-2c:
 mlflow:
 	$(PY) experiments/live/escalation_runs.py
 	MLFLOW_ALLOW_FILE_STORE=true uv run --frozen mlflow ui --backend-store-uri mlruns
+
+# The warehouse of Gate 3A: dbt on DuckDB, in the file warehouse/tollgate.duckdb, which is not in git.
+# Every target below reads the small tables in git. None sends a request, and dbt's usage statistics are off.
+WAREHOUSE_ENV := env -u VIRTUAL_ENV TOLLGATE_WAREHOUSE=$(CURDIR)/warehouse/tollgate.duckdb \
+	DBT_SEND_ANONYMOUS_USAGE_STATS=false DO_NOT_TRACK=1
+
+# Lands the files, builds every model, runs every dbt test, lints the SQL, and compares the marts with the reports.
+# Takes about a minute.
+warehouse:
+	$(PY) -m tollgate.warehouse.land
+	$(PY) -m tollgate.warehouse.dbt build
+	cd warehouse && $(WAREHOUSE_ENV) .venv/bin/sqlfluff lint models tests analyses
+	$(PY) -m tollgate.warehouse.parity
+
+# Writes what the gate's report reads: what a build makes, the parity table, the build in two steps against a build
+# from nothing, the page of questions, and the page of numbers. Run `make warehouse` first. Takes about a minute.
+warehouse-report:
+	$(PY) -m tollgate.warehouse.inventory
+	$(PY) -m tollgate.warehouse.parity --write
+	$(PY) -m tollgate.warehouse.incremental
+	$(PY) -m tollgate.warehouse.questions
+	$(PY) -m tollgate.warehouse.pages
+
+# dbt's own pages: every model and column with its description, and the lineage graph. One file, opened from disk.
+warehouse-docs:
+	$(PY) -m tollgate.warehouse.dbt docs generate --static
+	@echo "Open warehouse/target/static_index.html in a browser. The lineage graph is the round button at the bottom right."
+
+# A prompt to type SQL at. The file is opened read-only.
+warehouse-sql:
+	@$(PY) -m tollgate.warehouse.query

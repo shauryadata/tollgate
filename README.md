@@ -36,17 +36,30 @@ make mlflow       # the runs of Gate 2C's escalation router on MLflow's local pa
 
 Commands that can spend are not Makefile targets. `uv run python -m tollgate.live run <name>` prints the projected cost and stops. It sends requests only with `--execute`, and it refuses anything that could cross the cap. Code written by a model is graded only inside a container with no network.
 
+## The warehouse
+
+Gate 3A (`docs/gates/GATE-3A-REPORT.md`) turns the 17 small tables of the live gates into a warehouse that can be queried in SQL. It is built and tested with dbt on DuckDB: raw tables that hold the files as they are, 17 staging and 8 intermediate views, and 19 marts with contracts. 23 parity checks rebuild every plain table of the gate reports from the marts and compare 7,533 values with the results files. All are equal at a relative tolerance of 1e-9. The warehouse reads only files in git and sends nothing.
+
+```
+make warehouse       # land the files, build, run every dbt test, lint the SQL, and compare the marts with the reports
+make warehouse-sql   # a read-only prompt to type SQL at
+make warehouse-docs  # dbt's pages with the lineage graph, in warehouse/target/static_index.html
+```
+
+`docs/warehouse/DESIGN.md` says what every model is. `docs/warehouse/QUESTIONS.md` has ten questions with their queries and answers. `docs/warehouse/NUMBERS.md` has every count of this section. No mart reports a router's gain: a gain is measured on held-out tasks, and that stays in the Python analysis.
+
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `src/tollgate/` | The package: `optim` (problem, solvers, KKT check), `data`, `predict`, `evaluate`, `live`, `viz`, `results`. |
+| `src/tollgate/` | The package: `optim` (problem, solvers, KKT check), `data`, `predict`, `evaluate`, `live`, `warehouse`, `viz`, `results`. |
 | `experiments/` | Numbered scripts that run in order, plus `run_all.py`. The live runs have their own scripts in `live/`. |
 | `configs/` | Settings of the live runs, and the fixed list of their tasks. |
 | `infra/` | The container that grades model-written code. |
+| `warehouse/` | The dbt project of Gate 3A: seeds, models, tests, macros, and analyses. The database file is not in git. |
 | `results/` | One JSON file per experiment. These files are the only source of reported numbers. |
 | `figures/` | One PNG and one CSV of plotted data per figure. |
-| `docs/` | `DATA.md`, `ee608/NUMBERS.md`, `live/NUMBERS.md`, the brief, gate prompts and reports, and walkthroughs. |
+| `docs/` | `DATA.md`, `ee608/NUMBERS.md`, `live/NUMBERS.md`, `warehouse/`, the brief, gate prompts and reports, and walkthroughs. |
 
 ## Rules
 

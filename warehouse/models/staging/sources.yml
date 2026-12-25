@@ -1,0 +1,44 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: >
+      The committed files of Gates 2A, 2B and 2C, landed as they are by `tollgate.warehouse.land`. Every column is
+      text. The loader adds `_file` (the path in the repo), `_file_sha256`, `_row` (the row number in the file, from 1)
+      and `_loaded_at` (UTC).
+    tables:
+      - name: pilot_scores
+        description: "`results/live/pilot_scores.csv`. One row is one graded answer of Gate 2A."
+      - name: eval_scores
+        description: "`results/live/eval_scores.csv`. One row is one graded answer of Gate 2B or 2C."
+      - name: eval_token_limit
+        description: "`results/live/eval_token_limit.csv`. One row is one cut-off answer asked again with more room."
+      - name: pilot_spend
+        description: "`results/live/pilot_spend.csv`. One row is one chunk of requests that Gate 2A sent."
+      - name: eval_spend
+        description: "`results/live/eval_spend.csv`. One row is one chunk of requests that Gate 2B sent."
+      - name: effort_spend
+        description: "`results/live/effort_spend.csv`. One row is one chunk of requests that Gate 2C sent."
+      - name: pilot_plans
+        description: "`results/live/pilot_plans.csv`. One row is the projection before a run of Gate 2A, for one arm and family."
+      - name: eval_plans
+        description: "`results/live/eval_plans.csv`. One row is the projection before a run of Gate 2B, for one arm and family."
+      - name: effort_plans
+        description: "`results/live/effort_plans.csv`. One row is the projection before a run of Gate 2C, for one arm and family."
+      - name: bank_scores
+        description: "`results/live/bank_scores.csv`. One row is one stored answer of a model of the bank to a task in use, graded by us and by the bank."
+      - name: pilot_bank
+        description: "`results/live/pilot_bank.csv`. One row is one stored answer of a model of the bank to a calibration task, as Gate 2A exported it."
+      - name: public_tests
+        description: "`results/live/public_tests.csv`. One row is the code of one probe answer, run on the task's public tests."
+      - name: judge_verdicts
+        description: "`results/live/judge_verdicts.csv`. One row is one answer read by the judge."
+      - name: live_manifest
+        description: "`configs/live_manifest.csv`. One row is one task in use."
+      - name: live_flags
+        description: "`configs/live_flags.csv`. One row is one flag on one task."
+      - name: live_prompts
+        description: "`configs/live_prompts.csv`. One row is the fingerprint of the answer-only prompt of one task."
+      - name: category_plan
+        description: "`results/warehouse/category_plan.csv`. One row is the share of one category that the category plan sends to one arm, at one budget, on one menu."

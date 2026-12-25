@@ -1,0 +1,167 @@
+{
+ "meta": {
+  "script": "experiments/questions.py",
+  "written_utc": "2026-12-25T18:45:12+00:00",
+  "seconds": 0.02,
+  "git_commit": "d62fd4f+uncommitted-src",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "questions": [
+  {
+   "id": "f1_count_the_answers",
+   "file": "warehouse/analyses/first_queries/f1_count_the_answers.sql",
+   "question": "How many answers does the warehouse hold?",
+   "read_it": "One number. It is the number of rows of the three score files together.",
+   "sql": "select count(*) as answers\nfrom marts.fct_answers",
+   "columns": [
+    "answers"
+   ],
+   "rows": [
+    [
+     46662
+    ]
+   ]
+  },
+  {
+   "id": "f2_answers_per_gate",
+   "file": "warehouse/analyses/first_queries/f2_answers_per_gate.sql",
+   "question": "How many answers did each gate collect, and how many were right?",
+   "read_it": "A row is a gate. `group by` makes one row out of all the answers of a gate.",
+   "sql": "select\n    gate,\n    count(*) as answers,\n    sum(quality) as right_answers\nfrom marts.fct_answers\ngroup by gate\norder by gate",
+   "columns": [
+    "gate",
+    "answers",
+    "right_answers"
+   ],
+   "rows": [
+    [
+     "2A",
+     1948,
+     1793
+    ],
+    [
+     "2B",
+     32686,
+     28440
+    ],
+    [
+     "2C",
+     12028,
+     11245
+    ]
+   ]
+  },
+  {
+   "id": "f3_right_and_cost_by_model",
+   "file": "warehouse/analyses/first_queries/f3_right_and_cost_by_model.sql",
+   "question": "How often is each model right on the main tasks, and what did its answers cost at list price?",
+   "read_it": "A row is a model. The fact knows only the arm, and the dimension of arms knows the arm's model, so the two are joined on the arm.",
+   "sql": "select\n    arms.model,\n    count(*) as answers,\n    round(100 * avg(cast(answers.quality as double)), 1) as right_percent,\n    round(sum(answers.list_cost_usd), 2) as list_cost_usd\nfrom marts.fct_answers as answers\ninner join marts.dim_arms as arms\n    on answers.arm = arms.arm\nwhere answers.is_main\ngroup by arms.model\norder by list_cost_usd",
+   "columns": [
+    "model",
+    "answers",
+    "right_percent",
+    "list_cost_usd"
+   ],
+   "rows": [
+    [
+     "claude-haiku-5-5",
+     9934,
+     86.6,
+     3.75
+    ],
+    [
+     "claude-sonnet-5-6",
+     9934,
+     89.9,
+     23.83
+    ],
+    [
+     "claude-opus-5-6",
+     14901,
+     93.7,
+     87.0
+    ]
+   ]
+  },
+  {
+   "id": "f4_tasks_no_arm_got_right",
+   "file": "warehouse/analyses/first_queries/f4_tasks_no_arm_got_right.sql",
+   "question": "How many main tasks did no arm get right?",
+   "read_it": "A row is a family. The first step, named `per_task`, counts the arms that were right on each task. The second step keeps the tasks where that count is 0.",
+   "sql": "with per_task as (\n    select\n        task_id,\n        family,\n        sum(quality) as arms_right\n    from marts.fct_answers\n    where is_main\n    group by task_id, family\n)\n\nselect\n    family,\n    count(*) as tasks_no_arm_got_right\nfrom per_task\nwhere arms_right = 0\ngroup by family\norder by family",
+   "columns": [
+    "family",
+    "tasks_no_arm_got_right"
+   ],
+   "rows": [
+    [
+     "livecodebench",
+     34
+    ],
+    [
+     "mmlu_pro",
+     162
+    ]
+   ]
+  },
+  {
+   "id": "f5_running_spend",
+   "file": "warehouse/analyses/first_queries/f5_running_spend.sql",
+   "question": "What did each gate spend by day, and what had it spent up to that day?",
+   "read_it": "A row is a gate and a day. The last column is a window function: for each row it adds up the rows of the same gate up to that day, and the rows stay apart.",
+   "sql": "with per_day as (\n    select\n        gate,\n        sent_on,\n        sum(billed_usd) as billed_usd\n    from marts.fct_spend\n    group by gate, sent_on\n)\n\nselect\n    gate,\n    sent_on,\n    round(billed_usd, 2) as billed_usd,\n    round(sum(billed_usd) over (partition by gate order by sent_on), 2) as billed_so_far_usd\nfrom per_day\norder by gate, sent_on",
+   "columns": [
+    "gate",
+    "sent_on",
+    "billed_usd",
+    "billed_so_far_usd"
+   ],
+   "rows": [
+    [
+     "2A",
+     "2026-12-22",
+     7.48,
+     7.48
+    ],
+    [
+     "2B",
+     "2026-12-23",
+     24.95,
+     24.95
+    ],
+    [
+     "2B",
+     "2026-12-24",
+     17.28,
+     42.24
+    ],
+    [
+     "2C",
+     "2026-12-24",
+     12.23,
+     12.23
+    ],
+    [
+     "2C",
+     "2026-12-25",
+     20.25,
+     32.49
+    ]
+   ]
+  }
+ ]
+}

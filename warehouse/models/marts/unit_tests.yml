@@ -1,0 +1,112 @@
+version: 2
+
+# Unit tests run a model on a few rows written here, and compare what comes out with the rows that are expected.
+# They need no data. The expected numbers come from the Python functions that the reports use, so a test here fails
+# if the SQL stops doing what the Python does. The numbers of the first two tests are exact in binary.
+unit_tests:
+  - name: best_mix_keeps_only_the_corners
+    description: >
+      The upper envelope keeps a point only if no mix of two others is as good at its cost. Of eight points three are
+      corners. One is beaten by a cheaper and better point, one lies on the line between two corners, one lies under
+      it, one is the twin of a corner, and one costs more than the last corner for the same quality.
+      `legacy.upper_envelope` gives the same three.
+    model: mart_best_mix_points
+    given:
+      - input: ref('int_arm_points')
+        rows:
+          - {menu: m, workload: w, arm: haiku, list_cost_usd: 1.0, quality_share: 0.25}
+          - {menu: m, workload: w, arm: beaten, list_cost_usd: 2.0, quality_share: 0.125}
+          - {menu: m, workload: w, arm: on_the_line, list_cost_usd: 3.0, quality_share: 0.5}
+          - {menu: m, workload: w, arm: under_the_line, list_cost_usd: 4.0, quality_share: 0.5625}
+          - {menu: m, workload: w, arm: sonnet, list_cost_usd: 5.0, quality_share: 0.75}
+          - {menu: m, workload: w, arm: opus, list_cost_usd: 9.0, quality_share: 0.875}
+          - {menu: m, workload: w, arm: opus_twin, list_cost_usd: 9.0, quality_share: 0.875}
+          - {menu: m, workload: w, arm: dearer_for_nothing, list_cost_usd: 12.0, quality_share: 0.875}
+    expect:
+      rows:
+        - {menu: m, workload: w, arm: haiku, point_order: 1, list_cost_usd: 1.0, quality_share: 0.25}
+        - {menu: m, workload: w, arm: sonnet, point_order: 2, list_cost_usd: 5.0, quality_share: 0.75}
+        - {menu: m, workload: w, arm: opus, point_order: 3, list_cost_usd: 9.0, quality_share: 0.875}
+
+  - name: best_mix_quality_at_a_budget
+    description: >
+      Between two corners the quality of the best mix lies on the line between them. Below the cheapest corner there
+      is no mix. After the last corner more budget buys nothing. The reference arm costs 8, so a budget share of
+      0.375 is 3 dollars. `legacy.q_at_cost` gives the same six numbers.
+    model: mart_best_mix_budgets
+    given:
+      - input: ref('int_arm_points')
+        rows:
+          - {menu: m, workload: w, arm: reference, list_cost_usd: 8.0, quality_share: 0.5}
+      - input: ref('seed_menus')
+        rows:
+          - {menu: m, arm: reference, position: 0, is_reference: true}
+      - input: ref('seed_budgets')
+        rows:
+          - {budget_share: 0.0625}
+          - {budget_share: 0.125}
+          - {budget_share: 0.375}
+          - {budget_share: 0.625}
+          - {budget_share: 1.0}
+          - {budget_share: 1.25}
+      - input: ref('mart_best_mix_points')
+        rows:
+          - {menu: m, workload: w, arm: haiku, point_order: 1, list_cost_usd: 1.0, quality_share: 0.25}
+          - {menu: m, workload: w, arm: sonnet, point_order: 2, list_cost_usd: 5.0, quality_share: 0.75}
+          - {menu: m, workload: w, arm: opus, point_order: 3, list_cost_usd: 9.0, quality_share: 0.875}
+    expect:
+      rows:
+        - {budget_share: 0.0625, budget_usd: 0.5, best_mix_quality_share: null, cheaper_arm: null, dearer_arm: null, dearer_arm_traffic_share: null}
+        - {budget_share: 0.125, budget_usd: 1.0, best_mix_quality_share: 0.25, cheaper_arm: haiku, dearer_arm: sonnet, dearer_arm_traffic_share: 0.0}
+        - {budget_share: 0.375, budget_usd: 3.0, best_mix_quality_share: 0.5, cheaper_arm: haiku, dearer_arm: sonnet, dearer_arm_traffic_share: 0.5}
+        - {budget_share: 0.625, budget_usd: 5.0, best_mix_quality_share: 0.75, cheaper_arm: sonnet, dearer_arm: opus, dearer_arm_traffic_share: 0.0}
+        - {budget_share: 1.0, budget_usd: 8.0, best_mix_quality_share: 0.84375, cheaper_arm: sonnet, dearer_arm: opus, dearer_arm_traffic_share: 0.75}
+        - {budget_share: 1.25, budget_usd: 10.0, best_mix_quality_share: 0.875, cheaper_arm: opus, dearer_arm: null, dearer_arm_traffic_share: null}
+
+  - name: wilson_interval_of_a_share
+    description: >
+      The 95% Wilson interval of 8 right of 10, of none right of 10, and of all right of 10. The bounds are what
+      `report.wilson` returns, to the last digit. The interval never leaves 0 to 1, and it is not centred on the
+      share.
+    model: mart_arm_by_category
+    given:
+      - input: ref('int_main_answers')
+        format: csv
+        rows: |
+          menu,category,family,arm,task_id,quality,list_cost_usd
+          wide,c,f,eight_of_ten,t0,1,0.5
+          wide,c,f,eight_of_ten,t1,1,0.5
+          wide,c,f,eight_of_ten,t2,1,0.5
+          wide,c,f,eight_of_ten,t3,1,0.5
+          wide,c,f,eight_of_ten,t4,1,0.5
+          wide,c,f,eight_of_ten,t5,1,0.5
+          wide,c,f,eight_of_ten,t6,1,0.5
+          wide,c,f,eight_of_ten,t7,1,0.5
+          wide,c,f,eight_of_ten,t8,0,0.5
+          wide,c,f,eight_of_ten,t9,0,0.5
+          wide,c,f,none_of_ten,t0,0,0.5
+          wide,c,f,none_of_ten,t1,0,0.5
+          wide,c,f,none_of_ten,t2,0,0.5
+          wide,c,f,none_of_ten,t3,0,0.5
+          wide,c,f,none_of_ten,t4,0,0.5
+          wide,c,f,none_of_ten,t5,0,0.5
+          wide,c,f,none_of_ten,t6,0,0.5
+          wide,c,f,none_of_ten,t7,0,0.5
+          wide,c,f,none_of_ten,t8,0,0.5
+          wide,c,f,none_of_ten,t9,0,0.5
+          wide,c,f,all_of_ten,t0,1,0.5
+          wide,c,f,all_of_ten,t1,1,0.5
+          wide,c,f,all_of_ten,t2,1,0.5
+          wide,c,f,all_of_ten,t3,1,0.5
+          wide,c,f,all_of_ten,t4,1,0.5
+          wide,c,f,all_of_ten,t5,1,0.5
+          wide,c,f,all_of_ten,t6,1,0.5
+          wide,c,f,all_of_ten,t7,1,0.5
+          wide,c,f,all_of_ten,t8,1,0.5
+          wide,c,f,all_of_ten,t9,1,0.5
+          claude5,c,f,eight_of_ten,t0,0,0.5
+    expect:
+      rows:
+        - {arm: eight_of_ten, tasks: 10, answers_right: 8, quality_share: 0.8, quality_low: 0.4901624715366418, quality_high: 0.9433178485456248, list_cost_usd: 0.5}
+        - {arm: none_of_ten, tasks: 10, answers_right: 0, quality_share: 0.0, quality_low: 0.0, quality_high: 0.2775327998628892, list_cost_usd: 0.5}
+        - {arm: all_of_ten, tasks: 10, answers_right: 10, quality_share: 1.0, quality_low: 0.7224672001371107, quality_high: 0.9999999999999999, list_cost_usd: 0.5}

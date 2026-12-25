@@ -1,0 +1,41 @@
+version: 2
+
+unit_tests:
+  - name: pooled_weight_follows_the_bank
+    description: >
+      The bank has 30 tasks of one family and 10 of the other, and a table has two tasks of each. In the pooled
+      workload the first family must count for three quarters, so each of its tasks weighs 1.5 and each of the others
+      0.5. In a workload of one family every task weighs 1. The weights of a table add up to its tasks.
+      `routing.weights` gives the same.
+    model: int_task_weights
+    given:
+      - input: ref('int_main_answers')
+        rows:
+          - {menu: m, task_id: q1, family: questions, category: law, arm: a}
+          - {menu: m, task_id: q1, family: questions, category: law, arm: b}
+          - {menu: m, task_id: q2, family: questions, category: law, arm: a}
+          - {menu: m, task_id: q2, family: questions, category: law, arm: b}
+          - {menu: m, task_id: c1, family: code, category: easy, arm: a}
+          - {menu: m, task_id: c1, family: code, category: easy, arm: b}
+          - {menu: m, task_id: c2, family: code, category: easy, arm: a}
+          - {menu: m, task_id: c2, family: code, category: easy, arm: b}
+      - input: ref('seed_workload_families')
+        rows:
+          - {workload: pooled, family: questions}
+          - {workload: pooled, family: code}
+          - {workload: questions, family: questions}
+          - {workload: code, family: code}
+      - input: ref('seed_families')
+        rows:
+          - {family: questions, tasks_in_bank: 30}
+          - {family: code, tasks_in_bank: 10}
+    expect:
+      rows:
+        - {menu: m, workload: pooled, task_id: q1, table_tasks: 4, weight: 1.5}
+        - {menu: m, workload: pooled, task_id: q2, table_tasks: 4, weight: 1.5}
+        - {menu: m, workload: pooled, task_id: c1, table_tasks: 4, weight: 0.5}
+        - {menu: m, workload: pooled, task_id: c2, table_tasks: 4, weight: 0.5}
+        - {menu: m, workload: questions, task_id: q1, table_tasks: 2, weight: 1.0}
+        - {menu: m, workload: questions, task_id: q2, table_tasks: 2, weight: 1.0}
+        - {menu: m, workload: code, task_id: c1, table_tasks: 2, weight: 1.0}
+        - {menu: m, workload: code, task_id: c2, table_tasks: 2, weight: 1.0}

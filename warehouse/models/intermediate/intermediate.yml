@@ -1,0 +1,157 @@
+version: 2
+
+# The intermediate models decide which rows count, compute the cost again, and give each task its weight.
+models:
+  - name: int_tasks
+    description: "One row is one task in use, with its category, its two prompt fingerprints, and its flags."
+    columns:
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [unique, not_null]}
+      - {name: family, description: '{{ doc("family") }}'}
+      - {name: subset, description: "The subject of an MMLU-Pro task, or the difficulty of a LiveCodeBench task."}
+      - {name: category, description: '{{ doc("category") }}'}
+      - {name: split, description: '{{ doc("split") }}'}
+      - {name: task_order, description: "The task's place in its family and split, from 0."}
+      - {name: task_index, description: "The task's row in the task list, from 0."}
+      - {name: bank_prompt_sha256, description: "The fingerprint of the prompt in the bank's wording."}
+      - {name: answer_only_prompt_sha256, description: "The fingerprint of the answer-only prompt, for MMLU-Pro."}
+      - {name: flags, description: "How many flags the task has."}
+      - {name: is_flagged, description: "True if the task has any flag."}
+      - {name: is_flagged_from_answers, description: "True if a flag was found by looking at answers in Gate 2A."}
+  - name: int_answers
+    description: "One row is one graded answer of any of the three score files, with its gate, mode, model, split and category, the cost computed again, and whether it counts."
+    columns:
+      - {name: answer_id, description: "The key: task, arm, run and sample, joined by a bar.", data_tests: [unique, not_null]}
+      - {name: task_id, description: '{{ doc("task_id") }}'}
+      - {name: arm, description: '{{ doc("arm") }}'}
+      - {name: run, description: '{{ doc("run") }}'}
+      - {name: sample_index, description: '{{ doc("sample_index") }}'}
+      - {name: gate, description: '{{ doc("gate") }}'}
+      - {name: mode, description: '{{ doc("mode") }}'}
+      - {name: model, description: '{{ doc("model") }}'}
+      - {name: family, description: '{{ doc("family") }}'}
+      - {name: category, description: '{{ doc("category") }}'}
+      - {name: split, description: '{{ doc("split") }}'}
+      - {name: prompt, description: '{{ doc("prompt") }}'}
+      - {name: quality, description: '{{ doc("quality") }}'}
+      - {name: outcome, description: '{{ doc("outcome") }}'}
+      - {name: status, description: '{{ doc("status") }}'}
+      - {name: stop_reason, description: '{{ doc("stop_reason") }}'}
+      - {name: is_refused, description: "True if the model refused to answer."}
+      - {name: is_cut_off, description: "True if the answer hit the token limit."}
+      - {name: is_unreadable, description: "True if no answer could be read."}
+      - {name: has_thought, description: "True if the model spent any thinking tokens."}
+      - {name: is_parsed, description: "True if the grader could read an answer."}
+      - {name: parsed_answer, description: "The letter the grader read."}
+      - {name: attempts, description: '{{ doc("attempts") }}'}
+      - {name: input_tokens, description: '{{ doc("input_tokens") }}'}
+      - {name: output_tokens, description: '{{ doc("output_tokens") }}'}
+      - {name: thinking_tokens, description: '{{ doc("thinking_tokens") }}'}
+      - {name: list_cost_usd, description: '{{ doc("list_cost_usd") }}'}
+      - {name: billed_cost_usd, description: '{{ doc("billed_cost_usd") }}'}
+      - {name: list_cost_from_tokens_usd, description: "The list cost computed again from the tokens and the prices of the config."}
+      - {name: billed_share_of_list, description: "0.5 for a batch, 1 otherwise."}
+      - {name: first_text_seconds, description: "Seconds until the first text arrived."}
+      - {name: total_seconds, description: "Seconds until the whole answer arrived."}
+      - {name: sent_at, description: '{{ doc("sent_at") }}'}
+      - {name: sent_on, description: "The day the request was sent, UTC."}
+      - {name: is_counted, description: "True if the run is a counted run and the prompt is the one that counts in the family."}
+      - {name: is_main, description: "True for a counted first answer to an evaluation task from an arm of the wide menu."}
+      - {name: source_file, description: "The committed file the row came from."}
+      - {name: source_row, description: "The row's number in that file, from 1."}
+      - {name: loaded_at, description: '{{ doc("loaded_at") }}'}
+  - name: int_main_answers
+    description: "One row is the first answer of one arm of a menu to one evaluation task. A task is here only if every arm of the menu answered it, so the arms are compared on the same tasks."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [menu, task_id, arm]
+    columns:
+      - {name: menu, description: '{{ doc("menu") }}', data_tests: [not_null]}
+      - {name: answer_id, description: "The key of the answer in `int_answers`.", data_tests: [not_null]}
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [not_null]}
+      - {name: arm, description: '{{ doc("arm") }}', data_tests: [not_null]}
+      - {name: family, description: '{{ doc("family") }}'}
+      - {name: category, description: '{{ doc("category") }}'}
+      - {name: quality, description: '{{ doc("quality") }}'}
+      - {name: outcome, description: '{{ doc("outcome") }}'}
+      - {name: is_refused, description: "True if the model refused to answer."}
+      - {name: is_cut_off, description: "True if the answer hit the token limit."}
+      - {name: is_unreadable, description: "True if no answer could be read."}
+      - {name: has_thought, description: "True if the model spent any thinking tokens."}
+      - {name: input_tokens, description: '{{ doc("input_tokens") }}'}
+      - {name: output_tokens, description: '{{ doc("output_tokens") }}'}
+      - {name: thinking_tokens, description: '{{ doc("thinking_tokens") }}'}
+      - {name: list_cost_usd, description: '{{ doc("list_cost_usd") }}'}
+      - {name: billed_cost_usd, description: '{{ doc("billed_cost_usd") }}'}
+  - name: int_task_weights
+    description: "One row is one task of a menu's main table in one workload, with its weight. The weights of a table add up to its number of tasks."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [menu, workload, task_id]
+    columns:
+      - {name: menu, description: '{{ doc("menu") }}', data_tests: [not_null]}
+      - {name: workload, description: '{{ doc("workload") }}', data_tests: [not_null]}
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [not_null]}
+      - {name: family, description: '{{ doc("family") }}'}
+      - {name: category, description: '{{ doc("category") }}'}
+      - {name: table_tasks, description: "How many tasks the menu's table has in this workload."}
+      - {name: weight, description: "1 in a workload of one family. In the pooled workload, the family's share of the bank times the table's tasks over the family's tasks."}
+  - name: int_arm_points
+    description: "One row is one arm of a menu in one workload as a point: its mean list cost and its share right, on all tasks."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [menu, workload, arm]
+    columns:
+      - {name: menu, description: '{{ doc("menu") }}', data_tests: [not_null]}
+      - {name: workload, description: '{{ doc("workload") }}', data_tests: [not_null]}
+      - {name: arm, description: '{{ doc("arm") }}', data_tests: [not_null]}
+      - {name: tasks, description: "How many tasks the point is drawn from."}
+      - {name: list_cost_usd, description: "Mean list cost of the arm, in dollars."}
+      - {name: quality_share, description: "Share right of the arm."}
+  - name: int_answer_pairs
+    description: "One row is the first and the second answer of one arm to one task, side by side."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [answer_set, task_id, arm]
+    columns:
+      - {name: answer_set, description: "`pilot` for Gate 2A's MMLU-Pro under the bank's prompt. `main` for the answers that count in Gates 2B and 2C.", data_tests: [not_null]}
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [not_null]}
+      - {name: arm, description: '{{ doc("arm") }}', data_tests: [not_null]}
+      - {name: family, description: '{{ doc("family") }}'}
+      - {name: first_answer_id, description: "The key of the first answer."}
+      - {name: second_answer_id, description: "The key of the second answer."}
+      - {name: first_quality, description: "1 if the first answer is right."}
+      - {name: second_quality, description: "1 if the second answer is right."}
+      - {name: first_parsed_answer, description: "The letter read from the first answer."}
+      - {name: second_parsed_answer, description: "The letter read from the second answer."}
+  - name: int_spend_chunks
+    description: "One row is one chunk of requests that any gate sent, with its gate and its day."
+    columns:
+      - {name: chunk_id, description: "The chunk's name in the harness.", data_tests: [unique, not_null]}
+      - {name: gate, description: '{{ doc("gate") }}'}
+      - {name: run, description: '{{ doc("run") }}'}
+      - {name: arm, description: '{{ doc("arm") }}'}
+      - {name: family, description: "The family of the chunk's tasks. `verdict` for the judge's requests."}
+      - {name: mode, description: '{{ doc("mode") }}'}
+      - {name: requests, description: "How many requests the chunk holds."}
+      - {name: projected_usd, description: "What the chunk was projected to cost when it was sent, in dollars."}
+      - {name: worst_case_usd, description: "What it would cost if every answer used its whole token limit."}
+      - {name: billed_usd, description: "What it was billed, in dollars."}
+      - {name: basis, description: "What the projection rests on."}
+      - {name: sent_at, description: '{{ doc("sent_at") }}'}
+      - {name: sent_on, description: "The day the chunk was sent, UTC."}
+  - name: int_plans
+    description: "One row is the projection before a run, for one arm and family, with its gate."
+    columns:
+      - {name: plan_id, description: "The key: run, arm and family, joined by a bar.", data_tests: [unique, not_null]}
+      - {name: gate, description: '{{ doc("gate") }}'}
+      - {name: run, description: '{{ doc("run") }}'}
+      - {name: arm, description: '{{ doc("arm") }}'}
+      - {name: family, description: "The family of the tasks. `verdict` for the judge's requests."}
+      - {name: requests, description: "How many requests were planned."}
+      - {name: projected_usd, description: "What they were projected to cost before the run started, in dollars."}
+      - {name: basis, description: "What the projection rests on."}
+      - {name: planned_at, description: "When the projection was written down, UTC."}

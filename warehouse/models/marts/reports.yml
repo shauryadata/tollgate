@@ -1,0 +1,281 @@
+version: 2
+
+# The marts that rebuild tables of the reports. Each one describes the answers that exist. None reports a router's
+# gain: that needs tasks that were held out, and it stays in Python.
+models:
+  - name: mart_arm_summary
+    description: >
+      One row is one arm of a menu in one workload: how often it is right, what it costs, how much it thinks, how
+      often it is refused or cut off. Every arm of a menu is measured on the same tasks. It equals the five-arm table
+      of Gate 2B (menu `claude5`) and the seven-arm table of Gate 2C (menu `wide`).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [menu, workload, arm]
+    columns:
+      - {name: arm_summary_id, data_type: varchar, description: "The key: menu, workload and arm, joined by a bar.", data_tests: [unique, not_null]}
+      - {name: menu, data_type: varchar, description: '{{ doc("menu") }}', data_tests: [not_null]}
+      - name: workload
+        data_type: varchar
+        description: '{{ doc("workload") }}'
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: ["pooled", "mmlu_pro", "livecodebench"]}}
+      - name: arm
+        data_type: varchar
+        description: '{{ doc("arm") }}'
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_arms'), field: arm}}
+      - {name: tasks, data_type: bigint, description: "How many tasks the row is about. Each has one answer of the arm."}
+      - {name: effective_tasks, data_type: double, description: "What the tasks count as in the interval. In a pooled row the weights are unequal, so this is smaller than `tasks`."}
+      - {name: answers_right, data_type: bigint, description: "How many of the answers are right. A plain count, without weights."}
+      - {name: quality_share, data_type: double, description: "The share of right answers. In a pooled row each family weighs what it weighs in the bank."}
+      - {name: quality_low, data_type: double, description: "The lower end of the 95% Wilson interval of `quality_share`."}
+      - {name: quality_high, data_type: double, description: "The upper end of the 95% Wilson interval of `quality_share`."}
+      - {name: list_cost_usd, data_type: double, description: "The mean list cost of an answer, in dollars."}
+      - {name: cost_share_of_reference, data_type: double, description: "`list_cost_usd` as a share of the same number of `opus-xhigh`."}
+      - {name: billed_cost_usd, data_type: double, description: "The mean of what an answer was billed, in dollars."}
+      - {name: input_tokens, data_type: double, description: "Mean tokens of the prompt."}
+      - {name: output_tokens, data_type: double, description: "Mean tokens of the answer, thinking included."}
+      - {name: thinking_tokens, data_type: double, description: "Mean thinking tokens, over the answers that report a count. A refusal reports none."}
+      - {name: thought_share, data_type: double, description: "The share of answers with any thinking."}
+      - {name: refusals, data_type: bigint, description: "How many answers were refused. A plain count."}
+      - {name: refused_share, data_type: double, description: "The share of answers that were refused."}
+      - {name: cut_offs, data_type: bigint, description: "How many answers were cut off by the token limit. A plain count."}
+      - {name: cut_off_share, data_type: double, description: "The share of answers that were cut off."}
+      - {name: unreadable_answers, data_type: bigint, description: "How many answers ended but held no answer that could be read. A plain count."}
+      - {name: unreadable_share, data_type: double, description: "The share of such answers."}
+
+  - name: mart_arm_by_category
+    description: >
+      One row is one arm of the wide menu in one category: how often it is right and what it costs there. The
+      category router sees a task's category and nothing else, so this table is all it can know.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [category, arm]
+    columns:
+      - {name: arm_category_id, data_type: varchar, description: "The key: category and arm, joined by a bar.", data_tests: [unique, not_null]}
+      - {name: category, data_type: varchar, description: '{{ doc("category") }}', data_tests: [not_null]}
+      - {name: family, data_type: varchar, description: '{{ doc("family") }}'}
+      - name: arm
+        data_type: varchar
+        description: '{{ doc("arm") }}'
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_arms'), field: arm}}
+      - {name: tasks, data_type: bigint, description: "How many evaluation tasks the category has."}
+      - {name: answers_right, data_type: bigint, description: "How many of them the arm gets right."}
+      - {name: quality_share, data_type: double, description: "The share the arm gets right."}
+      - {name: quality_low, data_type: double, description: "The lower end of the 95% Wilson interval of `quality_share`."}
+      - {name: quality_high, data_type: double, description: "The upper end of the 95% Wilson interval of `quality_share`."}
+      - {name: list_cost_usd, data_type: double, description: "The mean list cost of the arm's answer in this category, in dollars."}
+
+  - name: mart_effort_steps
+    description: >
+      One row is two arms compared on the same tasks in one workload: what the second adds in quality and in cost. A
+      `step` is one step up in effort inside one model. `against_reference` is a new arm of Gate 2C against
+      `opus-xhigh`. The interval of the difference is a bootstrap and stays in Python.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [kind, workload, from_arm, to_arm]
+    columns:
+      - {name: effort_step_id, data_type: varchar, description: "The key: kind, workload and both arms, joined by a bar.", data_tests: [unique, not_null]}
+      - name: kind
+        data_type: varchar
+        description: "`step` or `against_reference`."
+        data_tests:
+          - accepted_values: {arguments: {values: ["step", "against_reference"]}}
+      - {name: step_order, data_type: bigint, description: "The place of the comparison in the reports, from 0."}
+      - {name: workload, data_type: varchar, description: '{{ doc("workload") }}', data_tests: [not_null]}
+      - {name: from_arm, data_type: varchar, description: "The arm the comparison starts from.", data_tests: [not_null]}
+      - {name: to_arm, data_type: varchar, description: "The arm it goes to.", data_tests: [not_null]}
+      - {name: tasks, data_type: bigint, description: "How many tasks both arms answered."}
+      - {name: quality_difference, data_type: double, description: "The share right of `to_arm` minus the share right of `from_arm`."}
+      - {name: tasks_better, data_type: bigint, description: "Tasks that `to_arm` gets right and `from_arm` gets wrong."}
+      - {name: tasks_worse, data_type: bigint, description: "Tasks that `to_arm` gets wrong and `from_arm` gets right."}
+      - {name: from_list_cost_usd, data_type: double, description: "Mean list cost of `from_arm`, in dollars."}
+      - {name: to_list_cost_usd, data_type: double, description: "Mean list cost of `to_arm`, in dollars."}
+      - {name: cost_ratio, data_type: double, description: "`to_list_cost_usd` over `from_list_cost_usd`."}
+      - {name: added_cost_usd, data_type: double, description: "`to_list_cost_usd` minus `from_list_cost_usd`, per task, in dollars."}
+      - {name: usd_per_extra_right_answer, data_type: double, description: "What one more right answer costs if every task takes the step: added cost over added quality. Empty if the step adds no quality or no cost."}
+
+  - name: mart_best_mix_points
+    description: >
+      One row is one corner of the upper envelope of the single arms of a menu, in one workload, on all tasks. Sending
+      part of the traffic to one corner and the rest to the next gives every point on the line between them, and no
+      mix of single arms does better. It is drawn on all tasks and is not a held-out result.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [menu, workload, arm]
+    columns:
+      - {name: best_mix_point_id, data_type: varchar, description: "The key: menu, workload and arm, joined by a bar.", data_tests: [unique, not_null]}
+      - {name: menu, data_type: varchar, description: '{{ doc("menu") }}', data_tests: [not_null]}
+      - {name: workload, data_type: varchar, description: '{{ doc("workload") }}', data_tests: [not_null]}
+      - {name: arm, data_type: varchar, description: "The arm at this corner.", data_tests: [not_null]}
+      - {name: point_order, data_type: bigint, description: "The corner's place on the envelope, from 1, from the cheapest to the dearest."}
+      - {name: list_cost_usd, data_type: double, description: "Mean list cost of the arm on all tasks, in dollars, rounded to 12 decimals as the Python function does."}
+      - {name: quality_share, data_type: double, description: "Share right of the arm on all tasks, rounded to 12 decimals."}
+
+  - name: mart_best_mix_budgets
+    description: >
+      One row is one budget for a menu in one workload: the quality that the best mix of single arms reaches at that
+      budget, on all tasks, and the two arms it mixes. This is the line that a router has to beat. It is drawn on all
+      tasks and is not a held-out result.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [menu, workload, budget_share]
+    columns:
+      - {name: best_mix_budget_id, data_type: varchar, description: "The key: menu, workload and budget, joined by a bar.", data_tests: [unique, not_null]}
+      - {name: menu, data_type: varchar, description: '{{ doc("menu") }}', data_tests: [not_null]}
+      - {name: workload, data_type: varchar, description: '{{ doc("workload") }}', data_tests: [not_null]}
+      - {name: budget_share, data_type: double, description: '{{ doc("budget_share") }}', data_tests: [not_null]}
+      - {name: budget_usd, data_type: double, description: "The budget per task, in dollars."}
+      - {name: best_mix_quality_share, data_type: double, description: "The share right of the best mix at this budget, on all tasks. Empty if the budget is below the cheapest arm."}
+      - {name: cheaper_arm, data_type: varchar, description: "The cheaper of the two arms that the mix uses."}
+      - {name: dearer_arm, data_type: varchar, description: "The dearer of the two. Empty if the budget is on or past the last corner, where one arm takes everything."}
+      - {name: dearer_arm_traffic_share, data_type: double, description: "The share of the traffic that the mix sends to the dearer arm."}
+
+  - name: mart_arm_pairs
+    description: >
+      One row is two arms of the wide menu on the same tasks: how often both are right, only one, or neither. It shows
+      whether a dearer arm fixes the tasks a cheap one misses, or misses the same ones.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [scope, first_arm, second_arm]
+    columns:
+      - {name: arm_pair_id, data_type: varchar, description: "The key: scope and both arms, joined by a bar.", data_tests: [unique, not_null]}
+      - name: scope
+        data_type: varchar
+        description: "A family, or `all` for both families counted task by task, with no weights."
+        data_tests:
+          - accepted_values: {arguments: {values: ["all", "mmlu_pro", "livecodebench"]}}
+      - {name: first_arm, data_type: varchar, description: "The arm that comes first on the menu, the cheaper one.", data_tests: [not_null]}
+      - {name: second_arm, data_type: varchar, description: "The arm that comes later on the menu.", data_tests: [not_null]}
+      - {name: tasks, data_type: bigint, description: "How many tasks both arms answered."}
+      - {name: both_right, data_type: bigint, description: "Tasks that both get right."}
+      - {name: only_first_right, data_type: bigint, description: "Tasks that only the first arm gets right."}
+      - {name: only_second_right, data_type: bigint, description: "Tasks that only the second arm gets right."}
+      - {name: neither_right, data_type: bigint, description: "Tasks that neither gets right."}
+
+  - name: mart_two_answers
+    description: >
+      One row is one arm in one family, asked the same tasks twice: how often its two answers differ in right and
+      wrong. This is the run-to-run noise. `pilot` is the table of Gate 2A and `main` is the table of Gates 2B and 2C.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [answer_set, family, arm]
+    columns:
+      - {name: two_answers_id, data_type: varchar, description: "The key: set, family and arm, joined by a bar.", data_tests: [unique, not_null]}
+      - name: answer_set
+        data_type: varchar
+        description: "`pilot` for MMLU-Pro under the bank's prompt in Gate 2A. `main` for the answers that count in Gates 2B and 2C."
+        data_tests:
+          - accepted_values: {arguments: {values: ["pilot", "main"]}}
+      - {name: family, data_type: varchar, description: '{{ doc("family") }}', data_tests: [not_null]}
+      - {name: arm, data_type: varchar, description: '{{ doc("arm") }}', data_tests: [not_null]}
+      - {name: tasks, data_type: bigint, description: "How many tasks the arm answered twice."}
+      - {name: tasks_changed, data_type: bigint, description: "Tasks where one answer is right and the other is wrong."}
+      - {name: changed_share, data_type: double, description: "`tasks_changed` over `tasks`."}
+      - {name: changed_low, data_type: double, description: "The lower end of the 95% Wilson interval of `changed_share`."}
+      - {name: changed_high, data_type: double, description: "The upper end of the 95% Wilson interval of `changed_share`."}
+      - {name: tasks_answer_changed, data_type: bigint, description: "Tasks where the letter that the grader read is not the same in both answers. It says something for multiple choice only."}
+      - {name: first_quality_share, data_type: double, description: "Share right of the first answers."}
+      - {name: second_quality_share, data_type: double, description: "Share right of the second answers."}
+
+  - name: mart_refusals
+    description: >
+      One row is one day, run, family, prompt and arm: how many answers came back and how many were refused or cut
+      off. On December 23 the bank's prompt for MMLU-Pro was refused in large numbers, and the answer-only prompt
+      was not. Sum over runs to see a day.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [sent_on, run, family, prompt, arm]
+    columns:
+      - {name: refusal_id, data_type: varchar, description: "The key: day, run, family, prompt and arm, joined by a bar.", data_tests: [unique, not_null]}
+      - {name: sent_on, data_type: date, description: "The day the requests were sent, UTC.", data_tests: [not_null]}
+      - name: run
+        data_type: varchar
+        description: '{{ doc("run") }}'
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_runs'), field: run}}
+      - {name: gate, data_type: varchar, description: '{{ doc("gate") }}'}
+      - {name: family, data_type: varchar, description: '{{ doc("family") }}', data_tests: [not_null]}
+      - {name: prompt, data_type: varchar, description: '{{ doc("prompt") }}', data_tests: [not_null]}
+      - name: arm
+        data_type: varchar
+        description: '{{ doc("arm") }}'
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_arms'), field: arm}}
+      - {name: answers, data_type: bigint, description: "How many answers came back."}
+      - {name: requests, data_type: bigint, description: "How many requests it took. More than `answers` if some were sent again."}
+      - {name: refusals, data_type: bigint, description: "How many answers were refused."}
+      - {name: cut_offs, data_type: bigint, description: "How many answers were cut off by the token limit."}
+      - {name: refusals_after_thinking, data_type: bigint, description: "How many of the refused answers had any thinking tokens."}
+      - {name: answers_with_thinking, data_type: bigint, description: "How many answers had any thinking tokens."}
+      - {name: refused_share, data_type: double, description: "`refusals` over `answers`."}
+      - {name: refused_low, data_type: double, description: "The lower end of the 95% Wilson interval of `refused_share`."}
+      - {name: refused_high, data_type: double, description: "The upper end of the 95% Wilson interval of `refused_share`."}
+
+  - name: mart_spend_by_run
+    description: >
+      One row is one run: what it was projected to cost before it started and when it was sent, what it was billed,
+      and how much of its gate's cap was used after it. The billed dollars of a gate add up to its ledger total.
+    columns:
+      - name: run
+        data_type: varchar
+        description: '{{ doc("run") }}'
+        data_tests:
+          - unique
+          - not_null
+          - relationships: {arguments: {to: ref('dim_runs'), field: run}}
+      - {name: gate, data_type: varchar, description: '{{ doc("gate") }}', data_tests: [not_null]}
+      - {name: run_order, data_type: bigint, description: "The run's place in the config, from 0."}
+      - {name: chunks, data_type: bigint, description: "How many chunks the run sent."}
+      - {name: requests, data_type: bigint, description: "How many requests the run sent."}
+      - {name: projected_before_usd, data_type: double, description: "What the run was projected to cost before its first request, in dollars."}
+      - {name: projected_when_sent_usd, data_type: double, description: "The sum of what each chunk was projected to cost at the moment it was sent. Later chunks use the means that earlier ones measured."}
+      - {name: worst_case_usd, data_type: double, description: "What the run would have cost if every answer had used its whole token limit."}
+      - {name: billed_usd, data_type: double, description: "What the run was billed, in dollars."}
+      - {name: gate_billed_so_far_usd, data_type: double, description: "What the gate had been billed after this run, in the order of the config."}
+      - {name: cap_usd, data_type: double, description: "The cap of the gate, in dollars."}
+      - {name: cap_left_usd, data_type: double, description: "`cap_usd` minus `gate_billed_so_far_usd`."}
+
+  - name: mart_plan_in_use
+    description: >
+      One row is one budget, menu and category: where the category plan sends the category, and what that gives on
+      all tasks. The plan comes from the routing code, fitted on all evaluation tasks of the pooled workload. It is
+      scored here on the same tasks, so its quality and cost are in sample. They are not a router's gain.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [menu, budget_share, category]
+    columns:
+      - {name: plan_id, data_type: varchar, description: "The key: menu, budget and category, joined by a bar.", data_tests: [unique, not_null]}
+      - {name: menu, data_type: varchar, description: '{{ doc("menu") }}', data_tests: [not_null]}
+      - {name: budget_share, data_type: double, description: '{{ doc("budget_share") }}', data_tests: [not_null]}
+      - {name: category, data_type: varchar, description: '{{ doc("category") }}', data_tests: [not_null]}
+      - {name: family, data_type: varchar, description: '{{ doc("family") }}'}
+      - {name: tasks, data_type: bigint, description: "How many evaluation tasks the category has."}
+      - {name: workload_share, data_type: double, description: "The share of the pooled workload that the category is, with each family at its weight in the bank."}
+      - {name: arms_used, data_type: bigint, description: "How many arms get any of the category. One, or two where the budget cuts a category in two."}
+      - name: main_arm
+        data_type: varchar
+        description: "The arm that gets the largest share of the category."
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_arms'), field: arm}}
+      - {name: main_arm_share, data_type: double, description: "The share of the category that goes to `main_arm`."}
+      - {name: second_arm, data_type: varchar, description: "The other arm, where the category is cut in two. Empty otherwise."}
+      - {name: second_arm_share, data_type: double, description: "The share of the category that goes to `second_arm`."}
+      - {name: quality_in_sample_share, data_type: double, description: "The share right in this category under the plan, on the tasks the plan was fitted on. In sample."}
+      - {name: list_cost_in_sample_usd, data_type: double, description: "The mean list cost per task in this category under the plan, in dollars, on the tasks the plan was fitted on. In sample."}

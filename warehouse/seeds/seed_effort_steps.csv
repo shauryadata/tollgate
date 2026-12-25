@@ -1,0 +1,7 @@
+kind,from_arm,to_arm,position
+step,haiku-med,haiku-high,0
+step,sonnet-low,sonnet-med,1
+step,opus-low,opus-med,2
+step,opus-med,opus-xhigh,3
+against_reference,opus-xhigh,opus-low,4
+against_reference,opus-xhigh,opus-med,5

@@ -1,0 +1,225 @@
+version: 2
+
+models:
+  - name: fct_answers
+    description: >
+      One row is one graded answer: one arm's answer to one task, in one run, as the first or the second sample.
+      Every answer of Gates 2A, 2B and 2C is here, the ones that the reports do not count too. `is_counted` and
+      `is_main` say which ones the reports use. Built incrementally from the three score files.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [task_id, arm, run, sample_index]
+    columns:
+      - {name: answer_id, data_type: varchar, description: "The key: task, arm, run and sample, joined by a bar.", data_tests: [unique, not_null]}
+      - name: task_id
+        data_type: varchar
+        description: '{{ doc("task_id") }}'
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_tasks'), field: task_id}}
+      - name: arm
+        data_type: varchar
+        description: '{{ doc("arm") }}'
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_arms'), field: arm}}
+      - name: run
+        data_type: varchar
+        description: '{{ doc("run") }}'
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_runs'), field: run}}
+      - name: sample_index
+        data_type: bigint
+        description: '{{ doc("sample_index") }}'
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [0, 1], quote: false}}
+      - name: gate
+        data_type: varchar
+        description: '{{ doc("gate") }}'
+        data_tests:
+          - accepted_values: {arguments: {values: ["2A", "2B", "2C"]}}
+      - name: mode
+        data_type: varchar
+        description: '{{ doc("mode") }}'
+        data_tests:
+          - accepted_values: {arguments: {values: ["batch", "sync", "stream"]}}
+      - {name: model, data_type: varchar, description: '{{ doc("model") }}'}
+      - name: family
+        data_type: varchar
+        description: '{{ doc("family") }}'
+        data_tests:
+          - accepted_values: {arguments: {values: ["mmlu_pro", "livecodebench"]}}
+      - {name: category, data_type: varchar, description: '{{ doc("category") }}'}
+      - name: split
+        data_type: varchar
+        description: '{{ doc("split") }}'
+        data_tests:
+          - accepted_values: {arguments: {values: ["cal", "eval"]}}
+      - name: prompt
+        data_type: varchar
+        description: '{{ doc("prompt") }}'
+        data_tests:
+          - accepted_values: {arguments: {values: ["bank", "answer_only"]}}
+      - name: quality
+        data_type: bigint
+        description: '{{ doc("quality") }}'
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [0, 1], quote: false}}
+      - name: outcome
+        data_type: varchar
+        description: '{{ doc("outcome") }}'
+        data_tests:
+          - accepted_values: {arguments: {values: ["correct", "wrong", "refused", "truncated", "unparsed", "runtime_error", "time_limit"]}}
+      - name: status
+        data_type: varchar
+        description: '{{ doc("status") }}'
+        data_tests:
+          - accepted_values: {arguments: {values: ["succeeded"]}}
+      - name: stop_reason
+        data_type: varchar
+        description: '{{ doc("stop_reason") }}'
+        data_tests:
+          - accepted_values: {arguments: {values: ["end_turn", "refusal", "max_tokens"]}}
+      - {name: is_refused, data_type: boolean, description: "True if the model refused to answer. A refusal scores 0."}
+      - {name: is_cut_off, data_type: boolean, description: "True if the answer hit the token limit before it ended. A cut-off answer scores 0."}
+      - {name: is_unreadable, data_type: boolean, description: "True if the answer ended but no answer could be read out of it."}
+      - {name: has_thought, data_type: boolean, description: "True if the model spent any thinking tokens."}
+      - {name: is_parsed, data_type: boolean, description: "True if the grader could read an answer."}
+      - {name: parsed_answer, data_type: varchar, description: "The letter the grader read, for a multiple-choice task. Empty for code."}
+      - {name: attempts, data_type: bigint, description: '{{ doc("attempts") }}'}
+      - {name: input_tokens, data_type: bigint, description: '{{ doc("input_tokens") }}'}
+      - {name: output_tokens, data_type: bigint, description: '{{ doc("output_tokens") }}'}
+      - {name: thinking_tokens, data_type: bigint, description: '{{ doc("thinking_tokens") }}'}
+      - {name: list_cost_usd, data_type: double, description: '{{ doc("list_cost_usd") }}'}
+      - {name: billed_cost_usd, data_type: double, description: '{{ doc("billed_cost_usd") }}'}
+      - {name: list_cost_from_tokens_usd, data_type: double, description: "The list cost computed again here, from the tokens and the prices of the config. A test checks that it equals `list_cost_usd`."}
+      - {name: billed_share_of_list, data_type: double, description: "The share of the list price that the run's way of sending is billed at: 0.5 for a batch, 1 otherwise."}
+      - {name: first_text_seconds, data_type: double, description: "Seconds until the first text arrived. Only the streamed run of Gate 2A has it."}
+      - {name: total_seconds, data_type: double, description: "Seconds until the whole answer arrived. Empty for a batch."}
+      - {name: sent_at, data_type: timestamp, description: '{{ doc("sent_at") }}'}
+      - {name: sent_on, data_type: date, description: "The day the request was sent, UTC."}
+      - {name: is_counted, data_type: boolean, description: "True if the run is one of the counted runs and the prompt is the one that counts in the family. The noise tables and the main tables use these answers."}
+      - {name: is_main, data_type: boolean, description: "True for the rows of the main tables: a counted first answer to an evaluation task, from an arm of the wide menu."}
+      - {name: source_file, data_type: varchar, description: "The committed file the row came from."}
+      - {name: source_row, data_type: bigint, description: "The row's number in that file, from 1."}
+      - {name: loaded_at, data_type: timestamp, description: '{{ doc("loaded_at") }}'}
+
+  - name: fct_bank_answers
+    description: >
+      One row is one stored answer of a model of the bank to a task in use, with the grade our graders give it and the
+      grade the bank gave it. Nothing was sent for these: the answers were in the bank.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [task_id, model_id]
+    columns:
+      - {name: bank_answer_id, data_type: varchar, description: "The key: task and model, joined by a bar.", data_tests: [unique, not_null]}
+      - name: task_id
+        data_type: varchar
+        description: '{{ doc("task_id") }}'
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_tasks'), field: task_id}}
+      - {name: model_id, data_type: varchar, description: '{{ doc("model_id") }}', data_tests: [not_null]}
+      - {name: family, data_type: varchar, description: '{{ doc("family") }}'}
+      - {name: category, data_type: varchar, description: '{{ doc("category") }}'}
+      - {name: split, data_type: varchar, description: '{{ doc("split") }}'}
+      - {name: quality_ours, data_type: bigint, description: "1 if our grader calls the stored answer right, with a cut-off answer scored 0."}
+      - {name: quality_bank, data_type: bigint, description: "1 if the bank's own score calls it right."}
+      - {name: has_same_score, data_type: boolean, description: "True if our grade and the bank's are the same."}
+      - {name: is_cut_off, data_type: boolean, description: "True if the stored answer was cut off by the bank's token limit."}
+      - {name: cost_usd, data_type: double, description: "What the answer cost the bank's authors, in dollars, as the bank records it."}
+      - {name: is_cost_filled, data_type: boolean, description: "True if the bank had no cost for this answer and a mean was filled in."}
+      - {name: input_tokens, data_type: bigint, description: '{{ doc("input_tokens") }}'}
+      - {name: output_tokens, data_type: bigint, description: '{{ doc("output_tokens") }}'}
+
+  - name: fct_judge_verdicts
+    description: >
+      One row is one multiple-choice answer of the pilot that a judge model read, to check the grader. The judge says
+      whether the answer names the key's letter. 600 answers were drawn.
+    columns:
+      - {name: verdict_id, data_type: varchar, description: "The key: the answer's name in the harness, which holds run, arm, task number and sample.", data_tests: [unique, not_null]}
+      - name: task_id
+        data_type: varchar
+        description: '{{ doc("task_id") }}'
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_tasks'), field: task_id}}
+      - {name: arm, data_type: varchar, description: "The arm whose answer was judged."}
+      - {name: run, data_type: varchar, description: "The run the judged answer came from."}
+      - name: grader_verdict
+        data_type: varchar
+        description: "What the grader said: `right`, `wrong`, or `no_letter`."
+        data_tests:
+          - accepted_values: {arguments: {values: ["right", "wrong", "no_letter"]}}
+      - {name: grader_letter, data_type: varchar, description: "The letter the grader read. Empty if it read none."}
+      - name: judge_verdict
+        data_type: varchar
+        description: "What the judge said: `match`, `no_match`, or `no_verdict`."
+        data_tests:
+          - accepted_values: {arguments: {values: ["match", "no_match", "no_verdict"]}}
+      - {name: judge_letter, data_type: varchar, description: "The letter the judge read. Empty if it read none."}
+      - {name: has_same_verdict, data_type: boolean, description: "True if grader and judge agree: right with match, or anything else with no match."}
+      - {name: is_contradicting_its_letter, data_type: boolean, description: "True if the judge's verdict does not follow from the letter it read itself."}
+      - {name: stop_reason, data_type: varchar, description: '{{ doc("stop_reason") }}'}
+      - {name: input_tokens, data_type: bigint, description: '{{ doc("input_tokens") }}'}
+      - {name: output_tokens, data_type: bigint, description: '{{ doc("output_tokens") }}'}
+      - {name: billed_cost_usd, data_type: double, description: "What the judge's request was billed, in dollars."}
+
+  - name: fct_public_test_runs
+    description: >
+      One row is the code of one answer of a probe arm, run on the public tests that come with its coding task. The
+      public tests are a signal that a router may look at. They are never the grade.
+    columns:
+      - name: answer_id
+        data_type: varchar
+        description: "The key, and the key of the answer in `fct_answers`."
+        data_tests:
+          - unique
+          - not_null
+          - relationships: {arguments: {to: ref('fct_answers'), field: answer_id}}
+      - {name: task_id, data_type: varchar, description: '{{ doc("task_id") }}'}
+      - {name: arm, data_type: varchar, description: '{{ doc("arm") }}'}
+      - {name: run, data_type: varchar, description: '{{ doc("run") }}'}
+      - {name: sample_index, data_type: bigint, description: '{{ doc("sample_index") }}'}
+      - {name: public_tests, data_type: bigint, description: "How many public tests the task has. Empty if the code could not be run."}
+      - {name: has_run, data_type: boolean, description: "True if code could be read out of the answer and was run."}
+      - {name: has_passed_all, data_type: boolean, description: "True if the code passed every public test."}
+      - {name: tests_passed, data_type: bigint, description: "How many public tests the code passed."}
+      - {name: passed_share, data_type: double, description: "The share of the public tests that the code passed."}
+      - {name: has_timed_out, data_type: boolean, description: "True if the code hit the time limit."}
+
+  - name: fct_spend
+    description: >
+      One row is one gate, run, arm and day: the requests sent, what they were projected to cost when they were sent,
+      the worst case that the ledger held back for them, and what they were billed. The billed dollars of a gate add
+      up to its ledger total.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [gate, run, arm, sent_on]
+    columns:
+      - {name: spend_id, data_type: varchar, description: "The key: gate, run, arm and day, joined by a bar.", data_tests: [unique, not_null]}
+      - {name: gate, data_type: varchar, description: '{{ doc("gate") }}', data_tests: [not_null]}
+      - name: run
+        data_type: varchar
+        description: '{{ doc("run") }}'
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_runs'), field: run}}
+      - name: arm
+        data_type: varchar
+        description: '{{ doc("arm") }}'
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_arms'), field: arm}}
+      - {name: sent_on, data_type: date, description: "The day the chunks were sent, UTC.", data_tests: [not_null]}
+      - {name: chunks, data_type: bigint, description: "How many chunks were sent. A chunk is one batch, or one single request."}
+      - {name: requests, data_type: bigint, description: "How many requests were in them."}
+      - {name: projected_usd, data_type: double, description: "What the chunks were projected to cost when they were sent, in dollars."}
+      - {name: worst_case_usd, data_type: double, description: "What they would have cost if every answer had used its whole token limit. The ledger holds this back until the bill is known."}
+      - {name: billed_usd, data_type: double, description: "What they were billed, in dollars."}

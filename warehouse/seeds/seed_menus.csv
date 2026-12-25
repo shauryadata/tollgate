@@ -1,0 +1,13 @@
+menu,arm,position,is_reference
+claude5,haiku-med,0,false
+claude5,haiku-high,1,false
+claude5,sonnet-low,2,false
+claude5,sonnet-med,3,false
+claude5,opus-xhigh,4,true
+wide,haiku-med,0,false
+wide,haiku-high,1,false
+wide,sonnet-low,2,false
+wide,sonnet-med,3,false
+wide,opus-low,4,false
+wide,opus-med,5,false
+wide,opus-xhigh,6,true

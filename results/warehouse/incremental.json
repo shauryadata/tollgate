@@ -1,0 +1,430 @@
+{
+ "meta": {
+  "script": "experiments/incremental.py",
+  "written_utc": "2026-12-25T18:45:07+00:00",
+  "seconds": 0.0,
+  "git_commit": "d62fd4f+uncommitted-src",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "fact_rows_after_gates_2a_and_2b": 34634,
+ "fact_rows_after_gate_2c": 46662,
+ "rows_landed": {
+  "2B": 72159,
+  "2B again": 0,
+  "2C": 14849,
+  "2C again": 0
+ },
+ "two_steps_against_from_nothing": {
+  "marts": [
+   {
+    "mart": "dim_arms",
+    "rows": 9,
+    "values": 99,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "dim_menu_arms",
+    "rows": 12,
+    "values": 60,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "dim_runs",
+    "rows": 18,
+    "values": 180,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "dim_tasks",
+    "rows": 5183,
+    "values": 62196,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "fct_answers",
+    "rows": 46662,
+    "values": 1773156,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "fct_bank_answers",
+    "rows": 25915,
+    "values": 362810,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "fct_judge_verdicts",
+    "rows": 600,
+    "values": 8400,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "fct_public_test_runs",
+    "rows": 2510,
+    "values": 27610,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "fct_spend",
+    "rows": 70,
+    "values": 700,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_arm_by_category",
+    "rows": 119,
+    "values": 1190,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 10,
+    "largest_relative_difference": 3.337768624296347e-16,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_arm_pairs",
+    "rows": 63,
+    "values": 567,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_arm_summary",
+    "rows": 36,
+    "values": 828,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 207,
+    "largest_relative_difference": 1.1848183490344478e-13,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_best_mix_budgets",
+    "rows": 30,
+    "values": 270,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 31,
+    "largest_relative_difference": 1.0618711868291217e-15,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_best_mix_points",
+    "rows": 28,
+    "values": 196,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_effort_steps",
+    "rows": 18,
+    "values": 270,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 26,
+    "largest_relative_difference": 5.695874813872125e-15,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_plan_in_use",
+    "rows": 170,
+    "values": 2380,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 304,
+    "largest_relative_difference": 6.099080792974048e-15,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_refusals",
+    "rows": 122,
+    "values": 1952,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_spend_by_run",
+    "rows": 18,
+    "values": 216,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_two_answers",
+    "rows": 19,
+    "values": 228,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   }
+  ],
+  "passed": 19,
+  "of": 19,
+  "rows": 81602,
+  "values": 2243308,
+  "values_that_differ_in_their_last_digits": 578,
+  "largest_relative_difference": 1.1848183490344478e-13
+ },
+ "from_nothing_twice": {
+  "marts": [
+   {
+    "mart": "dim_arms",
+    "rows": 9,
+    "values": 99,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "dim_menu_arms",
+    "rows": 12,
+    "values": 60,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "dim_runs",
+    "rows": 18,
+    "values": 180,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "dim_tasks",
+    "rows": 5183,
+    "values": 62196,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "fct_answers",
+    "rows": 46662,
+    "values": 1773156,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "fct_bank_answers",
+    "rows": 25915,
+    "values": 362810,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "fct_judge_verdicts",
+    "rows": 600,
+    "values": 8400,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "fct_public_test_runs",
+    "rows": 2510,
+    "values": 27610,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "fct_spend",
+    "rows": 70,
+    "values": 700,
+    "must_be": "the same in every value",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_arm_by_category",
+    "rows": 119,
+    "values": 1190,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 4,
+    "largest_relative_difference": 1.4320802637961561e-16,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_arm_pairs",
+    "rows": 63,
+    "values": 567,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_arm_summary",
+    "rows": 36,
+    "values": 828,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 208,
+    "largest_relative_difference": 1.59840586716283e-14,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_best_mix_budgets",
+    "rows": 30,
+    "values": 270,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 27,
+    "largest_relative_difference": 5.309355934145612e-16,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_best_mix_points",
+    "rows": 28,
+    "values": 196,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_effort_steps",
+    "rows": 18,
+    "values": 270,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 51,
+    "largest_relative_difference": 2.328009555546622e-14,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_plan_in_use",
+    "rows": 170,
+    "values": 2380,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 284,
+    "largest_relative_difference": 4.791343928314664e-15,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_refusals",
+    "rows": 122,
+    "values": 1952,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_spend_by_run",
+    "rows": 18,
+    "values": 216,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   },
+   {
+    "mart": "mart_two_answers",
+    "rows": 19,
+    "values": 228,
+    "must_be": "within 1e-09",
+    "values_that_differ_in_their_last_digits": 0,
+    "largest_relative_difference": 0.0,
+    "passed": true,
+    "problems": []
+   }
+  ],
+  "passed": 19,
+  "of": 19,
+  "rows": 81602,
+  "values": 2243308,
+  "values_that_differ_in_their_last_digits": 574,
+  "largest_relative_difference": 2.328009555546622e-14
+ }
+}

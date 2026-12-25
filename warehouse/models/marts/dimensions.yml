@@ -1,0 +1,89 @@
+version: 2
+
+models:
+  - name: dim_tasks
+    description: One row is one task in use, from the committed task list. 5,183 tasks, calibration and evaluation.
+    columns:
+      - {name: task_id, data_type: varchar, description: '{{ doc("task_id") }}', data_tests: [unique, not_null]}
+      - name: family
+        data_type: varchar
+        description: '{{ doc("family") }}'
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: ["mmlu_pro", "livecodebench"]}}
+      - {name: subset, data_type: varchar, description: "The subject of an MMLU-Pro task, or the difficulty of a LiveCodeBench task."}
+      - {name: category, data_type: varchar, description: '{{ doc("category") }}', data_tests: [not_null]}
+      - name: split
+        data_type: varchar
+        description: '{{ doc("split") }}'
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: ["cal", "eval"]}}
+      - {name: task_order, data_type: bigint, description: "The task's place in its family and split, from 0. Runs take tasks in this order."}
+      - {name: task_index, data_type: bigint, description: "The task's row in the task list, from 0. The harness names a task in a request by this number."}
+      - {name: bank_prompt_sha256, data_type: varchar, description: "The fingerprint of the task's prompt in the bank's wording. The prompt itself is not in git."}
+      - {name: answer_only_prompt_sha256, data_type: varchar, description: "The fingerprint of the task's answer-only prompt. Only MMLU-Pro tasks have one."}
+      - {name: flags, data_type: bigint, description: "How many flags the task has. A flag marks a task whose key or tests may be wrong."}
+      - {name: is_flagged, data_type: boolean, description: "True if the task has any flag."}
+      - {name: is_flagged_from_answers, data_type: boolean, description: "True if a flag was found by looking at answers in Gate 2A, and not from the task's own text."}
+
+  - name: dim_arms
+    description: One row is one arm of the config, with the list prices of its model. Retired arms stay, because their answers stay.
+    columns:
+      - {name: arm, data_type: varchar, description: '{{ doc("arm") }}', data_tests: [unique, not_null]}
+      - {name: model, data_type: varchar, description: '{{ doc("model") }}', data_tests: [not_null]}
+      - {name: thinking, data_type: varchar, description: "The thinking setting of the arm: `adaptive` or `disabled`."}
+      - {name: effort, data_type: varchar, description: "The effort setting of the arm, from `low` to `xhigh`."}
+      - {name: arm_order, data_type: bigint, description: "The arm's place in the config, from 0."}
+      - {name: retired_on, data_type: date, description: "The day the arm left the menu. Empty if it is still on it."}
+      - {name: is_retired, data_type: boolean, description: "True if the arm has left the menu."}
+      - {name: input_usd_per_million, data_type: double, description: "List price of a million input tokens of the arm's model, in dollars."}
+      - {name: output_usd_per_million, data_type: double, description: "List price of a million output tokens of the arm's model, in dollars."}
+      - {name: is_in_claude5, data_type: boolean, description: "True if the arm is one of the five of Gate 2B."}
+      - {name: is_in_wide, data_type: boolean, description: "True if the arm is one of the seven of the wide menu."}
+
+  - name: dim_runs
+    description: One row is one run of the config, and one row for the judge's requests.
+    columns:
+      - {name: run, data_type: varchar, description: '{{ doc("run") }}', data_tests: [unique, not_null]}
+      - name: gate
+        data_type: varchar
+        description: '{{ doc("gate") }}'
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: ["2A", "2B", "2C"]}}
+      - {name: purpose, data_type: varchar, description: "What the run was for, in the config's words."}
+      - name: mode
+        data_type: varchar
+        description: '{{ doc("mode") }}'
+        data_tests:
+          - accepted_values: {arguments: {values: ["batch", "sync", "stream"]}}
+      - {name: billed_share_of_list, data_type: double, description: "The share of the list price the run is billed at: 0.5 for a batch, 1 otherwise."}
+      - {name: sample_index, data_type: bigint, description: '{{ doc("sample_index") }}'}
+      - {name: split, data_type: varchar, description: "The split of the tasks that the run asks: `cal` or `eval`."}
+      - {name: is_counted, data_type: boolean, description: "True if the run's answers count in the tables of the reports."}
+      - {name: run_order, data_type: bigint, description: "The run's place in the config, from 0."}
+      - {name: cap_usd, data_type: double, description: "The cap of the run's gate, in dollars."}
+
+  - name: dim_menu_arms
+    description: One row is one arm of one menu. Join it to a fact to keep the arms of a menu.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [menu, arm]
+    columns:
+      - {name: menu_arm_id, data_type: varchar, description: "The key: menu and arm, joined by a bar.", data_tests: [unique, not_null]}
+      - name: menu
+        data_type: varchar
+        description: '{{ doc("menu") }}'
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: ["claude5", "wide"]}}
+      - name: arm
+        data_type: varchar
+        description: '{{ doc("arm") }}'
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_arms'), field: arm}}
+      - {name: arm_order, data_type: bigint, description: "The arm's place on the menu, from 0."}
+      - {name: is_reference, data_type: boolean, description: "True for `opus-xhigh`, the arm whose mean cost is 100% of the budget."}

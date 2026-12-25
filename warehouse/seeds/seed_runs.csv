@@ -1,0 +1,19 @@
+run,gate,purpose,mode,sample_index,split,counts,position
+smoke,2A,Check that every arm is accepted and that the accounting is right,sync,0,cal,false,0
+p1,2A,"Quality, tokens, and cost per arm and family",batch,0,cal,true,1
+p2,2A,Run-to-run noise,batch,1,cal,true,2
+p3,2A,Price the sixth arm,batch,0,cal,false,3
+p4,2A,"Latency: time to first text token, total time, output tokens per second",stream,0,cal,false,4
+bsmoke,2B,Check that the new arm is accepted and that the accounting is right,sync,0,cal,false,5
+b0,2B,"The new arm on the calibration tasks, then its run-to-run noise",batch,0,cal,true,6
+b1,2B,"The main run with the bank's prompts, stopped after its first block",batch,0,eval,true,7
+cprobe,2B,"A small probe: is the new prompt refused, and can the frozen grader read the answers?",sync,0,cal,false,8
+c0,2B,"The calibration again: MMLU-Pro with the new prompt, twice",batch,0,cal,true,9
+c1,2B,The main run: every arm on the evaluation tasks,batch,0,eval,true,10
+c2,2B,"Run-to-run noise on evaluation tasks, and the oracle on a second sample",batch,1,eval,true,11
+c4,2B,"What the token limit takes: every answer of the main run that was cut off, asked again with more room",batch,0,eval,false,12
+dsmoke,2C,Check that both new Opus arms are accepted and that the accounting is right,sync,0,cal,false,13
+d0,2C,"Both new Opus arms on the calibration tasks: MMLU-Pro twice, coding once",batch,0,cal,true,14
+d1,2C,"The main run of Gate 2B again, for both new Opus arms",batch,0,eval,true,15
+d2,2C,"A second answer on the tasks of c2, for both new Opus arms",batch,1,eval,true,16
+judge,2A,The judge reads a sample of the pilot's answers,batch,,,false,17

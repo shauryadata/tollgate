@@ -1,0 +1,10 @@
+arm,model,thinking,effort,retired_on,position
+haiku-off,claude-haiku-5-5,disabled,medium,2026-12-23,0
+haiku-low,claude-haiku-5-5,adaptive,low,2026-12-23,1
+haiku-med,claude-haiku-5-5,adaptive,medium,,2
+haiku-high,claude-haiku-5-5,adaptive,high,,3
+sonnet-low,claude-sonnet-5-6,adaptive,low,,4
+sonnet-med,claude-sonnet-5-6,adaptive,medium,,5
+opus-xhigh,claude-opus-5-6,adaptive,xhigh,,6
+opus-med,claude-opus-5-6,adaptive,medium,,7
+opus-low,claude-opus-5-6,adaptive,low,,8

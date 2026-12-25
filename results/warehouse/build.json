@@ -1,0 +1,174 @@
+{
+ "meta": {
+  "script": "experiments/inventory.py",
+  "written_utc": "2026-12-25T18:44:32+00:00",
+  "seconds": 0.0,
+  "git_commit": "d62fd4f+uncommitted-src",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "versions": {
+  "dbt": "1.12.8",
+  "adapter": "duckdb",
+  "duckdb": "2.0.1"
+ },
+ "sources": 17,
+ "seeds": 10,
+ "models": {
+  "all": 44,
+  "by_layer": {
+   "intermediate": 8,
+   "marts": 19,
+   "staging": 17
+  },
+  "by_kind": {
+   "incremental": 1,
+   "table": 18,
+   "view": 25
+  }
+ },
+ "marts": {
+  "all": 19,
+  "with_a_contract": 19,
+  "columns": 253,
+  "columns_with_a_description": 253
+ },
+ "data_tests": {
+  "all": 258,
+  "generic": {
+   "accepted_values": 21,
+   "not_null": 142,
+   "relationships": 16,
+   "unique": 35,
+   "unique_combination": 32
+  },
+  "singular": [
+   "batch_is_billed_at_half_the_list_price",
+   "cost_is_tokens_times_price",
+   "every_landed_answer_is_in_the_fact",
+   "every_mart_column_has_a_description",
+   "main_task_has_one_answer_per_arm",
+   "no_gate_is_over_its_cap",
+   "outcome_follows_stop_reason",
+   "pilot_bank_agrees_with_bank_scores",
+   "plan_shares_add_up_to_one",
+   "refusal_and_cut_off_score_zero",
+   "spend_adds_up_to_the_answers",
+   "thinking_is_inside_the_output"
+  ]
+ },
+ "unit_tests": [
+  "best_mix_keeps_only_the_corners",
+  "best_mix_quality_at_a_budget",
+  "pooled_weight_follows_the_bank",
+  "wilson_interval_of_a_share"
+ ],
+ "analyses": {
+  "first_queries": 5,
+  "parity": 36,
+  "questions": 10
+ },
+ "macros_of_this_project": 27,
+ "build": {
+  "model: success": 44,
+  "seed: success": 10,
+  "test: pass": 258,
+  "unit_test: pass": 4
+ },
+ "build_nodes": 316,
+ "rows": {
+  "raw": {
+   "bank_scores": 25915,
+   "category_plan": 178,
+   "effort_plans": 16,
+   "effort_spend": 117,
+   "eval_plans": 53,
+   "eval_scores": 44652,
+   "eval_spend": 310,
+   "eval_token_limit": 62,
+   "judge_verdicts": 600,
+   "live_flags": 26,
+   "live_manifest": 5183,
+   "live_prompts": 4128,
+   "pilot_bank": 1080,
+   "pilot_plans": 40,
+   "pilot_scores": 1948,
+   "pilot_spend": 190,
+   "public_tests": 2510
+  },
+  "seeds": {
+   "seed_arms": 9,
+   "seed_budgets": 5,
+   "seed_caps": 3,
+   "seed_effort_steps": 6,
+   "seed_families": 2,
+   "seed_menus": 12,
+   "seed_modes": 3,
+   "seed_prices": 3,
+   "seed_runs": 18,
+   "seed_workload_families": 4
+  },
+  "staging": {
+   "stg_bank_scores": 25915,
+   "stg_category_plan": 178,
+   "stg_effort_plans": 16,
+   "stg_effort_spend": 117,
+   "stg_eval_plans": 53,
+   "stg_eval_scores": 44652,
+   "stg_eval_spend": 310,
+   "stg_eval_token_limit": 62,
+   "stg_flags": 26,
+   "stg_judge_verdicts": 600,
+   "stg_manifest": 5183,
+   "stg_pilot_bank": 1080,
+   "stg_pilot_plans": 40,
+   "stg_pilot_scores": 1948,
+   "stg_pilot_spend": 190,
+   "stg_prompts": 4128,
+   "stg_public_tests": 2510
+  },
+  "intermediate": {
+   "int_answer_pairs": 6436,
+   "int_answers": 46662,
+   "int_arm_points": 36,
+   "int_main_answers": 59604,
+   "int_plans": 109,
+   "int_spend_chunks": 617,
+   "int_task_weights": 19868,
+   "int_tasks": 5183
+  },
+  "marts": {
+   "dim_arms": 9,
+   "dim_menu_arms": 12,
+   "dim_runs": 18,
+   "dim_tasks": 5183,
+   "fct_answers": 46662,
+   "fct_bank_answers": 25915,
+   "fct_judge_verdicts": 600,
+   "fct_public_test_runs": 2510,
+   "fct_spend": 70,
+   "mart_arm_by_category": 119,
+   "mart_arm_pairs": 63,
+   "mart_arm_summary": 36,
+   "mart_best_mix_budgets": 30,
+   "mart_best_mix_points": 28,
+   "mart_effort_steps": 18,
+   "mart_plan_in_use": 170,
+   "mart_refusals": 122,
+   "mart_spend_by_run": 18,
+   "mart_two_answers": 19
+  }
+ }
+}

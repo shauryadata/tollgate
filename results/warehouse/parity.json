@@ -1,0 +1,343 @@
+{
+ "meta": {
+  "script": "experiments/parity.py",
+  "written_utc": "2026-12-25T18:44:38+00:00",
+  "seconds": 0.0,
+  "git_commit": "d62fd4f+uncommitted-src",
+  "seeds": {},
+  "environment": {
+   "python": "3.13.16",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "cvxpy": "1.9.4",
+   "clarabel": "0.11.1",
+   "highspy": "1.16.1",
+   "machine": "arm64",
+   "system": "Darwin",
+   "cpu": "Apple M3 Pro"
+  }
+ },
+ "tolerance": 1e-09,
+ "rounding_of_zero": 1e-15,
+ "checks": [
+  {
+   "check": "P01",
+   "what": "Rows of the answers fact per file and run",
+   "must_equal": "the row counts of the three score files",
+   "queries": [
+    "p01_answers_per_file_and_run"
+   ],
+   "rows": 17,
+   "values": 17,
+   "largest_relative_difference": 0.0,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P02",
+   "what": "Tasks, arms and runs",
+   "must_equal": "the task list and the config",
+   "queries": [
+    "p02_tasks_arms_and_runs"
+   ],
+   "rows": 10,
+   "values": 10,
+   "largest_relative_difference": 0.0,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P03",
+   "what": "Arm summary, five arms",
+   "must_equal": "live/evaluation single_arms",
+   "queries": [
+    "p03_five_arms"
+   ],
+   "rows": 15,
+   "values": 240,
+   "largest_relative_difference": 5.2747393616373886e-14,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P04",
+   "what": "Arm summary, seven arms",
+   "must_equal": "live/effort arms",
+   "queries": [
+    "p04_seven_arms"
+   ],
+   "rows": 21,
+   "values": 483,
+   "largest_relative_difference": 5.3546596549955305e-14,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P05",
+   "what": "Arm by category",
+   "must_equal": "live/effort and live/evaluation by_category",
+   "queries": [
+    "p05_arm_by_category"
+   ],
+   "rows": 204,
+   "values": 1224,
+   "largest_relative_difference": 1.6747214046937274e-15,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P06",
+   "what": "Effort steps",
+   "must_equal": "live/effort steps and against_reference, without the bootstrap interval",
+   "queries": [
+    "p06_effort_steps"
+   ],
+   "rows": 18,
+   "values": 126,
+   "largest_relative_difference": 4.7723537596235705e-14,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P07",
+   "what": "The best mix",
+   "must_equal": "the routing code's upper envelope and its quality at five budgets, on all tasks",
+   "queries": [
+    "p07a_best_mix_points",
+    "p07b_best_mix_budgets"
+   ],
+   "rows": 58,
+   "values": 144,
+   "largest_relative_difference": 1.2541134830396072e-15,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P08",
+   "what": "Arm pairs",
+   "must_equal": "a count in Python on the same table",
+   "queries": [
+    "p08_arm_pairs"
+   ],
+   "rows": 63,
+   "values": 315,
+   "largest_relative_difference": 0.0,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P09",
+   "what": "Two answers",
+   "must_equal": "noise of live/pilot, live/evaluation and live/effort",
+   "queries": [
+    "p09_two_answers"
+   ],
+   "rows": 19,
+   "values": 177,
+   "largest_relative_difference": 0.0,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P10",
+   "what": "Refusals",
+   "must_equal": "live/evaluation refusals, retired_arms, refused_without_thinking, live/refusal_check block_1_by_category, live/effort refusals",
+   "queries": [
+    "p10a_refused_by_prompt",
+    "p10b_refused_in_block_1",
+    "p10c_retired_arms",
+    "p10d_refused_coding_by_thinking",
+    "p10e_new_arms_by_run"
+   ],
+   "rows": 140,
+   "values": 578,
+   "largest_relative_difference": 1.221215582463108e-15,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P11",
+   "what": "Spend",
+   "must_equal": "spend of live/pilot, live/evaluation and live/effort, and the three ledger totals",
+   "queries": [
+    "p11a_spend_by_run",
+    "p11b_spend_by_gate",
+    "p11c_ledger_totals"
+   ],
+   "rows": 24,
+   "values": 93,
+   "largest_relative_difference": 6.244856900711511e-16,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P12",
+   "what": "The plan in use",
+   "must_equal": "analysis.plan on all tasks: quality, cost and shares, in sample",
+   "queries": [
+    "p12a_plan_totals",
+    "p12b_plan_shares"
+   ],
+   "rows": 180,
+   "values": 870,
+   "largest_relative_difference": 8.272637553903701e-16,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P13",
+   "what": "The pilot's arms",
+   "must_equal": "live/pilot results and same_tasks_as_extra_arm: counts, shares and means",
+   "queries": [
+    "p13a_pilot_arms",
+    "p13b_pilot_same_tasks"
+   ],
+   "rows": 42,
+   "values": 1836,
+   "largest_relative_difference": 8.313417771393958e-16,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P14",
+   "what": "Calibration tasks",
+   "must_equal": "calibration of live/evaluation and live/effort: counts, shares and means",
+   "queries": [
+    "p14_calibration"
+   ],
+   "rows": 14,
+   "values": 602,
+   "largest_relative_difference": 6.418216121084267e-16,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P15",
+   "what": "Both prompts",
+   "must_equal": "live/evaluation prompts",
+   "queries": [
+    "p15a_both_prompts",
+    "p15b_both_prompts_paired"
+   ],
+   "rows": 15,
+   "values": 165,
+   "largest_relative_difference": 7.947649290046363e-16,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P16",
+   "what": "More effort, Gate 2B",
+   "must_equal": "live/evaluation effort",
+   "queries": [
+    "p16_more_effort_gate_2b"
+   ],
+   "rows": 4,
+   "values": 108,
+   "largest_relative_difference": 1.3392183984695623e-15,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P17",
+   "what": "The token limit",
+   "must_equal": "live/evaluation token_limit",
+   "queries": [
+    "p17_token_limit"
+   ],
+   "rows": 10,
+   "values": 80,
+   "largest_relative_difference": 1.6053823362805072e-16,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P18",
+   "what": "The bank's models",
+   "must_equal": "live/pilot bank, and the bank's rows of live/evaluation single_arms",
+   "queries": [
+    "p18a_bank_models_pilot",
+    "p18b_bank_models_evaluation"
+   ],
+   "rows": 40,
+   "values": 355,
+   "largest_relative_difference": 5.894121635162991e-14,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P19",
+   "what": "Our graders against the bank's",
+   "must_equal": "live/grader_parity: answers graded, cut-off answers, and the same score with the cut-off rule",
+   "queries": [
+    "p19a_graders_on_the_bank",
+    "p19b_multiple_choice_graded"
+   ],
+   "rows": 7,
+   "values": 18,
+   "largest_relative_difference": 0.0,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P20",
+   "what": "The judge",
+   "must_equal": "live/judge_check confusion",
+   "queries": [
+    "p20_judge"
+   ],
+   "rows": 4,
+   "values": 4,
+   "largest_relative_difference": 0.0,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P21",
+   "what": "The public tests",
+   "must_equal": "the same count in Python on the file",
+   "queries": [
+    "p21_public_tests"
+   ],
+   "rows": 8,
+   "values": 40,
+   "largest_relative_difference": 0.0,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P22",
+   "what": "Shared mistakes",
+   "must_equal": "live/pilot shared_misses",
+   "queries": [
+    "p22_shared_mistakes"
+   ],
+   "rows": 12,
+   "values": 12,
+   "largest_relative_difference": 0.0,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "P23",
+   "what": "The probe asked twice",
+   "must_equal": "live/escalation asked_twice",
+   "queries": [
+    "p23a_probe_asked_twice",
+    "p23b_probe_asked_twice_by_arm"
+   ],
+   "rows": 24,
+   "values": 36,
+   "largest_relative_difference": 0.0,
+   "passed": true,
+   "problems": []
+  }
+ ],
+ "passed": 23,
+ "of": 23,
+ "rows": 949,
+ "values": 7533,
+ "largest_relative_difference": 5.894121635162991e-14
+}

@@ -1,0 +1,286 @@
+version: 2
+
+# Staging renames, turns an empty text into null, and casts. One row is what one row of the source is.
+models:
+  - name: stg_pilot_scores
+    description: "One row is one graded answer of Gate 2A, typed."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [task_id, arm, run, sample_index]
+    columns:
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [not_null]}
+      - {name: family, description: '{{ doc("family") }}'}
+      - {name: arm, description: '{{ doc("arm") }}', data_tests: [not_null]}
+      - {name: run, description: '{{ doc("run") }}', data_tests: [not_null]}
+      - {name: sample_index, description: '{{ doc("sample_index") }}', data_tests: [not_null]}
+      - {name: prompt, description: '{{ doc("prompt") }}'}
+      - {name: quality, description: '{{ doc("quality") }}'}
+      - {name: is_parsed, description: "True if the grader could read an answer."}
+      - {name: parsed_answer, description: "The letter the grader read, for a multiple-choice task. Empty for code."}
+      - {name: outcome, description: '{{ doc("outcome") }}'}
+      - {name: status, description: '{{ doc("status") }}'}
+      - {name: stop_reason, description: '{{ doc("stop_reason") }}'}
+      - {name: attempts, description: '{{ doc("attempts") }}'}
+      - {name: input_tokens, description: '{{ doc("input_tokens") }}'}
+      - {name: output_tokens, description: '{{ doc("output_tokens") }}'}
+      - {name: thinking_tokens, description: '{{ doc("thinking_tokens") }}'}
+      - {name: list_cost_usd, description: '{{ doc("list_cost_usd") }}'}
+      - {name: billed_cost_usd, description: '{{ doc("billed_cost_usd") }}'}
+      - {name: first_text_seconds, description: "Seconds until the first text arrived. Only the streamed run has it."}
+      - {name: total_seconds, description: "Seconds until the whole answer arrived. Empty for a batch."}
+      - {name: sent_at, description: '{{ doc("sent_at") }}'}
+      - {name: source_file, description: "The committed file the row came from."}
+      - {name: source_row, description: "The row's number in that file, from 1."}
+      - {name: loaded_at, description: '{{ doc("loaded_at") }}'}
+  - name: stg_eval_scores
+    description: "One row is one graded answer of Gate 2B or 2C, typed."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [task_id, arm, run, sample_index]
+    columns:
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [not_null]}
+      - {name: family, description: '{{ doc("family") }}'}
+      - {name: arm, description: '{{ doc("arm") }}', data_tests: [not_null]}
+      - {name: run, description: '{{ doc("run") }}', data_tests: [not_null]}
+      - {name: sample_index, description: '{{ doc("sample_index") }}', data_tests: [not_null]}
+      - {name: prompt, description: '{{ doc("prompt") }}'}
+      - {name: quality, description: '{{ doc("quality") }}'}
+      - {name: is_parsed, description: "True if the grader could read an answer."}
+      - {name: parsed_answer, description: "The letter the grader read, for a multiple-choice task. Empty for code."}
+      - {name: outcome, description: '{{ doc("outcome") }}'}
+      - {name: status, description: '{{ doc("status") }}'}
+      - {name: stop_reason, description: '{{ doc("stop_reason") }}'}
+      - {name: attempts, description: '{{ doc("attempts") }}'}
+      - {name: input_tokens, description: '{{ doc("input_tokens") }}'}
+      - {name: output_tokens, description: '{{ doc("output_tokens") }}'}
+      - {name: thinking_tokens, description: '{{ doc("thinking_tokens") }}'}
+      - {name: list_cost_usd, description: '{{ doc("list_cost_usd") }}'}
+      - {name: billed_cost_usd, description: '{{ doc("billed_cost_usd") }}'}
+      - {name: first_text_seconds, description: "Seconds until the first text arrived. Only the streamed run has it."}
+      - {name: total_seconds, description: "Seconds until the whole answer arrived. Empty for a batch."}
+      - {name: sent_at, description: '{{ doc("sent_at") }}'}
+      - {name: source_file, description: "The committed file the row came from."}
+      - {name: source_row, description: "The row's number in that file, from 1."}
+      - {name: loaded_at, description: '{{ doc("loaded_at") }}'}
+  - name: stg_eval_token_limit
+    description: "One row is one cut-off answer of Gate 2B, asked again with more room, typed."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [task_id, arm, run, sample_index]
+    columns:
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [not_null]}
+      - {name: family, description: '{{ doc("family") }}'}
+      - {name: arm, description: '{{ doc("arm") }}', data_tests: [not_null]}
+      - {name: run, description: '{{ doc("run") }}', data_tests: [not_null]}
+      - {name: sample_index, description: '{{ doc("sample_index") }}', data_tests: [not_null]}
+      - {name: prompt, description: '{{ doc("prompt") }}'}
+      - {name: quality, description: '{{ doc("quality") }}'}
+      - {name: is_parsed, description: "True if the grader could read an answer."}
+      - {name: parsed_answer, description: "The letter the grader read, for a multiple-choice task. Empty for code."}
+      - {name: outcome, description: '{{ doc("outcome") }}'}
+      - {name: status, description: '{{ doc("status") }}'}
+      - {name: stop_reason, description: '{{ doc("stop_reason") }}'}
+      - {name: attempts, description: '{{ doc("attempts") }}'}
+      - {name: input_tokens, description: '{{ doc("input_tokens") }}'}
+      - {name: output_tokens, description: '{{ doc("output_tokens") }}'}
+      - {name: thinking_tokens, description: '{{ doc("thinking_tokens") }}'}
+      - {name: list_cost_usd, description: '{{ doc("list_cost_usd") }}'}
+      - {name: billed_cost_usd, description: '{{ doc("billed_cost_usd") }}'}
+      - {name: first_text_seconds, description: "Seconds until the first text arrived. Only the streamed run has it."}
+      - {name: total_seconds, description: "Seconds until the whole answer arrived. Empty for a batch."}
+      - {name: sent_at, description: '{{ doc("sent_at") }}'}
+      - {name: source_file, description: "The committed file the row came from."}
+      - {name: source_row, description: "The row's number in that file, from 1."}
+      - {name: loaded_at, description: '{{ doc("loaded_at") }}'}
+  - name: stg_pilot_spend
+    description: "One row is one chunk of requests that Gate 2A sent, typed."
+    columns:
+      - {name: run, description: '{{ doc("run") }}', data_tests: [not_null]}
+      - {name: chunk_id, description: "The chunk's name in the harness. A chunk is one batch, or one single request.", data_tests: [unique, not_null]}
+      - {name: arm, description: '{{ doc("arm") }}'}
+      - {name: family, description: "The family of the chunk's tasks. `verdict` for the judge's requests."}
+      - {name: mode, description: '{{ doc("mode") }}'}
+      - {name: requests, description: "How many requests the chunk holds."}
+      - {name: projected_usd, description: "What the chunk was projected to cost when it was sent, in dollars."}
+      - {name: worst_case_usd, description: "What it would cost if every answer used its whole token limit."}
+      - {name: billed_usd, description: "What it was billed, in dollars."}
+      - {name: basis, description: "What the projection rests on: a guess, or a measured mean with its safety factor."}
+      - {name: sent_at, description: '{{ doc("sent_at") }}'}
+  - name: stg_eval_spend
+    description: "One row is one chunk of requests that Gate 2B sent, typed."
+    columns:
+      - {name: run, description: '{{ doc("run") }}', data_tests: [not_null]}
+      - {name: chunk_id, description: "The chunk's name in the harness. A chunk is one batch, or one single request.", data_tests: [unique, not_null]}
+      - {name: arm, description: '{{ doc("arm") }}'}
+      - {name: family, description: "The family of the chunk's tasks. `verdict` for the judge's requests."}
+      - {name: mode, description: '{{ doc("mode") }}'}
+      - {name: requests, description: "How many requests the chunk holds."}
+      - {name: projected_usd, description: "What the chunk was projected to cost when it was sent, in dollars."}
+      - {name: worst_case_usd, description: "What it would cost if every answer used its whole token limit."}
+      - {name: billed_usd, description: "What it was billed, in dollars."}
+      - {name: basis, description: "What the projection rests on: a guess, or a measured mean with its safety factor."}
+      - {name: sent_at, description: '{{ doc("sent_at") }}'}
+  - name: stg_effort_spend
+    description: "One row is one chunk of requests that Gate 2C sent, typed."
+    columns:
+      - {name: run, description: '{{ doc("run") }}', data_tests: [not_null]}
+      - {name: chunk_id, description: "The chunk's name in the harness. A chunk is one batch, or one single request.", data_tests: [unique, not_null]}
+      - {name: arm, description: '{{ doc("arm") }}'}
+      - {name: family, description: "The family of the chunk's tasks. `verdict` for the judge's requests."}
+      - {name: mode, description: '{{ doc("mode") }}'}
+      - {name: requests, description: "How many requests the chunk holds."}
+      - {name: projected_usd, description: "What the chunk was projected to cost when it was sent, in dollars."}
+      - {name: worst_case_usd, description: "What it would cost if every answer used its whole token limit."}
+      - {name: billed_usd, description: "What it was billed, in dollars."}
+      - {name: basis, description: "What the projection rests on: a guess, or a measured mean with its safety factor."}
+      - {name: sent_at, description: '{{ doc("sent_at") }}'}
+  - name: stg_pilot_plans
+    description: "One row is the projection before a run of Gate 2A, for one arm and family, typed."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [run, arm, family]
+    columns:
+      - {name: run, description: '{{ doc("run") }}', data_tests: [not_null]}
+      - {name: arm, description: '{{ doc("arm") }}', data_tests: [not_null]}
+      - {name: family, description: "The family of the tasks. `verdict` for the judge's requests.", data_tests: [not_null]}
+      - {name: requests, description: "How many requests were planned."}
+      - {name: projected_usd, description: "What they were projected to cost before the run started, in dollars."}
+      - {name: basis, description: "What the projection rests on: a guess, or a measured mean with its safety factor."}
+      - {name: planned_at, description: "When the projection was written down, UTC."}
+  - name: stg_eval_plans
+    description: "One row is the projection before a run of Gate 2B, for one arm and family, typed."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [run, arm, family]
+    columns:
+      - {name: run, description: '{{ doc("run") }}', data_tests: [not_null]}
+      - {name: arm, description: '{{ doc("arm") }}', data_tests: [not_null]}
+      - {name: family, description: "The family of the tasks. `verdict` for the judge's requests.", data_tests: [not_null]}
+      - {name: requests, description: "How many requests were planned."}
+      - {name: projected_usd, description: "What they were projected to cost before the run started, in dollars."}
+      - {name: basis, description: "What the projection rests on: a guess, or a measured mean with its safety factor."}
+      - {name: planned_at, description: "When the projection was written down, UTC."}
+  - name: stg_effort_plans
+    description: "One row is the projection before a run of Gate 2C, for one arm and family, typed."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [run, arm, family]
+    columns:
+      - {name: run, description: '{{ doc("run") }}', data_tests: [not_null]}
+      - {name: arm, description: '{{ doc("arm") }}', data_tests: [not_null]}
+      - {name: family, description: "The family of the tasks. `verdict` for the judge's requests.", data_tests: [not_null]}
+      - {name: requests, description: "How many requests were planned."}
+      - {name: projected_usd, description: "What they were projected to cost before the run started, in dollars."}
+      - {name: basis, description: "What the projection rests on: a guess, or a measured mean with its safety factor."}
+      - {name: planned_at, description: "When the projection was written down, UTC."}
+  - name: stg_manifest
+    description: "One row is one task in use, typed."
+    columns:
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [unique, not_null]}
+      - {name: family, description: '{{ doc("family") }}'}
+      - {name: subset, description: "The subject of an MMLU-Pro task, or the difficulty of a LiveCodeBench task."}
+      - {name: split, description: '{{ doc("split") }}'}
+      - {name: task_order, description: "The task's place in its family and split, from 0."}
+      - {name: task_index, description: "The task's row in the task list, from 0."}
+      - {name: bank_prompt_sha256, description: "The fingerprint of the task's prompt in the bank's wording."}
+  - name: stg_flags
+    description: "One row is one flag on one task."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [task_id, flag]
+    columns:
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [not_null]}
+      - {name: flag, description: "The kind of doubt about the task, for example `any_answer` or `damaged_option`.", data_tests: [not_null]}
+      - {name: flag_rule, description: "The rule that raised the flag, in words."}
+  - name: stg_prompts
+    description: "One row is the fingerprint of the answer-only prompt of one MMLU-Pro task."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [task_id, prompt]
+    columns:
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [not_null]}
+      - {name: prompt, description: '{{ doc("prompt") }}', data_tests: [not_null]}
+      - {name: prompt_sha256, description: "The fingerprint of the prompt. The prompt itself is not in git."}
+  - name: stg_bank_scores
+    description: "One row is one stored answer of a model of the bank to a task in use, typed."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [task_id, model_id]
+    columns:
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [not_null]}
+      - {name: model_id, description: '{{ doc("model_id") }}', data_tests: [not_null]}
+      - {name: quality_ours, description: "1 if our grader calls the stored answer right, with a cut-off answer scored 0."}
+      - {name: quality_bank, description: "1 if the bank's own score calls it right."}
+      - {name: is_cut_off, description: "True if the stored answer was cut off by the bank's token limit."}
+      - {name: cost_usd, description: "What the answer cost, in dollars, as the bank records it."}
+      - {name: is_cost_filled, description: "True if the bank had no cost for this answer and a mean was filled in."}
+      - {name: input_tokens, description: '{{ doc("input_tokens") }}'}
+      - {name: output_tokens, description: '{{ doc("output_tokens") }}'}
+  - name: stg_pilot_bank
+    description: "One row is one stored answer of a model of the bank to a calibration task, as Gate 2A exported it. `stg_bank_scores` holds the same answers, and a test checks that the two agree."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [task_id, model_id]
+    columns:
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [not_null]}
+      - {name: family, description: '{{ doc("family") }}'}
+      - {name: model_id, description: '{{ doc("model_id") }}', data_tests: [not_null]}
+      - {name: quality_bank, description: "1 if the bank's own score calls it right."}
+      - {name: cost_usd, description: "What the answer cost, in dollars, as the bank records it."}
+      - {name: input_tokens, description: '{{ doc("input_tokens") }}'}
+      - {name: output_tokens, description: '{{ doc("output_tokens") }}'}
+  - name: stg_public_tests
+    description: "One row is the code of one probe answer, run on the task's public tests, typed."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [task_id, arm, run, sample_index]
+    columns:
+      - {name: task_id, description: '{{ doc("task_id") }}', data_tests: [not_null]}
+      - {name: arm, description: '{{ doc("arm") }}', data_tests: [not_null]}
+      - {name: run, description: '{{ doc("run") }}', data_tests: [not_null]}
+      - {name: sample_index, description: '{{ doc("sample_index") }}', data_tests: [not_null]}
+      - {name: public_tests, description: "How many public tests the task has."}
+      - {name: has_run, description: "True if code could be read out of the answer and was run."}
+      - {name: has_passed_all, description: "True if the code passed every public test."}
+      - {name: tests_passed, description: "How many public tests the code passed."}
+      - {name: passed_share, description: "The share of the public tests that the code passed."}
+      - {name: has_timed_out, description: "True if the code hit the time limit."}
+  - name: stg_judge_verdicts
+    description: "One row is one answer read by the judge, typed."
+    columns:
+      - {name: verdict_id, description: "The answer's name in the harness.", data_tests: [unique, not_null]}
+      - {name: task_id, description: '{{ doc("task_id") }}'}
+      - {name: arm, description: "The arm whose answer was judged."}
+      - {name: run, description: "The run the judged answer came from."}
+      - {name: grader_verdict, description: "What the grader said: `right`, `wrong`, or `no_letter`."}
+      - {name: grader_letter, description: "The letter the grader read."}
+      - {name: judge_verdict, description: "What the judge said: `match`, `no_match`, or `no_verdict`."}
+      - {name: judge_letter, description: "The letter the judge read."}
+      - {name: is_contradicting_its_letter, description: "True if the judge's verdict does not follow from the letter it read itself."}
+      - {name: stop_reason, description: '{{ doc("stop_reason") }}'}
+      - {name: input_tokens, description: '{{ doc("input_tokens") }}'}
+      - {name: output_tokens, description: '{{ doc("output_tokens") }}'}
+      - {name: billed_cost_usd, description: "What the judge's request was billed, in dollars."}
+  - name: stg_category_plan
+    description: "One row is the share of one category that the category plan sends to one arm, at one budget, on one menu, typed."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [menu, budget_share, category, arm]
+    columns:
+      - {name: menu, description: '{{ doc("menu") }}', data_tests: [not_null]}
+      - {name: budget_share, description: '{{ doc("budget_share") }}', data_tests: [not_null]}
+      - {name: category, description: '{{ doc("category") }}', data_tests: [not_null]}
+      - {name: arm, description: '{{ doc("arm") }}', data_tests: [not_null]}
+      - {name: routed_share, description: "The share of the category's tasks that the plan sends to this arm. The shares of a category add up to 1."}

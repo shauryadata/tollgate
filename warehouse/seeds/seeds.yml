@@ -1,0 +1,111 @@
+version: 2
+
+# Every seed is written by `python -m tollgate.warehouse.seeds` from configs/live.toml and from the constants of the
+# analysis. Nothing is typed by hand, and tests/test_warehouse.py fails if a file here differs from the config.
+# The types are pinned, so no engine has to guess them.
+seeds:
+  - name: seed_arms
+    description: One row is one arm of the config, retired ones too.
+    config:
+      column_types: {arm: varchar, model: varchar, thinking: varchar, effort: varchar, retired_on: date, position: bigint}
+    columns:
+      - {name: arm, description: '{{ doc("arm") }}', data_tests: [unique, not_null]}
+      - {name: model, description: '{{ doc("model") }}', data_tests: [not_null]}
+      - {name: thinking, description: "The thinking setting of the arm: `adaptive` or `disabled`."}
+      - {name: effort, description: "The effort setting of the arm, from `low` to `xhigh`."}
+      - {name: retired_on, description: "The day the arm left the menu. Empty if it is still on it."}
+      - {name: position, description: "The arm's place in the config, from 0."}
+  - name: seed_prices
+    description: One row is one model and its list prices.
+    config:
+      column_types: {model: varchar, input_usd_per_million: double, output_usd_per_million: double, max_prompt_tokens: bigint}
+    columns:
+      - {name: model, description: '{{ doc("model") }}', data_tests: [unique, not_null]}
+      - {name: input_usd_per_million, description: "List price of a million input tokens, in dollars."}
+      - {name: output_usd_per_million, description: "List price of a million output tokens, in dollars. Thinking tokens are output tokens."}
+      - {name: max_prompt_tokens, description: "The longest prompt that these prices hold for. Empty if there is no limit."}
+  - name: seed_modes
+    description: One row is one way to send a request, and the share of the list price it is billed at.
+    config:
+      column_types: {mode: varchar, billed_share_of_list: double}
+    columns:
+      - {name: mode, description: '{{ doc("mode") }}', data_tests: [unique, not_null]}
+      - {name: billed_share_of_list, description: "0.5 for a batch and 1 for anything else."}
+  - name: seed_runs
+    description: One row is one run of the config. The judge's requests have a row too, because the spend table has them.
+    config:
+      column_types: {run: varchar, gate: varchar, purpose: varchar, mode: varchar, sample_index: bigint, split: varchar, counts: boolean, position: bigint}
+    columns:
+      - {name: run, description: '{{ doc("run") }}', data_tests: [unique, not_null]}
+      - {name: gate, description: '{{ doc("gate") }}', data_tests: [not_null]}
+      - {name: purpose, description: "What the run was for, in the config's words."}
+      - {name: mode, description: '{{ doc("mode") }}', data_tests: [not_null]}
+      - {name: sample_index, description: '{{ doc("sample_index") }}'}
+      - {name: split, description: "The split of the tasks that the run asks: `cal` or `eval`."}
+      - {name: counts, description: "True if the run's answers count in the tables of the reports. The other runs are smoke tests, probes, and questions asked a third time."}
+      - {name: position, description: "The run's place in the config, from 0."}
+  - name: seed_caps
+    description: One row is one gate and the most it was allowed to bill.
+    config:
+      column_types: {gate: varchar, cap_usd: double}
+    columns:
+      - {name: gate, description: '{{ doc("gate") }}', data_tests: [unique, not_null]}
+      - {name: cap_usd, description: "The cap of the gate, in dollars."}
+  - name: seed_families
+    description: One row is one family of tasks.
+    config:
+      column_types: {family: varchar, tasks_in_bank: bigint, counted_prompt: varchar}
+    columns:
+      - {name: family, description: '{{ doc("family") }}', data_tests: [unique, not_null]}
+      - {name: tasks_in_bank, description: "How many tasks of the family the bank holds. The pooled workload weighs a family by this."}
+      - {name: counted_prompt, description: "The prompt whose answers count in this family."}
+  - name: seed_workload_families
+    description: One row is one family of one workload. The pooled workload has both families.
+    config:
+      column_types: {workload: varchar, family: varchar}
+    columns:
+      - {name: workload, description: '{{ doc("workload") }}', data_tests: [not_null]}
+      - {name: family, description: '{{ doc("family") }}', data_tests: [not_null]}
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [workload, family]
+  - name: seed_menus
+    description: One row is one arm of one menu.
+    config:
+      column_types: {menu: varchar, arm: varchar, position: bigint, is_reference: boolean}
+    columns:
+      - {name: menu, description: '{{ doc("menu") }}', data_tests: [not_null]}
+      - name: arm
+        description: '{{ doc("arm") }}'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_arms')
+                field: arm
+      - {name: position, description: "The arm's place on the menu, from 0, from the cheapest model to the dearest."}
+      - {name: is_reference, description: "True for the arm whose mean cost is 100% of the budget: `opus-xhigh`."}
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [menu, arm]
+  - name: seed_effort_steps
+    description: One row is two arms that the reports compare on the same tasks.
+    config:
+      column_types: {kind: varchar, from_arm: varchar, to_arm: varchar, position: bigint}
+    columns:
+      - {name: kind, description: "`step` for one step up in effort inside one model. `against_reference` for a new arm of Gate 2C against `opus-xhigh`."}
+      - {name: from_arm, description: "The arm the comparison starts from."}
+      - {name: to_arm, description: "The arm it goes to."}
+      - {name: position, description: "The place of the comparison in the reports, from 0."}
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [kind, from_arm, to_arm]
+  - name: seed_budgets
+    description: One row is one budget of Gate 2C.
+    config:
+      column_types: {budget_share: double}
+    columns:
+      - {name: budget_share, description: '{{ doc("budget_share") }}', data_tests: [unique, not_null]}

@@ -1,0 +1,40 @@
+# The warehouse of Gate 3A. docs/warehouse/DESIGN.md says what every model is.
+name: tollgate
+version: "1.0.0"
+config-version: 2
+profile: tollgate
+require-dbt-version: ">=1.12.0"
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+clean-targets: ["target", "logs"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # The two-sided 95% point of the normal distribution, as `report.wilson` has it.
+  wilson_z: 1.959963984540054
+  # The score files hold costs with ten digits, so a cost is compared at this share of its value.
+  cost_tolerance: 0.000000001
+
+models:
+  tollgate:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+      +contract:
+        enforced: true
+
+seeds:
+  tollgate:
+    +schema: seeds

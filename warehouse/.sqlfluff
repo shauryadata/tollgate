@@ -1,0 +1,37 @@
+# The linter reads each model the way dbt compiles it, so it sees the SQL that the engine sees.
+[sqlfluff]
+templater = dbt
+dialect = duckdb
+max_line_length = 120
+# ST06 wants plain columns before computed ones. The marts keep the order of their contracts instead.
+# AM04 forbids `select *`. The models use it only on a CTE of the same file, where every column is named.
+exclude_rules = ST06, AM04
+
+[sqlfluff:templater:dbt]
+project_dir = .
+profiles_dir = .
+profile = tollgate
+target = dev
+
+[sqlfluff:indentation]
+tab_space_size = 4
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = lower
+
+# `tasks` and `family` are column names of the committed files and of the marts. No engine of this project
+# reserves them, so they are allowed as names.
+[sqlfluff:rules:references.keywords]
+ignore_words = tasks, family

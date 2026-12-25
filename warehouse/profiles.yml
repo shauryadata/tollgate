@@ -1,0 +1,9 @@
+# One local DuckDB file. No secret is in here. `make warehouse` and the tests set TOLLGATE_WAREHOUSE to a full path.
+tollgate:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('TOLLGATE_WAREHOUSE', 'tollgate.duckdb') }}"
+      schema: main
+      threads: 4
