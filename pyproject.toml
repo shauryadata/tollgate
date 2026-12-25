@@ -22,10 +22,15 @@ dev = ["pytest==9.2.0", "ruff==0.17.7"]
 tracking = [
     "mlflow==3.18.2",
 ]
+# The loader and the parity test of Gate 3A read and write the DuckDB file. dbt itself has its own locked
+# environment in warehouse/, because it cannot be installed here without moving two pins.
+warehouse = [
+    "duckdb==2.0.1",
+]
 
-# `make setup` installs both groups, so the tracking of Gate 2C, part C, runs without a second step.
+# `make setup` installs every group, so the tracking of Gate 2C, part C, and the warehouse run without a second step.
 [tool.uv]
-default-groups = ["dev", "tracking"]
+default-groups = ["dev", "tracking", "warehouse"]
 
 [build-system]
 requires = ["hatchling"]

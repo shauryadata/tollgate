@@ -1,6 +1,6 @@
 # Tollgate: project brief
 
-Working name, easy to change. Owner: Shauryaditya Singh (GitHub `shauryadata`). Written Dec 12, 2026. Updated Dec 24, 2026, after Gate 2B.
+Working name, easy to change. Owner: Shauryaditya Singh (GitHub `shauryadata`). Written Dec 12, 2026. Updated Dec 25, 2026, after Gate 2C.
 
 This brief is the source of truth for every Claude Code session on this project. Each session runs one gate from a separate gate prompt. Read this brief in full before starting any gate.
 
@@ -69,6 +69,21 @@ Gate 2B ran five Claude arms on 4,000 MMLU-Pro and 967 LiveCodeBench evaluation 
 
 What this means. Routing among current Claude arms on these two benchmarks gives a real and small gain. The prompt and the effort level moved cost far more. Never present the routing gain as larger than it is.
 
+### Evidence after Gate 2C (Dec 25, 2026)
+
+Gate 2C ran Opus at `low` and `medium` effort on the same 4,967 tasks, restated the routing gain as a saving at equal quality, and tested escalation from the cheap call's own signals (commit `d62fd4f`). The full account is in `docs/gates/GATE-2C-REPORT.md`. An independent review on Dec 25 rebuilt the seven-arm table and derived the main numbers again with separate code.
+
+- Spend: 12,028 answers for $32.49, under a $50 cap. 4 refusals, on two questions.
+- `opus-low` gets 93.1% right at 68% of the cost of `opus-xhigh`. `opus-med` gets 93.3% at 71%. That is 0.83 points fewer (95% interval 0.41 to 1.22) and 0.58 fewer (0.18 to 1.00). The step from `medium` to `xhigh` buys 0.58 points for 41% more money, or $0.28 for one more right answer at list prices.
+- **Part A.** With the two arms on the menu, the best mix of single arms gains 0.00 points at 25% of Opus's cost (-0.03 to 0.15), 0.65 at 50% (0.43 to 0.92), and 1.15 at 75% (0.82 to 1.51). This number cannot be negative.
+- **The router on seven arms.** The category router beats the best mix by 1.6 points at 25% (1.0 to 2.1) and by 1.2 at 50% (0.8 to 1.7). It gets 90.2% right at 25%. At equal quality that is a saving of 36.2% (24.8 to 44.8). At 75% it gains nothing, and at 100% it loses 0.7 points.
+- **Part B.** On the five arms of Gate 2B the saving at equal quality is 19.4% at 25% (6.0 to 32.9) and 26.2% at 50% (15.5 to 34.2). This is Gate 2B's gain in other units and was added after that gain was known.
+- **Part C.** The escalation router beats the category router by 0.37 points at 25% (0.05 to 0.73) and by 0.10 at 50% (-0.21 to 0.41). In coding alone it gains 1.6 points at 25% (0.6 to 2.6), because a task's own example tests can be run on the cheap answer. This was not a blind test. A promise of "at most 5% wrong among kept answers, with 95% confidence" could be certified in 3 of 60 splits on coding and 1 of 60 on MMLU-Pro.
+
+How to quote these. Always name the menu a number is from, five arms or seven. Say that the router's gain ends near 75% of Opus's cost. The numbers on seven arms were in the plan before their data existed, but they are not the headline that Gate 2B fixed.
+
+Decisions of Dec 25. The later gates serve the seven-arm menu `wide`. `claude5` stays as the record of Gate 2B. Budgets stay shares of the cost of `opus-xhigh`. A served policy uses one fixed price per budget. Not bought: `opus-high`, second answers for every task, and a planned test of asking the probe twice.
+
 ### Optimizer checks from the feasibility test
 
 Optimizer checks on 3,000 queries by 11 models: the LP optimum equals the dual bound, the budget's shadow price equals the bisection price, at most one query is split, and a projected subgradient method reaches the optimum within 1e-8 in 400 iterations. With ridge predictions the plan promised quality 0.78 and delivered 0.67 (the optimizer's curse).
@@ -132,6 +147,7 @@ Course vocabulary to keep in view for the slide deck: modeling, feasible set, co
 - Prompts and model responses never go into git. Small derived tables (scores, token counts, costs) may be committed under `results/`.
 - One ruler. When bank models and Claude arms share an analysis, grade every answer with this repo's frozen graders. Show the bank's own scores beside them, never mixed in.
 - A task list, an analysis plan, or a rule for dropping tasks is committed before the answers it applies to exist. Changes after that are listed in the gate report with the reason.
+- Only small derived tables that are already in git may be loaded into a cloud warehouse. Prompts, answers, the text of tasks, and RouterBench never leave the Mac.
 - Licenses: RouterBench states no license on its dataset card, so never redistribute it, only load it from Hugging Face and cite the paper. The response bank is under ODC-BY-4.0 terms with attribution, and its GPQA rows are hash-only by design.
 
 **Requests to a model**
@@ -189,7 +205,7 @@ tollgate/
   figures/     committed PNG plus the CSV behind each figure
 ```
 
-Gate 2 adds `configs/`, `src/tollgate/live/`, `experiments/live/`, `results/live/`, and `infra/`. Gate 2C adds `mlruns/`, which is git-ignored. Later gates add `pipelines/` (Airflow), `warehouse/` (dbt), `service/` (FastAPI), and `dashboards/`.
+Gate 2 adds `configs/`, `src/tollgate/live/`, `experiments/live/`, `results/live/`, and `infra/`. Gate 2C adds `mlruns/`, which is git-ignored. Gate 3A adds `warehouse/` (the dbt project and a git-ignored DuckDB file), `src/tollgate/warehouse/`, and `docs/warehouse/`. Later gates add `pipelines/` (Airflow), `service/` (FastAPI), and `dashboards/`.
 
 ## 6. Gate roadmap
 
@@ -200,15 +216,16 @@ Each later gate gets its own prompt, written after the previous gate's report is
 | 1 | Done (commit `7578971`). Optimization core, validation, figures, EE 608 code package | NumPy, SciPy (HiGHS), CVXPY, pytest |
 | 2A | Done (commit `9f8da8a`). Live evaluation harness on the Anthropic API. Arms are (model, effort) pairs on Haiku 5.5, Sonnet 5.6, and Opus 5.6. Spend guard, graders verified against the response bank, a pilot on the calibration tasks, and a costed plan | Anthropic API, Batch API, LLM evaluation, Docker |
 | 2B | Done (commit `905f14b`). Full live run of five arms on 4,000 MMLU-Pro and all 967 LiveCodeBench evaluation tasks, then the routing analysis on live data. Since Dec 23 the MMLU-Pro questions use this project's own answer-only prompt, so the bank's models are compared on coding only | The same, plus the Gate 1 optimizer on new data |
-| 2C | Opus at lower effort on the same tasks, the routing gain restated as cost at equal quality, and a test of escalation from the cheap call's own signals. It takes over the predictor work that was planned for Gate 4 | The same, plus scikit-learn, MLflow, calibration |
-| 3 | Warehouse and data models: DuckDB locally, Databricks Free Edition as primary, Snowflake trial as second target | dbt, Databricks, Snowflake, SQL tests |
-| 4 | Moved into Gate 2C. What is left here, if anything, is decided from 2C's report | MLflow, embeddings, calibration |
+| 2C | Done (commit `d62fd4f`). Opus at lower effort on the same tasks, the routing gain restated as cost at equal quality, and a test of escalation from the cheap call's own signals. It took over the predictor work that was planned for Gate 4 | The same, plus scikit-learn, MLflow, calibration |
+| 3A | Warehouse on DuckDB with dbt: raw landing, staging, marts, tests, and parity with the reports. No account and no spend | dbt, DuckDB, SQL, data modeling |
+| 3B | The same dbt project on Databricks Free Edition and on a Snowflake trial | Databricks, Snowflake |
+| 4 | Done inside Gate 2C | |
 | 5 | Scheduled daily pipeline: evaluate, load, model, retrain, re-solve, publish policy | Airflow, Docker |
 | 6 | Routing API with a latency constraint, container, CI/CD, deployment | FastAPI, Docker, GitHub Actions, AWS |
 | 7 | Randomized test of optimized policy against baseline, plus dashboard | A/B testing, Power BI |
 | 8 | Energy and carbon per call, carbon budget as a second constraint, public write-up and demo | Sourced energy data, grid carbon data |
 
-Accounts Shaurya creates only when a gate needs them: Databricks Free Edition (free, non-commercial), Snowflake trial (30 days, so start it only when Gate 3 is ready), AWS.
+Accounts Shaurya creates only when a gate needs them: Databricks Free Edition (free, non-commercial), Snowflake trial (30 days, so start it only when Gate 3B is ready), AWS.
 
 Not covered by this project, and never to be claimed from it: Looker, Microsoft Fabric, SAS, SAP, Kubernetes.
 

@@ -24,3 +24,11 @@ EE608_FinalProject_*.zip
 
 # MLflow runs of Gate 2C, part C. A small export is in results/live/escalation_runs.csv
 mlruns/
+
+# The warehouse of Gate 3A. `make warehouse` builds the database from the files in git
+warehouse/*.duckdb
+warehouse/*.duckdb.wal
+warehouse/target/
+warehouse/logs/
+warehouse/dbt_packages/
+warehouse/.user.yml

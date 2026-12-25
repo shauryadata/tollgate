@@ -1,0 +1,17 @@
+# The dbt environment of the warehouse. It is kept apart from the analysis: dbt Core needs protobuf 6 and
+# python-dateutil 2, and the analysis pins resolve to protobuf 7 and python-dateutil 4. Nothing of the analysis moves.
+[project]
+name = "tollgate-warehouse"
+version = "0.1.0"
+description = "dbt on DuckDB for Tollgate's warehouse."
+requires-python = ">=3.13"
+dependencies = [
+    "dbt-core==1.12.8",
+    "dbt-duckdb==1.12.0",
+    "duckdb==2.0.1",
+    "sqlfluff==4.6.1",
+    "sqlfluff-templater-dbt==4.6.1",
+]
+
+[tool.uv]
+package = false
