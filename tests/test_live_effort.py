@@ -111,6 +111,24 @@ def test_more_arms_never_lower_the_best_mix_and_claude5_is_not_touched():
     assert F.same_as_gate_2b(found, [{**r, "protocol": "60_splits"} for r in found["rows"]]) == 0
 
 
+def test_a_refused_answer_without_a_count_of_thinking_tokens_does_not_void_the_mean():
+    """The API reports no thinking tokens for an answer it refused. Seen in Gate 2C: two of 4,000 answers."""
+    t = wide(n_mmlu=6, n_code=4)
+    ids = [f"t{i}" for i in range(len(t.family))]
+    kept = pd.DataFrame({"task_id": ids, "family": t.family})
+    answers = pd.DataFrame([{"split": "eval", "sample_index": 0, "arm": arm, "task_id": i, "billed_cost_usd": 0.001,
+                             "input_tokens": 300.0, "output_tokens": 50.0, "thinking_tokens": 40.0,
+                             "outcome": "correct"} for arm in t.names for i in ids])
+    refused = (answers["arm"] == "opus-low") & (answers["task_id"] == "t0")
+    answers.loc[refused, "thinking_tokens"], answers.loc[refused, "outcome"] = np.nan, "refused"
+    rows = {(r["workload"], r["arm"]): r for r in F.arms_table(t, kept, answers)}
+    for workload in ("mmlu_pro", "pooled"):
+        assert rows[workload, "opus-low"]["thinking_tokens"] == pytest.approx(40.0)
+    assert rows["mmlu_pro", "opus-low"]["refused"]["share"] == pytest.approx(1 / 6)
+    assert rows["mmlu_pro", "opus-low"]["thought"]["share"] == pytest.approx(5 / 6)
+    assert rows["mmlu_pro", "opus-med"]["thought"]["share"] == 1
+
+
 def test_an_arm_that_did_not_finish_leaves_the_wide_menu():
     rows = pd.DataFrame([{"run": "d1", "sample_index": 0, "arm": arm, "family": f, "task_id": f"{f}:{i}"}
                          for arm in F.NEW_ARMS for f, n in (("mmlu_pro", 4), ("livecodebench", 3)) for i in range(n)])

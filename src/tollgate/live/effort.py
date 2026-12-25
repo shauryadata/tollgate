@@ -113,9 +113,13 @@ def arms_table(t: Table, kept: pd.DataFrame, answers: pd.DataFrame) -> list[dict
         cost = (rows.C * w[:, None]).mean(0)
         for j, name in enumerate(t.names):
             mine = first.loc[name].loc[ids]
-
-            means = {c: float((mine[c].to_numpy(float) * w).mean()) for c in (
-                "billed_cost_usd", "input_tokens", "output_tokens", "thinking_tokens")}
+            means = {}
+            for c in ("billed_cost_usd", "input_tokens", "output_tokens", "thinking_tokens"):
+                # A refused answer reports no count of thinking tokens. The mean is over the answers that report
+                # one, as in Gate 2B's table.
+                values = mine[c].to_numpy(float)
+                known = ~np.isnan(values)
+                means[c] = float(np.average(values[known], weights=w[known])) if known.any() else None
             out.append({"workload": workload, "arm": name, "quality": E.weighted_share(rows.Q[:, j], w),
                         "list_cost_usd": float(cost[j]), "cost_share_of_reference": float(cost[j] / cost[t.ref]),
                         **means,
