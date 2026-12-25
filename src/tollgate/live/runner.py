@@ -433,6 +433,13 @@ class Runner:
                     return sent, None  # `_open_groups` stops the run, once what is out has been collected
                 count, reason = self._room(self._price(group.arm, group.family, specs, run),
                                            self.config.runs[run].stops_at_cap)
+                # A part is sized by the mean worst case of its chunk. Its own first requests may be longer than
+                # the mean, and the ledger would then refuse it and stop the run with a batch still out.
+                while 0 < count < len(specs):
+                    part = self._price(group.arm, group.family, specs[:count], run)
+                    if self.ledger.refusal(part.usd, part.worst_usd) is None:
+                        break
+                    count = count - 1 if count > SMALLEST_PART else 0
                 if count:
                     self.submit(run, group, specs[:count])
                     sent += 1

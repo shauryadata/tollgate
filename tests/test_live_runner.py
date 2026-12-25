@@ -345,6 +345,21 @@ def test_spend_never_crosses_the_cap_even_if_every_answer_is_as_long_as_allowed(
     assert bench.runner().ledger.actual_usd == pytest.approx(bench.server.billed)
 
 
+def test_a_part_of_a_chunk_is_priced_by_its_own_requests(tmp_path):
+    """A part of a chunk was sized by the chunk's mean worst case. Where its own first requests are longer than that
+    mean, the ledger refused the part, and the run stopped early at every new start. Seen in Gate 2C, block 3."""
+    bench = Bench(tmp_path, cap=12.0)
+    bench.server.output_tokens = lambda params: params["max_tokens"] // 5
+    for wording in bench.prompts.values():  # the prompts get shorter along the fixed order of the tasks
+        for i, task in enumerate(wording):
+            wording[task] += "x" * (3000 * (len(wording) - i) // len(wording))
+    with pytest.raises(CapExceeded, match="run p1 stopped"):  # and not "<chunk> not sent", the ledger's own refusal
+        bench.runner().run_batches("p1")
+    ledger = bench.runner().ledger
+    assert not ledger.in_flight and 10.0 < bench.server.billed <= 12.0
+    assert ledger.actual_usd == pytest.approx(bench.server.billed)
+
+
 def test_two_runs_cannot_spend_at_the_same_time(tmp_path):
     with Store("2A", tmp_path).lock(), pytest.raises(Busy), Store("2A", tmp_path).lock():
         pass
