@@ -993,12 +993,321 @@ How to read it:
 
 | Number | Value | Source |
 |---|---|---|
+| **A. Best mix of `wide` minus best mix of `claude5` at 25%, points, 95% interval** | 0.00 [-0.03, 0.15] | `live/effort` `number` |
+| A. The same at 50% | +0.65 [0.43, 0.92] | `live/effort` `at_50pct` |
 | **B. Saving of the category router at equal quality at 25%, `claude5`, 95% interval** | 19.4% [6.0%, 32.9%] | `live/saving` `number` |
 | B. What the best mix pays for that quality, as a share of `opus-xhigh` | 31.2% | `live/saving` `number/mix_needs` |
 | B. The same saving at 50% | 26.2% [15.5%, 34.2%] | `live/saving` `at_50pct` |
 | B. What the best mix pays at 50% | 67.8% | `live/saving` `at_50pct/mix_needs` |
-| **C. Escalation router minus category router at 25%, `claude5`, points, 95% interval** | +0.4 [0.0, 0.7] | `live/escalation` `number` |
-| C. The same at 50% | +0.1 [-0.2, 0.4] | `live/escalation` `at_50pct` |
+| **C. Escalation router minus category router at 25%, `claude5`, points, 95% interval** | +0.37 [0.05, 0.73] | `live/escalation` `number` |
+| C. The same at 50% | +0.10 [-0.21, 0.41] | `live/escalation` `at_50pct` |
+
+## Seven arms on the same tasks, Pooled
+
+| Arm | haiku-med | haiku-high | sonnet-low | sonnet-med | opus-low | opus-med | opus-xhigh | Source |
+|---|---|---|---|---|---|---|---|---|
+| Quality, 95% interval | 86.0% [84.9%, 87.0%] | 86.1% [85.0%, 87.0%] | 89.2% [88.2%, 90.0%] | 89.6% [88.6%, 90.4%] | 93.1% [92.3%, 93.8%] | 93.3% [92.6%, 94.0%] | 93.9% [93.2%, 94.6%] | `live/effort` `arms[workload=pooled,arm=<id>]/quality` |
+| List cost per task, mean | $0.000230 | $0.000284 | $0.00166 | $0.00185 | $0.00377 | $0.00393 | $0.00553 | `live/effort` `arms[workload=pooled,arm=<id>]/list_cost_usd` |
+| Cost, share of `opus-xhigh` | 4.2% | 5.1% | 30.0% | 33.4% | 68.1% | 71.1% | 100.0% | `live/effort` `arms[workload=pooled,arm=<id>]/cost_share_of_reference` |
+| Billed cost per task, mean | $0.000115 | $0.000142 | $0.000829 | $0.000924 | $0.00188 | $0.00197 | $0.00277 | `live/effort` `arms[workload=pooled,arm=<id>]/billed_cost_usd` |
+| Input tokens, mean | 349 | 349 | 349 | 349 | 349 | 349 | 349 | `live/effort` `arms[workload=pooled,arm=<id>]/input_tokens` |
+| Output tokens, mean | 390 | 499 | 96 | 115 | 119 | 127 | 207 | `live/effort` `arms[workload=pooled,arm=<id>]/output_tokens` |
+| Thinking tokens, mean | 333 | 450 | 42 | 71 | 59 | 69 | 159 | `live/effort` `arms[workload=pooled,arm=<id>]/thinking_tokens` |
+| Answers with any thinking | 70.5% | 87.5% | 30.5% | 58.8% | 28.5% | 32.8% | 60.0% | `live/effort` `arms[workload=pooled,arm=<id>]/thought/share` |
+| Cut off by `max_tokens` | 0.17% | 0.34% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | `live/effort` `arms[workload=pooled,arm=<id>]/cut_off/share` |
+| Refused | 0.04% | 0.02% | 0.05% | 0.05% | 0.05% | 0.05% | 0.05% | `live/effort` `arms[workload=pooled,arm=<id>]/refused/share` |
+| No answer could be read | 0.00% | 0.00% | 0.12% | 0.12% | 0.02% | 0.02% | 0.00% | `live/effort` `arms[workload=pooled,arm=<id>]/unreadable/share` |
+
+## Seven arms on the same tasks, MMLU-Pro
+
+| Arm | haiku-med | haiku-high | sonnet-low | sonnet-med | opus-low | opus-med | opus-xhigh | Source |
+|---|---|---|---|---|---|---|---|---|
+| Quality, 95% interval | 85.7% [84.5%, 86.7%] | 85.6% [84.5%, 86.7%] | 88.8% [87.8%, 89.7%] | 89.2% [88.2%, 90.1%] | 92.9% [92.1%, 93.7%] | 93.2% [92.4%, 93.9%] | 93.8% [93.0%, 94.5%] | `live/effort` `arms[workload=mmlu_pro,arm=<id>]/quality` |
+| List cost per task, mean | $0.000162 | $0.000200 | $0.00126 | $0.00143 | $0.00291 | $0.00307 | $0.00457 | `live/effort` `arms[workload=mmlu_pro,arm=<id>]/list_cost_usd` |
+| Cost, share of `opus-xhigh` | 3.6% | 4.4% | 27.6% | 31.4% | 63.7% | 67.2% | 100.0% | `live/effort` `arms[workload=mmlu_pro,arm=<id>]/cost_share_of_reference` |
+| Billed cost per task, mean | $0.0000811 | $0.000100 | $0.000631 | $0.000717 | $0.00146 | $0.00153 | $0.00228 | `live/effort` `arms[workload=mmlu_pro,arm=<id>]/billed_cost_usd` |
+| Input tokens, mean | 323 | 323 | 323 | 323 | 323 | 323 | 323 | `live/effort` `arms[workload=mmlu_pro,arm=<id>]/input_tokens` |
+| Output tokens, mean | 260 | 336 | 62 | 79 | 81 | 89 | 164 | `live/effort` `arms[workload=mmlu_pro,arm=<id>]/output_tokens` |
+| Thinking tokens, mean | 246 | 326 | 40 | 68 | 62 | 72 | 155 | `live/effort` `arms[workload=mmlu_pro,arm=<id>]/thinking_tokens` |
+| Answers with any thinking | 72.4% | 88.2% | 32.5% | 62.5% | 30.6% | 35.1% | 63.0% | `live/effort` `arms[workload=mmlu_pro,arm=<id>]/thought/share` |
+| Cut off by `max_tokens` | 0.00% | 0.05% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | `live/effort` `arms[workload=mmlu_pro,arm=<id>]/cut_off/share` |
+| Refused | 0.03% | 0.03% | 0.05% | 0.05% | 0.05% | 0.05% | 0.05% | `live/effort` `arms[workload=mmlu_pro,arm=<id>]/refused/share` |
+| No answer could be read | 0.00% | 0.00% | 0.12% | 0.12% | 0.03% | 0.03% | 0.00% | `live/effort` `arms[workload=mmlu_pro,arm=<id>]/unreadable/share` |
+
+## Seven arms on the same tasks, LiveCodeBench
+
+| Arm | haiku-med | haiku-high | sonnet-low | sonnet-med | opus-low | opus-med | opus-xhigh | Source |
+|---|---|---|---|---|---|---|---|---|
+| Quality, 95% interval | 90.0% [87.9%, 91.7%] | 91.3% [89.4%, 92.9%] | 93.8% [92.1%, 95.1%] | 93.7% [92.0%, 95.1%] | 95.0% [93.5%, 96.2%] | 95.0% [93.5%, 96.2%] | 95.7% [94.2%, 96.8%] | `live/effort` `arms[workload=livecodebench,arm=<id>]/quality` |
+| List cost per task, mean | $0.00106 | $0.00132 | $0.00654 | $0.00695 | $0.0143 | $0.0146 | $0.0174 | `live/effort` `arms[workload=livecodebench,arm=<id>]/list_cost_usd` |
+| Cost, share of `opus-xhigh` | 6.1% | 7.6% | 37.5% | 39.9% | 82.3% | 83.6% | 100.0% | `live/effort` `arms[workload=livecodebench,arm=<id>]/cost_share_of_reference` |
+| Billed cost per task, mean | $0.000531 | $0.000661 | $0.00327 | $0.00347 | $0.00717 | $0.00728 | $0.00871 | `live/effort` `arms[workload=livecodebench,arm=<id>]/billed_cost_usd` |
+| Input tokens, mean | 663 | 663 | 663 | 663 | 663 | 663 | 663 | `live/effort` `arms[workload=livecodebench,arm=<id>]/input_tokens` |
+| Output tokens, mean | 1,990 | 2,513 | 521 | 562 | 585 | 596 | 739 | `live/effort` `arms[workload=livecodebench,arm=<id>]/output_tokens` |
+| Thinking tokens, mean | 1,401 | 1,985 | 75 | 110 | 24 | 35 | 205 | `live/effort` `arms[workload=livecodebench,arm=<id>]/thinking_tokens` |
+| Answers with any thinking | 47.1% | 78.7% | 6.0% | 13.3% | 3.5% | 3.8% | 23.2% | `live/effort` `arms[workload=livecodebench,arm=<id>]/thought/share` |
+| Cut off by `max_tokens` | 2.28% | 3.93% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | `live/effort` `arms[workload=livecodebench,arm=<id>]/cut_off/share` |
+| Refused | 0.21% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | `live/effort` `arms[workload=livecodebench,arm=<id>]/refused/share` |
+| No answer could be read | 0.00% | 0.00% | 0.10% | 0.00% | 0.00% | 0.00% | 0.00% | `live/effort` `arms[workload=livecodebench,arm=<id>]/unreadable/share` |
+
+## Each new arm against `opus-xhigh` on the same tasks
+
+| Arm | Workload | Tasks | Quality minus `opus-xhigh`'s, points | Tasks better and worse | Cost, share of `opus-xhigh` | Interval excludes 0 | Interval lies above -1.0 |
+|---|---|---|---|---|---|---|---|
+| `opus-low` | Pooled | 4,967 | -0.8 [-1.2, -0.4] | 22 and 62 | 68.1% | yes | no |
+| `opus-low` | MMLU-Pro | 4,000 | -0.9 [-1.3, -0.4] | 21 and 55 | 63.7% | yes | no |
+| `opus-low` | LiveCodeBench | 967 | -0.6 [-1.2, -0.1] | 1 and 7 | 82.3% | yes | no |
+| `opus-med` | Pooled | 4,967 | -0.6 [-1.0, -0.2] | 26 and 55 | 71.1% | yes | no |
+| `opus-med` | MMLU-Pro | 4,000 | -0.6 [-1.0, -0.2] | 25 and 48 | 67.2% | yes | no |
+| `opus-med` | LiveCodeBench | 967 | -0.6 [-1.2, -0.1] | 1 and 7 | 83.6% | yes | no |
+
+Source: `live/effort` `against_reference`. The margin of one point was fixed in the plan.
+
+## Every effort step of every model
+
+| Step | Workload | Quality, points | Tasks better and worse | Cost ratio | Added cost per task | Cost of one more right answer |
+|---|---|---|---|---|---|---|
+| `haiku-med` to `haiku-high` | Pooled | +0.1 [-0.5, 0.7] | 120 and 108 | 1.24 | $0.0000547 | $0.0703 |
+| `haiku-med` to `haiku-high` | MMLU-Pro | 0.0 [-0.6, 0.6] | 87 and 88 | 1.23 | $0.0000380 | it buys no right answer |
+| `haiku-med` to `haiku-high` | LiveCodeBench | +1.3 [-0.1, 2.8] | 33 and 20 | 1.25 | $0.000261 | $0.0194 |
+| `sonnet-low` to `sonnet-med` | Pooled | +0.4 [-0.1, 0.9] | 82 and 65 | 1.11 | $0.000190 | $0.0466 |
+| `sonnet-low` to `sonnet-med` | MMLU-Pro | +0.4 [-0.1, 1.1] | 76 and 58 | 1.14 | $0.000173 | $0.0384 |
+| `sonnet-low` to `sonnet-med` | LiveCodeBench | -0.1 [-0.8, 0.6] | 6 and 7 | 1.06 | $0.000407 | it buys no right answer |
+| `opus-low` to `opus-med` | Pooled | +0.3 [-0.1, 0.6] | 42 and 31 | 1.04 | $0.000164 | $0.0646 |
+| `opus-low` to `opus-med` | MMLU-Pro | +0.3 [-0.1, 0.7] | 38 and 27 | 1.05 | $0.000159 | $0.0580 |
+| `opus-low` to `opus-med` | LiveCodeBench | 0.0 [-0.5, 0.6] | 4 and 4 | 1.02 | $0.000223 | it buys no right answer |
+| `opus-med` to `opus-xhigh` | Pooled | +0.6 [0.2, 1.0] | 55 and 26 | 1.41 | $0.00160 | $0.276 |
+| `opus-med` to `opus-xhigh` | MMLU-Pro | +0.6 [0.2, 1.0] | 48 and 25 | 1.49 | $0.00150 | $0.260 |
+| `opus-med` to `opus-xhigh` | LiveCodeBench | +0.6 [0.1, 1.2] | 7 and 1 | 1.20 | $0.00286 | $0.460 |
+
+Source: `live/effort` `steps`. Every task takes the step.
+
+## The shadow price of the budget, category router, the five arms of Gate 2B
+
+| Workload | Budget | Budget per task | Points per dollar | Cost of one more right answer |
+|---|---|---|---|---|
+| Pooled | 10% | $0.000553 | 2,692 | $0.0371 |
+| Pooled | 25% | $0.00138 | 1,984 | $0.0504 |
+| Pooled | 50% | $0.00277 | 1,136 | $0.0880 |
+| Pooled | 75% | $0.00415 | 670 | $0.149 |
+| Pooled | 100% | $0.00553 | 0 | more money buys nothing |
+| MMLU-Pro | 10% | $0.000457 | 3,851 | $0.0260 |
+| MMLU-Pro | 25% | $0.00114 | 2,010 | $0.0497 |
+| MMLU-Pro | 50% | $0.00228 | 1,657 | $0.0604 |
+| MMLU-Pro | 75% | $0.00343 | 750 | $0.133 |
+| MMLU-Pro | 100% | $0.00457 | 0 | more money buys nothing |
+| LiveCodeBench | 10% | $0.00174 | 696 | $0.144 |
+| LiveCodeBench | 25% | $0.00436 | 363 | $0.275 |
+| LiveCodeBench | 50% | $0.00871 | 253 | $0.395 |
+| LiveCodeBench | 75% | $0.0131 | 65 | $1.53 |
+| LiveCodeBench | 100% | $0.0174 | 0 | more money buys nothing |
+
+Source: `live/effort` `shadow_prices/claude5`.
+
+## The shadow price of the budget, category router, the wide menu
+
+| Workload | Budget | Budget per task | Points per dollar | Cost of one more right answer |
+|---|---|---|---|---|
+| Pooled | 10% | $0.000553 | 4,418 | $0.0226 |
+| Pooled | 25% | $0.00138 | 2,621 | $0.0381 |
+| Pooled | 50% | $0.00277 | 696 | $0.144 |
+| Pooled | 75% | $0.00415 | 244 | $0.410 |
+| Pooled | 100% | $0.00553 | 0 | more money buys nothing |
+| MMLU-Pro | 10% | $0.000457 | 4,906 | $0.0204 |
+| MMLU-Pro | 25% | $0.00114 | 3,171 | $0.0315 |
+| MMLU-Pro | 50% | $0.00228 | 1,153 | $0.0867 |
+| MMLU-Pro | 75% | $0.00343 | 244 | $0.410 |
+| MMLU-Pro | 100% | $0.00457 | 0 | more money buys nothing |
+| LiveCodeBench | 10% | $0.00174 | 696 | $0.144 |
+| LiveCodeBench | 25% | $0.00436 | 363 | $0.275 |
+| LiveCodeBench | 50% | $0.00871 | 266 | $0.376 |
+| LiveCodeBench | 75% | $0.0131 | 76 | $1.31 |
+| LiveCodeBench | 100% | $0.0174 | 0 | more money buys nothing |
+
+Source: `live/effort` `shadow_prices/wide`.
+
+## What the new arms add at equal budget: `wide` minus `claude5`, points
+
+| Workload | Budget | Best mix of single arms | Category router | Family router |
+|---|---|---|---|---|
+| Pooled | 10% | 0.0 [0.0, 0.0] | +0.1 [-0.1, 0.3] | 0.0 [-0.1, 0.1] |
+| Pooled | 25% | 0.0 [0.0, 0.2] | +0.9 [0.6, 1.2] | -0.1 [-0.4, 0.4] |
+| Pooled | 50% | +0.6 [0.4, 0.9] | +0.7 [0.3, 1.1] | +1.4 [1.0, 1.8] |
+| Pooled | 75% | +1.2 [0.8, 1.5] | 0.0 [-0.3, 0.3] | +0.2 [0.0, 0.4] |
+| Pooled | 100% | 0.0 [0.0, 0.0] | -0.3 [-0.6, 0.1] | 0.0 [-0.3, 0.1] |
+| MMLU-Pro | 10% | 0.0 [0.0, 0.1] | 0.0 [-0.1, 0.2] | 0.0 [-0.1, 0.1] |
+| MMLU-Pro | 25% | 0.0 [0.0, 0.2] | +0.7 [0.4, 1.1] | -0.1 [-0.4, 0.3] |
+| MMLU-Pro | 50% | +1.0 [0.6, 1.3] | +1.1 [0.7, 1.5] | +0.8 [0.4, 1.3] |
+| MMLU-Pro | 75% | +1.2 [0.9, 1.6] | +0.4 [0.0, 0.8] | +1.2 [0.8, 1.6] |
+| MMLU-Pro | 100% | 0.0 [0.0, 0.0] | -0.3 [-0.6, 0.1] | 0.0 [-0.3, 0.1] |
+| LiveCodeBench | 10% | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
+| LiveCodeBench | 25% | 0.0 [0.0, 0.0] | -0.1 [-0.2, 0.1] | 0.0 [-0.1, 0.1] |
+| LiveCodeBench | 50% | 0.0 [0.0, 0.1] | 0.0 [-0.3, 0.4] | 0.0 [-0.2, 0.2] |
+| LiveCodeBench | 75% | 0.0 [-0.1, 0.3] | -0.2 [-0.6, 0.2] | 0.0 [-0.3, 0.3] |
+| LiveCodeBench | 100% | 0.0 [0.0, 0.1] | -0.2 [-0.6, 0.2] | -0.2 [-0.6, 0.3] |
+
+Source: `live/effort` `menu_difference`. The best mix is chosen with hindsight, so its difference cannot be below zero.
+
+## Routers against the best mix, the wide menu, 60 splits
+
+| Workload | Budget | Best mix | Category router | Its gain, points | Family router's gain, points | Oracle |
+|---|---|---|---|---|---|---|
+| Pooled | 10% | 86.8% | 87.5% | +0.8 [0.4, 1.2] | +0.1 [-0.1, 0.2] | 96.0% |
+| Pooled | 25% | 88.6% | 90.2% | +1.6 [1.0, 2.1] | +0.4 [0.2, 0.7] | 96.0% |
+| Pooled | 50% | 91.3% | 92.6% | +1.2 [0.8, 1.7] | +1.3 [1.0, 1.7] | 96.0% |
+| Pooled | 75% | 93.5% | 93.2% | -0.3 [-0.7, 0.1] | 0.0 [-0.2, 0.3] | 96.0% |
+| Pooled | 100% | 94.0% | 93.2% | -0.7 [-1.1, -0.3] | 0.0 [-0.3, 0.1] | 96.0% |
+| MMLU-Pro | 10% | 86.5% | 87.1% | +0.6 [0.2, 1.0] | -0.1 [-0.3, 0.0] | 95.9% |
+| MMLU-Pro | 25% | 88.5% | 89.4% | +0.9 [0.3, 1.4] | -0.3 [-0.5, -0.1] | 96.0% |
+| MMLU-Pro | 50% | 91.5% | 92.1% | +0.6 [0.2, 1.1] | -0.2 [-0.3, -0.1] | 96.0% |
+| MMLU-Pro | 75% | 93.4% | 93.0% | -0.4 [-0.8, 0.1] | -0.1 [-0.2, 0.0] | 96.0% |
+| MMLU-Pro | 100% | 93.8% | 93.1% | -0.7 [-1.2, -0.3] | 0.0 [-0.3, 0.1] | 96.0% |
+| LiveCodeBench | 10% | 91.5% | 91.0% | -0.4 [-1.1, 0.3] | -0.2 [-0.8, 0.2] | 96.5% |
+| LiveCodeBench | 25% | 92.8% | 92.6% | -0.2 [-0.8, 0.5] | -0.4 [-0.8, 0.0] | 96.5% |
+| LiveCodeBench | 50% | 94.3% | 94.1% | -0.1 [-0.8, 0.5] | -0.4 [-0.9, 0.0] | 96.5% |
+| LiveCodeBench | 75% | 95.0% | 95.0% | 0.0 [-0.8, 0.7] | -0.3 [-0.8, 0.0] | 96.5% |
+| LiveCodeBench | 100% | 95.7% | 95.1% | -0.6 [-1.4, 0.0] | -0.2 [-0.9, 0.2] | 96.5% |
+
+Source: `live/effort` `frontiers[menu=wide,...]`.
+
+## Routers against the best mix, the five arms of Gate 2B, 60 splits
+
+| Workload | Budget | Best mix | Category router | Its gain, points | Family router's gain, points | Oracle |
+|---|---|---|---|---|---|---|
+| Pooled | 10% | 86.8% | 87.5% | +0.7 [0.3, 1.2] | +0.1 [-0.1, 0.3] | 95.4% |
+| Pooled | 25% | 88.6% | 89.4% | +0.7 [0.2, 1.2] | +0.5 [0.2, 0.9] | 95.7% |
+| Pooled | 50% | 90.7% | 91.9% | +1.2 [0.6, 1.7] | +0.6 [0.4, 0.8] | 95.7% |
+| Pooled | 75% | 92.3% | 93.2% | +0.9 [0.4, 1.3] | +1.0 [0.8, 1.3] | 95.7% |
+| Pooled | 100% | 94.0% | 93.5% | -0.5 [-0.9, -0.1] | 0.0 [-0.1, 0.0] | 95.7% |
+| MMLU-Pro | 10% | 86.5% | 87.1% | +0.6 [0.2, 1.0] | -0.1 [-0.3, 0.0] | 95.3% |
+| MMLU-Pro | 25% | 88.5% | 88.7% | +0.2 [-0.3, 0.7] | -0.1 [-0.4, 0.1] | 95.7% |
+| MMLU-Pro | 50% | 90.5% | 91.0% | +0.5 [0.0, 1.0] | -0.1 [-0.3, 0.1] | 95.7% |
+| MMLU-Pro | 75% | 92.2% | 92.6% | +0.5 [0.1, 0.9] | 0.0 [-0.2, 0.1] | 95.7% |
+| MMLU-Pro | 100% | 93.8% | 93.3% | -0.5 [-1.0, -0.1] | 0.0 [0.0, 0.0] | 95.7% |
+| LiveCodeBench | 10% | 91.5% | 91.0% | -0.4 [-1.1, 0.3] | -0.2 [-0.8, 0.2] | 96.4% |
+| LiveCodeBench | 25% | 92.8% | 92.6% | -0.2 [-0.7, 0.6] | -0.4 [-0.8, 0.0] | 96.5% |
+| LiveCodeBench | 50% | 94.3% | 94.1% | -0.1 [-0.8, 0.5] | -0.4 [-0.9, 0.0] | 96.5% |
+| LiveCodeBench | 75% | 95.0% | 95.2% | +0.2 [-0.7, 0.9] | -0.2 [-0.8, 0.1] | 96.5% |
+| LiveCodeBench | 100% | 95.7% | 95.3% | -0.4 [-1.3, 0.2] | 0.0 [-0.8, 0.2] | 96.5% |
+
+Source: `live/effort` `frontiers[menu=claude5,...]`.
+
+## Quality by category on the wide menu, and where the category router sends each one
+
+| Category | Tasks | `haiku-med` | `haiku-high` | `sonnet-low` | `sonnet-med` | `opus-low` | `opus-med` | `opus-xhigh` | Sent to at 25% (share) | Sent to at 50% (share) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MMLU-Pro, biology | 238 | 94% | 95% | 95% | 96% | 97% | 97% | 99% | `haiku-high` (48%) | `opus-xhigh` (54%) |
+| MMLU-Pro, business | 262 | 88% | 89% | 90% | 92% | 95% | 96% | 97% | `haiku-high` (26%) | `opus-xhigh` (68%) |
+| MMLU-Pro, chemistry | 377 | 91% | 90% | 92% | 93% | 93% | 92% | 93% | `haiku-med` (74%) | `sonnet-med` (33%) |
+| MMLU-Pro, computer science | 135 | 88% | 91% | 92% | 91% | 96% | 96% | 96% | `opus-med` (45%) | `opus-med` (72%) |
+| MMLU-Pro, economics | 281 | 88% | 88% | 91% | 91% | 94% | 95% | 95% | `opus-med` (37%) | `opus-med` (52%) |
+| MMLU-Pro, engineering | 322 | 82% | 84% | 86% | 86% | 90% | 91% | 92% | `haiku-high` (70%) | `opus-med` (44%) |
+| MMLU-Pro, health | 272 | 79% | 79% | 83% | 84% | 89% | 90% | 90% | `opus-med` (50%) | `opus-med` (58%) |
+| MMLU-Pro, history | 125 | 78% | 76% | 78% | 78% | 85% | 85% | 85% | `haiku-med` (40%) | `opus-low` (38%) |
+| MMLU-Pro, law | 367 | 75% | 72% | 79% | 80% | 89% | 89% | 90% | `opus-low` (45%) | `opus-low` (46%) |
+| MMLU-Pro, math | 451 | 95% | 94% | 95% | 95% | 96% | 95% | 97% | `haiku-med` (77%) | `haiku-med` (44%) |
+| MMLU-Pro, other | 307 | 78% | 78% | 85% | 87% | 92% | 92% | 93% | `opus-low` (62%) | `opus-low` (52%) |
+| MMLU-Pro, philosophy | 165 | 80% | 80% | 87% | 88% | 91% | 93% | 91% | `opus-med` (40%) | `opus-med` (62%) |
+| MMLU-Pro, physics | 433 | 90% | 90% | 93% | 93% | 96% | 97% | 96% | `haiku-med` (28%) | `opus-med` (48%) |
+| MMLU-Pro, psychology | 265 | 84% | 85% | 88% | 89% | 94% | 94% | 94% | `opus-low` (83%) | `opus-low` (73%) |
+| LiveCodeBench, easy | 294 | 99% | 99% | 99% | 99% | 99% | 99% | 99% | `haiku-med` (77%) | `haiku-med` (77%) |
+| LiveCodeBench, medium | 358 | 92% | 94% | 96% | 96% | 96% | 96% | 96% | `haiku-high` (88%) | `haiku-high` (73%) |
+| LiveCodeBench, hard | 315 | 79% | 81% | 86% | 86% | 90% | 90% | 91% | `haiku-high` (58%) | `haiku-high` (41%) |
+
+Source: `live/effort` `by_category`, `picks`.
+
+## Planned against delivered quality, category router, wide menu
+
+| Workload | Budget | Planned | Delivered | Gap, points | Overspend |
+|---|---|---|---|---|---|
+| Pooled | 10% | 88.9% | 87.4% | +1.5 | +0.6% |
+| Pooled | 25% | 91.7% | 90.1% | +1.6 | +0.2% |
+| Pooled | 50% | 93.6% | 92.5% | +1.1 | +0.4% |
+| Pooled | 75% | 94.1% | 93.2% | +0.9 | -2.8% |
+| Pooled | 100% | 94.1% | 93.2% | +0.9 | -24.6% |
+| MMLU-Pro | 10% | 88.5% | 87.0% | +1.5 | +0.6% |
+| MMLU-Pro | 25% | 91.0% | 89.3% | +1.7 | +0.2% |
+| MMLU-Pro | 50% | 93.2% | 92.0% | +1.3 | +0.2% |
+| MMLU-Pro | 75% | 94.0% | 93.0% | +1.0 | -3.1% |
+| MMLU-Pro | 100% | 94.0% | 93.1% | +0.9 | -24.6% |
+| LiveCodeBench | 10% | 91.9% | 91.0% | +0.9 | +0.6% |
+| LiveCodeBench | 25% | 93.5% | 92.5% | +1.0 | -0.1% |
+| LiveCodeBench | 50% | 94.8% | 94.0% | +0.8 | -0.6% |
+| LiveCodeBench | 75% | 95.5% | 94.9% | +0.6 | -6.3% |
+| LiveCodeBench | 100% | 95.7% | 95.1% | +0.6 | -24.6% |
+
+Source: `live/effort` `optimizers_curse[router=category,...]`.
+
+## The oracle on one sample and on two, pooled, the wide menu
+
+| Budget | Oracle on its own answers | On second answers | Its luck, points | The router's, points | Oracle over the best mix on second answers, points |
+|---|---|---|---|---|---|
+| 10% | 96.4% | 91.1% | +5.3 [3.7, 7.0] | +2.3 [0.9, 4.0] | +6.1 [4.3, 8.0] |
+| 25% | 96.5% | 91.1% | +5.4 [3.8, 7.2] | +1.6 [0.2, 3.1] | +3.2 [1.3, 5.2] |
+| 50% | 96.5% | 91.1% | +5.4 [3.8, 7.2] | +1.2 [0.1, 2.5] | 0.0 [-1.7, 1.7] |
+| 75% | 96.5% | 91.1% | +5.4 [3.8, 7.2] | +1.2 [0.1, 2.4] | -2.5 [-4.2, -0.9] |
+| 100% | 96.5% | 91.1% | +5.4 [3.8, 7.2] | +1.2 [0.1, 2.4] | -2.9 [-4.6, -1.3] |
+
+Source: `live/effort` `two_samples/rows/wide`.
+
+## The oracle on one sample and on two, pooled, the five arms of Gate 2B
+
+| Budget | Oracle on its own answers | On second answers | Its luck, points | The router's, points | Oracle over the best mix on second answers, points |
+|---|---|---|---|---|---|
+| 10% | 95.8% | 90.9% | +4.9 [3.3, 6.7] | +2.4 [1.0, 4.1] | +5.9 [4.1, 7.5] |
+| 25% | 96.1% | 91.0% | +5.1 [3.5, 6.8] | +1.9 [0.4, 3.5] | +3.1 [1.1, 5.4] |
+| 50% | 96.1% | 91.0% | +5.1 [3.5, 6.8] | +0.8 [-0.5, 2.1] | +0.7 [-1.2, 2.7] |
+| 75% | 96.1% | 91.0% | +5.1 [3.5, 6.8] | +0.6 [-0.6, 2.0] | -1.2 [-2.9, 0.4] |
+| 100% | 96.1% | 91.0% | +5.1 [3.5, 6.8] | +0.6 [-0.7, 2.0] | -3.1 [-4.9, -1.5] |
+
+Source: `live/effort` `two_samples/rows/claude5`.
+
+## Run-to-run noise of the new arms: the same tasks asked twice
+
+| Arm | Family | Tasks | Correctness changed | Right, first answer | Right, second answer |
+|---|---|---|---|---|---|
+| `opus-low` | MMLU-Pro | 628 | 1.8% [1.0%, 3.1%] | 92.7% | 92.8% |
+| `opus-med` | MMLU-Pro | 628 | 1.4% [0.8%, 2.7%] | 93.5% | 93.6% |
+| `opus-low` | LiveCodeBench | 200 | 0.0% [0.0%, 1.9%] | 93.5% | 93.5% |
+| `opus-med` | LiveCodeBench | 200 | 0.0% [0.0%, 1.9%] | 93.5% | 93.5% |
+
+Source: `live/effort` `noise`.
+
+## The new arms on the calibration tasks
+
+| Arm | opus-low | opus-med | Source |
+|---|---|---|---|
+| MMLU-Pro: tasks | 128 | 128 | `live/effort` `calibration[arm=<id>,family=mmlu_pro]/tasks` |
+| MMLU-Pro: quality | 95.3% [90.2%, 97.8%] | 94.5% [89.1%, 97.3%] | `live/effort` `calibration[arm=<id>,family=mmlu_pro]/quality` |
+| MMLU-Pro: thinking tokens, mean | 48 | 56 | `live/effort` `calibration[arm=<id>,family=mmlu_pro]/thinking_tokens/mean` |
+| MMLU-Pro: list cost, mean | $0.00270 | $0.00290 | `live/effort` `calibration[arm=<id>,family=mmlu_pro]/list_cost_usd/mean` |
+| MMLU-Pro: cut off by `max_tokens` | 0.00% | 0.00% | `live/effort` `calibration[arm=<id>,family=mmlu_pro]/truncated/share` |
+| MMLU-Pro: refused | 0.00% | 0.00% | `live/effort` `calibration[arm=<id>,family=mmlu_pro]/refused/share` |
+| LiveCodeBench: tasks | 88 | 88 | `live/effort` `calibration[arm=<id>,family=livecodebench]/tasks` |
+| LiveCodeBench: quality | 95.5% [88.9%, 98.2%] | 95.5% [88.9%, 98.2%] | `live/effort` `calibration[arm=<id>,family=livecodebench]/quality` |
+| LiveCodeBench: thinking tokens, mean | 68 | 102 | `live/effort` `calibration[arm=<id>,family=livecodebench]/thinking_tokens/mean` |
+| LiveCodeBench: list cost, mean | $0.0162 | $0.0168 | `live/effort` `calibration[arm=<id>,family=livecodebench]/list_cost_usd/mean` |
+| LiveCodeBench: cut off by `max_tokens` | 0.00% | 0.00% | `live/effort` `calibration[arm=<id>,family=livecodebench]/truncated/share` |
+| LiveCodeBench: refused | 0.00% | 0.00% | `live/effort` `calibration[arm=<id>,family=livecodebench]/refused/share` |
+
+## Refused and cut-off answers of the new arms, by run
+
+| Arm | Run | Family | Answers | Refused | Cut off |
+|---|---|---|---|---|---|
+| `opus-low` | d0 | LiveCodeBench | 88 | 0 | 0 |
+| `opus-low` | d0 | MMLU-Pro | 256 | 0 | 0 |
+| `opus-low` | d1 | LiveCodeBench | 967 | 0 | 0 |
+| `opus-low` | d1 | MMLU-Pro | 4,000 | 2 | 0 |
+| `opus-low` | d2 | LiveCodeBench | 200 | 0 | 0 |
+| `opus-low` | d2 | MMLU-Pro | 500 | 0 | 0 |
+| `opus-med` | d0 | LiveCodeBench | 88 | 0 | 0 |
+| `opus-med` | d0 | MMLU-Pro | 256 | 0 | 0 |
+| `opus-med` | d1 | LiveCodeBench | 967 | 0 | 0 |
+| `opus-med` | d1 | MMLU-Pro | 4,000 | 2 | 0 |
+| `opus-med` | d2 | LiveCodeBench | 200 | 0 | 0 |
+| `opus-med` | d2 | MMLU-Pro | 500 | 0 | 0 |
+
+Source: `live/effort` `refusals`.
 
 ## The money rule after the calibration
 
@@ -1021,6 +1330,18 @@ How to read it:
 | Cap | $50.00 | `live/effort_after_block_1` `cap_usd` |
 | Both arms fit | yes | `live/effort_after_block_1` `both_arms_fit` |
 | Arms that the refusal rule takes out | none | `live/effort_after_block_1` `leaves_the_wide_menu` |
+
+## Spend of Gate 2C
+
+| Run | Requests | Projected before the run | Billed |
+|---|---|---|---|
+| dsmoke | 6 | $0.1494 | $0.0390 |
+| d0 | 688 | $2.4708 | $2.1580 |
+| d1 | 9,934 | $36.1785 | $25.9414 |
+| d2 | 1,400 | $5.9972 | $4.3475 |
+| total | 12,028 | $44.7960 | $32.4858 |
+
+Source: `live/effort` `spend`. The cap was $50.00.
 
 ## The saving at equal quality, the five arms of Gate 2B
 
@@ -1058,6 +1379,43 @@ How to read it:
 | LiveCodeBench | family | 100% | 0.0% [-14.9%, 1.7%] | 99.0% | 60 of 60 | 0.0 [-0.8, 0.2] |
 
 Source: `live/saving` `rows[menu=claude5,...]`.
+
+## The saving at equal quality, the wide menu
+
+| Workload | Router | Budget | Saving, 95% interval | The mix pays, share of `opus-xhigh` | Splits where the mix reaches the quality | The same in points at equal cost |
+|---|---|---|---|---|---|---|
+| Pooled | category | 10% | 37.5% [22.1%, 49.7%] | 16.2% | 60 of 60 | +0.8 [0.4, 1.2] |
+| Pooled | category | 25% | 36.2% [24.8%, 44.8%] | 39.2% | 60 of 60 | +1.6 [1.0, 2.1] |
+| Pooled | category | 50% | 19.5% [13.3%, 25.2%] | 62.2% | 60 of 60 | +1.2 [0.8, 1.7] |
+| Pooled | category | 75% | -4.3% [-13.2%, 4.9%] | 69.6% | 60 of 60 | -0.3 [-0.7, 0.1] |
+| Pooled | category | 100% | -6.2% [-15.6%, 3.1%] | 70.4% | 60 of 60 | -0.7 [-1.1, -0.3] |
+| Pooled | family | 10% | 6.3% [-19.7%, 18.7%] | 10.7% | 60 of 60 | +0.1 [-0.1, 0.2] |
+| Pooled | family | 25% | 12.3% [5.3%, 18.3%] | 28.6% | 60 of 60 | +0.4 [0.2, 0.7] |
+| Pooled | family | 50% | 20.9% [18.0%, 23.2%] | 63.2% | 60 of 60 | +1.3 [1.0, 1.7] |
+| Pooled | family | 75% | 2.6% [-5.6%, 11.8%] | 77.2% | 60 of 60 | 0.0 [-0.2, 0.3] |
+| Pooled | family | 100% | 0.2% [-10.0%, 4.9%] | 98.6% | 60 of 60 | 0.0 [-0.3, 0.1] |
+| MMLU-Pro | category | 10% | 29.5% [11.3%, 44.5%] | 14.4% | 60 of 60 | +0.6 [0.2, 1.0] |
+| MMLU-Pro | category | 25% | 22.4% [8.4%, 33.3%] | 32.3% | 60 of 60 | +0.9 [0.3, 1.4] |
+| MMLU-Pro | category | 50% | 10.2% [2.1%, 17.0%] | 55.7% | 60 of 60 | +0.6 [0.2, 1.1] |
+| MMLU-Pro | category | 75% | -10.6% [-20.7%, 0.1%] | 65.6% | 60 of 60 | -0.4 [-0.8, 0.1] |
+| MMLU-Pro | category | 100% | -12.5% [-23.1%, -1.5%] | 66.9% | 60 of 60 | -0.7 [-1.2, -0.3] |
+| MMLU-Pro | family | 10% | -9.2% [-41.1%, 3.9%] | 9.2% | 60 of 60 | -0.1 [-0.3, 0.0] |
+| MMLU-Pro | family | 25% | -8.8% [-16.9%, -2.3%] | 23.0% | 60 of 60 | -0.3 [-0.5, -0.1] |
+| MMLU-Pro | family | 50% | -3.7% [-7.3%, -0.8%] | 48.2% | 60 of 60 | -0.2 [-0.3, -0.1] |
+| MMLU-Pro | family | 75% | -5.0% [-10.5%, -0.3%] | 71.5% | 60 of 60 | -0.1 [-0.2, 0.0] |
+| MMLU-Pro | family | 100% | 0.0% [-7.0%, 1.0%] | 99.4% | 60 of 60 | 0.0 [-0.3, 0.1] |
+| LiveCodeBench | category | 10% | -24.0% [-47.5%, 13.8%] | 8.3% | 60 of 60 | -0.4 [-1.1, 0.3] |
+| LiveCodeBench | category | 25% | -19.4% [-100.2%, 31.6%] | 22.7% | 60 of 60 | -0.2 [-0.8, 0.5] |
+| LiveCodeBench | category | 50% | -11.6% [-67.6%, 23.9%] | 46.4% | 60 of 60 | -0.1 [-0.8, 0.5] |
+| LiveCodeBench | category | 75% | 5.5% [-47.4%, 35.8%] | 75.4% | 60 of 60 | 0.0 [-0.8, 0.7] |
+| LiveCodeBench | category | 100% | 4.6% [-49.3%, 34.0%] | 79.4% | 60 of 60 | -0.6 [-1.4, 0.0] |
+| LiveCodeBench | family | 10% | -10.6% [-28.4%, 3.7%] | 9.2% | 60 of 60 | -0.2 [-0.8, 0.2] |
+| LiveCodeBench | family | 25% | -28.1% [-95.5%, 11.2%] | 20.9% | 60 of 60 | -0.4 [-0.8, 0.0] |
+| LiveCodeBench | family | 50% | -27.2% [-81.6%, -1.3%] | 40.7% | 60 of 60 | -0.4 [-0.9, 0.0] |
+| LiveCodeBench | family | 75% | -16.9% [-45.2%, 1.0%] | 65.1% | 60 of 60 | -0.3 [-0.8, 0.0] |
+| LiveCodeBench | family | 100% | -3.5% [-29.3%, 9.0%] | 92.7% | 60 of 60 | -0.2 [-0.9, 0.2] |
+
+Source: `live/effort` `frontiers[menu=wide,...]`.
 
 ## The public tests on the probes' code
 
@@ -1313,6 +1671,181 @@ Source: `live/escalation` `by_thinking[family=livecodebench,...]`.
 
 Source: `live/escalation` `asked_twice`. No policy, a table.
 
+## Every policy minus the category router, points, Pooled, the wide menu
+
+| Policy | 10% | 25% | 50% | 75% | 100% |
+|---|---|---|---|---|---|
+| **Escalation router (logistic regression, primary)** | +0.4 [0.1, 0.7] | +0.4 [0.0, 0.7] | +0.1 [-0.1, 0.4] | +0.1 [-0.2, 0.5] | +0.2 [-0.1, 0.5] |
+| Gradient boosting | +0.2 (-0.3 to +0.6) | -0.1 (-0.7 to +0.4) | -0.3 (-0.8 to +0.2) | -0.2 (-0.7 to +0.4) | -0.2 (-0.8 to +0.4) |
+| Category and thinking level | +0.2 (-0.1 to +0.5) | -0.1 (-0.5 to +0.3) | -0.4 (-0.7 to 0.0) | -0.1 (-0.4 to +0.2) | 0.0 (-0.4 to +0.2) |
+| Two probes | -0.6 (-1.0 to -0.1) | +0.4 (-0.1 to +0.7) | +0.2 (0.0 to +0.5) | +0.2 (-0.1 to +0.5) | +0.2 (-0.1 to +0.5) |
+| Control: category router, probe paid | -0.2 (-0.4 to +0.1) | -0.3 (-0.5 to -0.2) | -0.2 (-0.3 to -0.1) | 0.0 (-0.1 to 0.0) | 0.0 (0.0 to 0.0) |
+| Control: signals shuffled | -0.2 (-0.5 to +0.1) | -0.4 (-0.7 to -0.1) | -0.2 (-0.6 to +0.1) | +0.2 (-0.2 to +0.6) | +0.3 (0.0 to +0.8) |
+| Control: escalation at random | -0.8 (-1.3 to -0.4) | -1.6 (-1.9 to -1.2) | -1.2 (-1.7 to -0.7) | -0.5 (-1.2 to 0.0) | -0.5 (-1.3 to +0.1) |
+
+Source: `live/escalation_wide` `policies[workload=pooled,...]/gain_over_category`. Brackets hold the 95% bootstrap interval of the primary. Parentheses hold the 5th to 95th percentile of the 60 splits.
+
+## The escalation router at every budget, the wide menu
+
+| Workload | Budget | Escalation router | Category router | Best mix | Minus the category router, points | Minus the best mix, points |
+|---|---|---|---|---|---|---|
+| Pooled | 10% | 88.0% | 87.5% | 86.8% | +0.4 [0.1, 0.7] | +1.2 [0.8, 1.6] |
+| Pooled | 25% | 90.6% | 90.2% | 88.6% | +0.4 [0.0, 0.7] | +2.0 [1.4, 2.5] |
+| Pooled | 50% | 92.7% | 92.6% | 91.3% | +0.1 [-0.1, 0.4] | +1.4 [0.9, 1.8] |
+| Pooled | 75% | 93.3% | 93.2% | 93.5% | +0.1 [-0.2, 0.5] | -0.1 [-0.5, 0.2] |
+| Pooled | 100% | 93.4% | 93.2% | 94.0% | +0.2 [-0.1, 0.5] | -0.6 [-0.9, -0.3] |
+| MMLU-Pro | 10% | 87.5% | 87.1% | 86.5% | +0.4 [0.1, 0.7] | +1.0 [0.6, 1.4] |
+| MMLU-Pro | 25% | 89.9% | 89.4% | 88.5% | +0.5 [0.1, 0.9] | +1.4 [0.8, 2.0] |
+| MMLU-Pro | 50% | 92.2% | 92.1% | 91.5% | +0.1 [-0.2, 0.4] | +0.7 [0.3, 1.2] |
+| MMLU-Pro | 75% | 93.1% | 93.0% | 93.4% | +0.1 [-0.2, 0.4] | -0.3 [-0.6, 0.0] |
+| MMLU-Pro | 100% | 93.3% | 93.1% | 93.8% | +0.2 [-0.1, 0.5] | -0.6 [-0.9, -0.3] |
+| LiveCodeBench | 10% | 92.6% | 91.0% | 91.5% | +1.6 [0.6, 2.4] | +1.1 [0.0, 2.2] |
+| LiveCodeBench | 25% | 94.3% | 92.6% | 92.8% | +1.7 [0.6, 2.6] | +1.5 [0.7, 2.3] |
+| LiveCodeBench | 50% | 95.0% | 94.1% | 94.3% | +0.9 [0.2, 1.6] | +0.7 [0.0, 1.5] |
+| LiveCodeBench | 75% | 95.2% | 95.0% | 95.0% | +0.2 [-0.5, 0.9] | +0.2 [-0.4, 0.8] |
+| LiveCodeBench | 100% | 95.2% | 95.1% | 95.7% | +0.1 [-0.6, 0.9] | -0.5 [-1.2, 0.2] |
+
+Source: `live/escalation_wide` `policies[policy=logistic,...]`.
+
+## Every policy minus the category router, points, MMLU-Pro, the wide menu
+
+| Policy | 10% | 25% | 50% | 75% | 100% |
+|---|---|---|---|---|---|
+| **Escalation router (logistic regression, primary)** | +0.4 [0.1, 0.7] | +0.5 [0.1, 0.9] | +0.1 [-0.2, 0.4] | +0.1 [-0.2, 0.4] | +0.2 [-0.1, 0.5] |
+| Gradient boosting | +0.2 (-0.3 to +0.7) | +0.1 (-0.5 to +0.6) | -0.4 (-0.9 to 0.0) | -0.2 (-0.7 to +0.4) | -0.2 (-0.8 to +0.5) |
+| Category and thinking level | +0.3 (0.0 to +0.6) | +0.1 (-0.2 to +0.4) | -0.4 (-0.8 to -0.1) | -0.1 (-0.5 to +0.2) | -0.1 (-0.5 to +0.2) |
+| Two probes | -0.2 (-0.6 to +0.3) | +0.7 (+0.3 to +1.0) | +0.2 (-0.2 to +0.5) | +0.1 (-0.3 to +0.4) | +0.2 (-0.1 to +0.6) |
+| Control: category router, probe paid | -0.2 (-0.4 to +0.1) | -0.3 (-0.4 to -0.1) | -0.2 (-0.3 to -0.1) | 0.0 (-0.1 to 0.0) | 0.0 (0.0 to 0.0) |
+| Control: signals shuffled | -0.2 (-0.4 to +0.1) | -0.3 (-0.6 to 0.0) | -0.3 (-0.7 to 0.0) | +0.1 (-0.3 to +0.7) | +0.4 (0.0 to +0.9) |
+| Control: escalation at random | -0.8 (-1.2 to -0.4) | -1.4 (-1.7 to -1.1) | -1.5 (-2.0 to -1.1) | -0.7 (-1.2 to -0.1) | -0.4 (-1.2 to +0.2) |
+
+Source: `live/escalation_wide` `policies[workload=mmlu_pro,...]/gain_over_category`. Brackets hold the 95% bootstrap interval of the primary. Parentheses hold the 5th to 95th percentile of the 60 splits.
+
+## Every policy minus the category router, points, LiveCodeBench, the wide menu
+
+| Policy | 10% | 25% | 50% | 75% | 100% |
+|---|---|---|---|---|---|
+| **Escalation router (logistic regression, primary)** | +1.6 [0.6, 2.4] | +1.7 [0.6, 2.6] | +0.9 [0.2, 1.6] | +0.2 [-0.5, 0.9] | +0.1 [-0.6, 0.9] |
+| Gradient boosting | +1.1 (+0.1 to +2.2) | +1.3 (+0.1 to +2.5) | +0.8 (+0.2 to +1.5) | +0.1 (-0.7 to +0.9) | 0.0 (-0.9 to +0.9) |
+| Category and thinking level | +0.1 (-0.4 to +0.5) | +0.2 (-0.4 to +0.7) | +0.5 (0.0 to +0.9) | +0.4 (0.0 to +0.9) | +0.4 (0.0 to +0.7) |
+| Two probes | not feasible | +2.1 (+1.1 to +3.0) | +1.2 (+0.4 to +1.8) | +0.5 (-0.5 to +1.3) | +0.4 (-0.7 to +1.3) |
+| Control: category router, probe paid | -0.4 (-0.7 to -0.1) | -0.5 (-0.9 to -0.2) | -0.3 (-0.5 to -0.2) | -0.1 (-0.2 to 0.0) | 0.0 (0.0 to 0.0) |
+| Control: signals shuffled | -0.1 (-0.7 to +0.3) | -0.2 (-1.0 to +0.5) | -0.2 (-0.7 to +0.4) | -0.1 (-0.8 to +0.6) | +0.1 (-1.0 to +0.8) |
+| Control: escalation at random | -0.5 (-0.9 to -0.1) | -0.9 (-1.6 to -0.2) | -1.5 (-2.4 to -0.8) | -2.0 (-3.2 to -1.2) | -2.1 (-3.4 to -1.2) |
+
+Source: `live/escalation_wide` `policies[workload=livecodebench,...]/gain_over_category`. Brackets hold the 95% bootstrap interval of the primary. Parentheses hold the 5th to 95th percentile of the 60 splits.
+
+## One price set on the fitted side: quality, and what was spent, the wide menu
+
+| Workload | Budget asked for | Escalation router | Category router, probe paid | Category router, asked directly |
+|---|---|---|---|---|
+| Pooled | 10% | 87.8% at 9.6% | 87.0% at 9.0% | 87.2% at 8.8% |
+| Pooled | 25% | 90.5% at 24.5% | 89.3% at 22.1% | 89.8% at 22.9% |
+| Pooled | 50% | 92.6% at 49.3% | 92.1% at 46.9% | 92.4% at 46.7% |
+| Pooled | 75% | 93.3% at 74.3% | 93.1% at 70.9% | 93.2% at 70.9% |
+| Pooled | 100% | 93.4% at 81.0% | 93.2% at 79.0% | 93.2% at 75.0% |
+| MMLU-Pro | 10% | 87.3% at 9.6% | 86.6% at 8.8% | 86.7% at 8.5% |
+| MMLU-Pro | 25% | 89.7% at 24.3% | 88.6% at 22.3% | 88.9% at 22.2% |
+| MMLU-Pro | 50% | 92.0% at 49.1% | 91.6% at 46.9% | 91.8% at 47.4% |
+| MMLU-Pro | 75% | 93.0% at 74.0% | 92.8% at 70.2% | 93.0% at 70.5% |
+| MMLU-Pro | 100% | 93.2% at 85.1% | 93.1% at 78.5% | 93.1% at 75.0% |
+| LiveCodeBench | 10% | 92.5% at 10.2% | 90.4% at 7.7% | 90.7% at 7.2% |
+| LiveCodeBench | 25% | 93.9% at 24.4% | 90.7% at 12.8% | 91.8% at 17.6% |
+| LiveCodeBench | 50% | 94.8% at 47.9% | 92.5% at 30.3% | 93.0% at 32.6% |
+| LiveCodeBench | 75% | 95.1% at 64.5% | 94.4% at 62.1% | 94.8% at 65.9% |
+| LiveCodeBench | 100% | 95.1% at 68.0% | 95.1% at 80.9% | 95.1% at 75.0% |
+
+Source: `live/escalation_wide` `fixed_price`. Means of 60 splits. What was spent is a share of the cost of `opus-xhigh`. Not the number of part C: a reading of the plan, shown beside it.
+
+## How good the guesses are on held-out tasks, the wide menu
+
+| Predictor | Family | Option | Right | AUC of "this answer is right" | Brier score | Error of the guessed cost | Its bias |
+|---|---|---|---|---|---|---|---|
+| Logistic regression | LiveCodeBench | `haiku-med` | 90.0% | 0.915 | 0.034 | 5% | -1.6% |
+| Logistic regression | LiveCodeBench | `haiku-high` | 91.3% | 0.927 | 0.048 | 26% | -2.7% |
+| Logistic regression | LiveCodeBench | `sonnet-low` | 93.9% | 0.863 | 0.049 | 21% | -0.9% |
+| Logistic regression | LiveCodeBench | `sonnet-med` | 93.7% | 0.861 | 0.050 | 21% | -0.9% |
+| Logistic regression | LiveCodeBench | `opus-low` | 95.0% | 0.828 | 0.042 | 19% | +0.2% |
+| Logistic regression | LiveCodeBench | `opus-med` | 95.1% | 0.812 | 0.042 | 19% | 0.0% |
+| Logistic regression | LiveCodeBench | `opus-xhigh` | 95.7% | 0.790 | 0.036 | 24% | -0.7% |
+| Logistic regression | MMLU-Pro | `haiku-med` | 85.6% | 0.764 | 0.107 | 10% | -0.4% |
+| Logistic regression | MMLU-Pro | `haiku-high` | 85.6% | 0.768 | 0.106 | 30% | -1.1% |
+| Logistic regression | MMLU-Pro | `sonnet-low` | 88.9% | 0.715 | 0.093 | 33% | +0.3% |
+| Logistic regression | MMLU-Pro | `sonnet-med` | 89.2% | 0.718 | 0.090 | 29% | +1.0% |
+| Logistic regression | MMLU-Pro | `opus-low` | 93.0% | 0.666 | 0.064 | 46% | -0.4% |
+| Logistic regression | MMLU-Pro | `opus-med` | 93.3% | 0.668 | 0.062 | 46% | +0.2% |
+| Logistic regression | MMLU-Pro | `opus-xhigh` | 93.8% | 0.679 | 0.057 | 57% | -1.5% |
+| Category means alone | LiveCodeBench | `haiku-med` | 90.0% | 0.740 | 0.085 | 75% | -0.1% |
+| Category means alone | LiveCodeBench | `haiku-high` | 91.3% | 0.757 | 0.075 | 75% | -0.8% |
+| Category means alone | LiveCodeBench | `sonnet-low` | 93.9% | 0.741 | 0.055 | 37% | +0.2% |
+| Category means alone | LiveCodeBench | `sonnet-med` | 93.7% | 0.744 | 0.056 | 38% | +0.2% |
+| Category means alone | LiveCodeBench | `opus-low` | 95.0% | 0.721 | 0.046 | 31% | +0.1% |
+| Category means alone | LiveCodeBench | `opus-med` | 95.1% | 0.713 | 0.046 | 32% | -0.1% |
+| Category means alone | LiveCodeBench | `opus-xhigh` | 95.7% | 0.697 | 0.041 | 40% | +0.1% |
+| Category means alone | MMLU-Pro | `haiku-med` | 85.6% | 0.623 | 0.121 | 62% | -0.3% |
+| Category means alone | MMLU-Pro | `haiku-high` | 85.6% | 0.635 | 0.120 | 66% | -0.6% |
+| Category means alone | MMLU-Pro | `sonnet-low` | 88.9% | 0.615 | 0.098 | 50% | -0.2% |
+| Category means alone | MMLU-Pro | `sonnet-med` | 89.2% | 0.616 | 0.095 | 47% | -0.1% |
+| Category means alone | MMLU-Pro | `opus-low` | 93.0% | 0.586 | 0.065 | 63% | -0.2% |
+| Category means alone | MMLU-Pro | `opus-med` | 93.3% | 0.586 | 0.063 | 63% | -0.1% |
+| Category means alone | MMLU-Pro | `opus-xhigh` | 93.8% | 0.608 | 0.058 | 72% | -0.5% |
+
+Source: `live/escalation_wide` `prediction/options`. Means of 60 splits. The error of the cost is the mean absolute error over the mean cost.
+
+## Keeping the probe's answer with at most 5% wrong, at 95% confidence, the wide menu
+
+| Family | Tasks the threshold is chosen on | Splits that keep something | Share of held-out tasks kept | Wrong among the kept | Largest in one split | Splits at or below 5% |
+|---|---|---|---|---|---|---|
+| LiveCodeBench | 145 | 3 of 60 | 4.1% | 3.78% | 4.28% | 60 of 60 |
+| MMLU-Pro | 600 | 1 of 60 | 0.3% | 4.86% | 4.86% | 60 of 60 |
+
+Source: `live/escalation_wide` `guarantee`.
+
+## The escalation router minus the category router by the share of tasks fitted, pooled, the wide menu
+
+| Fitted | 10% | 25% | 50% | 75% | 100% |
+|---|---|---|---|---|---|
+| 10% | +0.3 (-0.1 to +0.6) | +0.3 (-0.1 to +0.7) | +0.9 (+0.2 to +1.9) | +1.5 (+0.5 to +2.5) | +1.5 (+0.6 to +2.5) |
+| 30% | +0.4 (0.0 to +0.8) | +0.4 (-0.1 to +0.8) | +0.1 (-0.2 to +0.5) | +0.1 (-0.3 to +0.6) | +0.2 (-0.3 to +0.7) |
+| 50% | +0.5 (+0.2 to +0.8) | +0.5 (+0.2 to +0.8) | +0.1 (-0.3 to +0.3) | 0.0 (-0.3 to +0.3) | 0.0 (-0.2 to +0.4) |
+| 70% | +0.4 (0.0 to +0.9) | +0.4 (0.0 to +1.0) | -0.1 (-0.4 to +0.3) | -0.1 (-0.4 to +0.2) | -0.1 (-0.4 to +0.2) |
+
+Source: `live/escalation_wide` `fit_shares[workload=pooled,...]`. Points: the mean, with the 5th to 95th percentile of 60 splits.
+
+## The policy scored on second answers, minus the category router on the same answers, the wide menu
+
+| Workload | Budget | Held-out tasks with a second answer, mean | Gain, points |
+|---|---|---|---|
+| Pooled | 10% | 492 | +0.8 (0.0 to +1.6) |
+| Pooled | 25% | 492 | +0.9 (-0.3 to +1.9) |
+| Pooled | 50% | 492 | +0.4 (-0.4 to +1.1) |
+| Pooled | 75% | 492 | +0.4 (-0.5 to +1.3) |
+| Pooled | 100% | 492 | +0.4 (-0.5 to +1.4) |
+| MMLU-Pro | 10% | 352 | +0.7 (0.0 to +1.5) |
+| MMLU-Pro | 25% | 352 | +1.1 (0.0 to +1.9) |
+| MMLU-Pro | 50% | 352 | +0.4 (-0.7 to +1.2) |
+| MMLU-Pro | 75% | 352 | +0.4 (-0.4 to +1.2) |
+| MMLU-Pro | 100% | 352 | +0.4 (-0.6 to +1.5) |
+| LiveCodeBench | 10% | 141 | +1.5 (-0.5 to +3.2) |
+| LiveCodeBench | 25% | 141 | +1.1 (-1.0 to +2.9) |
+| LiveCodeBench | 50% | 141 | +0.6 (-0.9 to +2.3) |
+| LiveCodeBench | 75% | 141 | +0.4 (-1.4 to +2.2) |
+| LiveCodeBench | 100% | 141 | +0.4 (-1.4 to +2.2) |
+
+Source: `live/escalation_wide` `second_sample/rows`. 700 tasks have a second answer.
+
+## The ceiling: an oracle on first answers, scored on second answers, pooled, the wide menu
+
+| Budget | Oracle, on its own answers | On second answers | Oracle with the probe paid, own answers | On second answers | Best mix on second answers |
+|---|---|---|---|---|---|
+| 10% | 96.0% | 90.3% | 95.7% | 90.0% | 85.1% |
+| 25% | 96.3% | 90.7% | 96.3% | 90.6% | 87.2% |
+| 50% | 96.3% | 90.7% | 96.3% | 90.6% | 90.4% |
+| 75% | 96.3% | 90.7% | 96.3% | 90.6% | 93.1% |
+| 100% | 96.3% | 90.7% | 96.3% | 90.6% | 93.6% |
+
+Source: `live/escalation_wide` `ceiling[workload=pooled,...]`. 700 tasks that every arm answered twice.
+
 ## Checks of the run and of the analysis
 
 | Number | Value | Source |
@@ -1332,4 +1865,7 @@ Source: `live/escalation` `asked_twice`. No policy, a table.
 | Resamples behind each interval | 1,000 | `live/saving` `resamples` |
 | Part C, `claude5`: the category router against Gate 2B's stored one, largest difference | 0 | `live/escalation` `largest_difference_from_gate_2b` |
 | Part C, `claude5`: two ways to score a split, largest difference | 0 | `live/escalation` `largest_difference_between_the_two_paths` |
+| Part C, `wide`: two ways to score a split, largest difference | 0 | `live/escalation_wide` `largest_difference_between_the_two_paths` |
+| Part A: two ways to score a split, largest difference | 3e-14 | `live/effort` `largest_path_difference` |
+| Evaluation tasks left out because an arm has no answer | 0 | `live/effort` `tasks/left_out` |
 | Prices, models, and accounting are as the docs say | yes | `live/api_check_2c` `all_ok` |

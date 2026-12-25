@@ -81,9 +81,22 @@ def menu_arms() -> list[str]:
 # The three numbers
 
 
+def fine(v: float, sign: str = "+") -> str:
+    """Hundredths, with two decimals. One decimal would hide on which side of zero a headline's interval ends."""
+    x = round(100 * v, 2)
+    return f"{x:{sign}.2f}" if x else "0.00"
+
+
+def fine_interval(v: float, i: dict) -> str:
+    return f"{fine(v)} [{fine(i['low'], '')}, {fine(i['high'], '')}]"
+
+
 def numbers() -> Table:
     def added(v: dict) -> str:
-        return f"{points(v['mix_difference'])} {bracket(v['mix_interval'])}"
+        return fine_interval(v["mix_difference"], v["mix_interval"])
+
+    def escalated(v: dict) -> str:
+        return fine_interval(v["gain_over_category"]["mean"], v["gain_over_category_interval"])
 
     rows = []
     if built(A):
@@ -97,7 +110,7 @@ def numbers() -> Table:
                  ("B. What the best mix pays at 50%", B, "at_50pct/mix_needs", pct)]
     if built(C):
         rows += [("**C. Escalation router minus category router at 25%, `claude5`, points, 95% interval**", C,
-                  "number", with_spread), ("C. The same at 50%", C, "at_50pct", with_spread)]
+                  "number", escalated), ("C. The same at 50%", C, "at_50pct", escalated)]
     return "The three numbers", listing(rows), ""
 
 

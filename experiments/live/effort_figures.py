@@ -42,7 +42,7 @@ KIND = {"logistic": "primary", "boosted": "secondary", "levels": "secondary", "t
         "category_probe": "control", "shuffled": "control", "random": "control"}
 # Where the name of an arm sits next to its point on the frontier: offset in points, then alignment.
 BESIDE = {"haiku-med": (-8, 0, "right"), "haiku-high": (7, -10, "left"), "sonnet-low": (5, -18, "left"),
-          "sonnet-med": (8, -9, "left"), "opus-low": (-8, 9, "right"), "opus-med": (0, -16, "center"),
+          "sonnet-med": (8, -9, "left"), "opus-low": (2, -16, "center"), "opus-med": (-8, 9, "right"),
           "opus-xhigh": (-2, 10, "center")}
 
 

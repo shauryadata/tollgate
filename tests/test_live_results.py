@@ -355,6 +355,79 @@ def test_gate_2c_asked_what_gate_2b_asked_with_another_arm_and_kept_to_its_cap()
     assert mine["billed_cost_usd"].sum() == pytest.approx(spend["billed_usd"].sum(), abs=1e-6)
 
 
+def test_the_money_rule_of_gate_2c_was_applied_twice_and_held():
+    spend, cap = built("effort_spend"), load_config().cap("2C")
+    for name, stage, run in (("effort_calibration", "calibration", "d0"), ("effort_after_block_1", "block1", "d1")):
+        found = stored(name)
+        assert (found["stage"], found["run"], found["cap_usd"]) == (stage, run, cap)
+        assert found["both_arms_fit"] and found["leaves_the_wide_menu"] == []
+        assert found["spent_usd"] + sum(found["rest_usd"].values()) == pytest.approx(found["total_usd"])
+        assert found["total_usd"] < found["total_with_the_safety_factor_usd"] < cap
+        # What the gate cost in the end lies under what the rule had allowed for.
+        assert spend["billed_usd"].sum() < found["total_with_the_safety_factor_usd"]
+    assert stored("effort")["spend"]["total"]["billed_usd"] == pytest.approx(spend["billed_usd"].sum())
+    assert stored("effort")["spend"]["chunks_not_settled"] == 0
+
+
+def test_no_answer_of_gate_2c_was_stopped_by_the_time_limit():
+    rows, again = built("eval_scores"), stored("time_limit_again_2c")
+    mine = rows[rows["run"].isin(GATE_2C_RUNS)]
+    assert (mine["outcome"] == "time_limit").sum() == again["claude"]["answers"] == 0
+    assert again["seconds_per_test"] == 6 and (mine["attempts"] == 1).all()
+
+
+def test_part_a_rebuilds_from_the_committed_tables_and_leaves_claude5_alone():
+    found, routing, rows = stored("effort"), stored("routing"), built("eval_scores")
+    assert found["finished"] == {"opus-low": True, "opus-med": True} and found["tasks"]["left_out"] == []
+    assert found["tasks"]["in_the_table"] == {"livecodebench": 967, "mmlu_pro": 4000}
+    assert found["menus"]["wide"] == [*found["menus"]["claude5"][:-1], "opus-low", "opus-med", "opus-xhigh"]
+    assert found["resamples"] == 1000 and found["largest_path_difference"] < 1e-9
+    # The single arms, straight from the table of answers, with the pooled weights of the bank.
+    arms = {(r["workload"], r["arm"]): r for r in found["arms"]}
+    first = rows[(rows["run"] == "d1") & (rows["sample_index"] == 0)]
+    for arm in ("opus-low", "opus-med"):
+        q = first[first["arm"] == arm].groupby("family")["quality"].mean()
+        assert arms["mmlu_pro", arm]["quality"]["share"] == pytest.approx(q["mmlu_pro"])
+        assert arms["livecodebench", arm]["quality"]["share"] == pytest.approx(q["livecodebench"])
+        pooled = (11904 * q["mmlu_pro"] + 967 * q["livecodebench"]) / (11904 + 967)
+        assert arms["pooled", arm]["quality"]["share"] == pytest.approx(pooled)
+        assert arms["pooled", arm]["thinking_tokens"] is not None and arms["pooled", arm]["cut_off"]["share"] == 0
+    # The narrow menu on the table of seven arms is Gate 2B's headline, number for number.
+    cell = {(r["workload"], r["menu"], r["router"], r["budget"]): r for r in found["frontiers"]}
+    for budget in (0.25, 0.50):
+        known, mine = routing["headline"][f"at_{100 * budget:.0f}pct"], cell["pooled", "claude5", "category", budget]
+        assert (mine["quality"], mine["mix"], mine["gain"]) == pytest.approx(
+            (known["quality"], known["mix"], known["gain"]))
+        assert mine["gain_interval"] == known["gain_interval"]
+    # The number is the difference of the two best mixes, and a larger menu never lowers a best mix.
+    for name, budget in (("number", 0.25), ("at_50pct", 0.50)):
+        row = found[name]
+        assert (row["workload"], row["budget"]) == ("pooled", budget)
+        assert row["mix_difference"] == pytest.approx(
+            cell["pooled", "wide", "category", budget]["mix"] - cell["pooled", "claude5", "category", budget]["mix"])
+        assert row["mix_interval"]["low"] <= row["mix_difference"] <= row["mix_interval"]["high"]
+    assert all(r["mix_difference"] >= -1e-12 for r in found["menu_difference"])
+    # Each new arm against the reference: the two statements that the plan fixed.
+    for r in found["against_reference"]:
+        low, high = r["interval"]["low"], r["interval"]["high"]
+        assert r["margin"] == 0.01 and r["interval_excludes_zero"] == (not low <= 0 <= high)
+        assert r["interval_above_minus_margin"] == (low > -r["margin"])
+
+
+def test_part_c_on_the_wide_menu_scores_the_category_router_as_part_a_does():
+    found, effort = stored("escalation_wide"), stored("effort")
+    assert (found["menu"], found["probe"], found["primary"]) == ("wide", "haiku-med", "logistic")
+    assert found["options"] == effort["menus"]["wide"] and found["resamples"] == 1000
+    assert found["largest_difference_between_the_two_paths"] < 1e-9
+    cell = {(r["workload"], r["router"], r["budget"]): r for r in effort["frontiers"] if r["menu"] == "wide"}
+    for name, budget in (("number", 0.25), ("at_50pct", 0.50)):
+        row, known = found[name], cell["pooled", "category", budget]
+        assert (row["workload"], row["policy"], row["budget"]) == ("pooled", "logistic", budget)
+        assert row["category"] == pytest.approx(known["quality"]) and row["mix"] == pytest.approx(known["mix"])
+        assert row["gain_over_category"]["mean"] == pytest.approx(row["quality"] - row["category"])
+    assert {r["policy"] for r in found["policies"] if "gain_over_category_interval" in r} == {"logistic"}
+
+
 def test_part_b_is_the_gain_of_gate_2b_in_other_units():
     found, headline = stored("saving"), stored("routing")["headline"]
     assert found["added_after_the_results_were_known"] and found["menu"] == "claude5"
