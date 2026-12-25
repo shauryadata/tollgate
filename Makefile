@@ -35,7 +35,7 @@ live-report:
 	$(PY) experiments/live/live_numbers.py
 
 # Rebuilds the results, figures, and numbers page of Gate 2C from the small tables in git. Sends nothing.
-# Takes about 40 minutes: part C fits its predictors on 60 splits and resamples the whole pipeline 1,000 times.
+# Takes about 45 minutes: part C fits its predictors on 60 splits and resamples the whole pipeline 1,000 times.
 gate-2c:
 	$(PY) experiments/live/effort_report.py
 	$(PY) experiments/live/saving_report.py

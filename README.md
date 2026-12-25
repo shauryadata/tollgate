@@ -20,12 +20,18 @@ Gate 2 collects answers from current Claude models on the bank's own tasks. An a
 
 - **Gate 2A, the pilot** (`docs/gates/GATE-2A-REPORT.md`): 216 calibration tasks, to check the graders and price the arms.
 - **Gate 2B, the full run** (`docs/gates/GATE-2B-REPORT.md`): five arms on 4,000 MMLU-Pro and 967 LiveCodeBench evaluation tasks, and the routing analysis on held-out tasks. At 25% of the cost of sending every task to Opus, a router on task categories beats the best mix of single arms by 0.7 points [0.2, 1.2].
+- **Gate 2C, effort, saving, and escalation** (`docs/gates/GATE-2C-REPORT.md`): three questions, one number each, with 95% intervals.
+  - Does Opus need `xhigh` effort? Opus at `low` and `medium` effort answered the same tasks for 68% and 71% of the cost, with 0.8 and 0.6 points fewer right. Adding them changes the best mix of single arms by 0.00 points [-0.03, 0.15] at 25% of Opus's cost and by 0.65 points [0.43, 0.92] at 50%. This number cannot be negative.
+  - What is the router worth in money? At equal quality the category router of Gate 2B is 19.4% [6.0, 32.9] cheaper than the best mix at the 25% budget. This is Gate 2B's gain in other units, added after it was known.
+  - Can the cheap call say when to escalate? A router that asks Haiku first gains 0.37 points [0.05, 0.73] over the category router at 25%, and nothing measurable at 50%. This was not a blind test.
 
 MMLU-Pro is asked with this project's own prompt, which wants the letter and nothing else. Anthropic's safeguards refused the bank's step-by-step prompt, so Claude and the bank's models are compared on LiveCodeBench only (`docs/DATA.md`).
 
 ```
 make live-status  # key, Docker, spend, and progress. Sends nothing.
-make live-report  # results, figures, and docs/live/NUMBERS.md of both gates, rebuilt from the tables in git
+make live-report  # results, figures, and docs/live/NUMBERS.md of Gates 2A and 2B, rebuilt from the tables in git
+make gate-2c      # the same for Gate 2C. Takes about 45 minutes.
+make mlflow       # the runs of Gate 2C's escalation router on MLflow's local page
 ```
 
 Commands that can spend are not Makefile targets. `uv run python -m tollgate.live run <name>` prints the projected cost and stops. It sends requests only with `--execute`, and it refuses anything that could cross the cap. Code written by a model is graded only inside a container with no network.
